@@ -1,6 +1,8 @@
 # M3E UI Kit (Kotlin Multiplatform / Compose Multiplatform)
 
-A Material 3 Expressive UI Kit skeleton for **Android (minSdk 33 / Android 13+)** and **iOS**, ported 1:1 from our Flutter M3E design system.
+A Material 3 Expressive UI kit for **Android (minSdk 33 / Android 13+)** and **iOS**. On Android it is Jetpack Compose Material 3 Expressive, and it is the reference the Flutter kit follows.
+
+Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), Kotlin 2.5, Android Gradle Plugin 9.5, Gradle 9.9, compileSdk 37.2. iOS targets: `iosArm64`, `iosSimulatorArm64` (Compose Multiplatform no longer publishes `iosX64`).
 
 ## Modules
 
@@ -11,13 +13,18 @@ A Material 3 Expressive UI Kit skeleton for **Android (minSdk 33 / Android 13+)*
   - `shell/` — `M3ENavBar` (`M3ENavBarVariant.Floating` for the kit's own bar or `Standard` for the official Material `NavigationBar`), `M3EShellNavBar` (floating capsule + drag/spring pill + `0.6.dp` outline), `M3ESpringSlideTabStack` (`stiffness=340, damping=30` unbounded spring + lazy keep-alive), `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3EExpandableFab`
   - `primitives/` — `M3ECurrencyText`, `M3EGappedLinearProgress`, `M3EAnimatedRingProgress`, `M3EPulseBox`, `M3EPageSkeleton`, `M3EAppLoadingScreen`, `M3EScallopedShape`, `M3ECloverShape`, `M3EIconBadge`, `M3EScallopedBadge`
   - `components/` — `M3EPillSegmentedControl`, `M3ESegmentedCardList`, `M3EConfirmDialog`, `M3EConfirmButton`, `M3ESelectablePillGroup`, `M3EEmptyStateCard`, `M3EErrorStateCard`
-- `:sample` — 3-Tab interactive Showcase App for Android & iOS.
+- `:sample` — the 3-tab interactive showcase, shared by both apps.
+- `:androidApp` — the showcase's Android app (since AGP 9 an Android app module can't also be a Kotlin Multiplatform module).
+- `iosApp/` — the showcase's iOS app (Swift), linking the `M3ESampleApp` framework from `:sample`.
 
 ## Build & Verify
 
 ```bash
-# Android Debug APK (minSdk = 33)
-./gradlew :sample:assembleDebug
+# Tests: Android host tests (testAndroidHostTest) and the iOS simulator
+./gradlew :m3e-uikit:allTests
+
+# Android debug APK (minSdk = 33)
+./gradlew :androidApp:assembleDebug
 
 # iOS Simulator Arm64 Kotlin compilation check
 ./gradlew :m3e-uikit:compileKotlinIosSimulatorArm64 :sample:compileKotlinIosSimulatorArm64

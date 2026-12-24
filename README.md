@@ -36,7 +36,7 @@ Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md).
 cd flutter && flutter analyze && flutter test
 
 # Kotlin Multiplatform
-cd kmp && ./gradlew :m3e-uikit:allTests :sample:assembleDebug :m3e-uikit:compileKotlinIosSimulatorArm64
+cd kmp && ./gradlew :m3e-uikit:allTests :androidApp:assembleDebug :m3e-uikit:compileKotlinIosSimulatorArm64
 ```
 
 ## License

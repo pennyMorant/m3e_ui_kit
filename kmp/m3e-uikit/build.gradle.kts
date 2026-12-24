@@ -2,20 +2,27 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 }
 
 kotlin {
-    androidTarget {
+    android {
+        namespace = "com.m3e.uikit"
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
+        withHostTest {}
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64(),
     ).forEach { iosTarget ->
@@ -27,12 +34,12 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(compose.runtime)
-            api(compose.foundation)
-            api(compose.material3)
-            api(compose.ui)
-            api(compose.materialIconsExtended)
-            api(compose.animation)
+            api(libs.compose.runtime)
+            api(libs.compose.foundation)
+            api(libs.compose.material3)
+            api(libs.compose.ui)
+            api(libs.compose.material.icons.extended)
+            api(libs.compose.animation)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -43,21 +50,7 @@ kotlin {
     }
 }
 
-android {
-    namespace = "com.m3e.uikit"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    defaultConfig {
-        minSdk = libs.versions.android.minSdk.get().toInt()
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-}
-
-// `-Pm3e.updateGoldens` makes SeedSchemeGoldensWriter (an Android unit test)
+// `-Pm3e.updateGoldens` makes SeedSchemeGoldensWriter (an Android host test)
 // rewrite the seed-scheme goldens both kits are tested against.
 if (providers.gradleProperty("m3e.updateGoldens").isPresent) {
     val repoRoot = rootDir.parentFile.absolutePath

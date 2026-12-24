@@ -30,3 +30,4 @@ dependencyResolutionManagement {
 
 include(":m3e-uikit")
 include(":sample")
+include(":androidApp")

@@ -1,18 +1,29 @@
 [versions]
-agp = "8.7.3"
-android-compileSdk = "35"
+agp = "9.5.3"
+android-compileSdk = "37"
+# androidx Compose 1.13 needs Android 37.1 or later; 37.2 is the current stable.
+android-compileSdkMinor = "2"
 android-minSdk = "33"
-android-targetSdk = "35"
-androidx-activityCompose = "1.10.0"
-compose-multiplatform = "1.7.3"
-kotlin = "2.1.10"
+android-targetSdk = "37"
+androidx-activityCompose = "1.13.1"
+compose-multiplatform = "1.13.0"
+# Material icons stopped at 1.7.3 (Google no longer publishes them).
+compose-material-icons = "1.7.3"
+kotlin = "2.5.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-animation = { module = "org.jetbrains.compose.animation:animation", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+# On Android this is androidx.compose.material3 1.5.0, with the Expressive APIs.
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
+compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "compose-material-icons" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
-androidLibrary = { id = "com.android.library", version.ref = "agp" }
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

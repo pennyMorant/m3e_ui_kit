@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
@@ -29,8 +32,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,7 +67,10 @@ fun M3EBottomSheet(
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -184,6 +195,19 @@ fun M3ESearchBar(
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
 
+    // The field edits its own TextFieldState; query stays the source of truth.
+    val fieldState = rememberTextFieldState(query)
+    val latestQuery by rememberUpdatedState(query)
+    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
+    LaunchedEffect(query) {
+        if (fieldState.text.toString() != query) fieldState.setTextAndPlaceCursorAtEnd(query)
+    }
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() }.collect { text ->
+            if (text != latestQuery) latestOnQueryChange(text)
+        }
+    }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -213,9 +237,8 @@ fun M3ESearchBar(
                     )
                 }
                 BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
+                    state = fieldState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = typography.body.copy(color = cs.onSurface),
                     cursorBrush = SolidColor(cs.primary),
                     modifier = Modifier.fillMaxWidth(),

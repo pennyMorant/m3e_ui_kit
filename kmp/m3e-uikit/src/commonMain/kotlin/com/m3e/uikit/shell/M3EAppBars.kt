@@ -108,7 +108,7 @@ fun M3ESecondaryAppBar(
             }
         },
         actions = actions,
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+        colors = TopAppBarDefaults.topAppBarColors(
             containerColor = cs.surface,
             scrolledContainerColor = cs.surfaceContainer,
             titleContentColor = cs.onSurface,

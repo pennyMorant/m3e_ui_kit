@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -341,8 +342,12 @@ fun M3EStepSliderCard(
                 )
             }
             Spacer(Modifier.height(8.dp))
+            // As material3's own value-based Slider (deprecated in 1.5) did:
+            // the caller's value always wins.
+            val sliderState = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
+            sliderState.value = value
             Slider(
-                value = value,
+                state = sliderState,
                 onValueChange = { next ->
                     val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
                     val bucketCount = (steps + 1).coerceAtLeast(1)
@@ -353,8 +358,6 @@ fun M3EStepSliderCard(
                     }
                     onValueChange(next)
                 },
-                valueRange = valueRange,
-                steps = steps,
             )
         }
     }

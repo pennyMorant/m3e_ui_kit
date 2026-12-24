@@ -51,7 +51,15 @@ class SeedSchemeGoldensTest {
                 "surfaceContainerHigh" to cs.surfaceContainerHigh, "surfaceContainerHighest" to cs.surfaceContainerHighest,
                 "surfaceContainerLow" to cs.surfaceContainerLow, "surfaceContainerLowest" to cs.surfaceContainerLowest,
                 "surfaceDim" to cs.surfaceDim,
+                "primaryFixed" to cs.primaryFixed, "primaryFixedDim" to cs.primaryFixedDim,
+                "onPrimaryFixed" to cs.onPrimaryFixed, "onPrimaryFixedVariant" to cs.onPrimaryFixedVariant,
+                "secondaryFixed" to cs.secondaryFixed, "secondaryFixedDim" to cs.secondaryFixedDim,
+                "onSecondaryFixed" to cs.onSecondaryFixed, "onSecondaryFixedVariant" to cs.onSecondaryFixedVariant,
+                "tertiaryFixed" to cs.tertiaryFixed, "tertiaryFixedDim" to cs.tertiaryFixedDim,
+                "onTertiaryFixed" to cs.onTertiaryFixed, "onTertiaryFixedVariant" to cs.onTertiaryFixedVariant,
             )
+            // Every golden role but shadow, which Compose's ColorScheme has no slot for.
+            assertEquals(GOLDEN_ROLES.map { it.first }.toSet() - "shadow", actual.keys)
             for ((role, color) in actual) assertEquals(golden.getValue(role), hex(color.toArgb()), role)
             assertEquals(golden.getValue("primary"), hex(cs.surfaceTint.toArgb()), "surfaceTint")
         }

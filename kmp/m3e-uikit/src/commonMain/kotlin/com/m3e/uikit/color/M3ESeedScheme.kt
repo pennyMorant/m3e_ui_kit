@@ -135,5 +135,17 @@ fun seedColorScheme(
         surfaceContainerLow = role(d.surfaceContainerLow),
         surfaceContainerLowest = role(d.surfaceContainerLowest),
         surfaceDim = role(d.surfaceDim),
+        primaryFixed = role(d.primaryFixed),
+        primaryFixedDim = role(d.primaryFixedDim),
+        onPrimaryFixed = role(d.onPrimaryFixed),
+        onPrimaryFixedVariant = role(d.onPrimaryFixedVariant),
+        secondaryFixed = role(d.secondaryFixed),
+        secondaryFixedDim = role(d.secondaryFixedDim),
+        onSecondaryFixed = role(d.onSecondaryFixed),
+        onSecondaryFixedVariant = role(d.onSecondaryFixedVariant),
+        tertiaryFixed = role(d.tertiaryFixed),
+        tertiaryFixedDim = role(d.tertiaryFixedDim),
+        onTertiaryFixed = role(d.onTertiaryFixed),
+        onTertiaryFixedVariant = role(d.onTertiaryFixedVariant),
     )
 }
