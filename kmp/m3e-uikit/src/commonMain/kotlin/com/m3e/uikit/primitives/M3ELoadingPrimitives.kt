@@ -1,0 +1,173 @@
+package com.m3e.uikit.primitives
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.theme.M3ERadius
+
+@Composable
+private fun rememberPulseAlpha(): Float {
+    val reducedMotion = rememberReducedMotionEnabled()
+    if (reducedMotion) return 0.85f
+    val transition = rememberInfiniteTransition(label = "m3ePulse")
+    val alpha by transition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "pulseAlpha",
+    )
+    return alpha
+}
+
+/**
+ * Pulsing tonal placeholder block for card-level skeleton loading states.
+ */
+@Composable
+fun M3EPulseBox(
+    height: Dp,
+    modifier: Modifier = Modifier,
+    shape: Shape = M3ERadius.tileShape,
+) {
+    val cs = MaterialTheme.colorScheme
+    val alpha = rememberPulseAlpha()
+    Box(
+        modifier = modifier
+            .height(height)
+            .graphicsLayer { this.alpha = alpha }
+            .background(color = cs.surfaceContainerHigh, shape = shape),
+    )
+}
+
+/**
+ * Full-page M3E shimmer skeleton (Hero card + 2x2 Bento tiles + list items).
+ */
+@Composable
+fun M3EPageSkeleton(
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        M3EPulseBox(
+            height = 148.dp,
+            modifier = Modifier.fillMaxWidth(),
+            shape = M3ERadius.cardShape,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            M3EPulseBox(
+                height = 92.dp,
+                modifier = Modifier.weight(1f),
+                shape = M3ERadius.cardShape,
+            )
+            M3EPulseBox(
+                height = 92.dp,
+                modifier = Modifier.weight(1f),
+                shape = M3ERadius.cardShape,
+            )
+        }
+        M3EPulseBox(
+            height = 68.dp,
+            modifier = Modifier.fillMaxWidth(),
+            shape = M3ERadius.tileShape,
+        )
+        M3EPulseBox(
+            height = 68.dp,
+            modifier = Modifier.fillMaxWidth(),
+            shape = M3ERadius.tileShape,
+        )
+    }
+}
+
+/**
+ * Branded M3 Expressive loading screen for cold-start bootstrap & lock gates.
+ */
+@Composable
+fun M3EAppLoadingScreen(
+    modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.Shield,
+) {
+    val cs = MaterialTheme.colorScheme
+    val pulseAlpha = rememberPulseAlpha()
+
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = cs.surface,
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    modifier = Modifier
+                        .size(68.dp)
+                        .graphicsLayer { alpha = pulseAlpha }
+                        .background(
+                            color = cs.primaryContainer,
+                            shape = RoundedCornerShape(24.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = cs.onPrimaryContainer,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+                Spacer(Modifier.height(22.dp))
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .width(112.dp)
+                        .height(4.dp)
+                        .clip(CircleShape),
+                    color = cs.primary,
+                    trackColor = cs.surfaceContainerHighest,
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,744 @@
+package com.m3e.uikit.sample
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.m3e.uikit.components.M3EAmountField
+import com.m3e.uikit.components.M3EBottomSheet
+import com.m3e.uikit.components.M3EConfirmButton
+import com.m3e.uikit.components.M3EConfirmDialog
+import com.m3e.uikit.components.M3EEmptyStateCard
+import com.m3e.uikit.components.M3EErrorStateCard
+import com.m3e.uikit.components.M3EFloatingSnackBar
+import com.m3e.uikit.components.M3EInputField
+import com.m3e.uikit.components.M3EPillSegmentItem
+import com.m3e.uikit.components.M3EPillSegmentedControl
+import com.m3e.uikit.components.M3ESearchBar
+import com.m3e.uikit.components.M3ESegmentedCardList
+import com.m3e.uikit.components.M3ESelectablePillGroup
+import com.m3e.uikit.components.M3ESettingRow
+import com.m3e.uikit.components.M3EStepSliderCard
+import com.m3e.uikit.components.M3EToggleRow
+import com.m3e.uikit.platform.M3EHapticsConfig
+import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.primitives.M3EAnimatedRingProgress
+import com.m3e.uikit.primitives.M3EBarDatum
+import com.m3e.uikit.primitives.M3ECapsuleBarChart
+import com.m3e.uikit.primitives.M3ECurrencyText
+import com.m3e.uikit.primitives.M3EGappedLinearProgress
+import com.m3e.uikit.primitives.M3EPageSkeleton
+import com.m3e.uikit.primitives.M3EScallopedBadge
+import com.m3e.uikit.primitives.M3EStaggeredEntrance
+import com.m3e.uikit.primitives.M3EStatBentoCard
+import com.m3e.uikit.shell.M3EExpandableFab
+import com.m3e.uikit.shell.M3EFabAction
+import com.m3e.uikit.shell.M3ENavDestination
+import com.m3e.uikit.shell.M3EShellAppBar
+import com.m3e.uikit.shell.M3EShellNavBar
+import com.m3e.uikit.shell.M3ESpringSlideTabStack
+import com.m3e.uikit.theme.M3EBrandPrimary
+import com.m3e.uikit.theme.M3EMetricTone
+import com.m3e.uikit.theme.M3ETheme
+import com.m3e.uikit.theme.M3EThemeMode
+import com.m3e.uikit.theme.M3EThemeTokens
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+
+private val SampleSeeds = listOf(
+    "Teal" to M3EBrandPrimary,
+    "Indigo" to Color(0xFF3F51B5),
+    "Terracotta" to Color(0xFFB3472A),
+    "Sage" to Color(0xFF3E6B48),
+)
+
+@Composable
+fun M3ESampleApp() {
+    var themeMode by remember { mutableStateOf(M3EThemeMode.System) }
+    var useDynamicColor by remember { mutableStateOf(true) }
+    var seedColor by remember { mutableStateOf(M3EBrandPrimary) }
+    var hapticsEnabled by remember { mutableStateOf(M3EHapticsConfig.enabled) }
+
+    M3ETheme(
+        themeMode = themeMode,
+        useDynamicColor = useDynamicColor,
+        seedColor = seedColor,
+    ) {
+        val destinations = remember {
+            listOf(
+                M3ENavDestination("Overview", Icons.Outlined.Dashboard, Icons.Rounded.Dashboard),
+                M3ENavDestination("Kit", Icons.Outlined.Widgets, Icons.Rounded.Widgets),
+                M3ENavDestination("Theme", Icons.Outlined.Palette, Icons.Rounded.Palette),
+            )
+        }
+        var currentIndex by remember { mutableIntStateOf(0) }
+        var fabExpanded by remember { mutableStateOf(false) }
+        var showConfirmDialog by remember { mutableStateOf(false) }
+        var showDestructiveDialog by remember { mutableStateOf(false) }
+        var showQuickSheet by remember { mutableStateOf(false) }
+        var snackMessage by remember { mutableStateOf<String?>(null) }
+
+        LaunchedEffect(snackMessage) {
+            if (snackMessage != null) {
+                delay(2800)
+                snackMessage = null
+            }
+        }
+
+        val cs = MaterialTheme.colorScheme
+        val reducedMotion = rememberReducedMotionEnabled()
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
+                containerColor = cs.surface,
+                topBar = {
+                    M3EShellAppBar(title = destinations[currentIndex].label)
+                },
+            ) { innerPadding ->
+                M3ESpringSlideTabStack(
+                    currentIndex = currentIndex,
+                    tabCount = destinations.size,
+                    modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
+                ) { tabIndex ->
+                    when (tabIndex) {
+                        0 -> OverviewShowcaseTab(
+                            onShowSnack = { snackMessage = it },
+                        )
+                        1 -> ComponentsShowcaseTab(
+                            onShowConfirm = { showConfirmDialog = true },
+                            onShowDestructive = { showDestructiveDialog = true },
+                            onShowSheet = { showQuickSheet = true },
+                            onShowSnack = { snackMessage = it },
+                        )
+                        else -> ThemeShowcaseTab(
+                            themeMode = themeMode,
+                            onThemeModeChange = { themeMode = it },
+                            useDynamicColor = useDynamicColor,
+                            onDynamicColorChange = { useDynamicColor = it },
+                            seedColor = seedColor,
+                            onSeedColorChange = { seedColor = it },
+                            hapticsEnabled = hapticsEnabled,
+                            onHapticsChange = {
+                                hapticsEnabled = it
+                                M3EHapticsConfig.enabled = it
+                            },
+                        )
+                    }
+                }
+            }
+
+            // Floating SnackBar above the bottom NavBar dock
+            AnimatedVisibility(
+                visible = snackMessage != null,
+                enter = fadeIn(tween(180)) + slideInVertically(tween(200)) { it / 2 },
+                exit = fadeOut(tween(150)),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding(),
+            ) {
+                snackMessage?.let { msg ->
+                    M3EFloatingSnackBar(
+                        message = msg,
+                        icon = Icons.Rounded.AutoAwesome,
+                        actionLabel = "Dismiss",
+                        onAction = { snackMessage = null },
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = fabExpanded,
+                enter = fadeIn(tween(if (reducedMotion) 0 else 180)),
+                exit = fadeOut(tween(if (reducedMotion) 0 else 150)),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(cs.scrim.copy(alpha = 0.28f))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) { fabExpanded = false },
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                M3EShellNavBar(
+                    currentIndex = currentIndex,
+                    destinations = destinations,
+                    onDestinationSelected = {
+                        fabExpanded = false
+                        currentIndex = it
+                    },
+                )
+                M3EExpandableFab(
+                    expanded = fabExpanded,
+                    onToggle = { fabExpanded = !fabExpanded },
+                    actions = listOf(
+                        M3EFabAction("Bottom Sheet", Icons.Rounded.Tune) {
+                            fabExpanded = false
+                            showQuickSheet = true
+                        },
+                        M3EFabAction("Confirm Dialog", Icons.Rounded.AutoAwesome) {
+                            fabExpanded = false
+                            showConfirmDialog = true
+                        },
+                        M3EFabAction("Destructive", Icons.Rounded.DeleteOutline) {
+                            fabExpanded = false
+                            showDestructiveDialog = true
+                        },
+                    ),
+                )
+            }
+        }
+
+        if (showQuickSheet) {
+            var amount by remember { mutableStateOf("145.00") }
+            var note by remember { mutableStateOf("") }
+            M3EBottomSheet(
+                title = "Quick Entry Sheet",
+                subtitle = "28dp top corners, adaptive scrim & IME-safe padding.",
+                onDismissRequest = { showQuickSheet = false },
+            ) {
+                M3EAmountField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = "Amount",
+                )
+                Spacer(Modifier.height(12.dp))
+                M3EInputField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = "Note",
+                    placeholder = "e.g. Fuel or supplies",
+                )
+                Spacer(Modifier.height(18.dp))
+                M3EConfirmButton(
+                    label = "Save Entry",
+                    onClick = {
+                        showQuickSheet = false
+                        snackMessage = "Saved $$amount"
+                    },
+                )
+            }
+        }
+
+        if (showConfirmDialog) {
+            M3EConfirmDialog(
+                title = "M3E Expressive Dialog",
+                message = "Centered tonal icon badge, 28dp rounded surface, and full-pill action buttons.",
+                confirmLabel = "Got it",
+                icon = Icons.Rounded.Shield,
+                onConfirm = { showConfirmDialog = false },
+                onDismiss = { showConfirmDialog = false },
+            )
+        }
+
+        if (showDestructiveDialog) {
+            M3EConfirmDialog(
+                title = "Delete Snapshot?",
+                message = "Demonstrates the destructive semantic variant with errorContainer icon badge.",
+                confirmLabel = "Delete",
+                icon = Icons.Rounded.DeleteOutline,
+                isDestructive = true,
+                onConfirm = {
+                    showDestructiveDialog = false
+                    snackMessage = "Snapshot deleted"
+                },
+                onDismiss = { showDestructiveDialog = false },
+            )
+        }
+    }
+}
+
+@Composable
+private fun OverviewShowcaseTab(
+    onShowSnack: (String) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val ext = M3EThemeTokens.extendedColors
+    val typography = M3EThemeTokens.typography
+    var altAmount by remember { mutableStateOf(false) }
+    var ringProgress by remember { mutableFloatStateOf(0.74f) }
+    var selectedBar by remember { mutableIntStateOf(4) }
+
+    val weeklyBars = remember {
+        listOf(
+            M3EBarDatum("Mon", 180f, "$180.00"),
+            M3EBarDatum("Tue", 240f, "$240.00"),
+            M3EBarDatum("Wed", 155f, "$155.00"),
+            M3EBarDatum("Thu", 310f, "$310.00"),
+            M3EBarDatum("Fri", 420f, "$420.00"),
+            M3EBarDatum("Sat", 365f, "$365.00"),
+            M3EBarDatum("Sun", 290f, "$290.00"),
+        )
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            M3EStaggeredEntrance(index = 0) {
+                Surface(
+                    shape = M3EThemeTokens.radius.cardShape,
+                    color = ext.heroSurface,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(20.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "NET RESERVE",
+                                    style = typography.supportingLabel,
+                                    color = ext.onHeroSurface.copy(alpha = 0.72f),
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                M3ECurrencyText(
+                                    formatted = if (altAmount) "$4,820.50" else "$3,195.25",
+                                    style = typography.heroMetric,
+                                    color = ext.onHeroSurface,
+                                )
+                            }
+                            M3EScallopedBadge(
+                                icon = Icons.Rounded.Shield,
+                                containerColor = cs.primary,
+                                contentColor = cs.onPrimary,
+                            )
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        M3EGappedLinearProgress(
+                            progress = ringProgress,
+                            activeColor = cs.primary,
+                            trackColor = ext.onHeroSurface.copy(alpha = 0.14f),
+                        )
+                        Spacer(Modifier.height(14.dp))
+                        FilledTonalButton(
+                            onClick = {
+                                altAmount = !altAmount
+                                ringProgress = if (altAmount) 0.91f else 0.74f
+                            },
+                            shape = CircleShape,
+                        ) {
+                            Text("Animate Metrics", style = typography.actionLabel)
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            M3EStaggeredEntrance(index = 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    M3EStatBentoCard(
+                        label = "WEEKLY NET",
+                        value = "$1,960.00",
+                        icon = Icons.Rounded.TrendingUp,
+                        tone = M3EMetricTone.Positive,
+                        trendLabel = "+12.4%",
+                        modifier = Modifier.weight(1f),
+                        onClick = { onShowSnack("Weekly net tapped") },
+                    )
+                    M3EStatBentoCard(
+                        label = "TAX RESERVE",
+                        value = "$490.00",
+                        icon = Icons.Rounded.Savings,
+                        tone = M3EMetricTone.Primary,
+                        trendLabel = "25%",
+                        modifier = Modifier.weight(1f),
+                        onClick = { onShowSnack("Tax reserve tapped") },
+                    )
+                }
+            }
+        }
+
+        item {
+            M3EStaggeredEntrance(index = 2) {
+                M3ECapsuleBarChart(
+                    data = weeklyBars,
+                    selectedIndex = selectedBar,
+                    onSelectIndex = { selectedBar = it },
+                )
+            }
+        }
+
+        item {
+            M3EStaggeredEntrance(index = 3) {
+                Surface(
+                    shape = M3EThemeTokens.radius.cardShape,
+                    color = ext.tintedCardColor,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    ) {
+                        M3EAnimatedRingProgress(
+                            progress = ringProgress,
+                            size = 124.dp,
+                            strokeWidth = 20.dp,
+                        ) {
+                            Text(
+                                text = "${(ringProgress * 100).toInt()}%",
+                                style = typography.supportingMetric,
+                                color = cs.onSurface,
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Hero Ring Sweep", style = typography.cardTitle, color = cs.onSurface)
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                "520ms EaseOutCubic sweep with rounded caps and zero layout shift.",
+                                style = typography.body,
+                                color = cs.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            M3EStaggeredEntrance(index = 4) {
+                Column {
+                    Text("Segmented Card List", style = typography.sectionTitle, color = cs.onSurface)
+                    Spacer(Modifier.height(8.dp))
+                    val items = listOf(
+                        Triple("Spring Slide Tab Stack", "stiffness=340, damping=30", Icons.Rounded.Bolt),
+                        Triple("Floating Capsule NavBar", "0.6dp outline + drag physics", Icons.AutoMirrored.Rounded.ReceiptLong),
+                        Triple("Tabular Currency Text", "tnum + 54% dimmed cents", Icons.Rounded.AutoAwesome),
+                    )
+                    M3ESegmentedCardList(itemCount = items.size) { index ->
+                        val (title, sub, icon) = items[index]
+                        M3ESettingRow(
+                            title = title,
+                            subtitle = sub,
+                            icon = icon,
+                            onClick = { onShowSnack(title) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComponentsShowcaseTab(
+    onShowConfirm: () -> Unit,
+    onShowDestructive: () -> Unit,
+    onShowSheet: () -> Unit,
+    onShowSnack: (String) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val typography = M3EThemeTokens.typography
+    val reducedMotion = rememberReducedMotionEnabled()
+
+    var selectedSegment by remember { mutableIntStateOf(0) }
+    var query by remember { mutableStateOf("") }
+    var selectedChip by remember { mutableStateOf("Q1") }
+    var sliderVal by remember { mutableFloatStateOf(2500f) }
+    var isSaving by remember { mutableStateOf(false) }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            M3ESearchBar(
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = "Search components...",
+            )
+        }
+
+        item {
+            M3EPillSegmentedControl(
+                value = selectedSegment,
+                items = listOf(
+                    M3EPillSegmentItem(0, "Forms"),
+                    M3EPillSegmentItem(1, "States"),
+                    M3EPillSegmentItem(2, "Skeleton"),
+                ),
+                onValueChange = { selectedSegment = it },
+            )
+        }
+
+        item {
+            AnimatedContent(
+                targetState = selectedSegment,
+                transitionSpec = {
+                    if (reducedMotion) {
+                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                    } else {
+                        val easeOut = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
+                        val easeIn = CubicBezierEasing(0.32f, 0f, 0.67f, 0f)
+                        (fadeIn(tween(190, easing = easeOut)) +
+                            slideInVertically(tween(190, easing = easeOut)) { (it * 0.018f).toInt() }) togetherWith
+                            fadeOut(tween(190, easing = easeIn))
+                    }
+                },
+                label = "kitSubTab",
+            ) { tab ->
+                when (tab) {
+                    0 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        M3EStepSliderCard(
+                            title = "Extra Deduction Simulator",
+                            subtitle = "Triggers selectionClick() per step",
+                            value = sliderVal,
+                            onValueChange = { sliderVal = it },
+                            valueRange = 0f..10000f,
+                            steps = 19,
+                            valueFormatter = { "$${it.roundToInt()}" },
+                        )
+                        Text("Selectable Pill Group", style = typography.cardTitle, color = cs.onSurface)
+                        M3ESelectablePillGroup(
+                            items = listOf("Q1", "Q2", "Q3", "Q4", "Annual"),
+                            selected = selectedChip,
+                            labelOf = { it },
+                            onSelect = { selectedChip = it },
+                        )
+                        M3EConfirmButton(
+                            label = if (isSaving) "Saving..." else "Toggle Loading State",
+                            loading = isSaving,
+                            onClick = { isSaving = !isSaving },
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FilledTonalButton(
+                                onClick = onShowSheet,
+                                shape = CircleShape,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Bottom Sheet", style = typography.actionLabel)
+                            }
+                            FilledTonalButton(
+                                onClick = onShowConfirm,
+                                shape = CircleShape,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Dialog", style = typography.actionLabel)
+                            }
+                        }
+                        FilledTonalButton(
+                            onClick = { onShowSnack("Floating SnackBar clears NavBar!") },
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Preview Floating SnackBar", style = typography.actionLabel)
+                        }
+                    }
+
+                    1 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        M3EEmptyStateCard(
+                            title = "No Records Yet",
+                            subtitle = "Unified borderless empty state card using surfaceContainer.",
+                            actionLabel = "Add First Item",
+                            onAction = onShowSheet,
+                        )
+                        M3EErrorStateCard(
+                            title = "Sync Interrupted",
+                            message = "Unified error retry card with errorContainer tonal badge.",
+                            onRetry = onShowDestructive,
+                        )
+                    }
+
+                    else -> Box(modifier = Modifier.height(420.dp)) {
+                        M3EPageSkeleton()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeShowcaseTab(
+    themeMode: M3EThemeMode,
+    onThemeModeChange: (M3EThemeMode) -> Unit,
+    useDynamicColor: Boolean,
+    onDynamicColorChange: (Boolean) -> Unit,
+    seedColor: Color,
+    onSeedColorChange: (Color) -> Unit,
+    hapticsEnabled: Boolean,
+    onHapticsChange: (Boolean) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val ext = M3EThemeTokens.extendedColors
+    val typography = M3EThemeTokens.typography
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Text("Appearance Mode", style = typography.sectionTitle, color = cs.onSurface)
+            Spacer(Modifier.height(8.dp))
+            M3EPillSegmentedControl(
+                value = themeMode,
+                items = listOf(
+                    M3EPillSegmentItem(M3EThemeMode.System, "System"),
+                    M3EPillSegmentItem(M3EThemeMode.Light, "Light"),
+                    M3EPillSegmentItem(M3EThemeMode.Dark, "Dark"),
+                ),
+                onValueChange = onThemeModeChange,
+            )
+        }
+
+        item {
+            M3ESegmentedCardList(itemCount = 2) { index ->
+                if (index == 0) {
+                    M3EToggleRow(
+                        title = "Android 13+ Dynamic Color",
+                        subtitle = "Turn off to preview Expressive seed palettes",
+                        icon = Icons.Rounded.Palette,
+                        checked = useDynamicColor,
+                        onCheckedChange = onDynamicColorChange,
+                    )
+                } else {
+                    M3EToggleRow(
+                        title = "Haptic Feedback",
+                        subtitle = "55ms throttled native micro-ticks",
+                        icon = Icons.Rounded.Vibration,
+                        checked = hapticsEnabled,
+                        onCheckedChange = onHapticsChange,
+                    )
+                }
+            }
+        }
+
+        item {
+            Text("Expressive Seed Swatches", style = typography.sectionTitle, color = cs.onSurface)
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SampleSeeds.forEach { (name, color) ->
+                    val selected = color == seedColor
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                                .background(color)
+                                .clickable {
+                                    onDynamicColorChange(false)
+                                    onSeedColorChange(color)
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (selected && !useDynamicColor) {
+                                Icon(Icons.Rounded.Check, contentDescription = name, tint = Color.White)
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(name, style = typography.chipLabel, color = cs.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+
+        item {
+            Text("Surface & Negative Accent Ladder", style = typography.sectionTitle, color = cs.onSurface)
+            Spacer(Modifier.height(8.dp))
+            val swatches = listOf(
+                "L0 surface" to cs.surface,
+                "L1 surfaceContainer" to cs.surfaceContainer,
+                "L2 surfaceContainerHigh" to cs.surfaceContainerHigh,
+                "L3 surfaceContainerHighest" to cs.surfaceContainerHighest,
+                "heroSurface" to ext.heroSurface,
+                "negativeAccent" to ext.negativeAccent,
+            )
+            M3ESegmentedCardList(itemCount = swatches.size) { index ->
+                val (label, swatchColor) = swatches[index]
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(label, style = typography.listTitle, color = cs.onSurface)
+                    Box(
+                        modifier = Modifier
+                            .size(width = 56.dp, height = 24.dp)
+                            .clip(CircleShape)
+                            .background(swatchColor),
+                    )
+                }
+            }
+        }
+    }
+}

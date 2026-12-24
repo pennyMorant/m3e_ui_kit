@@ -1,0 +1,44 @@
+package com.m3e.uikit.platform
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.runtime.Composable
+
+/**
+ * Returns native OS dynamic [ColorScheme] when supported (Android 13+),
+ * or `null` to fall back to the cross-platform Expressive seed scheme.
+ */
+@Composable
+expect fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme?
+
+/**
+ * Returns true when the user has enabled Reduced Motion / disabled animations
+ * at the OS accessibility level.
+ */
+@Composable
+expect fun rememberReducedMotionEnabled(): Boolean
+
+enum class M3EHapticStyle {
+    Selection,
+    Light,
+    Medium,
+    Heavy,
+}
+
+interface M3EHapticFeedback {
+    fun perform(style: M3EHapticStyle)
+    fun selectionClick() = perform(M3EHapticStyle.Selection)
+    fun lightImpact() = perform(M3EHapticStyle.Light)
+    fun mediumImpact() = perform(M3EHapticStyle.Medium)
+    fun heavyImpact() = perform(M3EHapticStyle.Heavy)
+}
+
+/**
+ * Global toggle for M3E haptics (mirrors Flutter `AppHaptics.enabled`).
+ */
+object M3EHapticsConfig {
+    var enabled: Boolean = true
+    const val MIN_INTERVAL_MS: Long = 55L
+}
+
+@Composable
+expect fun rememberM3EHaptics(): M3EHapticFeedback

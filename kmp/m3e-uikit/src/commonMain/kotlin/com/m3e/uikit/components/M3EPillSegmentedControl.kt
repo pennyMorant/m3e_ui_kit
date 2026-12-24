@@ -1,0 +1,191 @@
+package com.m3e.uikit.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.rememberM3EHaptics
+import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.theme.M3EThemeTokens
+
+private val SegmentEasing = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
+
+@Immutable
+data class M3EPillSegmentItem<T>(
+    val value: T,
+    val label: String,
+    val icon: ImageVector? = null,
+)
+
+/**
+ * 1:1 Compose Multiplatform port of Flutter's `AppPillSegmentedControl`.
+ *
+ * - Selected segment morphs to full pill radius (`999.dp`).
+ * - Unselected segments use outer pill corners (`999.dp`) and `6.dp` inner corners.
+ * - Separated by `3.dp` transparent gap; animates color & corner radii over `180ms`.
+ */
+@Composable
+fun <T> M3EPillSegmentedControl(
+    value: T,
+    items: List<M3EPillSegmentItem<T>>,
+    onValueChange: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = 40.dp,
+    dividerWidth: Dp = 3.dp,
+    equalWidth: Boolean = true,
+    scrollable: Boolean = false,
+    selectedColor: Color = MaterialTheme.colorScheme.primary,
+    unselectedColor: Color = M3EThemeTokens.extendedColors.insetSurfaceColor,
+    selectedForegroundColor: Color = MaterialTheme.colorScheme.onPrimary,
+    unselectedForegroundColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    if (items.isEmpty()) return
+
+    val haptics = rememberM3EHaptics()
+    val reducedMotion = rememberReducedMotionEnabled()
+    val useEqualWidth = if (scrollable) false else equalWidth
+
+    val rowModifier = modifier
+        .height(height)
+        .then(if (useEqualWidth) Modifier.fillMaxWidth() else Modifier)
+        .then(if (scrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+
+    Row(
+        modifier = rowModifier,
+        horizontalArrangement = Arrangement.spacedBy(dividerWidth),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items.forEachIndexed { index, item ->
+            val isFirst = index == 0
+            val isLast = index == items.lastIndex
+            val selected = item.value == value
+
+            SegmentPillItem(
+                selected = selected,
+                label = item.label,
+                icon = item.icon,
+                isFirst = isFirst,
+                isLast = isLast,
+                reducedMotion = reducedMotion,
+                selectedColor = selectedColor,
+                unselectedColor = unselectedColor,
+                selectedFg = selectedForegroundColor,
+                unselectedFg = unselectedForegroundColor,
+                modifier = if (useEqualWidth) Modifier.weight(1f) else Modifier,
+                onClick = {
+                    if (!selected) {
+                        haptics.selectionClick()
+                        onValueChange(item.value)
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SegmentPillItem(
+    selected: Boolean,
+    label: String,
+    icon: ImageVector?,
+    isFirst: Boolean,
+    isLast: Boolean,
+    reducedMotion: Boolean,
+    selectedColor: Color,
+    unselectedColor: Color,
+    selectedFg: Color,
+    unselectedFg: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val duration = if (reducedMotion) 0 else 180
+    val typography = M3EThemeTokens.typography
+
+    val targetStartRadius = if (selected || isFirst) 20.dp else 6.dp
+    val targetEndRadius = if (selected || isLast) 20.dp else 6.dp
+
+    val startRadius by animateDpAsState(
+        targetValue = targetStartRadius,
+        animationSpec = tween(duration, easing = SegmentEasing),
+        label = "segStartRadius",
+    )
+    val endRadius by animateDpAsState(
+        targetValue = targetEndRadius,
+        animationSpec = tween(duration, easing = SegmentEasing),
+        label = "segEndRadius",
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (selected) selectedColor else unselectedColor,
+        animationSpec = tween(duration, easing = SegmentEasing),
+        label = "segBg",
+    )
+    val fgColor by animateColorAsState(
+        targetValue = if (selected) selectedFg else unselectedFg,
+        animationSpec = tween(duration, easing = SegmentEasing),
+        label = "segFg",
+    )
+
+    val shape = RoundedCornerShape(
+        topStart = startRadius,
+        bottomStart = startRadius,
+        topEnd = endRadius,
+        bottomEnd = endRadius,
+    )
+
+    Row(
+        modifier = modifier
+            .fillMaxHeight()
+            .clip(shape)
+            .background(bgColor)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = fgColor,
+                modifier = Modifier.size(14.dp),
+            )
+            Spacer(Modifier.width(5.dp))
+        }
+        Text(
+            text = label,
+            style = typography.segmentLabel,
+            color = fgColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}

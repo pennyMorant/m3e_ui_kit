@@ -1,0 +1,179 @@
+package com.m3e.uikit.shell
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
+import com.m3e.uikit.platform.rememberReducedMotionEnabled
+
+/**
+ * Broadcasts an incrementing tick whenever a tab becomes active so child
+ * badges or entrance micro-animations can replay cleanly.
+ */
+val LocalM3ETabActivationTick = compositionLocalOf { 0 }
+
+/**
+ * 1:1 Compose Multiplatform port of Flutter's `_SpringSlideTabStack`.
+ *
+ * Physics:
+ * - Unbounded spring: stiffness = 340f, damping = 30f (dampingRatio ≈ 0.813f),
+ *   initialVelocity = 0.4f, visibilityThreshold = 0.0005f.
+ * - Entering tab: `dx = direction * (1f - t) * width` (NO clamp: overshoots ~5-6dp
+ *   past 0 and rebounds cleanly), opacity = 1f.
+ * - Exiting tab: `exitProgress = t.coerceIn(0f, 1f)` (clamped so it never bounces
+ *   back into view), `dx = -direction * exitProgress * width`,
+ *   `opacity = (1f - exitProgress * 0.45f).coerceIn(0f, 1f)`.
+ * - Lazy keep-alive: tabs mount on first visit and remain composed without losing
+ *   scroll position or internal state.
+ */
+@Composable
+fun M3ESpringSlideTabStack(
+    currentIndex: Int,
+    tabCount: Int,
+    modifier: Modifier = Modifier,
+    tabContent: @Composable (index: Int) -> Unit,
+) {
+    if (tabCount <= 0) return
+
+    val safeCurrentIndex = currentIndex.coerceIn(0, tabCount - 1)
+    val reducedMotion = rememberReducedMotionEnabled()
+    val stateHolder = rememberSaveableStateHolder()
+
+    val visited = remember(tabCount) {
+        mutableStateListOf<Boolean>().apply {
+            repeat(tabCount) { idx -> add(idx == safeCurrentIndex) }
+        }
+    }
+    val activationTicks = remember(tabCount) {
+        mutableStateListOf<Int>().apply { repeat(tabCount) { add(0) } }
+    }
+
+    var previousIndex by remember(tabCount) { mutableIntStateOf(safeCurrentIndex) }
+    var exitingIndex by remember(tabCount) { mutableStateOf<Int?>(null) }
+    var direction by remember(tabCount) { mutableIntStateOf(1) }
+    val progress = remember(tabCount) { Animatable(1f) }
+
+    LaunchedEffect(safeCurrentIndex, tabCount) {
+        if (!visited[safeCurrentIndex]) {
+            visited[safeCurrentIndex] = true
+        }
+        if (safeCurrentIndex != previousIndex) {
+            activationTicks[safeCurrentIndex] = activationTicks[safeCurrentIndex] + 1
+            if (reducedMotion) {
+                exitingIndex = null
+                previousIndex = safeCurrentIndex
+                progress.snapTo(1f)
+            } else {
+                exitingIndex = previousIndex
+                direction = if (safeCurrentIndex > previousIndex) 1 else -1
+                previousIndex = safeCurrentIndex
+                progress.snapTo(0f)
+                progress.animateTo(
+                    targetValue = 1f,
+                    initialVelocity = 0.4f,
+                    animationSpec = spring(
+                        dampingRatio = 0.813f, // damping = 30, stiffness = 340, mass = 1
+                        stiffness = 340f,
+                        visibilityThreshold = 0.0005f,
+                    ),
+                )
+                exitingIndex = null
+            }
+        }
+    }
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .clipToBounds(),
+    ) {
+        val widthPx = constraints.maxWidth.toFloat()
+        val t = progress.value
+        val isAnimating = progress.isRunning
+        val enterDx = if (isAnimating) direction * (1f - t) * widthPx else 0f
+        val exitProgress = t.coerceIn(0f, 1f)
+        val exitDx = -direction * exitProgress * widthPx
+        val exitOpacity = (1f - exitProgress * 0.45f).coerceIn(0f, 1f)
+
+        Layout(
+            content = {
+                for (index in 0 until tabCount) {
+                    val isCurrent = index == safeCurrentIndex
+                    val isExiting = index == exitingIndex && !isCurrent
+                    val dx = when {
+                        isExiting -> exitDx
+                        isCurrent && isAnimating -> enterDx
+                        else -> 0f
+                    }
+                    val alpha = if (isExiting) exitOpacity else 1f
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                translationX = dx
+                                this.alpha = alpha
+                            }
+                            .then(
+                                if (!isCurrent) {
+                                    Modifier.pointerInput(Unit) {
+                                        awaitPointerEventScope {
+                                            while (true) {
+                                                awaitPointerEvent(PointerEventPass.Initial)
+                                                    .changes
+                                                    .forEach { it.consume() }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    ) {
+                        if (visited[index]) {
+                            stateHolder.SaveableStateProvider(key = "m3e-tab-$index") {
+                                CompositionLocalProvider(
+                                    LocalM3ETabActivationTick provides activationTicks[index],
+                                ) {
+                                    tabContent(index)
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        ) { measurables, childConstraints ->
+            val placeables = measurables.mapIndexed { index, measurable ->
+                val isVisible = index == safeCurrentIndex || index == exitingIndex
+                if (isVisible) measurable.measure(childConstraints) else null
+            }
+            layout(childConstraints.maxWidth, childConstraints.maxHeight) {
+                // Draw exiting tab underneath, current tab on top.
+                exitingIndex?.let { exitIdx ->
+                    if (exitIdx != safeCurrentIndex && exitIdx in placeables.indices) {
+                        placeables[exitIdx]?.place(0, 0)
+                    }
+                }
+                placeables.getOrNull(safeCurrentIndex)?.place(0, 0)
+            }
+        }
+    }
+}

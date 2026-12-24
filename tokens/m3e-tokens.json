@@ -1,0 +1,61 @@
+{
+  "$schema": "m3e-uikit-tokens/v1",
+  "brand": {
+    "seedColor": "#0B6C7E",
+    "schemeVariant": "expressive"
+  },
+  "radiusDp": {
+    "dialog": 28,
+    "card": 24,
+    "tile": 18,
+    "subCard": 16,
+    "control": 12,
+    "pill": 999
+  },
+  "surfaceTones": {
+    "light": {
+      "surface": 98,
+      "surfaceContainer": 94,
+      "surfaceContainerHigh": 92,
+      "surfaceContainerHighest": 90
+    },
+    "dark": {
+      "surface": 6,
+      "surfaceContainer": 12,
+      "surfaceContainerHigh": 17,
+      "surfaceContainerHighest": 22
+    }
+  },
+  "navbar": {
+    "minHeightDp": 64,
+    "paddingDp": 8,
+    "elevationDp": 6,
+    "outlineWidthDp": 0.6,
+    "outlineAlphaLight": 0.30,
+    "outlineAlphaDark": 0.22,
+    "dragOutlineAlphaLight": 0.08,
+    "dragOutlineAlphaDark": 0.14,
+    "dragScaleX": 1.06,
+    "dragScaleY": 0.94
+  },
+  "motion": {
+    "tabSpring": {
+      "mass": 1.0,
+      "stiffness": 340.0,
+      "damping": 30.0,
+      "dampingRatio": 0.813,
+      "initialVelocity": 0.4,
+      "visibilityThreshold": 0.0005,
+      "exitFadeFactor": 0.45
+    },
+    "segmentMorphMs": 180,
+    "subTabSwitchMs": 190,
+    "currencySwitchMs": 220,
+    "ringSweepMs": 520,
+    "staggerDelayMs": 30,
+    "pressScale": 0.975
+  },
+  "haptics": {
+    "minIntervalMs": 55
+  }
+}

@@ -1,0 +1,84 @@
+package com.m3e.uikit.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import com.m3e.uikit.platform.rememberNativeDynamicColorScheme
+
+enum class M3EThemeMode {
+    System,
+    Light,
+    Dark,
+}
+
+/**
+ * Root theme entrypoint for the M3 Expressive UI Kit.
+ *
+ * - On Android 13+ (minSdk = 33), natively uses Material You dynamic colors when
+ *   [useDynamicColor] is true.
+ * - On iOS (or when [useDynamicColor] is false), generates a pure-Kotlin Expressive
+ *   scheme from [seedColor].
+ */
+@Composable
+fun M3ETheme(
+    themeMode: M3EThemeMode = M3EThemeMode.System,
+    useDynamicColor: Boolean = true,
+    seedColor: Color = M3EBrandPrimary,
+    content: @Composable () -> Unit,
+) {
+    val systemDark = isSystemInDarkTheme()
+    val isDark = when (themeMode) {
+        M3EThemeMode.System -> systemDark
+        M3EThemeMode.Light -> false
+        M3EThemeMode.Dark -> true
+    }
+
+    val dynamicScheme = if (useDynamicColor) {
+        rememberNativeDynamicColorScheme(isDark = isDark)
+    } else {
+        null
+    }
+
+    val colorScheme = remember(dynamicScheme, seedColor, isDark) {
+        dynamicScheme ?: buildExpressiveFallbackColorScheme(seedColor = seedColor, isDark = isDark)
+    }
+
+    val extendedColors = remember(colorScheme, isDark) {
+        M3EExtendedColors.from(scheme = colorScheme, isLight = !isDark)
+    }
+
+    val typography = remember { M3ETypography.from(M3EBaseTypography) }
+
+    CompositionLocalProvider(
+        LocalM3EExtendedColors provides extendedColors,
+        LocalM3ETypography provides typography,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = M3EBaseTypography,
+            shapes = M3ERadius.materialShapes,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Ergonomic accessor for M3E design tokens inside any Composable.
+ */
+object M3EThemeTokens {
+    val extendedColors: M3EExtendedColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalM3EExtendedColors.current
+
+    val typography: M3ETypography
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalM3ETypography.current
+
+    val radius: M3ERadius = M3ERadius
+}

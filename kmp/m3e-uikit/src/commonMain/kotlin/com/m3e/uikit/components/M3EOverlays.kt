@@ -1,0 +1,246 @@
+package com.m3e.uikit.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.rememberM3EHaptics
+import com.m3e.uikit.theme.M3EThemeTokens
+
+/**
+ * Standard M3 Expressive Modal Bottom Sheet:
+ * - `28.dp` top corners, `surfaceContainer` fill
+ * - Adaptive scrim: 36% light / 56% dark
+ * - Built-in drag handle, title header, and IME/nav-bar safe padding.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun M3EBottomSheet(
+    title: String,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val ext = M3EThemeTokens.extendedColors
+    val typography = M3EThemeTokens.typography
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        modifier = modifier,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = ext.tintedCardColor,
+        scrimColor = cs.scrim.copy(alpha = if (ext.isLight) 0.36f else 0.56f),
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                color = cs.onSurfaceVariant.copy(alpha = 0.36f),
+            )
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp),
+        ) {
+            Text(
+                text = title,
+                style = typography.sectionTitle,
+                color = cs.onSurface,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = subtitle,
+                    style = typography.body,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            content()
+        }
+    }
+}
+
+/**
+ * Floating M3E SnackBar / Toast pill that automatically clears the floating
+ * bottom `M3EShellNavBar` dock via [bottomClearance].
+ */
+@Composable
+fun M3EFloatingSnackBar(
+    message: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    bottomClearance: Dp = 96.dp,
+) {
+    val cs = MaterialTheme.colorScheme
+    val typography = M3EThemeTokens.typography
+    val haptics = rememberM3EHaptics()
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = bottomClearance),
+        shape = RoundedCornerShape(20.dp),
+        color = cs.inverseSurface,
+        shadowElevation = 4.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                start = 16.dp,
+                end = if (actionLabel != null) 8.dp else 16.dp,
+                top = 12.dp,
+                bottom = 12.dp,
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = cs.inversePrimary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+            }
+            Text(
+                text = message,
+                style = typography.body,
+                color = cs.inverseOnSurface,
+                modifier = Modifier.weight(1f),
+            )
+            if (actionLabel != null && onAction != null) {
+                TextButton(
+                    onClick = {
+                        haptics.selectionClick()
+                        onAction()
+                    },
+                ) {
+                    Text(
+                        text = actionLabel,
+                        style = typography.actionLabel,
+                        color = cs.inversePrimary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Borderless M3E floating search capsule using `surfaceContainerHigh`.
+ */
+@Composable
+fun M3ESearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String = "Search...",
+    modifier: Modifier = Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    val ext = M3EThemeTokens.extendedColors
+    val typography = M3EThemeTokens.typography
+    val haptics = rememberM3EHaptics()
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(50.dp),
+        shape = CircleShape,
+        color = ext.insetSurfaceColor,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = null,
+                tint = cs.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            Box(modifier = Modifier.weight(1f)) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = placeholder,
+                        style = typography.body,
+                        color = cs.onSurfaceVariant.copy(alpha = 0.72f),
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = typography.body.copy(color = cs.onSurface),
+                    cursorBrush = SolidColor(cs.primary),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (query.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(CircleShape)
+                        .background(cs.surfaceContainerHighest)
+                        .clickable {
+                            haptics.selectionClick()
+                            onQueryChange("")
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Clear",
+                        tint = cs.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+    }
+}

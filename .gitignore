@@ -1,9 +1,21 @@
-# Dart / Flutter build output
-.dart_tool/
+# Build output (any depth)
 build/
+coverage/
+
+# Dart / Flutter
+.dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
-coverage/
+
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+local.properties
+
+# iOS / Xcode
+*.xcuserdata
+xcuserdata/
+Pods/
 
 # IDE
 .idea/
