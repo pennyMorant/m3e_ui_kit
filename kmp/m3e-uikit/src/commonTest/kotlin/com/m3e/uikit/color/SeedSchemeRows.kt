@@ -1,8 +1,10 @@
 package com.m3e.uikit.color
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.m3e.uikit.color.mcu.dynamiccolor.DynamicColor
 import com.m3e.uikit.color.mcu.dynamiccolor.MaterialDynamicColors
+import com.m3e.uikit.theme.M3EExtendedColors
 
 /** Seeds the goldens cover: the kit's brand colour, primaries, extremes. */
 internal val GOLDEN_SEEDS = listOf(
@@ -90,5 +92,34 @@ internal fun seedSchemeRows(): List<String> {
             val argbs = GOLDEN_ROLES.joinToString(",") { (_, role) -> hex(role(colors).getArgb(scheme)) }
             add("${hex(seed.toInt())} ${variant.goldenName} ${if (isDark) "dark" else "light"} $argbs")
         }
+    }
+}
+
+/** The kit's extended colours the goldens pin, in the Flutter kit's getter names. */
+internal val EXTENDED_GOLDEN_ROLES: List<Pair<String, (M3EExtendedColors) -> Color>> = listOf(
+    "scaffoldBg" to { it.scaffoldBg },
+    "navigationBg" to { it.navigationBg },
+    "tintedCardColor" to { it.tintedCardColor },
+    "insetSurfaceColor" to { it.insetSurfaceColor },
+    "heroSurface" to { it.heroSurface },
+    "onHeroSurface" to { it.onHeroSurface },
+    "accentCardSurface" to { it.accentCardSurface },
+    "onAccentCardSurface" to { it.onAccentCardSurface },
+    "subtleOutline" to { it.subtleOutline },
+    "negativeAccent" to { it.negativeAccent },
+    "onNegativeAccent" to { it.onNegativeAccent },
+    "negativeWash" to { it.negativeWash },
+    "negativeTrack" to { it.negativeTrack },
+)
+
+/**
+ * One row per seed and brightness, from the Expressive seed scheme: "SEED
+ * brightness ARGB,ARGB,..." with the [EXTENDED_GOLDEN_ROLES] colours.
+ */
+internal fun extendedColorRows(): List<String> = buildList {
+    for (seed in GOLDEN_SEEDS) for (isDark in listOf(true, false)) {
+        val extended = M3EExtendedColors.from(seedColorScheme(Color(seed), isDark), isLight = !isDark)
+        val argbs = EXTENDED_GOLDEN_ROLES.joinToString(",") { (_, role) -> hex(role(extended).toArgb()) }
+        add("${hex(seed.toInt())} ${if (isDark) "dark" else "light"} $argbs")
     }
 }

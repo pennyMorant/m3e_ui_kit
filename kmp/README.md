@@ -7,8 +7,8 @@ Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), 
 ## Modules
 
 - `:m3e-uikit` — Reusable Compose Multiplatform UI Kit library:
-  - `color/` — `seedColorScheme` / `M3ESchemeVariant`: the seed-generated scheme (iOS, or dynamic color off), from Google's own Kotlin Material Color Utilities (spec 2025), vendored in `color/mcu/`
-  - `theme/` — `M3ETheme`, `M3EExtendedColors` (4-tier surface ladder + HSL-harmonized `negativeAccent`), `M3ETypography` (18 semantic roles + `tnum`), `M3ERadius`, `M3EMetricTone`
+  - `color/` — `seedColorScheme` / `M3ESchemeVariant`: the seed-generated scheme (iOS, or dynamic color off), from Google's own Kotlin Material Color Utilities (spec 2025), vendored in `color/mcu/` (update with `tools/vendor_mcu.py`)
+  - `theme/` — `M3ETheme`, `M3EExtendedColors` (4-tier surface ladder, fixed-role hero/accent cards, `negativeAccent` harmonized with primary by Material Color Utilities' `Blend`), `M3ETypography` (18 semantic roles + `tnum`), `M3ERadius`, `M3EMetricTone`
   - `platform/` — `expect`/`actual` bridges for Android 13+ Dynamic Color, 55ms throttled native haptics (`VibrationEffect.Composition` / `UIFeedbackGenerator`), and Reduced Motion detection
   - `shell/` — `M3ENavBar` (`M3ENavBarVariant.Floating` for the kit's own bar or `Standard` for the official Material `NavigationBar`), `M3EShellNavBar` (floating capsule + drag/spring pill + `0.6.dp` outline), `M3ESpringSlideTabStack` (`stiffness=340, damping=30` unbounded spring + lazy keep-alive), `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3EExpandableFab`
   - `primitives/` — `M3ECurrencyText`, `M3EGappedLinearProgress`, `M3EAnimatedRingProgress`, `M3EPulseBox`, `M3EPageSkeleton`, `M3EAppLoadingScreen`, `M3EScallopedShape`, `M3ECloverShape`, `M3EIconBadge`, `M3EScallopedBadge`

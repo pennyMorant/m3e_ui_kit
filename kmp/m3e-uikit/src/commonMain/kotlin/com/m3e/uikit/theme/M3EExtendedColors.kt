@@ -4,11 +4,11 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.m3e.uikit.color.M3ESchemeVariant
+import com.m3e.uikit.color.mcu.blend.Blend
+import com.m3e.uikit.color.mcu.hct.Hct
 import com.m3e.uikit.color.seedColorScheme
-import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.min
 
 /**
  * Extended semantic M3 Expressive colors derived directly from the active [ColorScheme].
@@ -38,41 +38,21 @@ data class M3EExtendedColors(
 ) {
     companion object {
         fun from(scheme: ColorScheme, isLight: Boolean): M3EExtendedColors {
-            val negative = harmonizeNegativeAccent(scheme, isLight)
-            val heroBg = if (isLight) {
-                pastelFixedTone(scheme.primary, lightness = 0.90f, maxSaturation = 0.44f)
-            } else {
-                scheme.surfaceContainerHigh
-            }
-            val onHero = if (isLight) {
-                pastelFixedTone(scheme.primary, lightness = 0.14f, maxSaturation = 0.65f)
-            } else {
-                scheme.onSurface
-            }
-            val accentBg = if (isLight) {
-                pastelFixedTone(scheme.tertiary, lightness = 0.91f, maxSaturation = 0.40f)
-            } else {
-                scheme.surfaceContainer
-            }
-            val onAccent = if (isLight) {
-                pastelFixedTone(scheme.tertiary, lightness = 0.15f, maxSaturation = 0.62f)
-            } else {
-                scheme.onSurface
-            }
-
+            val (negative, onNegative) = negativeAccentRoles(scheme, isLight)
             return M3EExtendedColors(
                 isLight = isLight,
                 scaffoldBg = scheme.surface,
                 navigationBg = scheme.surfaceContainer,
                 tintedCardColor = scheme.surfaceContainer,
                 insetSurfaceColor = scheme.surfaceContainerHigh,
-                heroSurface = heroBg,
-                onHeroSurface = onHero,
-                accentCardSurface = accentBg,
-                onAccentCardSurface = onAccent,
+                // Light: the fixed roles, which keep their tone in both themes.
+                heroSurface = if (isLight) scheme.primaryFixed else scheme.surfaceContainerHigh,
+                onHeroSurface = if (isLight) scheme.onPrimaryFixed else scheme.onSurface,
+                accentCardSurface = if (isLight) scheme.tertiaryFixed else scheme.surfaceContainer,
+                onAccentCardSurface = if (isLight) scheme.onTertiaryFixed else scheme.onSurface,
                 subtleOutline = scheme.outlineVariant.copy(alpha = if (isLight) 0.45f else 0.25f),
                 negativeAccent = negative,
-                onNegativeAccent = scheme.onError,
+                onNegativeAccent = onNegative,
                 negativeWash = negative.copy(alpha = if (isLight) 0.16f else 0.10f),
                 negativeTrack = negative.copy(alpha = if (isLight) 0.24f else 0.22f),
             )
@@ -92,8 +72,8 @@ val M3EBrandPrimary = Color(0xFF0B6C7E)
 
 /**
  * Seed-generated [ColorScheme], used on iOS and when dynamic color is off on
- * Android: Material Color Utilities with [variant] (Expressive by default),
- * colour for colour what the Flutter kit's `ColorScheme.fromSeed` produces.
+ * Android: [seedColorScheme] with [variant] (Expressive by default). The
+ * Flutter kit's `seedColorScheme` gives the same colours.
  */
 fun buildExpressiveFallbackColorScheme(
     seedColor: Color,
@@ -101,86 +81,15 @@ fun buildExpressiveFallbackColorScheme(
     variant: M3ESchemeVariant = M3ESchemeVariant.Expressive,
 ): ColorScheme = seedColorScheme(seedColor = seedColor, isDark = isDark, variant = variant)
 
-private data class HslColor(val h: Float, val s: Float, val l: Float)
-
-private fun pastelFixedTone(
-    source: Color,
-    lightness: Float,
-    maxSaturation: Float,
-): Color {
-    val hsl = rgbToHsl(source)
-    return hslToColor(hsl.h, min(hsl.s, maxSaturation), lightness)
-}
-
 /**
- * 1:1 port of Flutter `_harmonizeNegativeAccent`:
- * Shifts `error` toward active `primary` along the shortest hue arc (up to 20 deg,
- * weighted by `primary` saturation) and clamps lightness for WCAG AA contrast.
+ * The accent and on-accent colours for deficits, the way Material Components
+ * for Android colours a custom colour: `MaterialColors.harmonizeWithPrimary`
+ * (Material Color Utilities' `Blend.harmonize`: the hue turns toward primary
+ * by half the difference, at most 15 degrees) then `MaterialColors.getColorRoles`
+ * (the accent roles' tones: 40 and 100 light, 80 and 20 dark).
  */
-private fun harmonizeNegativeAccent(scheme: ColorScheme, isLight: Boolean): Color {
-    val err = rgbToHsl(scheme.error)
-    val pri = rgbToHsl(scheme.primary)
-
-    val delta = (pri.h - err.h + 540f) % 360f - 180f
-    val satWeight = if (pri.s < 0.08f) {
-        0f
-    } else {
-        ((pri.s - 0.08f) / 0.42f).coerceIn(0f, 1f)
-    }
-    val maxShift = 20f * satWeight
-    val shift = (delta * 0.35f).coerceIn(-maxShift, maxShift)
-    val hue = (err.h + shift + 360f) % 360f
-
-    val saturation = if (satWeight == 0f) {
-        (err.s * 0.62f).coerceIn(0.28f, 0.48f)
-    } else {
-        (err.s * 0.84f).coerceIn(0.38f, 0.72f)
-    }
-
-    val lightness = if (isLight) {
-        (err.l * 0.7f + pri.l * 0.3f).coerceIn(0.32f, 0.41f)
-    } else {
-        (err.l * 0.7f + pri.l * 0.3f).coerceIn(0.76f, 0.84f)
-    }
-
-    return hslToColor(hue, saturation, lightness)
-}
-
-private fun rgbToHsl(color: Color): HslColor {
-    val r = color.red
-    val g = color.green
-    val b = color.blue
-    val maxC = max(r, max(g, b))
-    val minC = min(r, min(g, b))
-    val d = maxC - minC
-    val l = (maxC + minC) / 2f
-    if (d == 0f) return HslColor(0f, 0f, l)
-
-    val s = if (l > 0.5f) d / (2f - maxC - minC) else d / (maxC + minC)
-    val h = when (maxC) {
-        r -> ((g - b) / d + if (g < b) 6f else 0f) * 60f
-        g -> ((b - r) / d + 2f) * 60f
-        else -> ((r - g) / d + 4f) * 60f
-    }
-    return HslColor((h % 360f + 360f) % 360f, s.coerceIn(0f, 1f), l.coerceIn(0f, 1f))
-}
-
-private fun hslToColor(h: Float, s: Float, l: Float): Color {
-    val c = (1f - abs(2f * l - 1f)) * s
-    val x = c * (1f - abs((h / 60f) % 2f - 1f))
-    val m = l - c / 2f
-    val (r1, g1, b1) = when {
-        h < 60f -> Triple(c, x, 0f)
-        h < 120f -> Triple(x, c, 0f)
-        h < 180f -> Triple(0f, c, x)
-        h < 240f -> Triple(0f, x, c)
-        h < 300f -> Triple(x, 0f, c)
-        else -> Triple(c, 0f, x)
-    }
-    return Color(
-        red = (r1 + m).coerceIn(0f, 1f),
-        green = (g1 + m).coerceIn(0f, 1f),
-        blue = (b1 + m).coerceIn(0f, 1f),
-        alpha = 1f,
-    )
+private fun negativeAccentRoles(scheme: ColorScheme, isLight: Boolean): Pair<Color, Color> {
+    val harmonized = Blend.harmonize(scheme.error.toArgb(), scheme.primary.toArgb())
+    fun tone(tone: Double) = Color(Hct.fromInt(harmonized).apply { setTone(tone) }.toInt())
+    return if (isLight) tone(40.0) to tone(100.0) else tone(80.0) to tone(20.0)
 }

@@ -10,10 +10,15 @@ import kotlin.test.assertEquals
  * The seed schemes against the committed goldens, on every target (JVM and
  * Kotlin/Native compute them with different math libraries). The goldens
  * are also what the Flutter kit's port is tested against; regenerate both
- * with `./gradlew :m3e-uikit:testDebugUnitTest -Pm3e.updateGoldens` after
+ * with `./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens` after
  * updating the vendored Material Color Utilities.
  */
 class SeedSchemeGoldensTest {
+    @Test
+    fun extendedColorsMatchTheGoldens() {
+        assertEquals(EXTENDED_COLOR_GOLDENS, extendedColorRows())
+    }
+
     @Test
     fun everySeedVariantAndBrightnessMatchesTheGoldens() {
         val rows = seedSchemeRows()

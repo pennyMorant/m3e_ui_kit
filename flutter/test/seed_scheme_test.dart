@@ -173,6 +173,47 @@ void main() {
     },
   );
 
+  test('the extended colours match the KMP kit\'s', () {
+    expect(extendedColorGoldens, hasLength(9 * 2));
+    final mismatches = <String>[];
+    for (final row in extendedColorGoldens) {
+      final [seed, brightnessName, colors] = row.split(' ');
+      final cs = seedColorScheme(
+        seedColor: Color(int.parse(seed, radix: 16)),
+        brightness: brightnessName == 'dark'
+            ? Brightness.dark
+            : Brightness.light,
+      );
+      final actual = <String, Color>{
+        'scaffoldBg': cs.scaffoldBg,
+        'navigationBg': cs.navigationBg,
+        'tintedCardColor': cs.tintedCardColor,
+        'insetSurfaceColor': cs.insetSurfaceColor,
+        'heroSurface': cs.heroSurface,
+        'onHeroSurface': cs.onHeroSurface,
+        'accentCardSurface': cs.accentCardSurface,
+        'onAccentCardSurface': cs.onAccentCardSurface,
+        'subtleOutline': cs.subtleOutline,
+        'negativeAccent': cs.negativeAccent,
+        'onNegativeAccent': cs.onNegativeAccent,
+        'negativeWash': cs.negativeWash,
+        'negativeTrack': cs.negativeTrack,
+      };
+      expect(actual.keys, extendedColorRoles);
+      final golden = Map.fromIterables(extendedColorRoles, colors.split(','));
+      actual.forEach((role, color) {
+        final hex = _hex(color.toARGB32());
+        if (hex != golden[role]) {
+          mismatches.add(
+            '$seed $brightnessName $role: '
+            'kmp ${golden[role]}, dart $hex',
+          );
+        }
+      });
+    }
+    expect(mismatches, isEmpty);
+  });
+
   test('M3ETheme without dynamic colour uses the brand seed, Expressive', () {
     for (final brightness in Brightness.values) {
       expect(
