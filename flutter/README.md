@@ -67,7 +67,11 @@ class MyApp extends StatelessWidget {
 
 Colours follow the KMP kit's `M3ETheme`: on Android 12+ the system's dynamic
 colours are used by default (pass `useDynamicColor: false` to turn them off);
-otherwise, and on other platforms, the scheme is generated from `seedColor`.
+otherwise, and on other platforms, the scheme is generated from `seedColor`
+(`seedColorScheme`): the kit's Dart port of the Material Color Utilities
+the KMP kit vendors from Google (spec 2025), tested colour for colour against
+the KMP kit's output. It replaces `ColorScheme.fromSeed`, whose bundled
+algorithm is an older revision.
 The dynamic colours come from the kit's Android plugin code, which copies
 Compose material3's mapping, so a Flutter app and a Compose app on the same
 device get the same colours. `example/` shows them.

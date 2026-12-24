@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../color/m3e_seed_scheme.dart';
 import 'm3e_colors.dart';
 import 'm3e_dynamic_color.dart';
 import 'm3e_typography.dart';
@@ -14,7 +15,7 @@ abstract final class M3ETheme {
   /// Colours come from, in order: [dynamicColorScheme] when given; the
   /// system's dynamic colours (Android 12+, Material You) when
   /// [useDynamicColor] is true and [M3EDynamicColor.load] has read them; else
-  /// a scheme generated from [seedColor] with [schemeVariant]. This mirrors the
+  /// [seedColorScheme] from [seedColor] with [schemeVariant]. This mirrors the
   /// KMP kit's `M3ETheme(useDynamicColor = true, seedColor = ...)`.
   static ThemeData build({
     Color seedColor = defaultSeedColor,
@@ -28,10 +29,10 @@ abstract final class M3ETheme {
     final scheme =
         dynamicColorScheme ??
         (useDynamicColor ? M3EDynamicColor.of(brightness) : null) ??
-        ColorScheme.fromSeed(
+        seedColorScheme(
           seedColor: seedColor,
           brightness: brightness,
-          dynamicSchemeVariant: schemeVariant,
+          variant: schemeVariant,
         );
     final baseTextTheme = M3ETextTheme.build();
     final textTheme = baseTextTheme.apply(

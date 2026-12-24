@@ -1,4 +1,5 @@
 // Theme & Tokens
+export 'src/color/m3e_seed_scheme.dart' show seedColorScheme;
 export 'src/theme/m3e_colors.dart';
 export 'src/theme/m3e_dynamic_color.dart';
 export 'src/theme/m3e_motion.dart';

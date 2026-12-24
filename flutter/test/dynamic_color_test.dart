@@ -3,7 +3,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
-import 'package:material_ui/material_ui.dart';
 
 const _channel = MethodChannel('m3e_ui_kit/dynamic_color');
 
@@ -154,9 +153,9 @@ void main() {
 
     expect(M3ETheme.light().colorScheme.primary.toARGB32(), 0xFF100000);
     expect(M3ETheme.dark().colorScheme.primary.toARGB32(), 0xFF200000);
-    final seeded = ColorScheme.fromSeed(
+    final seeded = seedColorScheme(
       seedColor: M3ETheme.defaultSeedColor,
-      dynamicSchemeVariant: DynamicSchemeVariant.expressive,
+      brightness: Brightness.light,
     );
     expect(
       M3ETheme.light(useDynamicColor: false).colorScheme.primary,
@@ -171,9 +170,9 @@ void main() {
     expect(M3EDynamicColor.dark, isNull);
     expect(
       M3ETheme.light().colorScheme.primary,
-      ColorScheme.fromSeed(
+      seedColorScheme(
         seedColor: M3ETheme.defaultSeedColor,
-        dynamicSchemeVariant: DynamicSchemeVariant.expressive,
+        brightness: Brightness.light,
       ).primary,
     );
   });
