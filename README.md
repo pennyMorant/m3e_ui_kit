@@ -8,8 +8,11 @@ One Material 3 Expressive design system, implemented twice:
 | [`kmp/`](kmp/) | Kotlin Multiplatform / Compose Multiplatform (Android 13+, iOS) | Gradle module `:m3e-uikit` |
 | [`tokens/`](tokens/) | Shared design tokens (`m3e-tokens.json`) | — |
 
-Both kits are meant to stay visually and behaviorally identical. Change a
-design value in `tokens/m3e-tokens.json` first, then mirror it in both kits.
+The reference is native Android: the KMP kit on Android is Jetpack Compose
+Material 3 Expressive, and the Flutter kit follows it, colour for colour and
+motion for motion. On iOS the KMP kit follows Apple's native style instead,
+so only Flutter and KMP Android are kept identical. Change a design value in
+`tokens/m3e-tokens.json` first, then mirror it in both kits.
 (The token values are still hand-copied into each kit; a generator that emits
 the Dart and Kotlin constants from the JSON is planned.)
 
