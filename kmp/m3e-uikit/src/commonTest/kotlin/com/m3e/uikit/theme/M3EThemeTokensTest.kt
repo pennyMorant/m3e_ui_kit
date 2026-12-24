@@ -36,9 +36,23 @@ class M3EThemeTokensTest {
                 scheme = buildExpressiveFallbackColorScheme(seed, isDark = true),
                 isLight = false,
             )
-            assertTrue(light.negativeAccent.luminance() < 0.25f)
-            assertTrue(dark.negativeAccent.luminance() > 0.45f)
+            for ((extended, scheme) in listOf(
+                light to buildExpressiveFallbackColorScheme(seed, isDark = false),
+                dark to buildExpressiveFallbackColorScheme(seed, isDark = true),
+            )) {
+                // WCAG AA for text: 4.5:1 on the surfaces amounts are shown on.
+                for (background in listOf(scheme.surface, scheme.surfaceContainerHigh)) {
+                    val ratio = contrastRatio(extended.negativeAccent, background)
+                    assertTrue(ratio >= 4.5f, "seed $seed: contrast $ratio")
+                }
+            }
         }
+    }
+
+    private fun contrastRatio(a: Color, b: Color): Float {
+        val la = a.luminance()
+        val lb = b.luminance()
+        return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
     }
 
     @Test

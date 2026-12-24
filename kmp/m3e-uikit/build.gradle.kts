@@ -33,8 +33,6 @@ kotlin {
             api(compose.ui)
             api(compose.materialIconsExtended)
             api(compose.animation)
-            // Material Color Utilities, for the seed-generated scheme.
-            implementation(libs.material.kolor)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
@@ -56,5 +54,15 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// `-Pm3e.updateGoldens` makes SeedSchemeGoldensWriter (an Android unit test)
+// rewrite the seed-scheme goldens both kits are tested against.
+if (providers.gradleProperty("m3e.updateGoldens").isPresent) {
+    val repoRoot = rootDir.parentFile.absolutePath
+    tasks.withType<Test>().configureEach {
+        systemProperty("m3e.updateGoldens", repoRoot)
+        outputs.upToDateWhen { false }
     }
 }

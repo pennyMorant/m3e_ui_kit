@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import com.m3e.uikit.color.M3ESchemeVariant
 import com.m3e.uikit.platform.rememberNativeDynamicColorScheme
 
 enum class M3EThemeMode {
@@ -20,14 +21,15 @@ enum class M3EThemeMode {
  *
  * - On Android 13+ (minSdk = 33), natively uses Material You dynamic colors when
  *   [useDynamicColor] is true.
- * - On iOS (or when [useDynamicColor] is false), generates a pure-Kotlin Expressive
- *   scheme from [seedColor].
+ * - On iOS (or when [useDynamicColor] is false), generates a scheme from
+ *   [seedColor] with [schemeVariant], as Flutter's `ColorScheme.fromSeed` does.
  */
 @Composable
 fun M3ETheme(
     themeMode: M3EThemeMode = M3EThemeMode.System,
     useDynamicColor: Boolean = true,
     seedColor: Color = M3EBrandPrimary,
+    schemeVariant: M3ESchemeVariant = M3ESchemeVariant.Expressive,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -43,8 +45,8 @@ fun M3ETheme(
         null
     }
 
-    val colorScheme = remember(dynamicScheme, seedColor, isDark) {
-        dynamicScheme ?: buildExpressiveFallbackColorScheme(seedColor = seedColor, isDark = isDark)
+    val colorScheme = remember(dynamicScheme, seedColor, schemeVariant, isDark) {
+        dynamicScheme ?: buildExpressiveFallbackColorScheme(seedColor, isDark, schemeVariant)
     }
 
     val extendedColors = remember(colorScheme, isDark) {

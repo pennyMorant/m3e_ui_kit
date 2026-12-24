@@ -4,9 +4,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import com.materialkolor.PaletteStyle
-import com.materialkolor.ktx.DynamicScheme
-import com.materialkolor.toColorScheme
+import com.m3e.uikit.color.M3ESchemeVariant
+import com.m3e.uikit.color.seedColorScheme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -93,20 +92,14 @@ val M3EBrandPrimary = Color(0xFF0B6C7E)
 
 /**
  * Seed-generated [ColorScheme], used on iOS and when dynamic color is off on
- * Android: the official Material Color Utilities algorithm, Expressive
- * variant, which is what the Flutter kit's `ColorScheme.fromSeed` produces.
+ * Android: Material Color Utilities with [variant] (Expressive by default),
+ * colour for colour what the Flutter kit's `ColorScheme.fromSeed` produces.
  */
 fun buildExpressiveFallbackColorScheme(
     seedColor: Color,
     isDark: Boolean,
-): ColorScheme {
-    val scheme = DynamicScheme(seedColor = seedColor, isDark = isDark, style = PaletteStyle.Expressive)
-    return scheme.toColorScheme(isAmoled = false) { colors ->
-        // Material Color Utilities gives light onErrorContainer tone 30 (tone
-        // 10 only for monochrome schemes); MaterialKolor 2.0.2 still uses 10.
-        if (isDark) colors else colors.copy(onErrorContainer = Color(scheme.errorPalette.tone(30)))
-    }
-}
+    variant: M3ESchemeVariant = M3ESchemeVariant.Expressive,
+): ColorScheme = seedColorScheme(seedColor = seedColor, isDark = isDark, variant = variant)
 
 private data class HslColor(val h: Float, val s: Float, val l: Float)
 
