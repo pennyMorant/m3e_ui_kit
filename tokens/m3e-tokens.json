@@ -35,8 +35,21 @@
     "outlineAlphaDark": 0.22,
     "dragOutlineAlphaLight": 0.08,
     "dragOutlineAlphaDark": 0.14,
-    "dragScaleX": 1.06,
-    "dragScaleY": 0.94
+    "dragScaleBase": 1.02,
+    "dragStretchScaleX": 0.05,
+    "dragStretchScaleY": 0.06,
+    "dragFullStretchDeltaDp": 22,
+    "dragShadowBlurDp": 12,
+    "dragShadowOffsetYDp": 3,
+    "dragShadowAlphaLight": 0.14,
+    "dragShadowAlphaDark": 0.34,
+    "pillScaleMs": 110,
+    "snapSpring": { "mass": 1, "stiffness": 520, "damping": 32 },
+    "flingVelocityDpPerSec": 450,
+    "labelExpandMs": 220,
+    "colorMs": 160,
+    "easeOutCubic": [0.215, 0.61, 0.355, 1.0],
+    "_note": "Follows the Flutter kit's ExpressiveFloatingNavBar; it uses Flutter's easeOutCubic, not Compose's"
   },
   "motion": {
     "tabSpring": {
