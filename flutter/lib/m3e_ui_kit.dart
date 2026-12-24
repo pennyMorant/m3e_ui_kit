@@ -1,8 +1,14 @@
 // Theme & Tokens
+export 'src/color/m3e_seed_scheme.dart' show seedColorScheme;
 export 'src/theme/m3e_colors.dart';
+export 'src/theme/m3e_dynamic_color.dart';
+export 'src/theme/m3e_motion.dart';
 export 'src/theme/m3e_radius.dart';
 export 'src/theme/m3e_theme.dart';
 export 'src/theme/m3e_typography.dart';
+
+// Platform
+export 'src/platform/m3e_haptics.dart';
 
 // Expressive Primitives
 export 'src/primitives/m3e_expressive_shapes.dart';
@@ -23,6 +29,7 @@ export 'src/navigation/floating_navbar_destination.dart';
 export 'src/navigation/floating_navbar_style.dart';
 export 'src/navigation/m3e_app_bars.dart';
 export 'src/navigation/m3e_floating_fab_menu.dart';
+export 'src/navigation/m3e_nav_bar.dart';
 export 'src/navigation/m3e_spring_tab_stack.dart';
 
 // Surfaces & Inputs

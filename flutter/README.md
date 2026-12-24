@@ -24,10 +24,10 @@ If parts of your app (or its dependencies) still import
 
 ## What's Included
 
-- **Theme & Tokens**: `M3ETheme.build/light/dark`, `M3EColorSchemeX` (`insetSurfaceColor`, `heroSurface`, `accentCardSurface`), `M3ETypography` (`context.m3eTypography`), `M3ERadius`, `M3EShape`.
+- **Theme & Tokens**: `M3ETheme.build/light/dark`, `M3EDynamicColor` (the system's dynamic colours on Android 12+, read the way Jetpack Compose's `dynamicLightColorScheme`/`dynamicDarkColorScheme` read them), `M3EColorSchemeX` (`insetSurfaceColor`, `heroSurface`, `accentCardSurface`), `M3ETypography` (`context.m3eTypography`), `M3ERadius`, `M3EShape`.
 - **Expressive Primitives**: `M3EScallopedBadge`, `M3EGappedLinearProgress`, `M3ECurrencyText`, `M3EPageSkeleton`, `M3EIconBadge`.
 - **Controls**: `M3EConfirmButton` (4-state morphing + path-drawn checkmark), `M3EPillSegmentedControl`, `M3ESelectablePillWrap`, `M3ESegmentedCardList`, `M3EAddFab`.
-- **Navigation**: `ExpressiveFloatingNavBar` (1:1 draggable liquid-pill indicator with release-to-commit switching), `M3EFloatingFabMenu`, `M3EShellAppBar`, `M3ESecondaryAppBar`.
+- **Navigation**: `M3ENavBar` (pick `M3ENavBarVariant.floating` for the kit's own bar or `.standard` for the official Material `NavigationBar`), `ExpressiveFloatingNavBar` (1:1 draggable liquid-pill indicator with release-to-commit switching), `M3EFloatingFabMenu`, `M3EShellAppBar`, `M3ESecondaryAppBar`.
 - **Surfaces & States**: `M3EFormCard`, `M3EInputDecoration`, `M3EEmptyStateCard`, `M3ELoadErrorState`, `M3ELoadErrorCard`, `showM3EConfirmDialog`.
 
 ## Quick Start
@@ -45,6 +45,12 @@ dependencies:
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await M3EDynamicColor.load(); // system dynamic colours; no-op off Android
+  runApp(const MyApp());
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -58,3 +64,14 @@ class MyApp extends StatelessWidget {
   }
 }
 ```
+
+Colours follow the KMP kit's `M3ETheme`: on Android 12+ the system's dynamic
+colours are used by default (pass `useDynamicColor: false` to turn them off);
+otherwise, and on other platforms, the scheme is generated from `seedColor`
+(`seedColorScheme`): the kit's Dart port of the Material Color Utilities
+the KMP kit vendors from Google (spec 2025), tested colour for colour against
+the KMP kit's output. It replaces `ColorScheme.fromSeed`, whose bundled
+algorithm is an older revision.
+The dynamic colours come from the kit's Android plugin code, which copies
+Compose material3's mapping, so a Flutter app and a Compose app on the same
+device get the same colours. `example/` shows them.

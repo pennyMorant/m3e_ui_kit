@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../platform/m3e_haptics.dart';
+import '../theme/m3e_motion.dart';
 
 enum M3EConfirmButtonState { idle, loading, success }
 
@@ -63,7 +65,7 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.state != M3EConfirmButtonState.success &&
         widget.state == M3EConfirmButtonState.success) {
-      HapticFeedback.mediumImpact();
+      M3EHaptics.mediumImpact();
       if (!MediaQuery.disableAnimationsOf(context)) {
         _successPulseController.forward(from: 0);
       }
@@ -110,7 +112,7 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
           return TweenAnimationBuilder<double>(
             tween: Tween<double>(end: targetScale),
             duration: morphDuration,
-            curve: _pressed ? Curves.easeOutCubic : Curves.easeOutBack,
+            curve: _pressed ? M3EEasing.easeOutCubic : Curves.easeOutBack,
             builder: (context, pressScale, inner) =>
                 Transform.scale(scale: pressScale + pulse, child: inner),
             child: child,
@@ -119,24 +121,24 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(end: targetRadius),
           duration: morphDuration,
-          curve: Curves.easeOutCubic,
+          curve: M3EEasing.easeOutCubic,
           builder: (context, borderRadius, _) {
             return TweenAnimationBuilder<Color?>(
               tween: ColorTween(end: targetBg),
               duration: colorDuration,
-              curve: Curves.easeOutCubic,
+              curve: M3EEasing.easeOutCubic,
               builder: (context, animatedBg, _) {
                 final bg = animatedBg ?? targetBg;
                 return TweenAnimationBuilder<Color?>(
                   tween: ColorTween(end: targetFg),
                   duration: colorDuration,
-                  curve: Curves.easeOutCubic,
+                  curve: M3EEasing.easeOutCubic,
                   builder: (context, animatedFg, _) {
                     final fg = animatedFg ?? targetFg;
                     return Listener(
                       onPointerDown: enabled
                           ? (_) {
-                              HapticFeedback.selectionClick();
+                              M3EHaptics.selectionClick();
                               setState(() => _pressed = true);
                             }
                           : null,
@@ -165,8 +167,8 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
                           reverseDuration: disableAnimations
                               ? Duration.zero
                               : const Duration(milliseconds: 140),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
+                          switchInCurve: M3EEasing.easeOutCubic,
+                          switchOutCurve: M3EEasing.easeInCubic,
                           transitionBuilder: (child, animation) =>
                               FadeTransition(
                                 opacity: animation,
@@ -347,7 +349,7 @@ class _AnimatedCheckmarkState extends State<_AnimatedCheckmark>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, _) {
-          final progress = Curves.easeOutCubic.transform(_controller.value);
+          final progress = M3EEasing.easeOutCubic.transform(_controller.value);
           return CustomPaint(
             painter: _CheckmarkPainter(progress: progress, color: widget.color),
           );

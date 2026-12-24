@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../color/m3e_seed_scheme.dart';
 import 'm3e_colors.dart';
+import 'm3e_dynamic_color.dart';
 import 'm3e_typography.dart';
 
 /// Material 3 Expressive [ThemeData] builder.
@@ -10,11 +12,15 @@ abstract final class M3ETheme {
 
   /// Builds a complete M3 Expressive light or dark [ThemeData].
   ///
-  /// Supply [dynamicColorScheme] to adopt OS dynamic colors (Android 12+ /
-  /// Material You), or customize [seedColor] to generate an Expressive scheme.
+  /// Colours come from, in order: [dynamicColorScheme] when given; the
+  /// system's dynamic colours (Android 12+, Material You) when
+  /// [useDynamicColor] is true and [M3EDynamicColor.load] has read them; else
+  /// [seedColorScheme] from [seedColor] with [schemeVariant]. This mirrors the
+  /// KMP kit's `M3ETheme(useDynamicColor = true, seedColor = ...)`.
   static ThemeData build({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
+    bool useDynamicColor = true,
     Brightness brightness = Brightness.light,
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     String? fontFamily,
@@ -22,10 +28,11 @@ abstract final class M3ETheme {
     final bool isLight = brightness == Brightness.light;
     final scheme =
         dynamicColorScheme ??
-        ColorScheme.fromSeed(
+        (useDynamicColor ? M3EDynamicColor.of(brightness) : null) ??
+        seedColorScheme(
           seedColor: seedColor,
           brightness: brightness,
-          dynamicSchemeVariant: schemeVariant,
+          variant: schemeVariant,
         );
     final baseTextTheme = M3ETextTheme.build();
     final textTheme = baseTextTheme.apply(
@@ -199,21 +206,14 @@ abstract final class M3ETheme {
           color: scheme.onInverseSurface,
         ),
       ),
+      // The official bar keeps Compose's NavigationBar defaults: 24dp icons,
+      // labelMedium labels, and the spec's state layers.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.navigationBg,
         indicatorColor: scheme.secondaryContainer,
-        overlayColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.pressed)) {
-            return scheme.primary.withValues(alpha: 0.12);
-          }
-          if (states.contains(WidgetState.hovered)) {
-            return scheme.primary.withValues(alpha: 0.08);
-          }
-          return Colors.transparent;
-        }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: scheme.onSecondaryContainer, size: 26);
+            return IconThemeData(color: scheme.onSecondaryContainer, size: 24);
           }
           return IconThemeData(color: scheme.onSurfaceVariant, size: 24);
         }),
@@ -221,7 +221,6 @@ abstract final class M3ETheme {
           final isSelected = states.contains(WidgetState.selected);
           return textTheme.labelMedium?.copyWith(
             color: isSelected ? scheme.onSurface : scheme.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
           );
         }),
         elevation: 0,
@@ -240,11 +239,15 @@ abstract final class M3ETheme {
   static ThemeData light({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
+    bool useDynamicColor = true,
+    DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     String? fontFamily,
   }) => build(
     seedColor: seedColor,
     dynamicColorScheme: dynamicColorScheme,
+    useDynamicColor: useDynamicColor,
     brightness: Brightness.light,
+    schemeVariant: schemeVariant,
     fontFamily: fontFamily,
   );
 
@@ -252,11 +255,15 @@ abstract final class M3ETheme {
   static ThemeData dark({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
+    bool useDynamicColor = true,
+    DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     String? fontFamily,
   }) => build(
     seedColor: seedColor,
     dynamicColorScheme: dynamicColorScheme,
+    useDynamicColor: useDynamicColor,
     brightness: Brightness.dark,
+    schemeVariant: schemeVariant,
     fontFamily: fontFamily,
   );
 }

@@ -1,8 +1,9 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
+import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 
 /// A single expandable action item inside [M3EFloatingFabMenu].
@@ -131,7 +132,7 @@ class _M3EFabActionsPanelState extends State<M3EFabActionsPanel>
                       widget.actions[i].foregroundColor ??
                       cs.onPrimaryContainer,
                   onTap: () {
-                    HapticFeedback.selectionClick();
+                    M3EHaptics.selectionClick();
                     widget.actions[i].onTap();
                   },
                 ),
@@ -176,7 +177,7 @@ class _StaggeredFabPill extends StatelessWidget {
     // status listener on the controller that is never removed.
     final reversing = controller.status == AnimationStatus.reverse;
     final Curve motionCurve = reversing
-        ? Interval(0.0, 1.0 - start * 0.5, curve: Curves.easeInCubic)
+        ? Interval(0.0, 1.0 - start * 0.5, curve: M3EEasing.easeInCubic)
         : Interval(start, end, curve: Curves.easeOutBack);
     final Curve opacityCurve = reversing
         ? Curves.easeIn
@@ -284,7 +285,7 @@ class _M3EFabButtonState extends State<M3EFabButton>
         return AnimatedScale(
           scale: _pressed ? 0.93 : popScale,
           duration: pressDuration,
-          curve: Curves.easeOutCubic,
+          curve: M3EEasing.easeOutCubic,
           child: child,
         );
       },
@@ -293,7 +294,7 @@ class _M3EFabButtonState extends State<M3EFabButton>
         duration: disableAnimations
             ? Duration.zero
             : const Duration(milliseconds: 240),
-        curve: Curves.easeOutCubic,
+        curve: M3EEasing.easeOutCubic,
         builder: (context, t, _) {
           final radius = BorderRadius.circular(lerpDouble(16, 28, t)!);
           final bg = Color.lerp(defaultBg, cs.primary, t)!;
@@ -310,7 +311,7 @@ class _M3EFabButtonState extends State<M3EFabButton>
               height: 56,
               child: InkWell(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  M3EHaptics.lightImpact();
                   widget.onPressed();
                 },
                 onHighlightChanged: (value) {

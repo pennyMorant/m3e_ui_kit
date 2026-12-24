@@ -1,6 +1,6 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
 import '../primitives/m3e_primitives.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
@@ -46,7 +46,7 @@ class M3ELoadErrorState extends StatelessWidget {
             FilledButton.tonalIcon(
               style: FilledButton.styleFrom(shape: const StadiumBorder()),
               onPressed: () {
-                HapticFeedback.lightImpact();
+                M3EHaptics.lightImpact();
                 onRetry();
               },
               icon: const Icon(Icons.refresh_rounded),

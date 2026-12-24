@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/m3e_motion.dart';
+
 /// Shared M3 Expressive connected & segmented shape helpers.
 /// Broadcasts a monotonically increasing tick each time a top-level shell tab
 /// becomes active, allowing sculptural badges inside that tab to play a subtle
@@ -140,7 +142,7 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
 
   void _triggerSpin({double radians = math.pi / 2}) {
     if (MediaQuery.disableAnimationsOf(context)) return;
-    final currentProgress = Curves.easeOutCubic.transform(_controller.value);
+    final currentProgress = M3EEasing.easeOutCubic.transform(_controller.value);
     _baseAngle = (_baseAngle + _spinDelta * currentProgress) % (math.pi * 2);
     _spinDelta = radians;
     _controller.forward(from: 0.0);
@@ -203,7 +205,7 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final t = Curves.easeOutCubic.transform(_controller.value);
+        final t = M3EEasing.easeOutCubic.transform(_controller.value);
         final cookieAngle = _baseAngle + _spinDelta * t;
         return SizedBox.square(
           dimension: widget.size,
@@ -299,8 +301,8 @@ class M3EGappedLinearProgress extends StatelessWidget {
         tween: Tween<double>(end: target),
         duration: disableAnimations
             ? Duration.zero
-            : const Duration(milliseconds: 380),
-        curve: Curves.easeOutCubic,
+            : const Duration(milliseconds: 420),
+        curve: M3EEasing.easeOutCubic,
         builder: (context, progress, _) {
           return LayoutBuilder(
             builder: (context, constraints) {
@@ -308,7 +310,7 @@ class M3EGappedLinearProgress extends StatelessWidget {
               if (!totalWidth.isFinite || totalWidth <= 0) {
                 return SizedBox(height: height);
               }
-              const gapWidth = 4.0;
+              const gapWidth = 5.0;
               final dotSize = math.min(height * 0.65, 5.0);
               final activeWidth = progress > 0
                   ? math.max(height, totalWidth * progress)
@@ -427,24 +429,31 @@ class M3ECurrencyText extends StatelessWidget {
 
     if (MediaQuery.disableAnimationsOf(context)) return content;
 
+    // Matches the KMP kit: the new value fades in and rises 12% over 220ms;
+    // the old one only fades out, over 180ms.
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 220),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
+      reverseDuration: const Duration(milliseconds: 180),
+      switchInCurve: M3EEasing.easeOutCubic,
+      switchOutCurve: M3EEasing.easeInCubic,
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: alignment,
         children: <Widget>[...previousChildren, ?currentChild],
       ),
-      transitionBuilder: (child, animation) => FadeTransition(
-        opacity: animation,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.12),
-            end: Offset.zero,
-          ).animate(animation),
-          child: child,
-        ),
-      ),
+      transitionBuilder: (child, animation) {
+        final fade = FadeTransition(opacity: animation, child: child);
+        if (child.key != content.key) return fade;
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.12),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        );
+      },
       child: content,
     );
   }

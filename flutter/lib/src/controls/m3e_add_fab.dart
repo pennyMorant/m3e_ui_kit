@@ -1,5 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../platform/m3e_haptics.dart';
+import '../theme/m3e_motion.dart';
 
 /// Shadowless large circular M3 Expressive `+` FAB with spring pop-out and
 /// haptic feedback.
@@ -83,14 +85,14 @@ class _M3EAddFabState extends State<M3EAddFab>
           return AnimatedScale(
             scale: _pressed && enabled ? 0.93 : popScale,
             duration: pressDuration,
-            curve: Curves.easeOutCubic,
+            curve: M3EEasing.easeOutCubic,
             child: child,
           );
         },
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(end: widget.expanded ? 1.0 : 0.0),
           duration: morphDuration,
-          curve: Curves.easeOutCubic,
+          curve: M3EEasing.easeOutCubic,
           builder: (context, t, _) {
             final bg = Color.lerp(defaultBg, cs.primary, t)!;
             final fg = Color.lerp(defaultFg, cs.onPrimary, t)!;
@@ -105,7 +107,7 @@ class _M3EAddFabState extends State<M3EAddFab>
                 child: InkWell(
                   onTap: enabled
                       ? () {
-                          HapticFeedback.lightImpact();
+                          M3EHaptics.lightImpact();
                           widget.onPressed!();
                         }
                       : null,

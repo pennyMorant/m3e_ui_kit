@@ -1,7 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
+import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 
 class M3EPillSegmentItem<T> {
@@ -103,7 +104,7 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
           disableAnimations: disableAnimations,
           onTap: () {
             if (!selected) {
-              HapticFeedback.selectionClick();
+              M3EHaptics.selectionClick();
             }
             onChanged(item.value);
           },
@@ -206,7 +207,7 @@ class _SegmentItemWidget extends StatelessWidget {
           duration: disableAnimations
               ? Duration.zero
               : const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
+          curve: M3EEasing.easeOutCubic,
           height: double.infinity,
           padding: padding,
           decoration: BoxDecoration(

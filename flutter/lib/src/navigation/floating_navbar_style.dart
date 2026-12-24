@@ -16,7 +16,7 @@ class ExpressiveNavBarStyle {
     this.iconSize = 22,
     this.maxLabelWidth = 120,
     this.dragScale = 1.03,
-    this.snapDuration = const Duration(milliseconds: 240),
+    this.snapDuration = const Duration(milliseconds: 220),
     this.enableDrag = true,
     this.enableHaptics = true,
     this.showSelectedLabel = true,
@@ -35,6 +35,8 @@ class ExpressiveNavBarStyle {
   final double iconSize;
   final double maxLabelWidth;
   final double dragScale;
+
+  /// How long a destination's label and padding take to expand or collapse.
   final Duration snapDuration;
   final bool enableDrag;
   final bool enableHaptics;

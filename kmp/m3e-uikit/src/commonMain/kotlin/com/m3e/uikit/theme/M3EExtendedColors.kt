@@ -1,11 +1,11 @@
 package com.m3e.uikit.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.m3e.uikit.color.M3ESchemeVariant
+import com.m3e.uikit.color.seedColorScheme
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -91,98 +91,15 @@ val LocalM3EExtendedColors = staticCompositionLocalOf {
 val M3EBrandPrimary = Color(0xFF0B6C7E)
 
 /**
- * Pure-Kotlin Material 3 Expressive fallback [ColorScheme] generator.
- * Used on iOS and when dynamic color is disabled on Android.
+ * Seed-generated [ColorScheme], used on iOS and when dynamic color is off on
+ * Android: Material Color Utilities with [variant] (Expressive by default),
+ * colour for colour what the Flutter kit's `ColorScheme.fromSeed` produces.
  */
 fun buildExpressiveFallbackColorScheme(
     seedColor: Color,
     isDark: Boolean,
-): ColorScheme {
-    val seedHsl = rgbToHsl(seedColor)
-    val primaryHue = seedHsl.h
-    // Expressive variant shifts secondary slightly and tertiary noticeably along the wheel.
-    val secondaryHue = (primaryHue + 28f) % 360f
-    val tertiaryHue = (primaryHue + 132f) % 360f
-    val neutralHue = primaryHue
-    val primarySat = seedHsl.s.coerceIn(0.18f, 0.78f)
-    val secondarySat = (primarySat * 0.42f).coerceIn(0.10f, 0.36f)
-    val tertiarySat = (primarySat * 0.62f).coerceIn(0.18f, 0.56f)
-    val neutralSat = (primarySat * 0.12f).coerceIn(0.03f, 0.09f)
-
-    return if (!isDark) {
-        lightColorScheme(
-            primary = hslToColor(primaryHue, primarySat, 0.32f),
-            onPrimary = Color.White,
-            primaryContainer = hslToColor(primaryHue, (primarySat * 0.85f).coerceAtMost(0.70f), 0.88f),
-            onPrimaryContainer = hslToColor(primaryHue, primarySat, 0.14f),
-            secondary = hslToColor(secondaryHue, secondarySat, 0.36f),
-            onSecondary = Color.White,
-            secondaryContainer = hslToColor(secondaryHue, (secondarySat * 0.95f), 0.89f),
-            onSecondaryContainer = hslToColor(secondaryHue, secondarySat, 0.16f),
-            tertiary = hslToColor(tertiaryHue, tertiarySat, 0.34f),
-            onTertiary = Color.White,
-            tertiaryContainer = hslToColor(tertiaryHue, (tertiarySat * 0.82f), 0.90f),
-            onTertiaryContainer = hslToColor(tertiaryHue, tertiarySat, 0.15f),
-            error = Color(0xFFBA1A1A),
-            onError = Color.White,
-            errorContainer = Color(0xFFFFDAD6),
-            onErrorContainer = Color(0xFF410002),
-            background = hslToColor(neutralHue, neutralSat, 0.98f),
-            onBackground = hslToColor(neutralHue, neutralSat, 0.11f),
-            surface = hslToColor(neutralHue, neutralSat, 0.98f),
-            onSurface = hslToColor(neutralHue, neutralSat, 0.11f),
-            surfaceVariant = hslToColor(neutralHue, neutralSat * 1.4f, 0.90f),
-            onSurfaceVariant = hslToColor(neutralHue, neutralSat * 1.4f, 0.30f),
-            surfaceContainerLowest = Color.White,
-            surfaceContainerLow = hslToColor(neutralHue, neutralSat, 0.96f),
-            surfaceContainer = hslToColor(neutralHue, neutralSat * 1.1f, 0.94f),
-            surfaceContainerHigh = hslToColor(neutralHue, neutralSat * 1.2f, 0.92f),
-            surfaceContainerHighest = hslToColor(neutralHue, neutralSat * 1.3f, 0.90f),
-            outline = hslToColor(neutralHue, neutralSat * 1.3f, 0.48f),
-            outlineVariant = hslToColor(neutralHue, neutralSat * 1.2f, 0.78f),
-            inverseSurface = hslToColor(neutralHue, neutralSat, 0.19f),
-            inverseOnSurface = hslToColor(neutralHue, neutralSat, 0.95f),
-            inversePrimary = hslToColor(primaryHue, primarySat, 0.76f),
-            scrim = Color.Black,
-        )
-    } else {
-        darkColorScheme(
-            primary = hslToColor(primaryHue, (primarySat * 0.88f).coerceAtMost(0.74f), 0.74f),
-            onPrimary = hslToColor(primaryHue, primarySat, 0.14f),
-            primaryContainer = hslToColor(primaryHue, (primarySat * 0.80f), 0.26f),
-            onPrimaryContainer = hslToColor(primaryHue, (primarySat * 0.85f), 0.90f),
-            secondary = hslToColor(secondaryHue, secondarySat, 0.76f),
-            onSecondary = hslToColor(secondaryHue, secondarySat, 0.16f),
-            secondaryContainer = hslToColor(secondaryHue, secondarySat, 0.28f),
-            onSecondaryContainer = hslToColor(secondaryHue, secondarySat, 0.90f),
-            tertiary = hslToColor(tertiaryHue, tertiarySat, 0.76f),
-            onTertiary = hslToColor(tertiaryHue, tertiarySat, 0.15f),
-            tertiaryContainer = hslToColor(tertiaryHue, tertiarySat, 0.27f),
-            onTertiaryContainer = hslToColor(tertiaryHue, tertiarySat, 0.91f),
-            error = Color(0xFFFFB4AB),
-            onError = Color(0xFF690005),
-            errorContainer = Color(0xFF93000A),
-            onErrorContainer = Color(0xFFFFDAD6),
-            background = hslToColor(neutralHue, neutralSat, 0.06f),
-            onBackground = hslToColor(neutralHue, neutralSat, 0.90f),
-            surface = hslToColor(neutralHue, neutralSat, 0.06f),
-            onSurface = hslToColor(neutralHue, neutralSat, 0.90f),
-            surfaceVariant = hslToColor(neutralHue, neutralSat * 1.4f, 0.27f),
-            onSurfaceVariant = hslToColor(neutralHue, neutralSat * 1.3f, 0.76f),
-            surfaceContainerLowest = hslToColor(neutralHue, neutralSat, 0.04f),
-            surfaceContainerLow = hslToColor(neutralHue, neutralSat, 0.10f),
-            surfaceContainer = hslToColor(neutralHue, neutralSat * 1.1f, 0.12f),
-            surfaceContainerHigh = hslToColor(neutralHue, neutralSat * 1.2f, 0.17f),
-            surfaceContainerHighest = hslToColor(neutralHue, neutralSat * 1.3f, 0.22f),
-            outline = hslToColor(neutralHue, neutralSat * 1.2f, 0.56f),
-            outlineVariant = hslToColor(neutralHue, neutralSat * 1.2f, 0.28f),
-            inverseSurface = hslToColor(neutralHue, neutralSat, 0.90f),
-            inverseOnSurface = hslToColor(neutralHue, neutralSat, 0.18f),
-            inversePrimary = hslToColor(primaryHue, primarySat, 0.34f),
-            scrim = Color.Black,
-        )
-    }
-}
+    variant: M3ESchemeVariant = M3ESchemeVariant.Expressive,
+): ColorScheme = seedColorScheme(seedColor = seedColor, isDark = isDark, variant = variant)
 
 private data class HslColor(val h: Float, val s: Float, val l: Float)
 
