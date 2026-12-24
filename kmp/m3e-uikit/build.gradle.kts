@@ -33,6 +33,8 @@ kotlin {
             api(compose.ui)
             api(compose.materialIconsExtended)
             api(compose.animation)
+            // Material Color Utilities, for the seed-generated scheme.
+            implementation(libs.material.kolor)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

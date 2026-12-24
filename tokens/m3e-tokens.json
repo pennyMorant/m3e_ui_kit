@@ -2,7 +2,9 @@
   "$schema": "m3e-uikit-tokens/v1",
   "brand": {
     "seedColor": "#0B6C7E",
-    "schemeVariant": "expressive"
+    "schemeVariant": "expressive",
+    "schemeAlgorithm": "Material Color Utilities (Flutter: ColorScheme.fromSeed; KMP: MaterialKolor)",
+    "dynamicColorDefault": true
   },
   "radiusDp": {
     "dialog": 28,
