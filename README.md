@@ -1,0 +1,60 @@
+# m3e_ui_kit
+
+A standalone Material 3 Expressive UI kit for Flutter, built on Flutter's
+official [`material_ui`](https://pub.dev/packages/material_ui) package (no
+other third-party dependencies).
+
+## Requirements
+
+- Flutter `>=3.50.0` (Dart `^3.14.0`)
+- `material_ui` `^1.14.0`
+
+Since Flutter 3.47, `package:flutter/material.dart` is deprecated in favor of
+`package:material_ui/material_ui.dart`. The two libraries define separate
+`ThemeData`, `Theme` and `Material` types, so the app that uses this kit
+should import `material_ui` as well. To migrate an existing app, run:
+
+```sh
+dart fix --apply --code=migrate_design_widgets
+```
+
+If parts of your app (or its dependencies) still import
+`package:flutter/material.dart`, wrap them in `MaterialUiCompatibilityBridge`
+(from `material_ui`) so they resolve the same theme.
+
+## What's Included
+
+- **Theme & Tokens**: `M3ETheme.build/light/dark`, `M3EColorSchemeX` (`insetSurfaceColor`, `heroSurface`, `accentCardSurface`), `M3ETypography` (`context.m3eTypography`), `M3ERadius`, `M3EShape`.
+- **Expressive Primitives**: `M3EScallopedBadge`, `M3EGappedLinearProgress`, `M3ECurrencyText`, `M3EPageSkeleton`, `M3EIconBadge`.
+- **Controls**: `M3EConfirmButton` (4-state morphing + path-drawn checkmark), `M3EPillSegmentedControl`, `M3ESelectablePillWrap`, `M3ESegmentedCardList`, `M3EAddFab`.
+- **Navigation**: `ExpressiveFloatingNavBar` (1:1 draggable liquid-pill indicator with release-to-commit switching), `M3EFloatingFabMenu`, `M3EShellAppBar`, `M3ESecondaryAppBar`.
+- **Surfaces & States**: `M3EFormCard`, `M3EInputDecoration`, `M3EEmptyStateCard`, `M3ELoadErrorState`, `M3ELoadErrorCard`, `showM3EConfirmDialog`.
+
+## Quick Start
+
+Add as a local path dependency (or Git dependency):
+
+```yaml
+dependencies:
+  material_ui: ^1.14.0
+  m3e_ui_kit:
+    path: ../m3e_ui_kit
+```
+
+```dart
+import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: M3ETheme.light(seedColor: const Color(0xFF0B6C7E)),
+      darkTheme: M3ETheme.dark(seedColor: const Color(0xFF0B6C7E)),
+      home: const HomePage(),
+    );
+  }
+}
+```

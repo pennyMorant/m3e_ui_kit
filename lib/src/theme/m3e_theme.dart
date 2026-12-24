@@ -1,0 +1,262 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'm3e_colors.dart';
+import 'm3e_typography.dart';
+
+/// Material 3 Expressive [ThemeData] builder.
+abstract final class M3ETheme {
+  static const Color defaultSeedColor = Color(0xFF0B6C7E);
+
+  /// Builds a complete M3 Expressive light or dark [ThemeData].
+  ///
+  /// Supply [dynamicColorScheme] to adopt OS dynamic colors (Android 12+ /
+  /// Material You), or customize [seedColor] to generate an Expressive scheme.
+  static ThemeData build({
+    Color seedColor = defaultSeedColor,
+    ColorScheme? dynamicColorScheme,
+    Brightness brightness = Brightness.light,
+    DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
+    String? fontFamily,
+  }) {
+    final bool isLight = brightness == Brightness.light;
+    final scheme =
+        dynamicColorScheme ??
+        ColorScheme.fromSeed(
+          seedColor: seedColor,
+          brightness: brightness,
+          dynamicSchemeVariant: schemeVariant,
+        );
+    final baseTextTheme = M3ETextTheme.build();
+    final textTheme = baseTextTheme.apply(
+      fontFamily: fontFamily,
+      bodyColor: scheme.onSurface,
+      displayColor: scheme.onSurface,
+    );
+    final typography = M3ETypography.from(
+      fontFamily == null
+          ? baseTextTheme
+          : baseTextTheme.apply(fontFamily: fontFamily),
+    );
+    final buttonStyle = ButtonStyle(
+      textStyle: WidgetStatePropertyAll(typography.actionLabel),
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
+    );
+
+    final appBarBackground = scheme.scaffoldBg;
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      textTheme: textTheme,
+      extensions: <ThemeExtension<dynamic>>[typography],
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        },
+      ),
+      scaffoldBackgroundColor: scheme.scaffoldBg,
+      appBarTheme: AppBarTheme(
+        backgroundColor: appBarBackground,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleSpacing: 24,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: appBarBackground,
+          statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
+          statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
+          systemNavigationBarColor: scheme.navigationBg,
+          systemNavigationBarIconBrightness: isLight
+              ? Brightness.dark
+              : Brightness.light,
+          systemNavigationBarDividerColor: Colors.transparent,
+        ),
+        titleTextStyle: typography.pageTitle.copyWith(color: scheme.onSurface),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.insetSurfaceColor,
+        floatingLabelBehavior: FloatingLabelBehavior.never,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(color: scheme.error, width: 1.2),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(color: scheme.error, width: 1.5),
+        ),
+        labelStyle: typography.body,
+        floatingLabelStyle: typography.supportingLabel,
+        hintStyle: typography.body,
+        helperStyle: typography.supporting,
+        errorStyle: typography.supporting,
+      ),
+      sliderTheme: SliderThemeData(
+        trackHeight: 6,
+        activeTrackColor: scheme.primary,
+        inactiveTrackColor: scheme.surfaceContainerHighest,
+        thumbColor: scheme.primary,
+        overlayColor: scheme.primary.withValues(alpha: 0.14),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbIcon: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const Icon(Icons.check_rounded);
+          }
+          return null;
+        }),
+      ),
+      listTileTheme: ListTileThemeData(
+        textColor: scheme.onSurface,
+        iconColor: scheme.onSurfaceVariant,
+        titleTextStyle: typography.listTitle,
+        subtitleTextStyle: typography.supporting,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.tintedCardColor,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        titleTextStyle: typography.secondaryPageTitle.copyWith(
+          color: scheme.onSurface,
+        ),
+        contentTextStyle: typography.body.copyWith(color: scheme.onSurface),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.tintedCardColor,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.36),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.tintedCardColor,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: scheme.tintedCardColor,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: scheme.heroSurface,
+        headerForegroundColor: scheme.onHeroSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: scheme.tintedCardColor,
+        dialBackgroundColor: scheme.insetSurfaceColor,
+        hourMinuteColor: scheme.insetSurfaceColor,
+        hourMinuteTextColor: scheme.onSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
+      elevatedButtonTheme: ElevatedButtonThemeData(style: buttonStyle),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle),
+      textButtonTheme: TextButtonThemeData(style: buttonStyle),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          textStyle: WidgetStatePropertyAll(typography.segmentLabel),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        side: BorderSide.none,
+        backgroundColor: scheme.surfaceContainerHigh,
+        selectedColor: scheme.secondaryContainer,
+        disabledColor: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        shape: const StadiumBorder(),
+        labelStyle: typography.chipLabel,
+        checkmarkColor: scheme.onSecondaryContainer,
+      ),
+      tabBarTheme: TabBarThemeData(
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        splashBorderRadius: BorderRadius.circular(999),
+        labelColor: scheme.onSecondaryContainer,
+        unselectedLabelColor: scheme.onSurfaceVariant,
+        labelStyle: typography.segmentLabel,
+        unselectedLabelStyle: typography.segmentLabel,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        elevation: 0,
+        backgroundColor: scheme.inverseSurface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        contentTextStyle: typography.body.copyWith(
+          color: scheme.onInverseSurface,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.navigationBg,
+        indicatorColor: scheme.secondaryContainer,
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.pressed)) {
+            return scheme.primary.withValues(alpha: 0.12);
+          }
+          if (states.contains(WidgetState.hovered)) {
+            return scheme.primary.withValues(alpha: 0.08);
+          }
+          return Colors.transparent;
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return IconThemeData(color: scheme.onSecondaryContainer, size: 26);
+          }
+          return IconThemeData(color: scheme.onSurfaceVariant, size: 24);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return textTheme.labelMedium?.copyWith(
+            color: isSelected ? scheme.onSurface : scheme.onSurfaceVariant,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+          );
+        }),
+        elevation: 0,
+        height: 80,
+      ),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        color: scheme.tintedCardColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        margin: EdgeInsets.zero,
+      ),
+    );
+  }
+
+  /// Convenience light theme builder.
+  static ThemeData light({
+    Color seedColor = defaultSeedColor,
+    ColorScheme? dynamicColorScheme,
+    String? fontFamily,
+  }) => build(
+    seedColor: seedColor,
+    dynamicColorScheme: dynamicColorScheme,
+    brightness: Brightness.light,
+    fontFamily: fontFamily,
+  );
+
+  /// Convenience dark theme builder.
+  static ThemeData dark({
+    Color seedColor = defaultSeedColor,
+    ColorScheme? dynamicColorScheme,
+    String? fontFamily,
+  }) => build(
+    seedColor: seedColor,
+    dynamicColorScheme: dynamicColorScheme,
+    brightness: Brightness.dark,
+    fontFamily: fontFamily,
+  );
+}

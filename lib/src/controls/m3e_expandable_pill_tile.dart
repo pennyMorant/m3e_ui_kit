@@ -1,0 +1,134 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../primitives/m3e_icon_badge.dart';
+import '../theme/m3e_typography.dart';
+import 'm3e_selectable_pill_wrap.dart';
+
+/// A settings list tile that displays the active selection as a pill badge on
+/// the main bar and smoothly expands an inline [M3ESelectablePillWrap] below
+/// the header instead of interrupting flow with a modal bottom sheet.
+class M3EExpandablePillTile<T> extends StatefulWidget {
+  const M3EExpandablePillTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.items,
+    required this.selectedValue,
+    required this.valueBuilder,
+    required this.labelBuilder,
+    required this.selectedBadgeLabel,
+    required this.onChanged,
+    this.enableHaptics = true,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final List<T> items;
+  final Object? selectedValue;
+  final Object? Function(T item) valueBuilder;
+  final String Function(BuildContext context, T item) labelBuilder;
+  final String selectedBadgeLabel;
+  final ValueChanged<T> onChanged;
+  final bool enableHaptics;
+
+  @override
+  State<M3EExpandablePillTile<T>> createState() =>
+      _M3EExpandablePillTileState<T>();
+}
+
+class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
+  bool _expanded = false;
+
+  void _toggle() {
+    if (widget.enableHaptics) {
+      HapticFeedback.selectionClick();
+    }
+    setState(() => _expanded = !_expanded);
+  }
+
+  void _select(T item) {
+    if (widget.valueBuilder(item) != widget.selectedValue) {
+      widget.onChanged(item);
+    }
+    setState(() => _expanded = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListTile(
+          leading: M3EIconBadge(widget.icon),
+          title: Text(widget.title),
+          subtitle: widget.subtitle == null
+              ? null
+              : Text(
+                  widget.subtitle!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: cs.primaryContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  widget.selectedBadgeLabel,
+                  style: context.m3eTypography.label.copyWith(
+                    color: cs.onPrimaryContainer,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              AnimatedRotation(
+                turns: _expanded ? 0.5 : 0.0,
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                child: const Icon(Icons.expand_more_rounded),
+              ),
+            ],
+          ),
+          onTap: _toggle,
+        ),
+        AnimatedCrossFade(
+          duration: duration,
+          sizeCurve: Curves.easeOutCubic,
+          firstCurve: Curves.easeOutCubic,
+          secondCurve: Curves.easeOutCubic,
+          crossFadeState: _expanded
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
+          firstChild: const SizedBox(width: double.infinity),
+          secondChild: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: M3ESelectablePillWrap<T>(
+              items: widget.items,
+              selectedValue: widget.selectedValue,
+              valueBuilder: widget.valueBuilder,
+              labelBuilder: widget.labelBuilder,
+              onSelected: _select,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

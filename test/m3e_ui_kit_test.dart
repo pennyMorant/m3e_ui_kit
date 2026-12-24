@@ -1,0 +1,341 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _destinations = [
+  ExpressiveNavBarDestination(
+    icon: Icons.home_outlined,
+    selectedIcon: Icons.home_filled,
+    label: 'Home',
+  ),
+  ExpressiveNavBarDestination(
+    icon: Icons.explore_outlined,
+    selectedIcon: Icons.explore,
+    label: 'Explore',
+  ),
+  ExpressiveNavBarDestination(
+    icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings,
+    label: 'Settings',
+  ),
+];
+
+/// Left edge of the sliding indicator pill inside the navbar.
+double _pillLeft(WidgetTester tester) {
+  final pill = find.descendant(
+    of: find.byType(ExpressiveFloatingNavBar),
+    matching: find.byType(Positioned),
+  );
+  return tester.widget<Positioned>(pill.first).left!;
+}
+
+void main() {
+  testWidgets('M3ETheme registers M3ETypography and semantic surfaces', (
+    tester,
+  ) async {
+    late M3ETypography typography;
+    late Color heroSurface;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(),
+        home: Builder(
+          builder: (context) {
+            typography = context.m3eTypography;
+            heroSurface = Theme.of(context).colorScheme.heroSurface;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(typography.amountInput.fontSize, 36);
+    expect(heroSurface, isNotNull);
+  });
+
+  testWidgets('ExpressiveFloatingNavBar drags and commits only on release', (
+    tester,
+  ) async {
+    final selections = <int>[];
+    const items = [
+      ExpressiveNavBarDestination(
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home_filled,
+        label: 'Home',
+      ),
+      ExpressiveNavBarDestination(
+        icon: Icons.explore_outlined,
+        selectedIcon: Icons.explore,
+        label: 'Explore',
+      ),
+      ExpressiveNavBarDestination(
+        icon: Icons.settings_outlined,
+        selectedIcon: Icons.settings,
+        label: 'Settings',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(),
+        home: Scaffold(
+          body: Center(
+            child: ExpressiveFloatingNavBar(
+              currentIndex: 0,
+              destinations: items,
+              onDestinationSelected: selections.add,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final rect = tester.getRect(find.byType(ExpressiveFloatingNavBar));
+    final gesture = await tester.startGesture(
+      Offset(rect.left + 32, rect.center.dy),
+    );
+    await gesture.moveTo(Offset(rect.right - 24, rect.center.dy));
+    await tester.pump();
+    expect(selections, isEmpty);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(selections, [2]);
+  });
+
+  testWidgets(
+    'M3EConfirmButton transitions cleanly across idle/loading/success',
+    (tester) async {
+      var tapped = false;
+      var state = M3EConfirmButtonState.idle;
+      late StateSetter rebuild;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: M3ETheme.light(),
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                rebuild = setState;
+                return M3EConfirmButton(
+                  label: 'Save',
+                  loadingLabel: 'Saving...',
+                  successLabel: 'Done',
+                  state: state,
+                  onPressed: () => tapped = true,
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      expect(tapped, isTrue);
+
+      rebuild(() => state = M3EConfirmButtonState.loading);
+      await tester.pump();
+      expect(find.text('Saving...'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      rebuild(() => state = M3EConfirmButtonState.success);
+      await tester.pumpAndSettle();
+      expect(find.text('Done'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('M3ESegmentedCardList skips hidden SizedBox.shrink slots', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.dark(),
+        home: const Scaffold(
+          body: M3ESegmentedCardList(
+            title: 'Section',
+            children: [
+              ListTile(leading: M3EIconBadge(Icons.star), title: Text('One')),
+              SizedBox.shrink(),
+              ListTile(leading: M3EIconBadge(Icons.bolt), title: Text('Two')),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Section'), findsOneWidget);
+    expect(find.text('One'), findsOneWidget);
+    expect(find.text('Two'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('M3EFloatingFabMenu renders arbitrary action items', (
+    tester,
+  ) async {
+    var called = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(),
+        home: Scaffold(
+          floatingActionButton: M3EFloatingFabMenu(
+            expanded: true,
+            onToggle: () {},
+            actions: [
+              M3EFabMenuAction(
+                label: 'New Note',
+                icon: Icons.edit_outlined,
+                onTap: () => called = true,
+              ),
+              M3EFabMenuAction(
+                label: 'Scan',
+                icon: Icons.qr_code_scanner_rounded,
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('New Note'));
+    expect(called, isTrue);
+  });
+
+  testWidgets(
+    'ExpressiveFloatingNavBar animates an external index change from the '
+    'slot the pill is resting on',
+    (tester) async {
+      var index = 0;
+      late StateSetter rebuild;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: M3ETheme.light(),
+          home: Scaffold(
+            body: Center(
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  rebuild = setState;
+                  return ExpressiveFloatingNavBar(
+                    currentIndex: index,
+                    destinations: _destinations,
+                    onDestinationSelected: (i) => setState(() => index = i),
+                    style: const ExpressiveNavBarStyle(
+                      showSelectedLabel: false,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final slot0 = _pillLeft(tester);
+
+      await tester.tap(find.byTooltip('Explore'));
+      await tester.pumpAndSettle();
+      final slot1 = _pillLeft(tester);
+      expect(slot1, greaterThan(slot0));
+
+      // A programmatic change (e.g. a PageView swipe) must start from slot 1,
+      // not jump back to slot 0 where the previous tap animation began.
+      rebuild(() => index = 2);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_pillLeft(tester), greaterThanOrEqualTo(slot1));
+
+      await tester.pumpAndSettle();
+      expect(_pillLeft(tester), greaterThan(slot1));
+    },
+  );
+
+  testWidgets(
+    'ExpressiveFloatingNavBar exposes the current destination as selected '
+    'even when labels are hidden',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: M3ETheme.light(),
+          home: Scaffold(
+            body: Center(
+              child: ExpressiveFloatingNavBar(
+                currentIndex: 1,
+                destinations: _destinations,
+                onDestinationSelected: (_) {},
+                style: const ExpressiveNavBarStyle(showSelectedLabel: false),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^Explore')).first),
+        isSemantics(isSelected: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^Home')).first),
+        isSemantics(isSelected: false),
+      );
+      semantics.dispose();
+    },
+  );
+
+  testWidgets('M3EFloatingFabMenu disposes every animation it creates', (
+    tester,
+  ) async {
+    final live = <Object>{};
+    void track(ObjectEvent event) {
+      if (event.object is! CurvedAnimation) return;
+      if (event is ObjectCreated) live.add(event.object);
+      if (event is ObjectDisposed) live.remove(event.object);
+    }
+
+    FlutterMemoryAllocations.instance.addListener(track);
+    addTearDown(() => FlutterMemoryAllocations.instance.removeListener(track));
+
+    var expanded = false;
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(),
+        home: Scaffold(
+          floatingActionButton: StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return M3EFloatingFabMenu(
+                expanded: expanded,
+                onToggle: () {},
+                actions: [
+                  M3EFabMenuAction(
+                    label: 'New Note',
+                    icon: Icons.edit_outlined,
+                    onTap: () {},
+                  ),
+                  M3EFabMenuAction(
+                    label: 'Scan',
+                    icon: Icons.qr_code_scanner_rounded,
+                    onTap: () {},
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    for (var i = 0; i < 4; i++) {
+      rebuild(() => expanded = !expanded);
+      await tester.pumpAndSettle();
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    expect(live, isEmpty, reason: '${live.length} CurvedAnimations leaked');
+  });
+}
