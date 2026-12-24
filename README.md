@@ -38,4 +38,6 @@ cd kmp && ./gradlew :m3e-uikit:allTests :sample:assembleDebug :m3e-uikit:compile
 
 ## License
 
-MIT, see [LICENSE](LICENSE). It covers everything in this repository.
+Copyright 2026 pennyMorant.
+
+Licensed under the [Apache License, Version 2.0](LICENSE). The license covers everything in this repository: `flutter/`, `kmp/` and `tokens/`.
