@@ -27,7 +27,7 @@ If parts of your app (or its dependencies) still import
 - **Theme & Tokens**: `M3ETheme.build/light/dark`, `M3EColorSchemeX` (`insetSurfaceColor`, `heroSurface`, `accentCardSurface`), `M3ETypography` (`context.m3eTypography`), `M3ERadius`, `M3EShape`.
 - **Expressive Primitives**: `M3EScallopedBadge`, `M3EGappedLinearProgress`, `M3ECurrencyText`, `M3EPageSkeleton`, `M3EIconBadge`.
 - **Controls**: `M3EConfirmButton` (4-state morphing + path-drawn checkmark), `M3EPillSegmentedControl`, `M3ESelectablePillWrap`, `M3ESegmentedCardList`, `M3EAddFab`.
-- **Navigation**: `ExpressiveFloatingNavBar` (1:1 draggable liquid-pill indicator with release-to-commit switching), `M3EFloatingFabMenu`, `M3EShellAppBar`, `M3ESecondaryAppBar`.
+- **Navigation**: `M3ENavBar` (pick `M3ENavBarVariant.floating` for the kit's own bar or `.standard` for the official Material `NavigationBar`), `ExpressiveFloatingNavBar` (1:1 draggable liquid-pill indicator with release-to-commit switching), `M3EFloatingFabMenu`, `M3EShellAppBar`, `M3ESecondaryAppBar`.
 - **Surfaces & States**: `M3EFormCard`, `M3EInputDecoration`, `M3EEmptyStateCard`, `M3ELoadErrorState`, `M3ELoadErrorCard`, `showM3EConfirmDialog`.
 
 ## Quick Start

@@ -427,4 +427,42 @@ void main() {
     expect(slideAbove('12'), findsNothing);
     await tester.pumpAndSettle();
   });
+
+  group('M3ENavBar', () {
+    Widget host(M3ENavBarVariant? variant, List<int> selections) => MaterialApp(
+      theme: M3ETheme.light(),
+      home: Scaffold(
+        bottomNavigationBar: variant == null
+            ? M3ENavBar(
+                currentIndex: 0,
+                destinations: _destinations,
+                onDestinationSelected: selections.add,
+              )
+            : M3ENavBar(
+                currentIndex: 0,
+                destinations: _destinations,
+                onDestinationSelected: selections.add,
+                variant: variant,
+              ),
+      ),
+    );
+
+    testWidgets('defaults to the floating bar', (tester) async {
+      await tester.pumpWidget(host(null, []));
+      expect(find.byType(ExpressiveFloatingNavBar), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('standard shows the official NavigationBar', (tester) async {
+      final selections = <int>[];
+      await tester.pumpWidget(host(M3ENavBarVariant.standard, selections));
+
+      expect(find.byType(ExpressiveFloatingNavBar), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationDestination), findsNWidgets(3));
+
+      await tester.tap(find.text('Settings'));
+      expect(selections, [2]);
+    });
+  });
 }

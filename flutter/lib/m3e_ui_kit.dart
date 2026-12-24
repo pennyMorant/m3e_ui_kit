@@ -27,6 +27,7 @@ export 'src/navigation/floating_navbar_destination.dart';
 export 'src/navigation/floating_navbar_style.dart';
 export 'src/navigation/m3e_app_bars.dart';
 export 'src/navigation/m3e_floating_fab_menu.dart';
+export 'src/navigation/m3e_nav_bar.dart';
 export 'src/navigation/m3e_spring_tab_stack.dart';
 
 // Surfaces & Inputs

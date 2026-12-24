@@ -35,6 +35,7 @@ class ExpressiveNavBarStyle {
   final double iconSize;
   final double maxLabelWidth;
   final double dragScale;
+
   /// How long a destination's label and padding take to expand or collapse.
   final Duration snapDuration;
   final bool enableDrag;

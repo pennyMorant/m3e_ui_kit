@@ -199,21 +199,14 @@ abstract final class M3ETheme {
           color: scheme.onInverseSurface,
         ),
       ),
+      // The official bar keeps Compose's NavigationBar defaults: 24dp icons,
+      // labelMedium labels, and the spec's state layers.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.navigationBg,
         indicatorColor: scheme.secondaryContainer,
-        overlayColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.pressed)) {
-            return scheme.primary.withValues(alpha: 0.12);
-          }
-          if (states.contains(WidgetState.hovered)) {
-            return scheme.primary.withValues(alpha: 0.08);
-          }
-          return Colors.transparent;
-        }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: scheme.onSecondaryContainer, size: 26);
+            return IconThemeData(color: scheme.onSecondaryContainer, size: 24);
           }
           return IconThemeData(color: scheme.onSurfaceVariant, size: 24);
         }),
@@ -221,7 +214,6 @@ abstract final class M3ETheme {
           final isSelected = states.contains(WidgetState.selected);
           return textTheme.labelMedium?.copyWith(
             color: isSelected ? scheme.onSurface : scheme.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
           );
         }),
         elevation: 0,
