@@ -1,7 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
 import '../primitives/m3e_icon_badge.dart';
+import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 import 'm3e_selectable_pill_wrap.dart';
 
@@ -44,7 +45,7 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
 
   void _toggle() {
     if (widget.enableHaptics) {
-      HapticFeedback.selectionClick();
+      M3EHaptics.selectionClick();
     }
     setState(() => _expanded = !_expanded);
   }
@@ -101,7 +102,7 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
               AnimatedRotation(
                 turns: _expanded ? 0.5 : 0.0,
                 duration: duration,
-                curve: Curves.easeOutCubic,
+                curve: M3EEasing.easeOutCubic,
                 child: const Icon(Icons.expand_more_rounded),
               ),
             ],
@@ -110,9 +111,9 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
         ),
         AnimatedCrossFade(
           duration: duration,
-          sizeCurve: Curves.easeOutCubic,
-          firstCurve: Curves.easeOutCubic,
-          secondCurve: Curves.easeOutCubic,
+          sizeCurve: M3EEasing.easeOutCubic,
+          firstCurve: M3EEasing.easeOutCubic,
+          secondCurve: M3EEasing.easeOutCubic,
           crossFadeState: _expanded
               ? CrossFadeState.showSecond
               : CrossFadeState.showFirst,

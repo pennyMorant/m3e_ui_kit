@@ -2,9 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
 import '../theme/m3e_typography.dart';
 import 'floating_navbar_destination.dart';
 import 'floating_navbar_style.dart';
@@ -255,7 +255,7 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
 
   void _triggerSelectionHaptic() {
     if (widget.style.enableHaptics) {
-      HapticFeedback.selectionClick();
+      M3EHaptics.selectionClick();
     }
   }
 

@@ -53,9 +53,17 @@
     "currencySwitchMs": 220,
     "ringSweepMs": 520,
     "staggerDelayMs": 30,
-    "pressScale": 0.975
+    "pressScale": 0.975,
+    "progressMs": 420,
+    "progressGapDp": 5,
+    "currencySwitchOutMs": 180
   },
   "haptics": {
     "minIntervalMs": 55
+  },
+  "easing": {
+    "_note": "Cubic bezier control points of Jetpack Compose's androidx.compose.animation.core constants",
+    "easeOutCubic": [0.33, 1.0, 0.68, 1.0],
+    "easeInCubic": [0.32, 0.0, 0.67, 0.0]
   }
 }

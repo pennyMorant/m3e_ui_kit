@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -337,5 +338,93 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
 
     expect(live, isEmpty, reason: '${live.length} CurvedAnimations leaked');
+  });
+
+  group('M3EHaptics', () {
+    late List<Object?> vibrations;
+    var now = DateTime(2026);
+
+    setUp(() {
+      vibrations = [];
+      now = DateTime(2026);
+      M3EHaptics.enabled = true;
+      M3EHaptics.resetThrottle();
+      M3EHaptics.clock = () => now;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+            if (call.method == 'HapticFeedback.vibrate') {
+              vibrations.add(call.arguments);
+            }
+            return null;
+          });
+    });
+
+    tearDown(() {
+      M3EHaptics.enabled = true;
+      M3EHaptics.clock = DateTime.now;
+      M3EHaptics.resetThrottle();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null);
+    });
+
+    test('drops haptics closer together than 55ms, like the KMP kit', () {
+      M3EHaptics.selectionClick();
+      now = now.add(const Duration(milliseconds: 54));
+      M3EHaptics.lightImpact();
+      now = now.add(const Duration(milliseconds: 1));
+      M3EHaptics.mediumImpact();
+
+      expect(vibrations, [
+        'HapticFeedbackType.selectionClick',
+        'HapticFeedbackType.mediumImpact',
+      ]);
+    });
+
+    test('plays nothing while disabled', () {
+      M3EHaptics.enabled = false;
+      M3EHaptics.heavyImpact();
+      expect(vibrations, isEmpty);
+    });
+  });
+
+  test('M3EEasing uses the control points of Compose EaseOut/InCubic', () {
+    expect(M3EEasing.easeOutCubic, const Cubic(0.33, 1.0, 0.68, 1.0));
+    expect(M3EEasing.easeInCubic, const Cubic(0.32, 0.0, 0.67, 0.0));
+    // Flutter's same-named curve differs, which is why the kit avoids it.
+    expect(
+      M3EEasing.easeOutCubic.transform(0.2),
+      isNot(closeTo(Curves.easeOutCubic.transform(0.2), 0.01)),
+    );
+  });
+
+  testWidgets('M3ECurrencyText slides the new value in and only fades the '
+      'old one out', (tester) async {
+    Widget build(String value) => MaterialApp(
+      theme: M3ETheme.light(),
+      home: Scaffold(
+        body: M3ECurrencyText(
+          formatted: value,
+          style: const TextStyle(fontSize: 24),
+          color: Colors.black,
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(build('12.00'));
+    await tester.pumpWidget(build('15.00'));
+    await tester.pump(const Duration(milliseconds: 60));
+
+    // Only SlideTransitions inside the switcher, not the route's own.
+    Finder slideAbove(String wholePart) => find.ancestor(
+      of: find.textContaining(wholePart),
+      matching: find.descendant(
+        of: find.byType(M3ECurrencyText),
+        matching: find.byType(SlideTransition),
+      ),
+    );
+    expect(find.textContaining('12'), findsOneWidget);
+    expect(slideAbove('15'), findsOneWidget);
+    expect(slideAbove('12'), findsNothing);
+    await tester.pumpAndSettle();
   });
 }

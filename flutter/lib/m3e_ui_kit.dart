@@ -1,8 +1,12 @@
 // Theme & Tokens
 export 'src/theme/m3e_colors.dart';
+export 'src/theme/m3e_motion.dart';
 export 'src/theme/m3e_radius.dart';
 export 'src/theme/m3e_theme.dart';
 export 'src/theme/m3e_typography.dart';
+
+// Platform
+export 'src/platform/m3e_haptics.dart';
 
 // Expressive Primitives
 export 'src/primitives/m3e_expressive_shapes.dart';

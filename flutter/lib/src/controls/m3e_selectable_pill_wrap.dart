@@ -1,9 +1,10 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
+import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 
 enum M3ESelectablePillStyle { filled, filledSelectedOutlineRest }
@@ -163,14 +164,14 @@ class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
             return AnimatedScale(
               scale: _pressed && enabled ? 0.94 : popScale,
               duration: pressDuration,
-              curve: Curves.easeOutCubic,
+              curve: M3EEasing.easeOutCubic,
               child: child,
             );
           },
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(end: widget.selected ? 1.0 : 0.0),
             duration: morphDuration,
-            curve: Curves.easeOutCubic,
+            curve: M3EEasing.easeOutCubic,
             builder: (context, t, _) {
               final radius = BorderRadius.circular(
                 lerpDouble(
@@ -182,13 +183,13 @@ class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
               return TweenAnimationBuilder<Color?>(
                 tween: ColorTween(end: targetBg),
                 duration: morphDuration,
-                curve: Curves.easeOutCubic,
+                curve: M3EEasing.easeOutCubic,
                 builder: (context, animatedBg, _) {
                   final bg = animatedBg ?? targetBg;
                   return TweenAnimationBuilder<Color?>(
                     tween: ColorTween(end: targetFg),
                     duration: morphDuration,
-                    curve: Curves.easeOutCubic,
+                    curve: M3EEasing.easeOutCubic,
                     builder: (context, animatedFg, _) {
                       final fg = animatedFg ?? targetFg;
                       return Material(
@@ -201,7 +202,7 @@ class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
                         child: InkWell(
                           onTap: enabled
                               ? () {
-                                  HapticFeedback.selectionClick();
+                                  M3EHaptics.selectionClick();
                                   widget.onSelected!();
                                 }
                               : null,

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/m3e_motion.dart';
 import 'm3e_primitives.dart';
 
 /// Shared Material 3 Expressive sculptural shapes and organic visual primitives.
@@ -80,7 +81,7 @@ class _M3EExpressiveBadgeState extends State<M3EExpressiveBadge>
 
   void _triggerSpin({double radians = math.pi / 2}) {
     if (MediaQuery.disableAnimationsOf(context)) return;
-    final currentProgress = Curves.easeOutCubic.transform(_controller.value);
+    final currentProgress = M3EEasing.easeOutCubic.transform(_controller.value);
     _baseAngle = (_baseAngle + _spinDelta * currentProgress) % (math.pi * 2);
     _spinDelta = radians;
     _controller.forward(from: 0.0);
@@ -139,7 +140,7 @@ class _M3EExpressiveBadgeState extends State<M3EExpressiveBadge>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final t = Curves.easeOutCubic.transform(_controller.value);
+        final t = M3EEasing.easeOutCubic.transform(_controller.value);
         final angle = _baseAngle + _spinDelta * t;
         return SizedBox.square(
           dimension: widget.size,
