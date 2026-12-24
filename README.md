@@ -35,3 +35,7 @@ cd flutter && flutter analyze && flutter test
 # Kotlin Multiplatform
 cd kmp && ./gradlew :m3e-uikit:allTests :sample:assembleDebug :m3e-uikit:compileKotlinIosSimulatorArm64
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). It covers everything in this repository.
