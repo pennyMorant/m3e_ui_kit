@@ -1,2 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The kit's haptics play VibrationEffect compositions, as the KMP kit does. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

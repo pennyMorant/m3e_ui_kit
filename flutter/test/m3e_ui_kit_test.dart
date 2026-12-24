@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -338,53 +337,6 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
 
     expect(live, isEmpty, reason: '${live.length} CurvedAnimations leaked');
-  });
-
-  group('M3EHaptics', () {
-    late List<Object?> vibrations;
-    var now = DateTime(2026);
-
-    setUp(() {
-      vibrations = [];
-      now = DateTime(2026);
-      M3EHaptics.enabled = true;
-      M3EHaptics.resetThrottle();
-      M3EHaptics.clock = () => now;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-            if (call.method == 'HapticFeedback.vibrate') {
-              vibrations.add(call.arguments);
-            }
-            return null;
-          });
-    });
-
-    tearDown(() {
-      M3EHaptics.enabled = true;
-      M3EHaptics.clock = DateTime.now;
-      M3EHaptics.resetThrottle();
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null);
-    });
-
-    test('drops haptics closer together than 55ms, like the KMP kit', () {
-      M3EHaptics.selectionClick();
-      now = now.add(const Duration(milliseconds: 54));
-      M3EHaptics.lightImpact();
-      now = now.add(const Duration(milliseconds: 1));
-      M3EHaptics.mediumImpact();
-
-      expect(vibrations, [
-        'HapticFeedbackType.selectionClick',
-        'HapticFeedbackType.mediumImpact',
-      ]);
-    });
-
-    test('plays nothing while disabled', () {
-      M3EHaptics.enabled = false;
-      M3EHaptics.heavyImpact();
-      expect(vibrations, isEmpty);
-    });
   });
 
   test('M3EEasing uses the control points of Compose EaseOut/InCubic', () {

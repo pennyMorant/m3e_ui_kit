@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +8,12 @@ enum M3EHapticStyle { selection, light, medium, heavy }
 
 /// Single gateway for every haptic the kit plays, matching the KMP kit's
 /// `M3EHapticFeedback` / `M3EHapticsConfig`.
+///
+/// On Android the kit's plugin plays them the way the KMP kit does: a
+/// `VibrationEffect.Composition` primitive (low tick, tick, click or thud) at
+/// a set scale, or the matching `View.performHapticFeedback` constant where
+/// the vibrator lacks the primitive. Elsewhere, and if the plugin is missing,
+/// Flutter's [HapticFeedback] plays them.
 ///
 /// - [enabled] silences all kit haptics at once (wire it to a Settings switch).
 /// - Haptics closer together than [minInterval] are dropped, so rapid taps or
@@ -23,6 +31,8 @@ abstract final class M3EHaptics {
 
   static DateTime? _lastTrigger;
 
+  static const MethodChannel _channel = MethodChannel('m3e_ui_kit/haptics');
+
   static void selectionClick() => perform(M3EHapticStyle.selection);
   static void lightImpact() => perform(M3EHapticStyle.light);
   static void mediumImpact() => perform(M3EHapticStyle.medium);
@@ -35,6 +45,28 @@ abstract final class M3EHaptics {
     final last = _lastTrigger;
     if (last != null && now.difference(last) < minInterval) return;
     _lastTrigger = now;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      unawaited(_performNative(style));
+    } else {
+      _performFlutter(style);
+    }
+  }
+
+  /// Plays [style] through the plugin, or through Flutter when the plugin is
+  /// missing or had nothing to play it on.
+  static Future<void> _performNative(M3EHapticStyle style) async {
+    bool? played;
+    try {
+      played = await _channel.invokeMethod<bool>('perform', style.name);
+    } on MissingPluginException {
+      // The plugin is not registered (in tests, for example).
+    } on PlatformException {
+      // Fall back to Flutter below.
+    }
+    if (played != true) _performFlutter(style);
+  }
+
+  static void _performFlutter(M3EHapticStyle style) {
     switch (style) {
       case M3EHapticStyle.selection:
         HapticFeedback.selectionClick();
