@@ -1,8 +1,8 @@
 package com.m3e.uikit.shell
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,7 +12,10 @@ enum class M3ENavBarVariant {
     /** The kit's own floating capsule ([M3EShellNavBar]) with a draggable indicator pill. */
     Floating,
 
-    /** The official Material component (`NavigationBar`), with its standard look and behavior. */
+    /**
+     * The official Material 3 Expressive bar (`ShortNavigationBar`), with its
+     * standard look and behavior.
+     */
     Standard,
 }
 
@@ -47,12 +50,10 @@ fun M3ENavBar(
             modifier = modifier,
             onPreviewIndexChanged = onPreviewIndexChanged,
         )
-        // Material 3's NavigationBar is the official bar in this Compose
-        // version; the Expressive ShortNavigationBar needs Material3 1.4+.
-        M3ENavBarVariant.Standard -> NavigationBar(modifier = modifier) {
+        M3ENavBarVariant.Standard -> ShortNavigationBar(modifier = modifier) {
             destinations.forEachIndexed { index, destination ->
                 val selected = index == currentIndex
-                NavigationBarItem(
+                ShortNavigationBarItem(
                     selected = selected,
                     onClick = { onDestinationSelected(index) },
                     icon = {

@@ -6,67 +6,25 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.shell.LocalM3ETabActivationTick
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.min
-import kotlin.math.sin
-
-/**
- * M3 Expressive scalloped cookie shape (configurable petals and wave depth).
- */
-class M3EScallopedShape(
-    private val petals: Int = 8,
-    private val amplitudeRatio: Float = 0.08f,
-) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
-        val path = Path()
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        val baseR = min(cx, cy) * (1f - amplitudeRatio)
-        val amp = min(cx, cy) * amplitudeRatio
-        val steps = petals * 12
-
-        for (i in 0..steps) {
-            val theta = (2.0 * PI * i / steps)
-            val r = baseR + amp * cos(petals * theta).toFloat()
-            val x = cx + r * cos(theta).toFloat()
-            val y = cy + r * sin(theta).toFloat()
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        path.close()
-        return Outline.Generic(path)
-    }
-}
-
-/**
- * 4-lobe M3 Expressive clover shape.
- */
-fun M3ECloverShape(): Shape = M3EScallopedShape(petals = 4, amplitudeRatio = 0.14f)
 
 /**
  * 38x38 tonal icon badge matching Flutter's `AppIconBadge` (12dp radius, 9% tint).
@@ -97,9 +55,11 @@ fun M3EIconBadge(
 }
 
 /**
- * Expressive scalloped icon badge that replays a gentle spring pop whenever
- * its host tab becomes active via [LocalM3ETabActivationTick].
+ * Expressive icon badge in one of Material's own [MaterialShapes] (a 12-sided
+ * cookie by default) that replays a gentle spring pop whenever its host tab
+ * becomes active via [LocalM3ETabActivationTick].
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun M3EScallopedBadge(
     icon: ImageVector,
@@ -107,7 +67,7 @@ fun M3EScallopedBadge(
     size: Dp = 44.dp,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    petals: Int = 8,
+    shape: RoundedPolygon = MaterialShapes.Cookie12Sided,
     contentDescription: String? = null,
 ) {
     val activationTick = LocalM3ETabActivationTick.current
@@ -134,7 +94,7 @@ fun M3EScallopedBadge(
             }
             .background(
                 color = containerColor,
-                shape = M3EScallopedShape(petals = petals),
+                shape = shape.toShape(),
             ),
         contentAlignment = Alignment.Center,
     ) {

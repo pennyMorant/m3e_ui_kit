@@ -17,20 +17,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -122,8 +120,10 @@ fun M3EPageSkeleton(
 }
 
 /**
- * Branded M3 Expressive loading screen for cold-start bootstrap & lock gates.
+ * Branded M3 Expressive loading screen for cold-start bootstrap & lock gates,
+ * with Material's own `LoadingIndicator` under the app icon.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun M3EAppLoadingScreen(
     modifier: Modifier = Modifier,
@@ -158,15 +158,8 @@ fun M3EAppLoadingScreen(
                         modifier = Modifier.size(32.dp),
                     )
                 }
-                Spacer(Modifier.height(22.dp))
-                LinearProgressIndicator(
-                    modifier = Modifier
-                        .width(112.dp)
-                        .height(4.dp)
-                        .clip(CircleShape),
-                    color = cs.primary,
-                    trackColor = cs.surfaceContainerHighest,
-                )
+                Spacer(Modifier.height(16.dp))
+                LoadingIndicator(color = cs.primary)
             }
         }
     }

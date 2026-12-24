@@ -17,9 +17,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -80,6 +83,7 @@ import com.m3e.uikit.components.M3EToggleRow
 import com.m3e.uikit.platform.M3EHapticsConfig
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.primitives.M3EAnimatedRingProgress
+import com.m3e.uikit.primitives.M3EAppLoadingScreen
 import com.m3e.uikit.primitives.M3EBarDatum
 import com.m3e.uikit.primitives.M3ECapsuleBarChart
 import com.m3e.uikit.primitives.M3ECurrencyText
@@ -90,23 +94,33 @@ import com.m3e.uikit.primitives.M3EStaggeredEntrance
 import com.m3e.uikit.primitives.M3EStatBentoCard
 import com.m3e.uikit.shell.M3EExpandableFab
 import com.m3e.uikit.shell.M3EFabAction
+import com.m3e.uikit.shell.M3ENavBar
+import com.m3e.uikit.shell.M3ENavBarVariant
 import com.m3e.uikit.shell.M3ENavDestination
 import com.m3e.uikit.shell.M3EShellAppBar
 import com.m3e.uikit.shell.M3EShellNavBar
 import com.m3e.uikit.shell.M3ESpringSlideTabStack
 import com.m3e.uikit.theme.M3EBrandPrimary
 import com.m3e.uikit.theme.M3EMetricTone
+import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3ETheme
 import com.m3e.uikit.theme.M3EThemeMode
 import com.m3e.uikit.theme.M3EThemeTokens
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private val SampleSeeds = listOf(
     "Teal" to M3EBrandPrimary,
     "Indigo" to Color(0xFF3F51B5),
     "Terracotta" to Color(0xFFB3472A),
     "Sage" to Color(0xFF3E6B48),
+)
+
+
+private val sampleDestinations = listOf(
+    M3ENavDestination("Overview", Icons.Outlined.Dashboard, Icons.Rounded.Dashboard),
+    M3ENavDestination("Kit", Icons.Outlined.Widgets, Icons.Rounded.Widgets),
+    M3ENavDestination("Theme", Icons.Outlined.Palette, Icons.Rounded.Palette),
 )
 
 @Composable
@@ -121,13 +135,7 @@ fun M3ESampleApp() {
         useDynamicColor = useDynamicColor,
         seedColor = seedColor,
     ) {
-        val destinations = remember {
-            listOf(
-                M3ENavDestination("Overview", Icons.Outlined.Dashboard, Icons.Rounded.Dashboard),
-                M3ENavDestination("Kit", Icons.Outlined.Widgets, Icons.Rounded.Widgets),
-                M3ENavDestination("Theme", Icons.Outlined.Palette, Icons.Rounded.Palette),
-            )
-        }
+        val destinations = sampleDestinations
         var currentIndex by remember { mutableIntStateOf(0) }
         var fabExpanded by remember { mutableStateOf(false) }
         var showConfirmDialog by remember { mutableStateOf(false) }
@@ -219,23 +227,33 @@ fun M3ESampleApp() {
                 )
             }
 
-            Row(
+            // The FAB menu sits over the content at the bottom end, with
+            // Material's own FAB margins (16.dp at the sides and below). The
+            // bar is centred in the space to its left, 16.dp up to match.
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    .fillMaxWidth()
+                    .navigationBarsPadding(),
             ) {
-                M3EShellNavBar(
-                    currentIndex = currentIndex,
-                    destinations = destinations,
-                    onDestinationSelected = {
-                        fabExpanded = false
-                        currentIndex = it
-                    },
-                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 16.dp + 64.dp + 16.dp, bottom = 16.dp),
+                    contentAlignment = Alignment.BottomCenter,
+                ) {
+                    M3EShellNavBar(
+                        currentIndex = currentIndex,
+                        destinations = destinations,
+                        onDestinationSelected = {
+                            fabExpanded = false
+                            currentIndex = it
+                        },
+                    )
+                }
                 M3EExpandableFab(
+                    modifier = Modifier.align(Alignment.BottomEnd),
                     expanded = fabExpanded,
                     onToggle = { fabExpanded = !fabExpanded },
                     actions = listOf(
@@ -461,7 +479,7 @@ private fun OverviewShowcaseTab(
                             Text("Hero Ring Sweep", style = typography.cardTitle, color = cs.onSurface)
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "520ms EaseOutCubic sweep with rounded caps and zero layout shift.",
+                                "Material's circular indicator, moved by its progress spring.",
                                 style = typography.body,
                                 color = cs.onSurfaceVariant,
                             )
@@ -620,6 +638,34 @@ private fun ComponentsShowcaseTab(
                         M3EPageSkeleton()
                     }
                 }
+            }
+        }
+
+        item {
+            Text("Standard Nav Bar", style = typography.sectionTitle, color = cs.onSurface)
+            Spacer(Modifier.height(10.dp))
+            var standardIndex by remember { mutableIntStateOf(0) }
+            // In a card here, not at the screen's bottom edge: take the
+            // navigation bar inset away so the bar does not pad for it.
+            Surface(
+                shape = M3ERadius.cardShape,
+                color = cs.surfaceContainer,
+                modifier = Modifier.consumeWindowInsets(WindowInsets.navigationBars),
+            ) {
+                M3ENavBar(
+                    currentIndex = standardIndex,
+                    destinations = sampleDestinations,
+                    onDestinationSelected = { standardIndex = it },
+                    variant = M3ENavBarVariant.Standard,
+                )
+            }
+        }
+
+        item {
+            Text("App Loading Screen", style = typography.sectionTitle, color = cs.onSurface)
+            Spacer(Modifier.height(10.dp))
+            Surface(shape = M3ERadius.cardShape, modifier = Modifier.height(260.dp)) {
+                M3EAppLoadingScreen()
             }
         }
     }

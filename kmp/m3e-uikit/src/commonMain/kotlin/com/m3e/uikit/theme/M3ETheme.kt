@@ -1,7 +1,8 @@
 package com.m3e.uikit.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -23,6 +24,9 @@ enum class M3EThemeMode {
  *   [useDynamicColor] is true.
  * - On iOS (or when [useDynamicColor] is false), generates a scheme from
  *   [seedColor] with [schemeVariant], as Flutter's `ColorScheme.fromSeed` does.
+ *
+ * It is Material's own `MaterialExpressiveTheme`, so components get the
+ * expressive spring [MotionScheme] (`MaterialTheme.motionScheme`).
  */
 @Composable
 fun M3ETheme(
@@ -59,8 +63,9 @@ fun M3ETheme(
         LocalM3EExtendedColors provides extendedColors,
         LocalM3ETypography provides typography,
     ) {
-        MaterialTheme(
+        MaterialExpressiveTheme(
             colorScheme = colorScheme,
+            motionScheme = MotionScheme.expressive(),
             typography = M3EBaseTypography,
             shapes = M3ERadius.materialShapes,
             content = content,
