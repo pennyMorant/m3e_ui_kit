@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'm3e_colors.dart';
+import 'm3e_dynamic_color.dart';
 import 'm3e_typography.dart';
 
 /// Material 3 Expressive [ThemeData] builder.
@@ -10,11 +11,15 @@ abstract final class M3ETheme {
 
   /// Builds a complete M3 Expressive light or dark [ThemeData].
   ///
-  /// Supply [dynamicColorScheme] to adopt OS dynamic colors (Android 12+ /
-  /// Material You), or customize [seedColor] to generate an Expressive scheme.
+  /// Colours come from, in order: [dynamicColorScheme] when given; the
+  /// system's dynamic colours (Android 12+, Material You) when
+  /// [useDynamicColor] is true and [M3EDynamicColor.load] has read them; else
+  /// a scheme generated from [seedColor] with [schemeVariant]. This mirrors the
+  /// KMP kit's `M3ETheme(useDynamicColor = true, seedColor = ...)`.
   static ThemeData build({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
+    bool useDynamicColor = true,
     Brightness brightness = Brightness.light,
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     String? fontFamily,
@@ -22,6 +27,7 @@ abstract final class M3ETheme {
     final bool isLight = brightness == Brightness.light;
     final scheme =
         dynamicColorScheme ??
+        (useDynamicColor ? M3EDynamicColor.of(brightness) : null) ??
         ColorScheme.fromSeed(
           seedColor: seedColor,
           brightness: brightness,
@@ -232,11 +238,15 @@ abstract final class M3ETheme {
   static ThemeData light({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
+    bool useDynamicColor = true,
+    DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     String? fontFamily,
   }) => build(
     seedColor: seedColor,
     dynamicColorScheme: dynamicColorScheme,
+    useDynamicColor: useDynamicColor,
     brightness: Brightness.light,
+    schemeVariant: schemeVariant,
     fontFamily: fontFamily,
   );
 
@@ -244,11 +254,15 @@ abstract final class M3ETheme {
   static ThemeData dark({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
+    bool useDynamicColor = true,
+    DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     String? fontFamily,
   }) => build(
     seedColor: seedColor,
     dynamicColorScheme: dynamicColorScheme,
+    useDynamicColor: useDynamicColor,
     brightness: Brightness.dark,
+    schemeVariant: schemeVariant,
     fontFamily: fontFamily,
   );
 }

@@ -1,5 +1,6 @@
 // Theme & Tokens
 export 'src/theme/m3e_colors.dart';
+export 'src/theme/m3e_dynamic_color.dart';
 export 'src/theme/m3e_motion.dart';
 export 'src/theme/m3e_radius.dart';
 export 'src/theme/m3e_theme.dart';
