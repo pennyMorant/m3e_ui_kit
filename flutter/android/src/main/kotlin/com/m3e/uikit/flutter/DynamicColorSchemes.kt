@@ -13,18 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * Modified for m3e_ui_kit: Compose material3's dynamic colour schemes
- * (DynamicTonalPalette.android.kt) without Compose. Colours are ARGB ints and
- * a scheme is a map keyed by Flutter's ColorScheme role names. Everything is
- * from material3 1.3.1, the version the KMP kit uses, except the fixed roles,
- * which 1.3.1's ColorScheme does not have: those are from material3 1.4.0.
+ * Modified for m3e_ui_kit: Compose material3 1.5.0's dynamic colour schemes
+ * (DynamicTonalPalette.android.kt), the version the KMP kit uses, without
+ * Compose. Colours are ARGB ints and a scheme is a map keyed by Flutter's
+ * ColorScheme role names. material3 reads the system colours through its own
+ * styles (res/values-v31 and values-v34), which only point at android.R.color
+ * system colours; this reads those colours directly.
  */
 package com.m3e.uikit.flutter
 
 import android.content.Context
 import android.os.Build
 import androidx.annotation.ColorRes
+import androidx.annotation.FloatRange
 import androidx.annotation.RequiresApi
+import com.m3e.uikit.flutter.colorutil.Cam
+import com.m3e.uikit.flutter.colorutil.CamUtils
 
 /**
  * Compose's `dynamicLightColorScheme(context)` / `dynamicDarkColorScheme(context)`:
@@ -50,6 +54,45 @@ private fun color(context: Context, @ColorRes id: Int): Int = context.resources.
 @RequiresApi(31)
 internal fun dynamicTonalPalette(context: Context): TonalPalette =
     TonalPalette(
+        primary100 = color(context, android.R.color.system_accent1_0),
+        primary99 = color(context, android.R.color.system_accent1_10),
+        primary95 = color(context, android.R.color.system_accent1_50),
+        primary90 = color(context, android.R.color.system_accent1_100),
+        primary80 = color(context, android.R.color.system_accent1_200),
+        primary70 = color(context, android.R.color.system_accent1_300),
+        primary60 = color(context, android.R.color.system_accent1_400),
+        primary50 = color(context, android.R.color.system_accent1_500),
+        primary40 = color(context, android.R.color.system_accent1_600),
+        primary30 = color(context, android.R.color.system_accent1_700),
+        primary20 = color(context, android.R.color.system_accent1_800),
+        primary10 = color(context, android.R.color.system_accent1_900),
+        primary0 = color(context, android.R.color.system_accent1_1000),
+        secondary100 = color(context, android.R.color.system_accent2_0),
+        secondary99 = color(context, android.R.color.system_accent2_10),
+        secondary95 = color(context, android.R.color.system_accent2_50),
+        secondary90 = color(context, android.R.color.system_accent2_100),
+        secondary80 = color(context, android.R.color.system_accent2_200),
+        secondary70 = color(context, android.R.color.system_accent2_300),
+        secondary60 = color(context, android.R.color.system_accent2_400),
+        secondary50 = color(context, android.R.color.system_accent2_500),
+        secondary40 = color(context, android.R.color.system_accent2_600),
+        secondary30 = color(context, android.R.color.system_accent2_700),
+        secondary20 = color(context, android.R.color.system_accent2_800),
+        secondary10 = color(context, android.R.color.system_accent2_900),
+        secondary0 = color(context, android.R.color.system_accent2_1000),
+        tertiary100 = color(context, android.R.color.system_accent3_0),
+        tertiary99 = color(context, android.R.color.system_accent3_10),
+        tertiary95 = color(context, android.R.color.system_accent3_50),
+        tertiary90 = color(context, android.R.color.system_accent3_100),
+        tertiary80 = color(context, android.R.color.system_accent3_200),
+        tertiary70 = color(context, android.R.color.system_accent3_300),
+        tertiary60 = color(context, android.R.color.system_accent3_400),
+        tertiary50 = color(context, android.R.color.system_accent3_500),
+        tertiary40 = color(context, android.R.color.system_accent3_600),
+        tertiary30 = color(context, android.R.color.system_accent3_700),
+        tertiary20 = color(context, android.R.color.system_accent3_800),
+        tertiary10 = color(context, android.R.color.system_accent3_900),
+        tertiary0 = color(context, android.R.color.system_accent3_1000),
         neutral100 = color(context, android.R.color.system_neutral1_0),
         neutral99 = color(context, android.R.color.system_neutral1_10),
         neutral98 = setLuminance(color(context, android.R.color.system_neutral1_600), 98f),
@@ -98,48 +141,48 @@ internal fun dynamicTonalPalette(context: Context): TonalPalette =
         neutralVariant6 = setLuminance(color(context, android.R.color.system_neutral2_600), 6f),
         neutralVariant4 = setLuminance(color(context, android.R.color.system_neutral2_600), 4f),
         neutralVariant0 = color(context, android.R.color.system_neutral2_1000),
-        primary100 = color(context, android.R.color.system_accent1_0),
-        primary99 = color(context, android.R.color.system_accent1_10),
-        primary95 = color(context, android.R.color.system_accent1_50),
-        primary90 = color(context, android.R.color.system_accent1_100),
-        primary80 = color(context, android.R.color.system_accent1_200),
-        primary70 = color(context, android.R.color.system_accent1_300),
-        primary60 = color(context, android.R.color.system_accent1_400),
-        primary50 = color(context, android.R.color.system_accent1_500),
-        primary40 = color(context, android.R.color.system_accent1_600),
-        primary30 = color(context, android.R.color.system_accent1_700),
-        primary20 = color(context, android.R.color.system_accent1_800),
-        primary10 = color(context, android.R.color.system_accent1_900),
-        primary0 = color(context, android.R.color.system_accent1_1000),
-        secondary100 = color(context, android.R.color.system_accent2_0),
-        secondary99 = color(context, android.R.color.system_accent2_10),
-        secondary95 = color(context, android.R.color.system_accent2_50),
-        secondary90 = color(context, android.R.color.system_accent2_100),
-        secondary80 = color(context, android.R.color.system_accent2_200),
-        secondary70 = color(context, android.R.color.system_accent2_300),
-        secondary60 = color(context, android.R.color.system_accent2_400),
-        secondary50 = color(context, android.R.color.system_accent2_500),
-        secondary40 = color(context, android.R.color.system_accent2_600),
-        secondary30 = color(context, android.R.color.system_accent2_700),
-        secondary20 = color(context, android.R.color.system_accent2_800),
-        secondary10 = color(context, android.R.color.system_accent2_900),
-        secondary0 = color(context, android.R.color.system_accent2_1000),
-        tertiary100 = color(context, android.R.color.system_accent3_0),
-        tertiary99 = color(context, android.R.color.system_accent3_10),
-        tertiary95 = color(context, android.R.color.system_accent3_50),
-        tertiary90 = color(context, android.R.color.system_accent3_100),
-        tertiary80 = color(context, android.R.color.system_accent3_200),
-        tertiary70 = color(context, android.R.color.system_accent3_300),
-        tertiary60 = color(context, android.R.color.system_accent3_400),
-        tertiary50 = color(context, android.R.color.system_accent3_500),
-        tertiary40 = color(context, android.R.color.system_accent3_600),
-        tertiary30 = color(context, android.R.color.system_accent3_700),
-        tertiary20 = color(context, android.R.color.system_accent3_800),
-        tertiary10 = color(context, android.R.color.system_accent3_900),
-        tertiary0 = color(context, android.R.color.system_accent3_1000),
     )
 
 internal class TonalPalette(
+    val primary100: Int,
+    val primary99: Int,
+    val primary95: Int,
+    val primary90: Int,
+    val primary80: Int,
+    val primary70: Int,
+    val primary60: Int,
+    val primary50: Int,
+    val primary40: Int,
+    val primary30: Int,
+    val primary20: Int,
+    val primary10: Int,
+    val primary0: Int,
+    val secondary100: Int,
+    val secondary99: Int,
+    val secondary95: Int,
+    val secondary90: Int,
+    val secondary80: Int,
+    val secondary70: Int,
+    val secondary60: Int,
+    val secondary50: Int,
+    val secondary40: Int,
+    val secondary30: Int,
+    val secondary20: Int,
+    val secondary10: Int,
+    val secondary0: Int,
+    val tertiary100: Int,
+    val tertiary99: Int,
+    val tertiary95: Int,
+    val tertiary90: Int,
+    val tertiary80: Int,
+    val tertiary70: Int,
+    val tertiary60: Int,
+    val tertiary50: Int,
+    val tertiary40: Int,
+    val tertiary30: Int,
+    val tertiary20: Int,
+    val tertiary10: Int,
+    val tertiary0: Int,
     val neutral100: Int,
     val neutral99: Int,
     val neutral98: Int,
@@ -188,45 +231,6 @@ internal class TonalPalette(
     val neutralVariant6: Int,
     val neutralVariant4: Int,
     val neutralVariant0: Int,
-    val primary100: Int,
-    val primary99: Int,
-    val primary95: Int,
-    val primary90: Int,
-    val primary80: Int,
-    val primary70: Int,
-    val primary60: Int,
-    val primary50: Int,
-    val primary40: Int,
-    val primary30: Int,
-    val primary20: Int,
-    val primary10: Int,
-    val primary0: Int,
-    val secondary100: Int,
-    val secondary99: Int,
-    val secondary95: Int,
-    val secondary90: Int,
-    val secondary80: Int,
-    val secondary70: Int,
-    val secondary60: Int,
-    val secondary50: Int,
-    val secondary40: Int,
-    val secondary30: Int,
-    val secondary20: Int,
-    val secondary10: Int,
-    val secondary0: Int,
-    val tertiary100: Int,
-    val tertiary99: Int,
-    val tertiary95: Int,
-    val tertiary90: Int,
-    val tertiary80: Int,
-    val tertiary70: Int,
-    val tertiary60: Int,
-    val tertiary50: Int,
-    val tertiary40: Int,
-    val tertiary30: Int,
-    val tertiary20: Int,
-    val tertiary10: Int,
-    val tertiary0: Int,
 )
 
 @RequiresApi(31)
@@ -264,7 +268,6 @@ internal fun dynamicLightColorScheme31(tonalPalette: TonalPalette) =
         surfaceContainerLow = tonalPalette.neutralVariant96,
         surfaceContainerLowest = tonalPalette.neutralVariant100,
         surfaceTint = tonalPalette.primary40,
-        // Fixed roles: from material3 1.4.0, which added them to ColorScheme.
         primaryFixed = tonalPalette.primary90,
         primaryFixedDim = tonalPalette.primary80,
         onPrimaryFixed = tonalPalette.primary10,
@@ -313,7 +316,6 @@ internal fun dynamicLightColorScheme34(context: Context) =
         surfaceContainerLow = color(context, android.R.color.system_surface_container_low_light),
         surfaceContainerLowest = color(context, android.R.color.system_surface_container_lowest_light),
         surfaceTint = color(context, android.R.color.system_primary_light),
-        // Fixed roles: from material3 1.4.0, which added them to ColorScheme.
         primaryFixed = color(context, android.R.color.system_primary_fixed),
         primaryFixedDim = color(context, android.R.color.system_primary_fixed_dim),
         onPrimaryFixed = color(context, android.R.color.system_on_primary_fixed),
@@ -363,7 +365,6 @@ internal fun dynamicDarkColorScheme31(tonalPalette: TonalPalette) =
         surfaceContainerLow = tonalPalette.neutralVariant10,
         surfaceContainerLowest = tonalPalette.neutralVariant4,
         surfaceTint = tonalPalette.primary80,
-        // Fixed roles: from material3 1.4.0, which added them to ColorScheme.
         primaryFixed = tonalPalette.primary90,
         primaryFixedDim = tonalPalette.primary80,
         onPrimaryFixed = tonalPalette.primary10,
@@ -412,7 +413,6 @@ internal fun dynamicDarkColorScheme34(context: Context) =
         surfaceContainerLow = color(context, android.R.color.system_surface_container_low_dark),
         surfaceContainerLowest = color(context, android.R.color.system_surface_container_lowest_dark),
         surfaceTint = color(context, android.R.color.system_primary_dark),
-        // Fixed roles: from material3 1.4.0, which added them to ColorScheme.
         primaryFixed = color(context, android.R.color.system_primary_fixed),
         primaryFixedDim = color(context, android.R.color.system_primary_fixed_dim),
         onPrimaryFixed = color(context, android.R.color.system_on_primary_fixed),
@@ -428,7 +428,24 @@ internal fun dynamicDarkColorScheme34(context: Context) =
     )
 
 /**
- * Compose material3 1.3.1's `lightColorScheme()` as a map keyed by Flutter's ColorScheme
+ * Set the luminance(tone) of this color. Chroma may decrease because chroma has a different maximum
+ * for any given hue and luminance.
+ *
+ * @param newLuminance 0 <= newLuminance <= 100; invalid values are corrected.
+ */
+internal fun setLuminance(color: Int, @FloatRange(from = 0.0, to = 100.0) newLuminance: Float): Int {
+    if ((newLuminance < 0.0001) or (newLuminance > 99.9999)) {
+        return CamUtils.argbFromLstar(newLuminance.toDouble())
+    }
+
+    val baseCam: Cam = Cam.fromInt(color)
+    val baseColor = Cam.getInt(baseCam.hue, baseCam.chroma, newLuminance)
+
+    return baseColor
+}
+
+/**
+ * Compose material3 1.5.0's `lightColorScheme()` as a map keyed by Flutter's ColorScheme
  * role names. Defaults are its ColorLightTokens values for the roles the dynamic
  * schemes leave out.
  */
@@ -533,7 +550,7 @@ private fun lightColorScheme(
 )
 
 /**
- * Compose material3 1.3.1's `darkColorScheme()` as a map keyed by Flutter's ColorScheme
+ * Compose material3 1.5.0's `darkColorScheme()` as a map keyed by Flutter's ColorScheme
  * role names. Defaults are its ColorDarkTokens values for the roles the dynamic
  * schemes leave out.
  */

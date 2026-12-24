@@ -35,15 +35,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    sourceSets {
-        getByName("main") {
-            java.srcDirs("src/main/kotlin")
-        }
-        getByName("test") {
-            java.srcDirs("src/test/kotlin")
-        }
-    }
-
     defaultConfig {
         minSdk = 24
     }
@@ -69,7 +60,4 @@ kotlin {
 dependencies {
     implementation("androidx.annotation:annotation:1.9.1")
     testImplementation("org.jetbrains.kotlin:kotlin-test")
-    // Compose's own colour code, to check ComposeLuminance.kt against it.
-    // Tests only: the plugin itself does not depend on Compose.
-    testImplementation("androidx.compose.ui:ui-graphics-android:1.7.6")
 }
