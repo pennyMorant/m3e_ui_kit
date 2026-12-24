@@ -38,7 +38,7 @@ Add as a local path dependency (or Git dependency):
 dependencies:
   material_ui: ^1.14.0
   m3e_ui_kit:
-    path: ../m3e_ui_kit
+    path: ../m3e_ui_kit/flutter
 ```
 
 ```dart

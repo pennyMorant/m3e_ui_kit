@@ -1,0 +1,37 @@
+# M3E UI Kit
+
+One Material 3 Expressive design system, implemented twice:
+
+| Folder | Stack | Package / module |
+|---|---|---|
+| [`flutter/`](flutter/) | Flutter 3.50+, `material_ui` | Dart package `m3e_ui_kit` |
+| [`kmp/`](kmp/) | Kotlin Multiplatform / Compose Multiplatform (Android 13+, iOS) | Gradle module `:m3e-uikit` |
+| [`tokens/`](tokens/) | Shared design tokens (`m3e-tokens.json`) | — |
+
+Both kits are meant to stay visually and behaviorally identical. Change a
+design value in `tokens/m3e-tokens.json` first, then mirror it in both kits.
+(The token values are still hand-copied into each kit; a generator that emits
+the Dart and Kotlin constants from the JSON is planned.)
+
+## Using the kits
+
+Flutter (path or Git dependency):
+
+```yaml
+dependencies:
+  material_ui: ^1.14.0
+  m3e_ui_kit:
+    path: ../m3e_ui_kit/flutter
+```
+
+Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md).
+
+## Verifying
+
+```bash
+# Flutter
+cd flutter && flutter analyze && flutter test
+
+# Kotlin Multiplatform
+cd kmp && ./gradlew :m3e-uikit:allTests :sample:assembleDebug :m3e-uikit:compileKotlinIosSimulatorArm64
+```
