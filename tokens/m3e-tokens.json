@@ -64,13 +64,9 @@
       "exitFadeFactor": 0.45
     },
     "segmentMorphMs": 180,
-    "subTabSwitchMs": 190,
     "currencySwitchMs": 220,
-    "ringSweepMs": 520,
     "staggerDelayMs": 30,
     "pressScale": 0.975,
-    "progressMs": 420,
-    "progressGapDp": 5,
     "currencySwitchOutMs": 180
   },
   "haptics": {

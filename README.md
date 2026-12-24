@@ -11,10 +11,15 @@ One Material 3 Expressive design system, implemented twice:
 The reference is native Android: the KMP kit on Android is Jetpack Compose
 Material 3 Expressive, and the Flutter kit follows it, colour for colour and
 motion for motion. On iOS the KMP kit follows Apple's native style instead,
-so only Flutter and KMP Android are kept identical. Change a design value in
-`tokens/m3e-tokens.json` first, then mirror it in both kits.
-(The token values are still hand-copied into each kit; a generator that emits
-the Dart and Kotlin constants from the JSON is planned.)
+so only Flutter and KMP Android are kept identical.
+
+Shared design values live in `tokens/m3e-tokens.json`. After changing one, run
+`python3 tools/gen_tokens.py`: it writes the constants both kits read
+(`M3ETokens` in `flutter/lib/src/theme/m3e_tokens.g.dart` and in
+`kmp/.../theme/M3ETokens.kt`) for the brand seed colour, corner radii, motion,
+easing and haptics. CI fails if the generated files are out of date. The
+`navbar` section is the exception: the two floating bars keep those values in
+their own code, so mirror a change there by hand.
 
 ## Using the kits
 

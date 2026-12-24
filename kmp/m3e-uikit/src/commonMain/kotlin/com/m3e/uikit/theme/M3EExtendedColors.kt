@@ -68,7 +68,7 @@ val LocalM3EExtendedColors = staticCompositionLocalOf {
 }
 
 /** Brand seed color matching Flutter `AppTheme.brandPrimary = 0xFF0B6C7E`. */
-val M3EBrandPrimary = Color(0xFF0B6C7E)
+val M3EBrandPrimary = Color(M3ETokens.BRAND_SEED_COLOR)
 
 /**
  * Seed-generated [ColorScheme], used on iOS and when dynamic color is off on

@@ -1,7 +1,6 @@
 package com.m3e.uikit.primitives
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -18,10 +17,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.theme.M3ETokens
 
 private val CentsRegex = Regex("([.,]\\d{2})$")
-private val EaseOutCubic = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
-private val EaseInCubic = CubicBezierEasing(0.32f, 0f, 0.67f, 0f)
+private val EaseOutCubic = M3ETokens.EASING_EASE_OUT_CUBIC
+private val EaseInCubic = M3ETokens.EASING_EASE_IN_CUBIC
 
 /**
  * 1:1 Compose Multiplatform port of Flutter's `M3ECurrencyText`.
@@ -80,9 +80,11 @@ fun M3ECurrencyText(
         modifier = modifier,
         contentAlignment = contentAlignment,
         transitionSpec = {
-            (fadeIn(tween(220, easing = EaseOutCubic)) +
-                slideInVertically(tween(220, easing = EaseOutCubic)) { (it * 0.12f).toInt() }) togetherWith
-                fadeOut(tween(180, easing = EaseInCubic))
+            (fadeIn(tween(M3ETokens.MOTION_CURRENCY_SWITCH_MS, easing = EaseOutCubic)) +
+                slideInVertically(tween(M3ETokens.MOTION_CURRENCY_SWITCH_MS, easing = EaseOutCubic)) {
+                    (it * 0.12f).toInt()
+                }) togetherWith
+                fadeOut(tween(M3ETokens.MOTION_CURRENCY_SWITCH_OUT_MS, easing = EaseInCubic))
         },
         label = "M3ECurrencyText",
     ) { target ->

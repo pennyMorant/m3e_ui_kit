@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/m3e_tokens.g.dart';
+
 /// Strength of a kit haptic, matching the KMP kit's `M3EHapticStyle`.
 enum M3EHapticStyle { selection, light, medium, heavy }
 
@@ -23,7 +25,9 @@ abstract final class M3EHaptics {
   static bool enabled = true;
 
   /// Minimum time between two haptics; later ones inside it are dropped.
-  static const Duration minInterval = Duration(milliseconds: 55);
+  static const Duration minInterval = Duration(
+    milliseconds: M3ETokens.hapticsMinIntervalMs,
+  );
 
   /// Time source for the throttle; tests replace it to control time.
   @visibleForTesting

@@ -2,6 +2,7 @@ package com.m3e.uikit.platform
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import com.m3e.uikit.theme.M3ETokens
 
 /**
  * Returns native OS dynamic [ColorScheme] when supported (Android 13+),
@@ -37,7 +38,7 @@ interface M3EHapticFeedback {
  */
 object M3EHapticsConfig {
     var enabled: Boolean = true
-    const val MIN_INTERVAL_MS: Long = 55L
+    const val MIN_INTERVAL_MS: Long = M3ETokens.HAPTICS_MIN_INTERVAL_MS.toLong()
 }
 
 @Composable

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_tokens.g.dart';
 
 /// Shared M3 Expressive connected & segmented shape helpers.
 /// Broadcasts a monotonically increasing tick each time a top-level shell tab
@@ -432,8 +433,10 @@ class M3ECurrencyText extends StatelessWidget {
     // Matches the KMP kit: the new value fades in and rises 12% over 220ms;
     // the old one only fades out, over 180ms.
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
-      reverseDuration: const Duration(milliseconds: 180),
+      duration: const Duration(milliseconds: M3ETokens.motionCurrencySwitchMs),
+      reverseDuration: const Duration(
+        milliseconds: M3ETokens.motionCurrencySwitchOutMs,
+      ),
       switchInCurve: M3EEasing.easeOutCubic,
       switchOutCurve: M3EEasing.easeInCubic,
       layoutBuilder: (currentChild, previousChildren) => Stack(

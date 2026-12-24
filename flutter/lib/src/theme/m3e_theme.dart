@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../color/m3e_seed_scheme.dart';
 import 'm3e_colors.dart';
 import 'm3e_dynamic_color.dart';
+import 'm3e_tokens.g.dart';
 import 'm3e_typography.dart';
 
 /// Material 3 Expressive [ThemeData] builder.
 abstract final class M3ETheme {
-  static const Color defaultSeedColor = Color(0xFF0B6C7E);
+  static const Color defaultSeedColor = M3ETokens.brandSeedColor;
 
   /// Builds a complete M3 Expressive light or dark [ThemeData].
   ///

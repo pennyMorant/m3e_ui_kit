@@ -1,7 +1,6 @@
 package com.m3e.uikit.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -36,8 +35,9 @@ import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3EThemeTokens
+import com.m3e.uikit.theme.M3ETokens
 
-private val SegmentEasing = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
+private val SegmentEasing = M3ETokens.EASING_EASE_OUT_CUBIC
 
 @Immutable
 data class M3EPillSegmentItem<T>(
@@ -127,7 +127,7 @@ private fun SegmentPillItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val duration = if (reducedMotion) 0 else 180
+    val duration = if (reducedMotion) 0 else M3ETokens.MOTION_SEGMENT_MORPH_MS
     val typography = M3EThemeTokens.typography
 
     val targetStartRadius = if (selected || isFirst) 20.dp else 6.dp

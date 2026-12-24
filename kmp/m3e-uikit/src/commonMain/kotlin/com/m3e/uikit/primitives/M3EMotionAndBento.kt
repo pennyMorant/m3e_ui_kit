@@ -1,7 +1,6 @@
 package com.m3e.uikit.primitives
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -45,10 +44,11 @@ import com.m3e.uikit.theme.M3EMetricTileStyle
 import com.m3e.uikit.theme.M3EMetricTone
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
+import com.m3e.uikit.theme.M3ETokens
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val EntranceEasing = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
+private val EntranceEasing = M3ETokens.EASING_EASE_OUT_CUBIC
 
 /**
  * Tactile M3E pressable card with subtle `0.975f` press compression and spring release.
@@ -67,7 +67,7 @@ fun M3EPressableCard(
     val pressed by interactionSource.collectIsPressedAsState()
 
     val scale by animateFloatAsState(
-        targetValue = if (pressed && !reducedMotion) 0.975f else 1f,
+        targetValue = if (pressed && !reducedMotion) M3ETokens.MOTION_PRESS_SCALE else 1f,
         animationSpec = spring(dampingRatio = 0.65f, stiffness = 480f),
         label = "pressableCardScale",
     )
@@ -165,7 +165,7 @@ fun M3EStatBentoCard(
 fun M3EStaggeredEntrance(
     index: Int,
     modifier: Modifier = Modifier,
-    delayPerItemMs: Long = 30L,
+    delayPerItemMs: Long = M3ETokens.MOTION_STAGGER_DELAY_MS.toLong(),
     content: @Composable () -> Unit,
 ) {
     val reducedMotion = rememberReducedMotionEnabled()

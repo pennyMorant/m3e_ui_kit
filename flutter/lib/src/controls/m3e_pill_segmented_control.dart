@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_tokens.g.dart';
 import '../theme/m3e_typography.dart';
 
 class M3EPillSegmentItem<T> {
@@ -206,7 +207,7 @@ class _SegmentItemWidget extends StatelessWidget {
         child: AnimatedContainer(
           duration: disableAnimations
               ? Duration.zero
-              : const Duration(milliseconds: 180),
+              : const Duration(milliseconds: M3ETokens.motionSegmentMorphMs),
           curve: M3EEasing.easeOutCubic,
           height: double.infinity,
           padding: padding,

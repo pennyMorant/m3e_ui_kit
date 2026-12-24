@@ -2,6 +2,7 @@ import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../primitives/m3e_primitives.dart';
+import '../theme/m3e_tokens.g.dart';
 
 /// A state-preserving top-level tab viewport that transitions directly between
 /// any two tabs with a full-screen horizontal slide and a restrained Material 3
@@ -18,16 +19,16 @@ class M3ESpringTabStack extends StatefulWidget {
     required this.currentIndex,
     required this.children,
     this.spring = defaultSpring,
-    this.initialVelocity = 0.4,
+    this.initialVelocity = M3ETokens.motionTabSpringInitialVelocity,
     this.disableAnimations,
   });
 
   /// Restrained M3 Expressive spatial spring (zeta ~ 0.81): crisp full-screen
   /// glide with a subtle ~5-6dp micro-rebound settle.
   static const SpringDescription defaultSpring = SpringDescription(
-    mass: 1.0,
-    stiffness: 340.0,
-    damping: 30.0,
+    mass: M3ETokens.motionTabSpringMass,
+    stiffness: M3ETokens.motionTabSpringStiffness,
+    damping: M3ETokens.motionTabSpringDamping,
   );
 
   final int currentIndex;
@@ -88,7 +89,10 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
             0.0,
             1.0,
             widget.initialVelocity,
-            tolerance: const Tolerance(distance: 0.0005, velocity: 0.0005),
+            tolerance: const Tolerance(
+              distance: M3ETokens.motionTabSpringVisibilityThreshold,
+              velocity: M3ETokens.motionTabSpringVisibilityThreshold,
+            ),
           ),
         );
       }
@@ -117,7 +121,11 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
                   : 0.0;
               final exitProgress = t.clamp(0.0, 1.0);
               final exitDx = -_direction * exitProgress * width;
-              final exitOpacity = (1.0 - (exitProgress * 0.45)).clamp(0.0, 1.0);
+              final exitOpacity =
+                  (1.0 -
+                          (exitProgress *
+                              M3ETokens.motionTabSpringExitFadeFactor))
+                      .clamp(0.0, 1.0);
 
               return Stack(
                 fit: StackFit.expand,

@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.theme.M3ETokens
 
 /**
  * Broadcasts an incrementing tick whenever a tab becomes active so child
@@ -88,11 +89,12 @@ fun M3ESpringSlideTabStack(
                 progress.snapTo(0f)
                 progress.animateTo(
                     targetValue = 1f,
-                    initialVelocity = 0.4f,
+                    initialVelocity = M3ETokens.MOTION_TAB_SPRING_INITIAL_VELOCITY,
                     animationSpec = spring(
-                        dampingRatio = 0.813f, // damping = 30, stiffness = 340, mass = 1
-                        stiffness = 340f,
-                        visibilityThreshold = 0.0005f,
+                        // damping 30, stiffness 340, mass 1
+                        dampingRatio = M3ETokens.MOTION_TAB_SPRING_DAMPING_RATIO,
+                        stiffness = M3ETokens.MOTION_TAB_SPRING_STIFFNESS,
+                        visibilityThreshold = M3ETokens.MOTION_TAB_SPRING_VISIBILITY_THRESHOLD,
                     ),
                 )
                 exitingIndex = null
@@ -111,7 +113,7 @@ fun M3ESpringSlideTabStack(
         val enterDx = if (isAnimating) direction * (1f - t) * widthPx else 0f
         val exitProgress = t.coerceIn(0f, 1f)
         val exitDx = -direction * exitProgress * widthPx
-        val exitOpacity = (1f - exitProgress * 0.45f).coerceIn(0f, 1f)
+        val exitOpacity = (1f - exitProgress * M3ETokens.MOTION_TAB_SPRING_EXIT_FADE_FACTOR).coerceIn(0f, 1f)
 
         Layout(
             content = {
