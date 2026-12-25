@@ -8,31 +8,37 @@ Widget _menu({
   required bool expanded,
   required List<Widget> children,
   VoidCallback? onBackgroundTap,
+  TextDirection direction = TextDirection.ltr,
+  double Function(double progress)? buttonSize,
 }) {
   return MaterialApp(
     theme: M3ETheme.light(),
-    home: Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onBackgroundTap,
-            ),
-          ),
-          Align(
-            alignment: AlignmentDirectional.bottomEnd,
-            child: M3EFabMenu(
-              expanded: expanded,
-              button: M3EToggleFab(
-                checked: expanded,
-                onCheckedChange: (_) {},
-                builder: (context, progress) => const Icon(Icons.add),
+    home: Directionality(
+      textDirection: direction,
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onBackgroundTap,
               ),
-              children: children,
             ),
-          ),
-        ],
+            Align(
+              alignment: AlignmentDirectional.bottomEnd,
+              child: M3EFabMenu(
+                expanded: expanded,
+                button: M3EToggleFab(
+                  checked: expanded,
+                  onCheckedChange: (_) {},
+                  containerSize: buttonSize,
+                  builder: (context, progress) => const Icon(Icons.add),
+                ),
+                children: children,
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -179,4 +185,111 @@ void main() {
     expect(largest, greaterThan(81));
     expect(tester.getSize(find.byType(M3EToggleFab)).width, 80);
   });
+
+  // Compose's FloatingActionButtonMenu places the items column, each item
+  // and the button with `horizontalAlignment.align(..., layoutDirection)`
+  // (Alignment.End by default), and each item's content the same way as its
+  // width grows; ToggleFloatingActionButton puts its container at
+  // Alignment.TopEnd of its initial size. End is the right side in LTR and
+  // the left side in RTL.
+  for (final direction in TextDirection.values) {
+    final rtl = direction == TextDirection.rtl;
+
+    testWidgets(
+      'items and the button keep to the end side (${direction.name})',
+      (tester) async {
+        await tester.pumpWidget(
+          _menu(
+            expanded: true,
+            direction: direction,
+            buttonSize: M3EToggleFabDefaults.containerSizeMedium(),
+            children: [_item('A very long label here'), _item('B')],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        Rect itemRect(String label) => tester.getRect(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(M3EFabMenuItem),
+          ),
+        );
+        double end(Rect r) => rtl ? r.left : r.right;
+
+        final menu = tester.getRect(find.byType(M3EFabMenu));
+        // The menu sits at the end of the screen, 16dp in.
+        final menuEnd = rtl ? menu.left + 16 : menu.right - 16;
+        final long = itemRect('A very long label here');
+        final short = itemRect('B');
+        expect(short.width, lessThan(long.width));
+        expect(end(long), menuEnd);
+        expect(end(short), menuEnd);
+
+        final button = tester.getRect(find.byType(M3EToggleFab));
+        expect(button.width, 80);
+        expect(end(button), menuEnd);
+
+        // Open, the 56dp close button sits at the top end of the 80dp one.
+        final container = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(M3EToggleFab),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        expect(container.size, const Size(56, 56));
+        expect(container.top, button.top);
+        expect(end(container), end(button));
+      },
+    );
+
+    testWidgets('an item opens from the end side (${direction.name})', (
+      tester,
+    ) async {
+      Widget menu(bool expanded) => _menu(
+        expanded: expanded,
+        direction: direction,
+        children: [_item('A very long label here'), _item('Scan')],
+      );
+      Rect item() => tester.getRect(
+        find.ancestor(
+          of: find.text('Scan'),
+          matching: find.byType(M3EFabMenuItem),
+        ),
+      );
+      await tester.pumpWidget(menu(true));
+      await tester.pumpAndSettle();
+      final full = item();
+      final label = tester.getRect(find.text('Scan'));
+      // Settled, the label is 24dp in from the item's end.
+      expect(
+        rtl ? label.left - full.left : full.right - label.right,
+        closeTo(24, 0.01),
+      );
+
+      await tester.pumpWidget(menu(false));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(menu(true));
+      var partway = 0;
+      for (var frame = 0; frame < 30; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final now = item();
+        if (now.width <= 1 || now.width >= full.width - 1) continue;
+        partway++;
+        final text = tester.getRect(find.text('Scan'));
+        // The end side stays put; the start side is cut off.
+        expect(
+          rtl ? now.left : now.right,
+          closeTo(rtl ? full.left : full.right, 0.01),
+        );
+        expect(
+          rtl ? text.left - now.left : now.right - text.right,
+          closeTo(24, 0.01),
+        );
+      }
+      expect(partway, greaterThan(0), reason: 'saw the item partway open');
+      await tester.pumpAndSettle();
+    });
+  }
 }

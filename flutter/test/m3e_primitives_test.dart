@@ -344,7 +344,68 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(rotation(tester), settled);
     });
+
+    testWidgets('pops between two borders of one type', (tester) async {
+      for (final (from, to) in [
+        (M3EExpressiveShapes.diagonalLeaf, M3EExpressiveShapes.flatBaseArch),
+        (M3EExpressiveShapes.beveledOctagon, M3EExpressiveShapes.beveledTag),
+      ]) {
+        expect(from.runtimeType, to.runtimeType);
+        await tester.pumpWidget(badge(from));
+        await tester.pumpAndSettle();
+        final settled = rotation(tester);
+
+        await tester.pumpWidget(badge(to));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(rotation(tester), isNot(settled), reason: '$from to $to');
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('does not pop when rebuilt with an equal border', (
+      tester,
+    ) async {
+      // Equal, but not the same object.
+      ShapeBorder leaf() =>
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+      expect(identical(leaf(), leaf()), isFalse);
+      await tester.pumpWidget(badge(leaf()));
+      await tester.pumpAndSettle();
+      final settled = rotation(tester);
+
+      await tester.pumpWidget(badge(leaf()));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(rotation(tester), settled);
+    });
   });
+
+  test(
+    'M3EShape.segmentedListRadius gives M3ESegmentedCardList\'s corners',
+    () {
+      // The list's own corners round (its default outerCornerRadius, 28),
+      // square where two items meet.
+      expect(const M3ESegmentedCardList(children: []).outerCornerRadius, 28);
+      const round = Radius.circular(28);
+      expect(M3EShape.segmentedListRadius(0, 1), const BorderRadius.all(round));
+      expect(
+        M3EShape.segmentedListRadius(0, 2),
+        const BorderRadius.vertical(top: round),
+      );
+      expect(
+        M3EShape.segmentedListRadius(1, 2),
+        const BorderRadius.vertical(bottom: round),
+      );
+      expect(
+        M3EShape.segmentedListRadius(0, 3),
+        const BorderRadius.vertical(top: round),
+      );
+      expect(M3EShape.segmentedListRadius(1, 3), BorderRadius.zero);
+      expect(
+        M3EShape.segmentedListRadius(2, 3),
+        const BorderRadius.vertical(bottom: round),
+      );
+    },
+  );
 
   test('M3EColorTween interpolates in Oklab, as Compose animates colors', () {
     final tween = M3EColorTween(

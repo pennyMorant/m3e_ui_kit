@@ -641,6 +641,11 @@ void main() {
     expect(radiusOf(date.shape), 28);
     expect(theme.datePickerTheme.headerBackgroundColor, isNull);
 
+    // Closes the date picker, so the button is not under its barrier.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+
     await openFrom(
       tester,
       (context) => showTimePicker(
@@ -648,11 +653,14 @@ void main() {
         initialTime: const TimeOfDay(hour: 9, minute: 30),
       ),
     );
-    // TimePickerTokens: surfaceContainerHigh, and Flutter's own dial.
-    expect(
-      materialIn(tester, find.byType(Dialog)).color,
-      isSameColorAs(cs.surfaceContainerHigh),
-    );
+    expect(find.byType(DatePickerDialog), findsNothing);
+    final time = find.byType(TimePickerDialog);
+    expect(time, findsOneWidget);
+    // TimePickerTokens: surfaceContainerHigh, extraLarge (28dp), and
+    // Flutter's own dial.
+    final timeDialog = materialIn(tester, time);
+    expect(timeDialog.color, isSameColorAs(cs.surfaceContainerHigh));
+    expect(radiusOf(timeDialog.shape), 28);
     expect(theme.timePickerTheme.dialBackgroundColor, isNull);
   });
 
@@ -685,8 +693,8 @@ void main() {
 
   test('sizes do not shrink on desktop, as in Compose', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
     final desktop = M3ETheme.build(useDynamicColor: false);
-    debugDefaultTargetPlatformOverride = null;
     expect(desktop.visualDensity, VisualDensity.standard);
     expect(desktop.materialTapTargetSize, MaterialTapTargetSize.padded);
   });

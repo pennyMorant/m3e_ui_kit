@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,8 @@ Future<void> _pumpBar(
   required List<int> selections,
   List<int?>? previews,
   TextDirection direction = TextDirection.ltr,
+  ExpressiveNavBarStyle style = const ExpressiveNavBarStyle(),
+  bool settle = true,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -39,13 +42,14 @@ Future<void> _pumpBar(
               destinations: _items,
               onDestinationSelected: selections.add,
               onPreviewIndexChanged: previews?.add,
+              style: style,
             ),
           ),
         ),
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
 
 void main() {
@@ -121,27 +125,196 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the tooltip\'s long-press feedback follows M3EHaptics', (
-    tester,
-  ) async {
-    addTearDown(() => M3EHaptics.enabled = true);
-    M3EHaptics.enabled = false;
-    await _pumpBar(tester, currentIndex: 0, selections: []);
-    for (final tooltip in tester.widgetList<Tooltip>(find.byType(Tooltip))) {
-      expect(tooltip.enableFeedback, isFalse);
-    }
-  });
-
-  testWidgets('the label grows from the start side in RTL', (tester) async {
-    await _pumpBar(
+  for (final direction in TextDirection.values) {
+    testWidgets('the label grows from the start side (${direction.name})', (
       tester,
-      currentIndex: 0,
-      selections: [],
-      direction: TextDirection.rtl,
-    );
-    final icon = tester.getRect(find.byIcon(Icons.home_filled));
-    final label = tester.getRect(find.text('Home'));
-    // In RTL the label sits 8 to the left of the icon.
-    expect(icon.left - label.right, closeTo(8, 0.5));
+    ) async {
+      await _pumpBar(
+        tester,
+        currentIndex: 0,
+        selections: [],
+        direction: direction,
+      );
+      // Explore becomes current: its label expands over snapDuration (220ms).
+      await _pumpBar(
+        tester,
+        currentIndex: 1,
+        selections: [],
+        direction: direction,
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+
+      final label = tester.getRect(find.text('Explore'));
+      final box = tester.getRect(
+        find.ancestor(
+          of: find.text('Explore'),
+          matching: find.byType(AnimatedSize),
+        ),
+      );
+      // Partway: the box is narrower than the label and its 8dp gap.
+      expect(box.width, greaterThan(0));
+      expect(box.width, lessThan(label.width + 8 - 1));
+      // The label keeps 8dp from the box's start side, by the icon, and is
+      // cut off at its end, as the KMP bar's CenterStart.
+      if (direction == TextDirection.ltr) {
+        expect(label.left - box.left, closeTo(8, 0.5));
+      } else {
+        expect(box.right - label.right, closeTo(8, 0.5));
+      }
+
+      await tester.pumpAndSettle();
+      final icon = tester.getRect(find.byIcon(Icons.explore));
+      final settled = tester.getRect(find.text('Explore'));
+      // Settled, the label sits 8 from the icon, on its end side.
+      if (direction == TextDirection.ltr) {
+        expect(settled.left - icon.right, closeTo(8, 0.5));
+      } else {
+        expect(icon.left - settled.right, closeTo(8, 0.5));
+      }
+    });
+  }
+
+  group('haptics, as the KMP bar\'s', () {
+    const pluginChannel = MethodChannel('m3e_ui_kit/haptics');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    late List<String> haptics;
+
+    setUp(() {
+      haptics = [];
+      var now = Duration.zero;
+      // Each haptic a second after the last, so the throttle drops none.
+      M3EHaptics.clock = () => now += const Duration(seconds: 1);
+      M3EHaptics.resetThrottle();
+      messenger.setMockMethodCallHandler(pluginChannel, (call) async {
+        haptics.add('${call.method} ${call.arguments}');
+        return true;
+      });
+    });
+
+    tearDown(() {
+      M3EHaptics.enabled = true;
+      M3EHaptics.resetClock();
+      M3EHaptics.resetThrottle();
+      messenger.setMockMethodCallHandler(pluginChannel, null);
+    });
+
+    // The center of the unselected item showing [icon].
+    Offset itemAt(WidgetTester tester, IconData icon) =>
+        tester.getCenter(find.byIcon(icon));
+
+    testWidgets('a tap on another destination clicks once', (tester) async {
+      final selections = <int>[];
+      await _pumpBar(tester, currentIndex: 0, selections: selections);
+
+      await tester.tapAt(itemAt(tester, Icons.explore_outlined));
+      await tester.pumpAndSettle();
+      expect(selections, [1]);
+      expect(haptics, ['perform selection']);
+
+      // The current one does nothing, as KMP's onClick.
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(selections, [1]);
+      expect(haptics, ['perform selection']);
+    });
+
+    testWidgets('a drag clicks as it starts and as each destination nears', (
+      tester,
+    ) async {
+      final selections = <int>[];
+      final previews = <int?>[];
+      await _pumpBar(
+        tester,
+        currentIndex: 0,
+        selections: selections,
+        previews: previews,
+      );
+
+      final home = tester.getCenter(find.text('Home'));
+      final gesture = await tester.startGesture(home);
+      // Past the touch slop, still over Home.
+      await gesture.moveBy(const Offset(24, 0));
+      await tester.pump();
+      expect(previews, isEmpty);
+      expect(haptics, ['perform selection'], reason: 'the drag started');
+
+      await gesture.moveTo(itemAt(tester, Icons.explore_outlined));
+      await tester.pump();
+      expect(previews, [1]);
+      expect(haptics, hasLength(2), reason: 'Explore neared');
+
+      await gesture.moveTo(itemAt(tester, Icons.settings_outlined));
+      await tester.pump();
+      expect(previews, [1, 2]);
+      expect(haptics, hasLength(3), reason: 'Settings neared');
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(selections, [2]);
+      expect(haptics, everyElement('perform selection'));
+      expect(haptics, hasLength(3), reason: 'the release plays none');
+    });
+
+    testWidgets('none with the bar\'s enableHaptics off', (tester) async {
+      final selections = <int>[];
+      final previews = <int?>[];
+      await _pumpBar(
+        tester,
+        currentIndex: 0,
+        selections: selections,
+        previews: previews,
+        style: const ExpressiveNavBarStyle(enableHaptics: false),
+      );
+
+      await tester.tapAt(itemAt(tester, Icons.explore_outlined));
+      await tester.pumpAndSettle();
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Home')),
+      );
+      await gesture.moveBy(const Offset(24, 0));
+      await tester.pump();
+      await gesture.moveTo(itemAt(tester, Icons.settings_outlined));
+      await tester.pump();
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(selections, [1, 2]);
+      expect(previews, contains(2), reason: 'the drag did preview');
+      expect(haptics, isEmpty);
+    });
+
+    List<bool?> feedback(WidgetTester tester) => [
+      for (final tooltip in tester.widgetList<Tooltip>(find.byType(Tooltip)))
+        tooltip.enableFeedback,
+    ];
+
+    testWidgets('the tooltip\'s long-press feedback is on by default', (
+      tester,
+    ) async {
+      await _pumpBar(tester, currentIndex: 0, selections: []);
+      expect(feedback(tester), [true, true, true]);
+    });
+
+    testWidgets('the tooltip\'s long-press feedback follows M3EHaptics', (
+      tester,
+    ) async {
+      M3EHaptics.enabled = false;
+      await _pumpBar(tester, currentIndex: 0, selections: []);
+      expect(feedback(tester), [false, false, false]);
+    });
+
+    testWidgets('the tooltip\'s long-press feedback follows enableHaptics', (
+      tester,
+    ) async {
+      await _pumpBar(
+        tester,
+        currentIndex: 0,
+        selections: [],
+        style: const ExpressiveNavBarStyle(enableHaptics: false),
+      );
+      expect(feedback(tester), [false, false, false]);
+    });
   });
 }

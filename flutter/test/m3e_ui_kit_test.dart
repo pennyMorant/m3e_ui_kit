@@ -122,23 +122,41 @@ void main() {
     tester,
   ) async {
     late M3ETypography typography;
-    late Color heroSurface;
+    late ColorScheme scheme;
+    final theme = M3ETheme.light(useDynamicColor: false);
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: M3ETheme.light(),
+        theme: theme,
         home: Builder(
           builder: (context) {
             typography = context.m3eTypography;
-            heroSurface = Theme.of(context).colorScheme.heroSurface;
+            scheme = Theme.of(context).colorScheme;
             return const SizedBox.shrink();
           },
         ),
       ),
     );
 
+    // The theme carries the extension, and context.m3eTypography reads it
+    // rather than building its fallback from the text theme.
+    final registered = theme.extension<M3ETypography>();
+    expect(registered, isNotNull);
+    expect(identical(typography, registered), isTrue);
+    // It is the typography M3ETheme builds: the kit's text theme without the
+    // scheme's text colours the text theme takes.
+    final built = M3ETypography.from(M3ETextTheme.build());
+    expect(typography.amountInput, built.amountInput);
     expect(typography.amountInput.fontSize, 36);
-    expect(heroSurface, isNotNull);
+    expect(typography.amountInput.color, isNull);
+    expect(typography.listTitle, built.listTitle);
+    expect(typography.body, built.body);
+
+    // The semantic surfaces are the scheme's roles, as the KMP kit's
+    // M3EExtendedColors.
+    expect(scheme.heroSurface, scheme.primaryFixed);
+    expect(scheme.onHeroSurface, scheme.onPrimaryFixed);
+    expect(scheme.accentCardSurface, scheme.tertiaryFixed);
   });
 
   testWidgets('ExpressiveFloatingNavBar drags and commits only on release', (
