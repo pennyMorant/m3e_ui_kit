@@ -452,151 +452,172 @@ class _M3EShellNavBarState extends State<M3EShellNavBar>
         ? style.dragScale - _dragStretch * 0.06
         : 1.0;
 
-    return Listener(
-      onPointerDown: (event) {
-        _pointerCancelled = false;
-        _pointerDownLocalX = _localFingerX(event.position);
-      },
-      onPointerUp: (_) => _pointerDownLocalX = null,
-      // Runs before the drag recognizer sees the cancel.
-      onPointerCancel: (_) {
-        _pointerCancelled = true;
-        _pointerDownLocalX = null;
-      },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onHorizontalDragStart: style.enableDrag ? _handleDragStart : null,
-        onHorizontalDragUpdate: style.enableDrag ? _handleDragUpdate : null,
-        onHorizontalDragEnd: style.enableDrag ? _handleDragEnd : null,
-        onHorizontalDragCancel: style.enableDrag ? _handleDragCancel : null,
-        child: Material(
-          color: backgroundColor,
-          elevation: style.elevation,
-          shadowColor: shadowColor,
-          shape: StadiumBorder(
-            side: BorderSide(
-              color: cs.outlineVariant.withValues(alpha: isDark ? 0.22 : 0.30),
-              width: 0.6,
+    // The bar repaints on every frame of a drag or a move between
+    // destinations; on a layer of its own, the page around it does not.
+    return RepaintBoundary(
+      child: Listener(
+        onPointerDown: (event) {
+          _pointerCancelled = false;
+          _pointerDownLocalX = _localFingerX(event.position);
+        },
+        onPointerUp: (_) => _pointerDownLocalX = null,
+        // Runs before the drag recognizer sees the cancel.
+        onPointerCancel: (_) {
+          _pointerCancelled = true;
+          _pointerDownLocalX = null;
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: style.enableDrag ? _handleDragStart : null,
+          onHorizontalDragUpdate: style.enableDrag ? _handleDragUpdate : null,
+          onHorizontalDragEnd: style.enableDrag ? _handleDragEnd : null,
+          onHorizontalDragCancel: style.enableDrag ? _handleDragCancel : null,
+          child: Material(
+            color: backgroundColor,
+            elevation: style.elevation,
+            shadowColor: shadowColor,
+            shape: StadiumBorder(
+              side: BorderSide(
+                color: cs.outlineVariant.withValues(
+                  alpha: isDark ? 0.22 : 0.30,
+                ),
+                width: 0.6,
+              ),
             ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: style.minHeight),
-            child: Padding(
-              padding: style.padding,
-              child: NotificationListener<SizeChangedLayoutNotification>(
-                onNotification: (_) {
-                  if (!_isDragging) _scheduleMeasure();
-                  return false;
-                },
-                child: AnimatedBuilder(
-                  animation: _snapController,
-                  builder: (context, rowChild) {
-                    final pill = _currentDisplayedPill();
-                    return Stack(
-                      key: _trackKey,
-                      clipBehavior: Clip.none,
-                      children: [
-                        if (pill != null)
-                          Positioned(
-                            left: pill.$1,
-                            top: 0,
-                            bottom: 0,
-                            width: pill.$2,
-                            child: IgnorePointer(
-                              child: TweenAnimationBuilder<double>(
-                                tween: Tween<double>(end: targetScaleX),
-                                duration: disableAnimations
-                                    ? Duration.zero
-                                    : const Duration(milliseconds: 110),
-                                curve: Curves.easeOutCubic,
-                                builder: (context, sx, child) =>
-                                    TweenAnimationBuilder<double>(
-                                      tween: Tween<double>(end: targetScaleY),
-                                      duration: disableAnimations
-                                          ? Duration.zero
-                                          : const Duration(milliseconds: 110),
-                                      curve: Curves.easeOutCubic,
-                                      builder: (context, sy, inner) =>
-                                          Transform.scale(
-                                            scaleX: sx,
-                                            scaleY: sy,
-                                            child: inner,
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: style.minHeight),
+              child: Padding(
+                padding: style.padding,
+                child: NotificationListener<SizeChangedLayoutNotification>(
+                  onNotification: (_) {
+                    if (!_isDragging) _scheduleMeasure();
+                    return false;
+                  },
+                  child: AnimatedBuilder(
+                    animation: _snapController,
+                    builder: (context, rowChild) {
+                      final pill = _currentDisplayedPill();
+                      return Stack(
+                        key: _trackKey,
+                        clipBehavior: Clip.none,
+                        children: [
+                          // The pill moves on every frame of a drag or a
+                          // snap. A Positioned would lay the Stack out again
+                          // each time, and the Scaffold with it; laid out by
+                          // _PillLayout under constraints that never change,
+                          // only the pill is.
+                          if (pill != null)
+                            Positioned.fill(
+                              child: CustomSingleChildLayout(
+                                delegate: _PillLayout(
+                                  left: pill.$1,
+                                  width: pill.$2,
+                                ),
+                                child: IgnorePointer(
+                                  child: TweenAnimationBuilder<double>(
+                                    tween: Tween<double>(end: targetScaleX),
+                                    duration: disableAnimations
+                                        ? Duration.zero
+                                        : const Duration(milliseconds: 110),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, sx, child) =>
+                                        TweenAnimationBuilder<double>(
+                                          tween: Tween<double>(
+                                            end: targetScaleY,
                                           ),
-                                      child: child,
-                                    ),
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: indicatorColor,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: _isDragging
-                                        ? Border.all(
-                                            color: cs.onSecondaryContainer
-                                                .withValues(
-                                                  alpha: isDark ? 0.14 : 0.08,
+                                          duration: disableAnimations
+                                              ? Duration.zero
+                                              : const Duration(
+                                                  milliseconds: 110,
                                                 ),
-                                            width: 0.6,
-                                          )
-                                        : null,
-                                    boxShadow: _isDragging
-                                        ? [
-                                            BoxShadow(
-                                              color: cs.shadow.withValues(
-                                                alpha: isDark ? 0.34 : 0.14,
+                                          curve: Curves.easeOutCubic,
+                                          builder: (context, sy, inner) =>
+                                              Transform.scale(
+                                                scaleX: sx,
+                                                scaleY: sy,
+                                                child: inner,
                                               ),
-                                              blurRadius: 12,
-                                              offset: const Offset(0, 3),
-                                            ),
-                                          ]
-                                        : const [],
+                                          child: child,
+                                        ),
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: indicatorColor,
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                        border: _isDragging
+                                            ? Border.all(
+                                                color: cs.onSecondaryContainer
+                                                    .withValues(
+                                                      alpha: isDark
+                                                          ? 0.14
+                                                          : 0.08,
+                                                    ),
+                                                width: 0.6,
+                                              )
+                                            : null,
+                                        boxShadow: _isDragging
+                                            ? [
+                                                BoxShadow(
+                                                  color: cs.shadow.withValues(
+                                                    alpha: isDark ? 0.34 : 0.14,
+                                                  ),
+                                                  blurRadius: 12,
+                                                  offset: const Offset(0, 3),
+                                                ),
+                                              ]
+                                            : const [],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        rowChild!,
-                      ],
-                    );
-                  },
-                  child: SizeChangedLayoutNotifier(
-                    // A tab bar of tabs, one selected, as Compose's
-                    // NavigationBar (a selectableGroup of Role.Tab items)
-                    // and the KMP bar's track.
-                    child: Semantics(
-                      role: SemanticsRole.tabBar,
-                      container: true,
-                      explicitChildNodes: true,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (
-                            var index = 0;
-                            index < widget.destinations.length;
-                            index++
-                          ) ...[
-                            if (index > 0) SizedBox(width: style.itemSpacing),
-                            SizeChangedLayoutNotifier(
-                              child: _FloatingNavItem(
-                                key: _itemKeys[index],
-                                destination: widget.destinations[index],
-                                style: style,
-                                selected: index == widget.currentIndex,
-                                expanded:
-                                    style.showSelectedLabel &&
-                                    index == widget.currentIndex,
-                                highlighted: index == highlightedIndex,
-                                showFallbackPill:
-                                    _slots.length !=
-                                        widget.destinations.length &&
-                                    index == widget.currentIndex,
-                                indicatorColor: indicatorColor,
-                                disableAnimations: disableAnimations,
-                                dragging: _isDragging,
-                                onTap: () => _handleTap(index),
-                              ),
-                            ),
-                          ],
+                          rowChild!,
                         ],
+                      );
+                    },
+                    child: SizeChangedLayoutNotifier(
+                      // A tab bar of tabs, one selected, as Compose's
+                      // NavigationBar (a selectableGroup of Role.Tab items)
+                      // and the KMP bar's track.
+                      child: Semantics(
+                        role: SemanticsRole.tabBar,
+                        container: true,
+                        explicitChildNodes: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (
+                              var index = 0;
+                              index < widget.destinations.length;
+                              index++
+                            ) ...[
+                              if (index > 0) SizedBox(width: style.itemSpacing),
+                              SizeChangedLayoutNotifier(
+                                child: _FloatingNavItem(
+                                  key: _itemKeys[index],
+                                  destination: widget.destinations[index],
+                                  style: style,
+                                  selected: index == widget.currentIndex,
+                                  expanded:
+                                      style.showSelectedLabel &&
+                                      index == widget.currentIndex,
+                                  highlighted: index == highlightedIndex,
+                                  showFallbackPill:
+                                      _slots.length !=
+                                          widget.destinations.length &&
+                                      index == widget.currentIndex,
+                                  indicatorColor: indicatorColor,
+                                  disableAnimations: disableAnimations,
+                                  dragging: _isDragging,
+                                  onTap: () => _handleTap(index),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -941,4 +962,24 @@ class _RadialFillClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant _RadialFillClipper oldClipper) {
     return oldClipper.progress != progress;
   }
+}
+
+/// Places the shell nav bar's pill: [width] wide and the track's height, its
+/// left edge [left] from the track's.
+class _PillLayout extends SingleChildLayoutDelegate {
+  const _PillLayout({required this.left, required this.width});
+
+  final double left;
+  final double width;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.tightFor(width: width, height: constraints.maxHeight);
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) => Offset(left, 0);
+
+  @override
+  bool shouldRelayout(_PillLayout oldDelegate) =>
+      oldDelegate.left != left || oldDelegate.width != width;
 }

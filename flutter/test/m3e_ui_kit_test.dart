@@ -23,11 +23,16 @@ const _destinations = [
 
 /// Left edge of the sliding indicator pill inside the navbar.
 double _pillLeft(WidgetTester tester) {
-  final pill = find.descendant(
+  // The pill's track fills the bar's Stack; the pill is laid out in it.
+  final track = find.descendant(
     of: find.byType(M3EShellNavBar),
-    matching: find.byType(Positioned),
+    matching: find.byType(CustomSingleChildLayout),
   );
-  return tester.widget<Positioned>(pill.first).left!;
+  final pill = find.descendant(
+    of: track.first,
+    matching: find.byType(IgnorePointer),
+  );
+  return tester.getTopLeft(pill.first).dx - tester.getTopLeft(track.first).dx;
 }
 
 /// Drives an [M3EExpandableFab] pumped by [_pumpFabMenu].

@@ -68,6 +68,10 @@ come from a separate SwiftUI kit.
   `UIFeedbackGenerator` on iOS, 55ms throttle; the manifest declares
   `VIBRATE`) and reduced-motion detection, kept current while the app
   runs.
+- **Performance:** the AAR carries a Baseline Profile for all of the kit's
+  code, so an app built with it compiles the kit ahead of time at install.
+  Every composable is skippable (`-Pm3e.composeReports` writes the Compose
+  compiler's reports).
 - **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
   come from `tokens/m3e-tokens.json`, shared with the Flutter kit, through a
   generated internal `M3ETokens`.

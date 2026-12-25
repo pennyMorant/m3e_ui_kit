@@ -62,6 +62,10 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   manifest declares `VIBRATE`), elsewhere by Flutter's `HapticFeedback`.
   `m3eReducedMotionOf` honours Android's Remove animations and iOS's Reduce
   Motion; `M3EColorTween` animates colours in Oklab, as Compose does.
+- **Performance:** what animates on every frame repaints only itself, as
+  Compose's draw phase would: `M3EShellNavBar` under a drag (on its own
+  layer, its pill laid out without laying out the bar), the confirm
+  button's spinner, the skeleton's pulse. Tests count the page's paints.
 - **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
   come from `tokens/m3e-tokens.json`, shared with the KMP kit, through a
   generated `M3ETokens` that the package does not export.

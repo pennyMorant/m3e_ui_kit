@@ -1,0 +1,6 @@
+# The kit's Baseline Profile, shipped in the AAR: an app built with it
+# compiles these ahead of time at install, so the first frames of its
+# screens do not wait for the JIT. The kit is small, so it lists all of its
+# code (the theme, the seed colour scheme and every component) by wildcard.
+HSPLcom/m3e/uikit/**;->**(**)**
+Lcom/m3e/uikit/**;

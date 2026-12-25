@@ -88,6 +88,15 @@ kotlin {
     }
 }
 
+// `-Pm3e.composeReports` writes the Compose compiler's reports (which
+// composables skip, which classes are stable) to build/compose-reports.
+if (providers.gradleProperty("m3e.composeReports").isPresent) {
+    composeCompiler {
+        reportsDestination.set(layout.buildDirectory.dir("compose-reports"))
+        metricsDestination.set(layout.buildDirectory.dir("compose-reports"))
+    }
+}
+
 // Robolectric draws with real Skia (native graphics), so the UI tests'
 // captureToImage sees the pixels Android would draw.
 tasks.withType<Test>().configureEach {

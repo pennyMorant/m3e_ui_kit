@@ -59,6 +59,15 @@ CI runs all of these on every pull request.
   and commit them, so the change shows in review.
 - After a release, a change that breaks callers needs a new major version.
 
+## Performance
+
+- KMP: `./gradlew :m3e-uikit:compileAndroidMain -Pm3e.composeReports` writes
+  the Compose compiler's reports to `m3e-uikit/build/compose-reports`; every
+  composable should be skippable. The Baseline Profile the AAR ships is
+  `m3e-uikit/src/androidMain/baselineProfiles/baseline-prof.txt`.
+- Flutter: `test/m3e_repaint_test.dart` checks that a component animating
+  on every frame does not repaint the page around it; add yours there.
+
 ## The guide
 
 The code in `docs/` is copied from tested sources: a block after
