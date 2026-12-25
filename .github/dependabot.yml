@@ -1,0 +1,23 @@
+# Weekly pull requests for outdated dependencies; CI checks each one.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pub
+    directories: [/flutter, /flutter/example]
+    schedule:
+      interval: weekly
+  - package-ecosystem: gradle
+    directories: [/kmp, /flutter/example/android]
+    schedule:
+      interval: weekly
+    groups:
+      # Kotlin, Compose and AGP move together; one pull request for them.
+      kotlin-compose:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "org.jetbrains.compose*"
+          - "androidx.compose*"
+          - "com.android*"

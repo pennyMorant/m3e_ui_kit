@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in a kit looks or behaves wrong.
+labels: [bug]
+body:
+  - type: dropdown
+    id: kit
+    attributes:
+      label: Kit
+      options:
+        - Flutter (m3e_ui_kit)
+        - KMP, Android
+        - KMP, iOS
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      placeholder: 0.1.0, or a commit
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component or API
+      placeholder: M3EShellNavBar
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+      description: If it differs from Jetpack Compose Material 3, say how Compose does it.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Code that shows it
+      render: text
+  - type: input
+    id: platform
+    attributes:
+      label: Device and OS
+      placeholder: Pixel 8, Android 16 / iPhone 15, iOS 26

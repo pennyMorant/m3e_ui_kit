@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The guide
+    url: https://github.com/pennyMorant/m3e_ui_kit/tree/main/docs
+    about: Theming and every component, with examples for both kits.

@@ -1,0 +1,23 @@
+name: Feature request
+description: A component, parameter or behaviour the kits lack.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+      description: If Compose Material 3 has it, link the Compose API.
+    validations:
+      required: true
+  - type: dropdown
+    id: kit
+    attributes:
+      label: For
+      options:
+        - Both kits
+        - Flutter only
+        - KMP only
+  - type: textarea
+    id: why
+    attributes:
+      label: What it is for
