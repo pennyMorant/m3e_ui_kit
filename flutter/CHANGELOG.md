@@ -12,13 +12,17 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   Google's Material Color Utilities (spec 2025, Expressive), tested colour for
   colour against the KMP kit. `M3EColorSchemeX` adds the kit's surface
   ladder, fixed-role hero and accent cards, and a negative accent harmonized
-  with the primary colour. Material's own widgets look as Compose draws
-  them by default: the theme sets Compose's values only where Flutter's
-  default differs (ripple, the Expressive typography, 64dp app bars,
-  buttons, dialogs, sheets, sliders, snackbars, tooltips), and leaves page
-  transitions to each platform. Progress indicators take their Expressive
-  look. App bars draw the system bars edge to edge, as `enableEdgeToEdge()`
-  does, with icons for the theme. A seed's scheme is built once and reused.
+  with the primary colour. Material's own widgets take Compose's colours,
+  shapes and sizes by default: the theme sets Compose's values only where
+  Flutter's default differs (ripple, 64dp app bars, buttons, dialogs,
+  sheets, sliders, snackbars, tooltips, the date picker's outlined text
+  input), and leaves page transitions to each platform. Their text takes
+  the kit's type scale (0 letter spacing, for mixed CJK and Latin text), as
+  in the KMP kit. Text fields are filled, as Compose's `TextField`; one with
+  an `OutlineInputBorder` needs `filled: false`, as `OutlinedTextField`.
+  Progress indicators take their Expressive look. App bars draw the system
+  bars edge to edge, as `enableEdgeToEdge()` does, with icons for the
+  theme. A seed's scheme is built once and reused.
 - **Official Expressive components, ported from Compose:**
   `M3EShortNavigationBar` (`ShortNavigationBar`, the `standard` variant of
   `M3ENavBar`) and `M3EFabMenu`, `M3EFabMenuItem` and `M3EToggleFab`
@@ -37,9 +41,16 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   dialog's message scrolls when it is long and the dialog is 280 to 560dp
   wide; the add FAB is a button named by its tooltip; an expandable tile
   reports whether it is expanded. Pills, the segmented control and the
-  back button keep a 48dp touch target (following `MaterialTapTargetSize`).
+  back button keep a 48dp touch target (following `MaterialTapTargetSize`);
+  pills and segments ripple in their label's colour, as `SegmentedButton`.
+  A screen reader's long press on a nav bar item shows its tooltip.
   Field hints and the cents `M3ECurrencyText` dims (`dimCents`) pass WCAG
   AA contrast on the kit's surfaces.
+- **The app's words:** the back button is named by `MaterialLocalizations`
+  (`backButtonTooltip`) unless `backSemanticLabel` says otherwise; the FAB
+  menu's names (`openSemanticLabel`, `closeSemanticLabel`) and the other
+  text the kit shows on its own have parameters for the app's translation.
+  `M3ECurrencyText` sits at the start side in right-to-left layouts.
 - **Platform:** `M3EHaptics`, played on Android by the plugin as the KMP kit
   plays them (`VibrationEffect.Composition`, 55ms throttle; the plugin's
   manifest declares `VIBRATE`), elsewhere by Flutter's `HapticFeedback`.
