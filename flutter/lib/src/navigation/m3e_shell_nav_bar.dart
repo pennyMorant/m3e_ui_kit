@@ -679,9 +679,6 @@ class _FloatingNavItemState extends State<_FloatingNavItem> {
     final colorDuration = disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 160);
-    final labelOpacityDuration = disableAnimations
-        ? Duration.zero
-        : Duration(milliseconds: expanded ? 190 : 90);
     final baseLabelStyle =
         style.labelStyle ?? context.m3eTypography.segmentLabel;
     const labelPadding = EdgeInsetsDirectional.only(start: 8);
@@ -768,25 +765,12 @@ class _FloatingNavItemState extends State<_FloatingNavItem> {
                         AnimatedSize(
                           duration: duration,
                           curve: Curves.easeOutCubic,
-                          // From the start side, as the KMP bar's CenterStart.
+                          // From the start side, as the KMP bar's CenterStart:
+                          // the label is revealed as it grows, and goes at
+                          // once on collapse.
                           alignment: AlignmentDirectional.centerStart,
                           child: expanded
-                              ? Padding(
-                                  padding: labelPadding,
-                                  child: AnimatedOpacity(
-                                    opacity: expanded ? 1.0 : 0.0,
-                                    duration: labelOpacityDuration,
-                                    curve: Curves.easeOutCubic,
-                                    child: AnimatedSlide(
-                                      offset: expanded
-                                          ? Offset.zero
-                                          : const Offset(-0.18, 0),
-                                      duration: duration,
-                                      curve: Curves.easeOutCubic,
-                                      child: label(fg),
-                                    ),
-                                  ),
-                                )
+                              ? Padding(padding: labelPadding, child: label(fg))
                               : const SizedBox.shrink(),
                         ),
                     ],

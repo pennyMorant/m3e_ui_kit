@@ -658,7 +658,7 @@ private fun ShellNavItemContent(
             // The label says it when shown; otherwise the icon does.
             contentDescription = if (expanded) null else destination.label,
         )
-        // Grows from the left and clips, like Flutter's AnimatedSize: the
+        // Grows from the start side and clips, like Flutter's AnimatedSize: the
         // label is revealed as it expands and vanishes at once on collapse.
         Box(
             modifier = Modifier.animateContentSize(
