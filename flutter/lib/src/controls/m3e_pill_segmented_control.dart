@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_tokens.g.dart';
@@ -26,6 +29,13 @@ class M3EPillSegmentItem<T> {
 /// [onChanged], and tapping the selected one does nothing. Segments have 12dp
 /// of horizontal padding, and a [scrollable] control scrolls with the
 /// platform's own physics.
+///
+/// The segments are drawn [height] high (40dp) and, as Compose's
+/// `SegmentedButton` (a `Surface(onClick)`, which applies
+/// `minimumInteractiveComponentSize()`, SegmentedButton.kt), each keeps a
+/// 48dp touch target around it under the theme's
+/// [MaterialTapTargetSize.padded]: the control then takes 48dp of height,
+/// and a touch in the margin above or below a segment selects it.
 class M3EPillSegmentedControl<T> extends StatelessWidget {
   const M3EPillSegmentedControl({
     super.key,
@@ -80,6 +90,7 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
 
     final useEqualWidth = scrollable ? false : equalWidth;
     final disableAnimations = m3eReducedMotionOf(context);
+    final touchTarget = M3ETouchTarget.minSizeOf(context);
 
     final row = Row(
       mainAxisSize: useEqualWidth ? MainAxisSize.max : MainAxisSize.min,
@@ -87,7 +98,7 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
         if (index.isOdd) {
           return Container(
             width: dividerWidth,
-            height: double.infinity,
+            height: height,
             color: divColor,
           );
         }
@@ -114,6 +125,8 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
           selectedForegroundColor: selectedFg,
           unselectedForegroundColor: unselectedFg,
           padding: itemPadding,
+          height: height,
+          touchTarget: touchTarget,
           disableAnimations: disableAnimations,
           onTap: () {
             if (selected) return;
@@ -140,7 +153,7 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
     );
 
     return SizedBox(
-      height: height,
+      height: math.max(height, touchTarget.height),
       child: scrollable
           ? SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -181,6 +194,8 @@ class _SegmentItemWidget extends StatelessWidget {
     required this.selectedForegroundColor,
     required this.unselectedForegroundColor,
     required this.padding,
+    required this.height,
+    required this.touchTarget,
     required this.disableAnimations,
     required this.onTap,
   });
@@ -196,6 +211,12 @@ class _SegmentItemWidget extends StatelessWidget {
   final Color selectedForegroundColor;
   final Color unselectedForegroundColor;
   final EdgeInsetsGeometry padding;
+
+  /// The drawn height.
+  final double height;
+
+  /// The touch target reserved around the drawn segment.
+  final Size touchTarget;
   final bool disableAnimations;
   final VoidCallback onTap;
 
@@ -236,27 +257,33 @@ class _SegmentItemWidget extends StatelessWidget {
               role: SemanticsRole.tab,
               container: true,
               selected: selected,
-              child: Material(
-                color: background,
-                borderRadius: radius ?? effectiveRadius,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onTap,
-                  child: Container(
-                    height: double.infinity,
-                    padding: padding,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (icon != null) ...[
-                          Icon(icon, size: 14, color: fg),
-                          const SizedBox(width: 5),
-                        ],
-                        if (boundedWidth)
-                          Flexible(child: labelWidget)
-                        else
-                          labelWidget,
-                      ],
+              child: M3ETouchTarget(
+                minSize: touchTarget,
+                child: SizedBox(
+                  height: height,
+                  child: Material(
+                    color: background,
+                    borderRadius: radius ?? effectiveRadius,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: onTap,
+                      child: Container(
+                        height: double.infinity,
+                        padding: padding,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (icon != null) ...[
+                              Icon(icon, size: 14, color: fg),
+                              const SizedBox(width: 5),
+                            ],
+                            if (boundedWidth)
+                              Flexible(child: labelWidget)
+                            else
+                              labelWidget,
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -59,7 +59,8 @@ class M3EShellAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 /// Flat secondary page AppBar, as the KMP kit's `M3ESecondaryAppBar`
 /// (Compose's `CenterAlignedTopAppBar`): `surface`, a centred
-/// `secondaryPageTitle` and a 40dp circular `secondaryContainer` back button.
+/// `secondaryPageTitle` and a filled tonal back button: a 40dp
+/// `secondaryContainer` circle in a 48dp touch target.
 class M3ESecondaryAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   const M3ESecondaryAppBar({
@@ -95,7 +96,9 @@ class M3ESecondaryAppBar extends StatelessWidget
             )
           : const SizedBox.shrink(),
       leadingWidth: showBackButton
-          ? _kBarPadding + _M3EBackButton.startPadding + _M3EBackButton.size
+          ? _kBarPadding +
+                _M3EBackButton.startPadding +
+                _M3EBackButton.touchTargetSize
           : _kTitleInset,
       titleSpacing: _kBarPadding,
       centerTitle: true,
@@ -113,45 +116,42 @@ class M3ESecondaryAppBar extends StatelessWidget
   }
 }
 
-/// The KMP secondary bar's back button: a clickable 40dp `secondaryContainer`
-/// circle (a `Surface(onClick)`, so no button role) 12dp after the bar's own
-/// 4dp, with a 20dp auto-mirrored back arrow.
+/// The KMP secondary bar's back button, Compose's `FilledTonalIconButton`
+/// (IconButton.kt): a 40dp `secondaryContainer` circle in a 48dp touch
+/// target (`minimumInteractiveComponentSize()`), a button named "Back",
+/// with a 20dp auto-mirrored back arrow in `onSecondaryContainer`. The
+/// circle stays where it was, 16dp from the start edge: the bar's 4dp, 8dp,
+/// and the touch target's 4dp margin.
 class _M3EBackButton extends StatelessWidget {
   const _M3EBackButton({required this.onPressed});
 
-  static const double size = 40;
-  static const double startPadding = 12;
+  static const double startPadding = 8;
+
+  /// Compose's minimum interactive size, which the button lays out at.
+  static const double touchTargetSize = kMinInteractiveDimension;
 
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsetsDirectional.only(
         start: _kBarPadding + startPadding,
       ),
       child: Center(
-        child: SizedBox.square(
-          dimension: size,
-          child: Material(
-            color: cs.secondaryContainer,
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                M3EHaptics.selectionClick();
-                onPressed();
-              },
-              child: Center(
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  size: 20,
-                  color: cs.onSecondaryContainer,
-                  semanticLabel: 'Back',
-                ),
-              ),
-            ),
+        // Material's filled tonal icon button: 40dp drawn, secondaryContainer
+        // and onSecondaryContainer, padded to 48dp by the theme's
+        // MaterialTapTargetSize.
+        child: IconButton.filledTonal(
+          onPressed: () {
+            M3EHaptics.selectionClick();
+            onPressed();
+          },
+          icon: Icon(
+            Icons.arrow_back_rounded,
+            size: 20,
+            color: Theme.of(context).colorScheme.onSecondaryContainer,
+            semanticLabel: 'Back',
           ),
         ),
       ),

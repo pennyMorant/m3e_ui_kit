@@ -5,6 +5,13 @@ import '../theme/m3e_motion.dart';
 
 /// Shadowless large circular M3 Expressive `+` FAB with spring pop-out and
 /// haptic feedback.
+///
+/// To assistive tech it is a button, named by its [tooltip]: as Flutter's
+/// and Compose's FABs, it leaves its name to the caller. Its press ripple is
+/// a Compose FAB's: the theme ripple in the FAB's content colour (its
+/// `Surface` provides it as `LocalContentColor`, FloatingActionButton.kt) at
+/// the pressed state's 10% (`StateTokens.PressedStateLayerOpacity`,
+/// Ripple.kt).
 class M3EAddFab extends StatefulWidget {
   const M3EAddFab({
     super.key,
@@ -27,6 +34,9 @@ class M3EAddFab extends StatefulWidget {
 
 class _M3EAddFabState extends State<M3EAddFab>
     with SingleTickerProviderStateMixin {
+  /// Compose's `StateTokens.PressedStateLayerOpacity`.
+  static const double _pressedRippleAlpha = 0.10;
+
   late final AnimationController _popController;
   bool _pressed = false;
 
@@ -118,7 +128,7 @@ class _M3EAddFabState extends State<M3EAddFab>
                         }
                       : null,
                   customBorder: const CircleBorder(),
-                  splashColor: fg.withValues(alpha: 0.14),
+                  splashColor: fg.withValues(alpha: _pressedRippleAlpha),
                   highlightColor: Colors.transparent,
                   child: Center(
                     child: Transform.rotate(
@@ -134,9 +144,15 @@ class _M3EAddFabState extends State<M3EAddFab>
       ),
     );
 
-    if (widget.tooltip == null || widget.tooltip!.isEmpty) {
-      return button;
-    }
-    return Tooltip(message: widget.tooltip!, child: button);
+    // A button, as RawMaterialButton (behind FloatingActionButton) marks
+    // itself; the tooltip inside it, so its message names this node.
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: enabled,
+      child: widget.tooltip == null || widget.tooltip!.isEmpty
+          ? button
+          : Tooltip(message: widget.tooltip!, child: button),
+    );
   }
 }

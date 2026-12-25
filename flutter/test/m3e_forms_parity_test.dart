@@ -3,6 +3,8 @@
 // shell/M3EAppBars.kt, components/M3EConfirmDialog.kt,
 // components/M3EControlsAndStates.kt (M3EConfirmButton) and
 // components/M3EFormControls.kt (M3EInputField, M3EAmountField).
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -197,7 +199,10 @@ void main() {
         M3ESecondaryAppBar(title: 'Detail', onBack: () {}, actions: [action]),
         direction: TextDirection.rtl,
       );
-      expect(tester.getTopLeft(find.byType(IconButton)).dx, 4);
+      expect(
+        tester.getTopLeft(find.widgetWithIcon(IconButton, Icons.add)).dx,
+        4,
+      );
     });
 
     testWidgets('a long title keeps Compose\'s insets', (tester) async {
@@ -208,8 +213,8 @@ void main() {
       expect(tester.getTopRight(find.text(long)).dx, 800 - 8);
 
       await pumpBar(tester, M3ESecondaryAppBar(title: long, onBack: () {}));
-      // After the 56dp navigation slot and the title slot's own 4dp.
-      expect(tester.getTopLeft(find.text(long)).dx, 60);
+      // After the 60dp navigation slot and the title slot's own 4dp.
+      expect(tester.getTopLeft(find.text(long)).dx, 64);
       expect(tester.getTopRight(find.text(long)).dx, 800 - 8);
 
       await pumpBar(
@@ -250,14 +255,15 @@ void main() {
           M3ESecondaryAppBar(title: 'Detail', onBack: () {}),
           direction: direction,
         );
-        final circle = find.ancestor(
-          of: find.byIcon(Icons.arrow_back_rounded),
-          matching: find.byWidgetPredicate(
-            (w) => w is Material && w.shape is CircleBorder,
-          ),
-        );
+        final circle = find
+            .ancestor(
+              of: find.byIcon(Icons.arrow_back_rounded),
+              matching: find.byType(Material),
+            )
+            .first;
         final material = tester.widget<Material>(circle);
         expect(material.color, _cs.secondaryContainer);
+        expect(material.shape, const StadiumBorder());
         expect(
           tester.getRect(circle),
           direction == TextDirection.ltr
@@ -271,8 +277,8 @@ void main() {
       });
     }
 
-    testWidgets('back: a clickable "Back" with no button role; selection '
-        'haptic on release, then onBack', (tester) async {
+    testWidgets('back: a "Back" button; selection haptic on release, then '
+        'onBack', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpBar(
         tester,
@@ -280,7 +286,7 @@ void main() {
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel('Back')),
-        isSemantics(label: 'Back', hasTapAction: true, isButton: false),
+        isSemantics(label: 'Back', hasTapAction: true, isButton: true),
       );
 
       final gesture = await tester.startGesture(
@@ -382,8 +388,21 @@ void main() {
         expect(message.top, title.bottom + 10);
         expect(cancel.top, message.bottom + 24);
         expect(cardRect.bottom, cancel.bottom + 24);
-        expect(cancel.height, 46);
-        expect(confirm.height, 46);
+        // Pills at least 46dp high that grow to fit their label (which
+        // wraps in the test font), in 48dp touch targets.
+        for (final label in ['Cancel', 'Delete']) {
+          final pill = tester.getRect(
+            find
+                .descendant(of: button(label), matching: find.byType(Material))
+                .first,
+          );
+          final text = tester.getRect(find.text(label));
+          expect(pill.height, math.max(46, text.height + 16));
+          expect(
+            tester.getRect(button(label)).height,
+            math.max(48, pill.height),
+          );
+        }
         expect(cancel.left, cardRect.left + 24);
         expect(confirm.left, cancel.right + 10);
         expect(confirm.right, cardRect.right - 24);
@@ -518,8 +537,8 @@ void main() {
       (const Size(360, 640), 320.0),
       (const Size(300, 560), 300.0),
       (const Size(480, 800), 440.0),
-      (const Size(600, 960), 580.0),
-      (const Size(1280, 800), 580.0),
+      (const Size(600, 960), 560.0),
+      (const Size(1280, 800), 560.0),
     ]) {
       testWidgets('is ${width}dp wide on a ${screen.width}x${screen.height}dp '
           'screen, as Android sizes the KMP dialog', (tester) async {
@@ -735,7 +754,7 @@ void main() {
     }
 
     testWidgets('standard: 56dp high, input 16dp in (52dp after an icon), '
-        'body placeholder at 55%', (tester) async {
+        'body placeholder in onSurfaceVariant', (tester) async {
       await pumpField(
         tester,
         (c) => M3EInputDecoration.standard(c, hintText: 'Name'),
@@ -751,7 +770,7 @@ void main() {
       expect(input.height, 20);
       final hint = decorationOf(tester).hintStyle!;
       expect(hint.fontSize, _type.body.fontSize);
-      expect(hint.color, _cs.onSurfaceVariant.withValues(alpha: 0.55));
+      expect(hint.color, _cs.onSurfaceVariant);
 
       await pumpField(
         tester,
@@ -795,7 +814,9 @@ void main() {
     });
 
     testWidgets('amount: an always-shown featuredMetric "\$" in primary, '
-        '6dp before the input, amountInput placeholder at 42%', (tester) async {
+        '6dp before the input, amountInput placeholder in onSurfaceVariant', (
+      tester,
+    ) async {
       await pumpField(
         tester,
         (c) => M3EInputDecoration.amount(c),
@@ -822,7 +843,7 @@ void main() {
       final hint = decorationOf(tester).hintStyle!;
       expect(decorationOf(tester).hintText, '0.00');
       expect(hint.fontSize, _type.amountInput.fontSize);
-      expect(hint.color, _cs.onSurfaceVariant.withValues(alpha: 0.42));
+      expect(hint.color, _cs.onSurfaceVariant);
     });
   });
 }

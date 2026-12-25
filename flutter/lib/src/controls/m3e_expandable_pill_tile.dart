@@ -9,6 +9,9 @@ import 'm3e_selectable_pill_wrap.dart';
 /// A settings list tile that displays the active selection as a pill badge on
 /// the main bar and smoothly expands an inline [M3ESelectablePillWrap] below
 /// the header instead of interrupting flow with a modal bottom sheet.
+///
+/// Its header tells assistive tech whether the options are expanded or
+/// collapsed, as [PopupMenuButton] and [SubmenuButton] mark theirs.
 class M3EExpandablePillTile<T> extends StatefulWidget {
   const M3EExpandablePillTile({
     super.key,
@@ -69,53 +72,56 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          // The kit's row type, as the KMP kit's setting rows: a listTitle
-          // title over a supporting subtitle.
-          titleTextStyle: context.m3eTypography.listTitle.copyWith(
-            color: cs.onSurface,
-          ),
-          subtitleTextStyle: context.m3eTypography.supporting.copyWith(
-            color: cs.onSurfaceVariant,
-          ),
-          leading: M3EIconBadge(widget.icon),
-          title: Text(widget.title),
-          subtitle: widget.subtitle == null
-              ? null
-              : Text(
-                  widget.subtitle!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: cs.primaryContainer,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  widget.selectedBadgeLabel,
-                  style: context.m3eTypography.label.copyWith(
-                    color: cs.onPrimaryContainer,
+        Semantics(
+          expanded: _expanded,
+          child: ListTile(
+            // The kit's row type, as the KMP kit's setting rows: a listTitle
+            // title over a supporting subtitle.
+            titleTextStyle: context.m3eTypography.listTitle.copyWith(
+              color: cs.onSurface,
+            ),
+            subtitleTextStyle: context.m3eTypography.supporting.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+            leading: M3EIconBadge(widget.icon),
+            title: Text(widget.title),
+            subtitle: widget.subtitle == null
+                ? null
+                : Text(
+                    widget.subtitle!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    widget.selectedBadgeLabel,
+                    style: context.m3eTypography.label.copyWith(
+                      color: cs.onPrimaryContainer,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              AnimatedRotation(
-                turns: _expanded ? 0.5 : 0.0,
-                duration: duration,
-                curve: M3EEasing.easeOutCubic,
-                child: const Icon(Icons.expand_more_rounded),
-              ),
-            ],
+                const SizedBox(width: 6),
+                AnimatedRotation(
+                  turns: _expanded ? 0.5 : 0.0,
+                  duration: duration,
+                  curve: M3EEasing.easeOutCubic,
+                  child: const Icon(Icons.expand_more_rounded),
+                ),
+              ],
+            ),
+            onTap: _toggle,
           ),
-          onTap: _toggle,
         ),
         AnimatedCrossFade(
           duration: duration,

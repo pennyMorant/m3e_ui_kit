@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
+import 'dart:ui' show SemanticsRole, lerpDouble;
 
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -542,35 +542,44 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
                     );
                   },
                   child: SizeChangedLayoutNotifier(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (
-                          var index = 0;
-                          index < widget.destinations.length;
-                          index++
-                        ) ...[
-                          if (index > 0) SizedBox(width: style.itemSpacing),
-                          SizeChangedLayoutNotifier(
-                            child: _FloatingNavItem(
-                              key: _itemKeys[index],
-                              destination: widget.destinations[index],
-                              style: style,
-                              selected: index == widget.currentIndex,
-                              expanded:
-                                  style.showSelectedLabel &&
-                                  index == widget.currentIndex,
-                              highlighted: index == highlightedIndex,
-                              showFallbackPill:
-                                  _slots.length != widget.destinations.length &&
-                                  index == widget.currentIndex,
-                              indicatorColor: indicatorColor,
-                              disableAnimations: disableAnimations,
-                              onTap: () => _handleTap(index),
+                    // A tab bar of tabs, one selected, as Compose's
+                    // NavigationBar (a selectableGroup of Role.Tab items)
+                    // and the KMP bar's track.
+                    child: Semantics(
+                      role: SemanticsRole.tabBar,
+                      container: true,
+                      explicitChildNodes: true,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (
+                            var index = 0;
+                            index < widget.destinations.length;
+                            index++
+                          ) ...[
+                            if (index > 0) SizedBox(width: style.itemSpacing),
+                            SizeChangedLayoutNotifier(
+                              child: _FloatingNavItem(
+                                key: _itemKeys[index],
+                                destination: widget.destinations[index],
+                                style: style,
+                                selected: index == widget.currentIndex,
+                                expanded:
+                                    style.showSelectedLabel &&
+                                    index == widget.currentIndex,
+                                highlighted: index == highlightedIndex,
+                                showFallbackPill:
+                                    _slots.length !=
+                                        widget.destinations.length &&
+                                    index == widget.currentIndex,
+                                indicatorColor: indicatorColor,
+                                disableAnimations: disableAnimations,
+                                onTap: () => _handleTap(index),
+                              ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -629,11 +638,12 @@ class _FloatingNavItem extends StatelessWidget {
         style.labelStyle ?? context.m3eTypography.segmentLabel;
 
     // One node that says the label once, as the KMP bar's item does: the
-    // tooltip and the visible label would otherwise repeat it.
+    // tooltip and the visible label would otherwise repeat it. A tab with
+    // its selected state, as a Compose NavigationBarItem (Role.Tab).
     return Semantics(
       container: true,
       selected: selected,
-      button: true,
+      role: SemanticsRole.tab,
       label: destination.label,
       tooltip: destination.tooltip,
       onTap: onTap,

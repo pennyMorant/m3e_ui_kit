@@ -23,7 +23,9 @@ abstract final class M3EInputDecoration {
   static const double unfocusedBorderWidth = 1;
 
   /// The KMP kit's `M3EInputField`: a `body` placeholder in
-  /// `onSurfaceVariant` at 55%.
+  /// `onSurfaceVariant`, Compose's own placeholder colour
+  /// (`OutlinedTextFieldTokens.InputPlaceholderColor`), which keeps 4.5:1 on
+  /// the field's `insetSurfaceColor`.
   static InputDecoration standard(
     BuildContext context, {
     String? labelText,
@@ -39,7 +41,7 @@ abstract final class M3EInputDecoration {
       labelText: labelText,
       hintText: hintText,
       hintStyle: context.m3eTypography.body.copyWith(
-        color: cs.onSurfaceVariant.withValues(alpha: 0.55),
+        color: cs.onSurfaceVariant,
       ),
       suffixText: suffixText,
       // Compose's OutlinedTextField pads its text 16dp all round
@@ -55,8 +57,9 @@ abstract final class M3EInputDecoration {
   }
 
   /// The KMP kit's `M3EAmountField`: a `0.00` placeholder in `amountInput`
-  /// (`onSurfaceVariant` at 42%) after an always-shown [currencySymbol] in
-  /// `featuredMetric`. A [prefixIcon], if given, takes the symbol's place.
+  /// (`onSurfaceVariant`, Compose's placeholder colour) after an
+  /// always-shown [currencySymbol] in `featuredMetric`. A [prefixIcon], if
+  /// given, takes the symbol's place.
   static InputDecoration amount(
     BuildContext context, {
     String? labelText,
@@ -77,9 +80,7 @@ abstract final class M3EInputDecoration {
       // does in a field without a label in it (TextFieldImpl affixOpacity).
       floatingLabelBehavior: FloatingLabelBehavior.always,
       hintText: hintText,
-      hintStyle: typography.amountInput.copyWith(
-        color: cs.onSurfaceVariant.withValues(alpha: 0.42),
-      ),
+      hintStyle: typography.amountInput.copyWith(color: cs.onSurfaceVariant),
       suffixText: suffixText,
       // 16dp all round, as Compose; the 44dp `amountInput` line needs no
       // minimum.

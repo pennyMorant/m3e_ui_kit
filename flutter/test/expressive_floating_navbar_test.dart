@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
@@ -116,7 +117,11 @@ void main() {
     expect(node.tooltip, isEmpty);
     expect(
       node,
-      isSemantics(isSelected: true, isButton: true, hasTapAction: true),
+      isSemantics(
+        isSelected: true,
+        role: SemanticsRole.tab,
+        hasTapAction: true,
+      ),
     );
 
     tester.semantics.tap(find.semantics.byLabel('Explore'));

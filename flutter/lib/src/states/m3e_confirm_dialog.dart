@@ -8,7 +8,12 @@ import '../theme/m3e_typography.dart';
 
 /// Shows the kit's confirmation dialog, as the KMP kit's `M3EConfirmDialog`:
 /// a `tintedCardColor` card with a 28dp radius holding an optional 52dp icon
-/// badge, a centred title and message, and two 46dp full-pill buttons.
+/// badge, a centred title and message, and two full-pill buttons at least
+/// 46dp high, which grow to fit a label that wraps.
+///
+/// As Compose's AlertDialog lays out its text (`weight(1f, fill = false)`,
+/// AlertDialog.kt), the message takes the height that is left and scrolls
+/// in it, so the title and the buttons stay on screen at any text size.
 ///
 /// A destructive dialog has an `errorContainer` badge and an `error` /
 /// `onError` confirm button. Pass a null [cancelLabel] for no cancel button.
@@ -58,19 +63,28 @@ class _M3EConfirmDialog extends StatelessWidget {
   final bool isDestructive;
   final IconData? icon;
 
+  /// Compose's AlertDialog width range (`DialogMinWidth`, `DialogMaxWidth`
+  /// in AlertDialog.kt), which the KMP dialog keeps with
+  /// `sizeIn(minWidth = 280.dp, maxWidth = 560.dp)`.
+  static const double minWidth = 280;
+  static const double maxWidth = 560;
+
   /// The width Android gives the KMP dialog, a Compose `Dialog` with the
   /// platform's default width whose content fills it: ViewRootImpl lays a
   /// wrap-content dialog window out at `config_prefDialogWidth` first, which
-  /// is 320dp, 440dp on large screens and 580dp from sw600dp on. On a
-  /// narrower screen the layout gives it the screen's width.
+  /// is 320dp, 440dp on large screens and 580dp from sw600dp on, and the
+  /// dialog keeps to AlertDialog's [minWidth]..[maxWidth] in it: 320dp,
+  /// 440dp or 560dp. On a narrower screen the layout gives it the screen's
+  /// width.
   static double platformWidth(Size screen) {
     final shortest = screen.shortestSide;
     final longest = screen.longestSide;
-    return shortest >= 600
+    final window = shortest >= 600
         ? 580.0
         : longest >= 640 && shortest >= 480
         ? 440.0
         : 320.0;
+    return window.clamp(minWidth, maxWidth);
   }
 
   @override
@@ -124,13 +138,21 @@ class _M3EConfirmDialog extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: typography.body.copyWith(color: cs.onSurfaceVariant),
+          // AlertDialog's text: the height that is left, scrolling in it.
+          Flexible(
+            child: SingleChildScrollView(
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: typography.body.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           Row(
+            // A Compose Row's default Alignment.Top, for buttons whose
+            // labels wrap to different heights.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (cancelLabel case final cancel?) ...[
                 Expanded(
@@ -191,9 +213,12 @@ class _M3EConfirmDialog extends StatelessWidget {
   }
 }
 
-/// One of the dialog's 46dp full-pill buttons: Compose's `Button` (confirm)
-/// or `FilledTonalButton` (cancel) with `CircleShape`, the default content
-/// padding and an `actionLabel` label.
+/// One of the dialog's full-pill buttons: Compose's `Button` (confirm) or
+/// `FilledTonalButton` (cancel) with `CircleShape`, the default content
+/// padding and an `actionLabel` label, at least 46dp high and as high as a
+/// wrapped label needs. As there, it keeps a 48dp touch target (Surface.kt
+/// `minimumInteractiveComponentSize()`) under the theme's
+/// [MaterialTapTargetSize.padded].
 class _DialogButton extends StatelessWidget {
   const _DialogButton({
     required this.label,
@@ -202,7 +227,7 @@ class _DialogButton extends StatelessWidget {
     required this.onPressed,
   });
 
-  static const double height = 46;
+  static const double minHeight = 46;
 
   final String label;
   final Color background;
@@ -216,13 +241,9 @@ class _DialogButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: background,
         foregroundColor: foreground,
-        minimumSize: const Size.fromHeight(height),
-        maximumSize: const Size.fromHeight(height),
+        minimumSize: const Size.fromHeight(minHeight),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
         shape: const StadiumBorder(),
-        // 46dp laid out, as Compose's height(46.dp) clips its 48dp minimum
-        // touch target.
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         textStyle: context.m3eTypography.actionLabel,
       ),
       child: Text(label),

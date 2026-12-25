@@ -398,6 +398,15 @@ class _LinearProgressPainter extends CustomPainter {
 }
 
 /// Animated currency/metric display that subtly dims trailing decimal cents.
+///
+/// What it dims is any two-digit fraction at the very end of [formatted]: a
+/// `.` or `,` followed by exactly two digits and nothing after them
+/// (`$4,820.50` dims `.50`, `1.234,00` dims `,00`; `12.5`, `3.141` and
+/// `10.00%` dim nothing). It draws them in [color] at 69% alpha, the lowest
+/// at which they still pass WCAG AA where the kits draw them, across the
+/// kits' golden seeds in light and dark: 4.5:1 for `onSurface` on
+/// `tintedCardColor`, and 3:1 (large text) for `onHeroSurface` on
+/// `heroSurface`.
 class M3ECurrencyText extends StatelessWidget {
   const M3ECurrencyText({
     super.key,
@@ -413,6 +422,9 @@ class M3ECurrencyText extends StatelessWidget {
   final AlignmentGeometry alignment;
 
   static final RegExp _centsPattern = RegExp(r'([.,]\d{2})$');
+
+  /// The alpha the cents are drawn at, the same in both kits.
+  static const double _centsAlpha = 0.69;
 
   @override
   Widget build(BuildContext context) {
@@ -442,7 +454,7 @@ class M3ECurrencyText extends StatelessWidget {
             TextSpan(
               text: cents,
               style: tabularStyle.copyWith(
-                color: color.withValues(alpha: 0.54),
+                color: color.withValues(alpha: _centsAlpha),
               ),
             ),
           ],

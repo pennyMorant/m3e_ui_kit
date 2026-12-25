@@ -26,6 +26,8 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/m3e_motion.dart';
+
 /// How [M3EShortNavigationBar] lays out its items. Mirrors Compose's
 /// `ShortNavigationBarArrangement`.
 enum M3EShortNavigationBarArrangement {
@@ -402,7 +404,9 @@ class _M3EShortNavigationBarItemState extends State<M3EShortNavigationBarItem>
     super.didUpdateWidget(oldWidget);
     if (widget.selected == oldWidget.selected) return;
     final target = widget.selected ? 1.0 : 0.0;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    // Reduced motion as the kit reads it everywhere: Android's "Remove
+    // animations" or iOS's Reduce Motion.
+    if (m3eReducedMotionOf(context)) {
       _indicatorProgress.value = target;
       return;
     }

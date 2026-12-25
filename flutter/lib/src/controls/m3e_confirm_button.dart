@@ -12,7 +12,9 @@ enum M3EConfirmButtonState { idle, loading, success }
 /// (Compose's `Button` with `CircleShape`, 52dp high): an `actionLabel` in
 /// `onPrimary` on `primary` that plays a light haptic when pressed. While
 /// [state] is loading it takes no presses but keeps its colours, and shows
-/// a 20dp spinner alone.
+/// a 20dp spinner alone. Assistive tech still hears its name then (the
+/// [loadingLabel], or else [label]) and that it is disabled; the spinner
+/// adds nothing to it.
 ///
 /// Beyond the KMP button, all off by default: a leading [icon], a
 /// [loadingLabel] beside the spinner, [backgroundColor], and a success
@@ -216,23 +218,32 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
     required bool disableAnimations,
   }) {
     return switch (widget.state) {
-      M3EConfirmButtonState.loading => _ButtonContent(
+      // The button keeps its name while it works: the loading label shows
+      // and names it, or else the action's label does. The spinner's own
+      // semantics (a loading spinner role, or a 72% value under reduced
+      // motion) would stand in for the name, so it has none.
+      M3EConfirmButtonState.loading => Semantics(
         key: const ValueKey('loading'),
-        leading: SizedBox.square(
-          dimension: M3EConfirmButton.spinnerSize,
-          // Compose's indeterminate CircularProgressIndicator: a round cap,
-          // no track, the stroke inside the bounds.
-          child: CircularProgressIndicator(
-            strokeWidth: 2.2,
-            strokeCap: StrokeCap.round,
-            strokeAlign: CircularProgressIndicator.strokeAlignInside,
-            backgroundColor: Colors.transparent,
-            value: disableAnimations ? 0.72 : null,
-            color: foregroundColor,
+        label: widget.loadingLabel == null ? widget.label : null,
+        child: _ButtonContent(
+          leading: ExcludeSemantics(
+            child: SizedBox.square(
+              dimension: M3EConfirmButton.spinnerSize,
+              // Compose's indeterminate CircularProgressIndicator: a round
+              // cap, no track, the stroke inside the bounds.
+              child: CircularProgressIndicator(
+                strokeWidth: 2.2,
+                strokeCap: StrokeCap.round,
+                strokeAlign: CircularProgressIndicator.strokeAlignInside,
+                backgroundColor: Colors.transparent,
+                value: disableAnimations ? 0.72 : null,
+                color: foregroundColor,
+              ),
+            ),
           ),
+          label: widget.loadingLabel,
+          foregroundColor: foregroundColor,
         ),
-        label: widget.loadingLabel,
-        foregroundColor: foregroundColor,
       ),
       M3EConfirmButtonState.success => _ButtonContent(
         key: const ValueKey('success'),

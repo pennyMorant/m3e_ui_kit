@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
@@ -21,6 +24,13 @@ enum M3ESelectablePillStyle {
 /// both ways; tapping an unselected pill plays a selection haptic and calls
 /// [onSelected], and tapping the selected pill again does nothing (unless
 /// [onReselected] is set).
+///
+/// It is a single choice, as Compose's single-choice segmented buttons are
+/// (a `selectableGroup()` of `Role.RadioButton` items, SegmentedButton.kt):
+/// a radio group of pills that each say whether they are the checked one.
+/// Each pill keeps a 48dp touch target in the layout (see
+/// [M3ESelectablePillChip]), so the rows sit further apart than [runSpacing]
+/// on a touch platform.
 class M3ESelectablePillWrap<T> extends StatelessWidget {
   const M3ESelectablePillWrap({
     super.key,
@@ -61,7 +71,7 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
     // The KMP kit's FlowRow fills the width (fillMaxWidth) with its pills at
     // the start; a Wrap alone would shrink to its pills. Align fills a
     // bounded width only, as fillMaxWidth does.
-    return Align(
+    final wrap = Align(
       alignment: AlignmentDirectional.topStart,
       heightFactor: 1,
       child: Wrap(
@@ -84,6 +94,13 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
         }).toList(),
       ),
     );
+    // The group around the pills, as Flutter's RadioGroup marks its radios
+    // (radio_group.dart) and the KMP group's selectableGroup() its pills.
+    return Semantics(
+      container: true,
+      role: SemanticsRole.radioGroup,
+      child: wrap,
+    );
   }
 }
 
@@ -97,6 +114,22 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
 /// shape. Tapping it when unselected plays a selection haptic and calls
 /// [onSelected]; tapping it when selected does nothing but call
 /// [onReselected], if set. A null [onSelected] disables it.
+///
+/// Its press ripple is the KMP pill's: Compose's theme ripple
+/// (`LocalIndication`, MaterialTheme.kt) in the content colour around the
+/// pill (`LocalContentColor`, which the pill's Box does not set: Ripple.kt
+/// `DelegatingThemeAwareRippleNode.calculateColor`) at the pressed state's
+/// 10% (`StateTokens.PressedStateLayerOpacity`). Here that colour is the
+/// surrounding [DefaultTextStyle]'s, which a [Material] sets as a Compose
+/// `Surface` sets its content colour; `onSurface` without one.
+///
+/// To assistive tech it is a radio button, reported as Flutter's [Radio]
+/// reports one (raw_radio.dart): in a mutually exclusive group, checked when
+/// [selected], and on iOS and macOS also selected, with a "not selected"
+/// hint when it is not. Like Compose's chips (`Surface(onClick)` applies
+/// `minimumInteractiveComponentSize()`), it reserves a 48dp touch target
+/// around its drawn pill under [MaterialTapTargetSize.padded], as
+/// [ChoiceChip] does, and none under [MaterialTapTargetSize.shrinkWrap].
 class M3ESelectablePillChip<T> extends StatelessWidget {
   const M3ESelectablePillChip({
     super.key,
@@ -135,6 +168,10 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
   static const Duration _colorDuration = Duration(milliseconds: 160);
   static const Curve _colorCurve = Curves.fastOutSlowIn;
 
+  /// Compose's `StateTokens.PressedStateLayerOpacity`, the alpha of the
+  /// theme ripple on press (Ripple.kt).
+  static const double _pressedRippleAlpha = 0.10;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -146,63 +183,79 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
         : _colorDuration;
     final targetBg = selected ? colors.selectedBackground : colors.background;
     final targetFg = selected ? colors.selectedForeground : colors.foreground;
+    final rippleColor =
+        (DefaultTextStyle.of(context).style.color ?? cs.onSurface).withValues(
+          alpha: _pressedRippleAlpha,
+        );
+    final apple = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
 
     return Semantics(
-      selected: selected,
-      button: true,
+      container: true,
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      selected: apple ? selected : null,
+      hint: apple && !selected
+          ? WidgetsLocalizations.of(context).radioButtonUnselectedLabel
+          : null,
       enabled: enabled,
-      child: Opacity(
-        opacity: enabled ? 1.0 : 0.5,
-        // Container and content colors animate in Oklab, as Compose's
-        // animateColorAsState.
-        child: TweenAnimationBuilder<Color?>(
-          tween: M3EColorTween(end: targetBg),
-          duration: duration,
-          curve: _colorCurve,
-          builder: (context, animatedBg, _) => TweenAnimationBuilder<Color?>(
-            tween: M3EColorTween(end: targetFg),
+      child: M3ETouchTarget(
+        minSize: M3ETouchTarget.minSizeOf(context),
+        child: Opacity(
+          opacity: enabled ? 1.0 : 0.5,
+          // Container and content colors animate in Oklab, as Compose's
+          // animateColorAsState.
+          child: TweenAnimationBuilder<Color?>(
+            tween: M3EColorTween(end: targetBg),
             duration: duration,
             curve: _colorCurve,
-            builder: (context, animatedFg, _) {
-              final bg = animatedBg ?? targetBg;
-              final fg = animatedFg ?? targetFg;
-              return Material(
-                color: bg,
-                shape: StadiumBorder(side: side),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: enabled ? _onTap : null,
-                  customBorder: const StadiumBorder(),
-                  splashColor: fg.withValues(alpha: 0.14),
-                  highlightColor: Colors.transparent,
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      icon == null ? 14 : 11,
-                      8,
-                      14,
-                      8,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (icon != null) ...[
-                          Icon(icon, size: 18, color: fg),
-                          const SizedBox(width: 7),
-                        ],
-                        Flexible(
-                          child: Text(
-                            label,
-                            style: context.m3eTypography.chipLabel.copyWith(
-                              color: fg,
+            builder: (context, animatedBg, _) => TweenAnimationBuilder<Color?>(
+              tween: M3EColorTween(end: targetFg),
+              duration: duration,
+              curve: _colorCurve,
+              builder: (context, animatedFg, _) {
+                final bg = animatedBg ?? targetBg;
+                final fg = animatedFg ?? targetFg;
+                return Material(
+                  color: bg,
+                  shape: StadiumBorder(side: side),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: enabled ? _onTap : null,
+                    customBorder: const StadiumBorder(),
+                    splashColor: rippleColor,
+                    highlightColor: Colors.transparent,
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        icon == null ? 14 : 11,
+                        8,
+                        14,
+                        8,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[
+                            Icon(icon, size: 18, color: fg),
+                            const SizedBox(width: 7),
+                          ],
+                          Flexible(
+                            child: Text(
+                              label,
+                              style: context.m3eTypography.chipLabel.copyWith(
+                                color: fg,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ),

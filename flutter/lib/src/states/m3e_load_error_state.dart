@@ -90,6 +90,10 @@ class M3ELoadErrorState extends StatelessWidget {
 }
 
 /// Inline card variant for section-level load errors.
+///
+/// Its retry button is styled as [M3ELoadErrorState]'s, the KMP error
+/// card's: a tonal pill (`onSecondaryContainer` on `secondaryContainer`,
+/// above 4.5:1) with an `actionLabel` label.
 class M3ELoadErrorCard extends StatelessWidget {
   const M3ELoadErrorCard({
     super.key,
@@ -122,7 +126,14 @@ class M3ELoadErrorCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          TextButton(onPressed: onRetry, child: Text(retryLabel)),
+          FilledButton.tonal(
+            style: FilledButton.styleFrom(
+              shape: const StadiumBorder(),
+              textStyle: context.m3eTypography.actionLabel,
+            ),
+            onPressed: onRetry,
+            child: Text(retryLabel),
+          ),
         ],
       ),
     );

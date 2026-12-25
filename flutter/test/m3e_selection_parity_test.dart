@@ -150,7 +150,13 @@ void main() {
       );
       final one = _materialRectOf(tester, find.text('Pill one'));
       final two = _materialRectOf(tester, find.text('Pill two'));
-      expect(two.top - one.bottom, 8, reason: 'one pill to a run');
+      // Each pill keeps a 48dp touch target, so the drawn pills are its
+      // margins further apart.
+      expect(
+        two.top - one.bottom,
+        8 + (48 - one.height),
+        reason: 'one pill to a run',
+      );
       // FlowRow(Modifier.fillMaxWidth()): pills start at the parent's start
       // even when the parent would center a narrower row.
       final row = tester.getRect(find.byType(M3ESelectablePillWrap<String>));
@@ -236,7 +242,7 @@ void main() {
       }
     });
 
-    testWidgets('is a selectable button that says whether it is selected', (
+    testWidgets('is a radio button that says whether it is checked', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -245,9 +251,9 @@ void main() {
         tester.getSemantics(find.text('Pill b')),
         isSemantics(
           label: 'Pill b',
-          isButton: true,
-          hasSelectedState: true,
-          isSelected: true,
+          isInMutuallyExclusiveGroup: true,
+          hasCheckedState: true,
+          isChecked: true,
           hasTapAction: true,
         ),
       );
@@ -255,9 +261,9 @@ void main() {
         tester.getSemantics(find.text('Pill a')),
         isSemantics(
           label: 'Pill a',
-          isButton: true,
-          hasSelectedState: true,
-          isSelected: false,
+          isInMutuallyExclusiveGroup: true,
+          hasCheckedState: true,
+          isChecked: false,
           hasTapAction: true,
         ),
       );
