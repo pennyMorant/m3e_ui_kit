@@ -39,6 +39,9 @@ Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md).
 ## Verifying
 
 ```bash
+# Shared values and cross-kit checks
+python3 tools/gen_tokens.py --check && python3 tools/check_kits.py
+
 # Flutter
 cd flutter && flutter analyze && flutter test
 

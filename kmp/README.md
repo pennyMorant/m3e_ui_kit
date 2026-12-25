@@ -20,7 +20,9 @@ Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), 
 ## Build & Verify
 
 ```bash
-# Tests: Android host tests (testAndroidHostTest) and the iOS simulator
+# Tests: Android host tests (testAndroidHostTest, under Robolectric) and the
+# iOS simulator. Besides unit tests, the components have Compose UI tests
+# (commonTest/.../ui/), which run on both.
 ./gradlew :m3e-uikit:allTests
 
 # Android debug APK (minSdk = 33)
