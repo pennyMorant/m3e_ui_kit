@@ -15,6 +15,40 @@ class M3EAnimatedRingProgress extends StatefulWidget
   final double size
   final double strokeWidth
   final double value
+class M3EAppBarColumn extends StatelessWidget
+  const M3EAppBarColumn({Key? key, required List<M3EAppBarItem> items, Widget Function(BuildContext, M3EAppBarMenuState)? overflowIndicator, int? maxItemCount})
+  final List<M3EAppBarItem> items
+  final Widget Function(BuildContext, M3EAppBarMenuState)? overflowIndicator
+  final int? maxItemCount
+class M3EAppBarItem
+  const M3EAppBarItem.clickable({required void Function() onPressed, required Widget icon, required String label, bool enabled = true})
+  const M3EAppBarItem.custom({required Widget appBarContent, required Widget Function(BuildContext, M3EAppBarMenuState) menuContent})
+  const M3EAppBarItem.toggleable({required bool selected, required void Function(bool) onChanged, required Widget icon, required String label, bool enabled = true})
+  final String? label
+  final Widget Function(BuildContext, M3EAppBarMenuState)? menuContent
+  final Widget? appBarContent
+  final Widget? icon
+  final bool enabled
+  final bool selected
+  final void Function()? onPressed
+  final void Function(bool)? onChanged
+class M3EAppBarMenuState extends ChangeNotifier
+  M3EAppBarMenuState()
+  bool get isShowing
+  void dismiss()
+  void show()
+typedef M3EAppBarMenuStateWidgetBuilder = Widget Function(BuildContext, M3EAppBarMenuState)
+class M3EAppBarOverflowIndicator extends StatelessWidget
+  const M3EAppBarOverflowIndicator({Key? key, required M3EAppBarMenuState menuState, bool enabled = true, ButtonStyle? style, String? semanticLabel})
+  final ButtonStyle? style
+  final M3EAppBarMenuState menuState
+  final String? semanticLabel
+  final bool enabled
+class M3EAppBarRow extends StatelessWidget
+  const M3EAppBarRow({Key? key, required List<M3EAppBarItem> items, Widget Function(BuildContext, M3EAppBarMenuState)? overflowIndicator, int? maxItemCount})
+  final List<M3EAppBarItem> items
+  final Widget Function(BuildContext, M3EAppBarMenuState)? overflowIndicator
+  final int? maxItemCount
 class M3EAppLoadingScreen extends StatelessWidget
   const M3EAppLoadingScreen({Key? key, IconData icon = Icons.shield_rounded})
   final IconData icon
@@ -29,12 +63,76 @@ class M3EBottomWaveFillClipper extends CustomClipper<Path>
   final double progress
   final double waveAmplitude
   final double waveCount
+class M3EButtonColors
+  Color containerColorFor({required bool enabled})
+  Color contentColorFor({required bool enabled})
+  M3EButtonColors copyWith({Color? containerColor, Color? contentColor, Color? disabledContainerColor, Color? disabledContentColor})
+  const M3EButtonColors({required Color containerColor, required Color contentColor, required Color disabledContainerColor, required Color disabledContentColor})
+  final Color containerColor
+  final Color contentColor
+  final Color disabledContainerColor
+  final Color disabledContentColor
+class M3EButtonElevation
+  const M3EButtonElevation({required double defaultElevation, required double pressedElevation, required double focusedElevation, required double hoveredElevation, required double disabledElevation})
+  final double defaultElevation
+  final double disabledElevation
+  final double focusedElevation
+  final double hoveredElevation
+  final double pressedElevation
+class M3EButtonGroup extends StatefulWidget
+  const M3EButtonGroup({Key? key, required List<M3EButtonGroupItem> items, Widget Function(BuildContext, M3EButtonGroupMenuState) overflowIndicator = M3EButtonGroupDefaults.overflowIndicator, double expandedRatio = M3EButtonGroupDefaults.expandedRatio, double spacing = M3EButtonGroupDefaults.spacing, MainAxisAlignment mainAxisAlignment = MainAxisAlignment.start, CrossAxisAlignment verticalAlignment = CrossAxisAlignment.start})
+  final CrossAxisAlignment verticalAlignment
+  final List<M3EButtonGroupItem> items
+  final MainAxisAlignment mainAxisAlignment
+  final Widget Function(BuildContext, M3EButtonGroupMenuState) overflowIndicator
+  final double expandedRatio
+  final double spacing
+abstract final class M3EButtonGroupDefaults
+  static M3EToggleButtonShapes connectedLeadingButtonShapes({OutlinedBorder shape = connectedLeadingButtonShape, OutlinedBorder pressedShape = connectedLeadingButtonPressShape, OutlinedBorder checkedShape = connectedButtonCheckedShape})
+  static M3EToggleButtonShapes connectedMiddleButtonShapes({OutlinedBorder shape = _connectedMiddleButtonShape, OutlinedBorder pressedShape = connectedMiddleButtonPressShape, OutlinedBorder checkedShape = connectedButtonCheckedShape})
+  static M3EToggleButtonShapes connectedTrailingButtonShapes({OutlinedBorder shape = connectedTrailingButtonShape, OutlinedBorder pressedShape = connectedTrailingButtonPressShape, OutlinedBorder checkedShape = connectedButtonCheckedShape})
+  static Widget overflowIndicator(BuildContext context, M3EButtonGroupMenuState menuState, {bool enabled = true, ButtonStyle? style, String? tooltip})
+  static const OutlinedBorder connectedButtonCheckedShape
+  static const OutlinedBorder connectedLeadingButtonPressShape
+  static const OutlinedBorder connectedLeadingButtonShape
+  static const OutlinedBorder connectedMiddleButtonPressShape
+  static const OutlinedBorder connectedTrailingButtonPressShape
+  static const OutlinedBorder connectedTrailingButtonShape
+  static const double connectedSpaceBetween
+  static const double expandedRatio
+  static const double spacing
+sealed class M3EButtonGroupItem
+  factory const M3EButtonGroupItem.clickable({required void Function()? onPressed, required String label, Widget? icon, double? weight})
+  factory const M3EButtonGroupItem.custom({required Widget buttonGroupContent, required Widget Function(BuildContext, M3EButtonGroupMenuState) menuContent, WidgetStatesController? statesController, double? compressionLimit, double? weight, CrossAxisAlignment? alignment})
+  factory const M3EButtonGroupItem.toggleable({required bool value, required void Function(bool)? onChanged, required String label, Widget? icon, double? weight})
+  final double? weight
+class M3EButtonGroupMenuState extends ChangeNotifier
+  M3EButtonGroupMenuState({bool initialIsShowing = false})
+  bool get isShowing
+  void dismiss()
+  void show()
 class M3ECapsuleBarChart extends StatelessWidget
   const M3ECapsuleBarChart({Key? key, required List<M3EBarDatum> data, required int selectedIndex, required void Function(int) onSelected, double chartHeight = 132})
   final List<M3EBarDatum> data
   final double chartHeight
   final int selectedIndex
   final void Function(int) onSelected
+class M3ECircularWavyProgressIndicator extends StatefulWidget
+  const M3ECircularWavyProgressIndicator({Key? key, required double value, Color? color, Color? trackColor, double strokeWidth = M3EWavyProgressIndicatorDefaults.circularIndicatorStrokeWidth, double trackStrokeWidth = M3EWavyProgressIndicatorDefaults.circularTrackStrokeWidth, StrokeCap strokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, StrokeCap trackStrokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, double gapSize = M3EWavyProgressIndicatorDefaults.circularIndicatorTrackGapSize, double Function(double) amplitude = M3EWavyProgressIndicatorDefaults.indicatorAmplitude, double wavelength = M3EWavyProgressIndicatorDefaults.circularWavelength, double? waveSpeed, String? semanticLabel})
+  const M3ECircularWavyProgressIndicator.indeterminate({Key? key, Color? color, Color? trackColor, double strokeWidth = M3EWavyProgressIndicatorDefaults.circularIndicatorStrokeWidth, double trackStrokeWidth = M3EWavyProgressIndicatorDefaults.circularTrackStrokeWidth, StrokeCap strokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, StrokeCap trackStrokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, double gapSize = M3EWavyProgressIndicatorDefaults.circularIndicatorTrackGapSize, double amplitude = 1, double wavelength = M3EWavyProgressIndicatorDefaults.circularWavelength, double? waveSpeed, String? semanticLabel})
+  final Color? color
+  final Color? trackColor
+  final String? semanticLabel
+  final StrokeCap strokeCap
+  final StrokeCap trackStrokeCap
+  final double Function(double)? amplitude
+  final double gapSize
+  final double strokeWidth
+  final double trackStrokeWidth
+  final double wavelength
+  final double? indeterminateAmplitude
+  final double? value
+  final double? waveSpeed
 extension M3EColorSchemeX on ColorScheme
   Color get accentCardSurface
   Color get heroSurface
@@ -70,6 +168,14 @@ enum M3EConfirmButtonState
   static const M3EConfirmButtonState idle
   static const M3EConfirmButtonState loading
   static const M3EConfirmButtonState success
+abstract class M3ECornerSize
+  M3ECornerSize scale(double t)
+  double toPx(Size shapeSize)
+  factory const M3ECornerSize.dp(double dp)
+  factory const M3ECornerSize.percent(double percent)
+  static M3ECornerSize lerp(M3ECornerSize a, M3ECornerSize b, double t)
+  static const M3ECornerSize full
+  static const M3ECornerSize zero
 class M3ECurrencyText extends StatelessWidget
   const M3ECurrencyText({Key? key, required String formatted, required TextStyle style, required Color color, AlignmentGeometry alignment = AlignmentDirectional.centerStart, bool dimCents = true})
   final AlignmentGeometry alignment
@@ -83,6 +189,24 @@ class M3EDashedVerticalLine extends StatelessWidget
   final double dashGap
   final double dashHeight
   final double strokeWidth
+class M3EDragHandleColors
+  M3EDragHandleColors copyWith({Color? color, Color? pressedColor, Color? draggedColor})
+  const M3EDragHandleColors({required Color color, required Color pressedColor, required Color draggedColor})
+  final Color color
+  final Color draggedColor
+  final Color pressedColor
+class M3EDragHandleShapes
+  M3EDragHandleShapes copyWith({ShapeBorder? shape, ShapeBorder? pressedShape, ShapeBorder? draggedShape})
+  const M3EDragHandleShapes({required ShapeBorder shape, required ShapeBorder pressedShape, required ShapeBorder draggedShape})
+  final ShapeBorder draggedShape
+  final ShapeBorder pressedShape
+  final ShapeBorder shape
+class M3EDragHandleSizes
+  M3EDragHandleSizes copyWith({Size? size, Size? pressedSize, Size? draggedSize})
+  const M3EDragHandleSizes({required Size size, required Size pressedSize, required Size draggedSize})
+  final Size draggedSize
+  final Size pressedSize
+  final Size size
 abstract final class M3EDynamicColor
   static ColorScheme? get dark
   static ColorScheme? get light
@@ -92,6 +216,11 @@ abstract final class M3EDynamicColor
 abstract final class M3EEasing
   static const Curve easeInCubic
   static const Curve easeOutCubic
+class M3EElevatedToggleButton extends M3EToggleButton
+  const M3EElevatedToggleButton({Key? key, required bool value, required void Function(bool)? onChanged, M3EToggleButtonSize size = M3EToggleButtonDefaults.size, Widget? icon, M3EToggleButtonShapes? shapes, M3EToggleButtonColors? colors, M3EToggleButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, bool inMutuallyExclusiveGroup = false, FocusNode? focusNode, bool autofocus = false, WidgetStatesController? statesController, required Widget child})
+abstract final class M3EElevatedToggleButtonDefaults
+  static M3EToggleButtonColors colors(BuildContext context, {Color? containerColor, Color? contentColor, Color? disabledContainerColor, Color? disabledContentColor, Color? checkedContainerColor, Color? checkedContentColor})
+  static M3EToggleButtonElevation elevation({double defaultElevation = 1, double pressedElevation = 1, double focusedElevation = 1, double hoveredElevation = 3, double disabledElevation = 0})
 class M3EEmptyStateCard extends StatelessWidget
   const M3EEmptyStateCard({Key? key, IconData icon = Icons.inbox_rounded, required String title, String? subtitle, String? actionLabel, void Function()? onAction, Color? badgeColor, Color? badgeIconColor})
   final Color? badgeColor
@@ -165,6 +294,11 @@ class M3EFabMenuItem extends StatefulWidget
   final Widget icon
   final Widget text
   final void Function() onPressed
+class M3EFilledTonalToggleButton extends M3EToggleButton
+  const M3EFilledTonalToggleButton({Key? key, required bool value, required void Function(bool)? onChanged, M3EToggleButtonSize size = M3EToggleButtonDefaults.size, Widget? icon, M3EToggleButtonShapes? shapes, M3EToggleButtonColors? colors, M3EToggleButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, bool inMutuallyExclusiveGroup = false, FocusNode? focusNode, bool autofocus = false, WidgetStatesController? statesController, required Widget child})
+abstract final class M3EFilledTonalToggleButtonDefaults
+  static M3EToggleButtonColors colors(BuildContext context, {Color? containerColor, Color? contentColor, Color? disabledContainerColor, Color? disabledContentColor, Color? checkedContainerColor, Color? checkedContentColor})
+  static M3EToggleButtonElevation elevation({double defaultElevation = 0, double pressedElevation = 0, double focusedElevation = 0, double hoveredElevation = 1, double disabledElevation = 0})
 class M3EFloatingSnackBar extends StatelessWidget
   const M3EFloatingSnackBar({Key? key, required String message, IconData? icon, String? actionLabel, void Function()? onAction, double bottomClearance = 96, void Function()? onDismiss})
   final IconData? icon
@@ -173,6 +307,67 @@ class M3EFloatingSnackBar extends StatelessWidget
   final double bottomClearance
   final void Function()? onAction
   final void Function()? onDismiss
+class M3EFloatingToolbarColors
+  M3EFloatingToolbarColors copyWith({Color? toolbarContainerColor, Color? toolbarContentColor, Color? fabContainerColor, Color? fabContentColor})
+  const M3EFloatingToolbarColors({required Color toolbarContainerColor, required Color toolbarContentColor, required Color fabContainerColor, required Color fabContentColor})
+  final Color fabContainerColor
+  final Color fabContentColor
+  final Color toolbarContainerColor
+  final Color toolbarContentColor
+abstract final class M3EFloatingToolbarDefaults
+  static M3EFloatingToolbarColors standardFloatingToolbarColors(ColorScheme scheme, {Color? toolbarContainerColor, Color? toolbarContentColor, Color? fabContainerColor, Color? fabContentColor})
+  static M3EFloatingToolbarColors vibrantFloatingToolbarColors(ColorScheme scheme, {Color? toolbarContainerColor, Color? toolbarContentColor, Color? fabContainerColor, Color? fabContentColor})
+  static const EdgeInsetsGeometry contentPadding
+  static const ShapeBorder containerShape
+  static const SpringDescription animationSpec
+  static const double containerCollapsedElevation
+  static const double containerCollapsedElevationWithFab
+  static const double containerExpandedElevation
+  static const double containerExpandedElevationWithFab
+  static const double containerSize
+  static const double screenOffset
+  static const double scrollDistanceThreshold
+enum M3EFloatingToolbarExitDirection
+  static const M3EFloatingToolbarExitDirection bottom
+  static const M3EFloatingToolbarExitDirection end
+  static const M3EFloatingToolbarExitDirection start
+  static const M3EFloatingToolbarExitDirection top
+class M3EFloatingToolbarFab extends StatefulWidget
+  const M3EFloatingToolbarFab.standard({Key? key, required void Function() onPressed, ShapeBorder? shape, Color? containerColor, Color? contentColor, String? semanticLabel, required Widget child})
+  const M3EFloatingToolbarFab.vibrant({Key? key, required void Function() onPressed, ShapeBorder? shape, Color? containerColor, Color? contentColor, String? semanticLabel, required Widget child})
+  final Color? containerColor
+  final Color? contentColor
+  final ShapeBorder? shape
+  final String? semanticLabel
+  final Widget child
+  final void Function() onPressed
+enum M3EFloatingToolbarHorizontalFabPosition
+  static const M3EFloatingToolbarHorizontalFabPosition end
+  static const M3EFloatingToolbarHorizontalFabPosition start
+class M3EFloatingToolbarScrollBehavior
+  M3EFloatingToolbarScrollBehavior.exitAlways({required M3EFloatingToolbarExitDirection exitDirection, M3EFloatingToolbarState? state, SpringDescription snapAnimationSpec = Springs.expressiveDefaultEffects})
+  bool handleScrollNotification(ScrollNotification notification)
+  final M3EFloatingToolbarExitDirection exitDirection
+  final M3EFloatingToolbarState state
+  final SpringDescription snapAnimationSpec
+  void dispose()
+class M3EFloatingToolbarState extends ChangeNotifier
+  M3EFloatingToolbarState({double initialOffsetLimit = -double.maxFinite, double initialOffset = 0, double initialContentOffset = 0})
+  double contentOffset
+  double get offset
+  double offsetLimit
+  set offset(double value)
+enum M3EFloatingToolbarVerticalFabPosition
+  static const M3EFloatingToolbarVerticalFabPosition bottom
+  static const M3EFloatingToolbarVerticalFabPosition top
+class M3EFloatingToolbarVerticalNestedScroll extends StatefulWidget
+  const M3EFloatingToolbarVerticalNestedScroll({Key? key, required bool expanded, required void Function() onExpand, required void Function() onCollapse, double expandScrollDistanceThreshold = M3EFloatingToolbarDefaults.scrollDistanceThreshold, double collapseScrollDistanceThreshold = M3EFloatingToolbarDefaults.scrollDistanceThreshold, required Widget child})
+  final Widget child
+  final bool expanded
+  final double collapseScrollDistanceThreshold
+  final double expandScrollDistanceThreshold
+  final void Function() onCollapse
+  final void Function() onExpand
 class M3EFormCard extends StatelessWidget
   const M3EFormCard({Key? key, required Widget child, String? title, Widget? trailing, EdgeInsetsGeometry padding = const EdgeInsets.all(16), Color? backgroundColor})
   final Color? backgroundColor
@@ -204,6 +399,24 @@ abstract final class M3EHaptics
   static void resetClock()
   static void resetThrottle()
   static void selectionClick()
+class M3EHorizontalFloatingToolbar extends StatelessWidget
+  const M3EHorizontalFloatingToolbar({Key? key, required bool expanded, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, List<Widget>? leadingChildren, List<Widget>? trailingChildren, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevation, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevation, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
+  const M3EHorizontalFloatingToolbar.withFab({Key? key, required bool expanded, required Widget floatingActionButton, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, M3EFloatingToolbarHorizontalFabPosition floatingActionButtonPosition = M3EFloatingToolbarHorizontalFabPosition.end, SpringDescription animationSpec = M3EFloatingToolbarDefaults.animationSpec, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevationWithFab, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevationWithFab, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
+  final EdgeInsetsGeometry contentPadding
+  final List<Widget> children
+  final List<Widget>? leadingChildren
+  final List<Widget>? trailingChildren
+  final M3EFloatingToolbarColors? colors
+  final M3EFloatingToolbarHorizontalFabPosition floatingActionButtonPosition
+  final M3EFloatingToolbarScrollBehavior? scrollBehavior
+  final ShapeBorder shape
+  final SpringDescription animationSpec
+  final String? collapseActionLabel
+  final String? expandActionLabel
+  final Widget? floatingActionButton
+  final bool expanded
+  final double collapsedShadowElevation
+  final double expandedShadowElevation
 class M3EIconBadge extends StatelessWidget
   const M3EIconBadge(IconData icon, {Key? key, double size = 38, double iconSize = 22, double radius = 12, Color? backgroundColor, Color? iconColor, String? semanticLabel})
   final Color? backgroundColor
@@ -223,11 +436,71 @@ abstract final class M3EInputDecoration
   static InputDecoration standard(BuildContext context, {String? labelText, String? hintText, IconData? prefixIcon, Color? accentColor, String? suffixText})
   static const double focusedBorderWidth
   static const double unfocusedBorderWidth
+class M3ELargeFlexibleTopAppBar extends StatelessWidget
+  const M3ELargeFlexibleTopAppBar({Key? key, required Widget title, Widget? subtitle, Widget? navigationIcon, List<Widget> actions = const <Widget>[], CrossAxisAlignment titleHorizontalAlignment = CrossAxisAlignment.start, double collapsedHeight = M3ETopAppBarDefaults.largeAppBarCollapsedHeight, double? expandedHeight, EdgeInsets? windowInsets, M3ETopAppBarColors? colors, M3ETopAppBarScrollBehavior scrollBehavior = M3ETopAppBarScrollBehavior.exitUntilCollapsed, bool snap = true})
+  final CrossAxisAlignment titleHorizontalAlignment
+  final EdgeInsets? windowInsets
+  final List<Widget> actions
+  final M3ETopAppBarColors? colors
+  final M3ETopAppBarScrollBehavior scrollBehavior
+  final Widget title
+  final Widget? navigationIcon
+  final Widget? subtitle
+  final bool snap
+  final double collapsedHeight
+  final double? expandedHeight
+class M3ELinearWavyProgressIndicator extends StatefulWidget
+  const M3ELinearWavyProgressIndicator({Key? key, required double value, Color? color, Color? trackColor, double strokeWidth = M3EWavyProgressIndicatorDefaults.linearIndicatorStrokeWidth, double trackStrokeWidth = M3EWavyProgressIndicatorDefaults.linearTrackStrokeWidth, StrokeCap strokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, StrokeCap trackStrokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, double gapSize = M3EWavyProgressIndicatorDefaults.linearIndicatorTrackGapSize, double stopSize = M3EWavyProgressIndicatorDefaults.linearTrackStopIndicatorSize, double Function(double) amplitude = M3EWavyProgressIndicatorDefaults.indicatorAmplitude, double wavelength = M3EWavyProgressIndicatorDefaults.linearDeterminateWavelength, double? waveSpeed, String? semanticLabel})
+  const M3ELinearWavyProgressIndicator.indeterminate({Key? key, Color? color, Color? trackColor, double strokeWidth = M3EWavyProgressIndicatorDefaults.linearIndicatorStrokeWidth, double trackStrokeWidth = M3EWavyProgressIndicatorDefaults.linearTrackStrokeWidth, StrokeCap strokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, StrokeCap trackStrokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, double gapSize = M3EWavyProgressIndicatorDefaults.linearIndicatorTrackGapSize, double amplitude = 1, double wavelength = M3EWavyProgressIndicatorDefaults.linearIndeterminateWavelength, double? waveSpeed, String? semanticLabel})
+  final Color? color
+  final Color? trackColor
+  final String? semanticLabel
+  final StrokeCap strokeCap
+  final StrokeCap trackStrokeCap
+  final double Function(double)? amplitude
+  final double gapSize
+  final double stopSize
+  final double strokeWidth
+  final double trackStrokeWidth
+  final double wavelength
+  final double? indeterminateAmplitude
+  final double? value
+  final double? waveSpeed
+class M3EMediumFlexibleTopAppBar extends StatelessWidget
+  const M3EMediumFlexibleTopAppBar({Key? key, required Widget title, Widget? subtitle, Widget? navigationIcon, List<Widget> actions = const <Widget>[], CrossAxisAlignment titleHorizontalAlignment = CrossAxisAlignment.start, double collapsedHeight = M3ETopAppBarDefaults.mediumAppBarCollapsedHeight, double? expandedHeight, EdgeInsets? windowInsets, M3ETopAppBarColors? colors, M3ETopAppBarScrollBehavior scrollBehavior = M3ETopAppBarScrollBehavior.exitUntilCollapsed, bool snap = true})
+  final CrossAxisAlignment titleHorizontalAlignment
+  final EdgeInsets? windowInsets
+  final List<Widget> actions
+  final M3ETopAppBarColors? colors
+  final M3ETopAppBarScrollBehavior scrollBehavior
+  final Widget title
+  final Widget? navigationIcon
+  final Widget? subtitle
+  final bool snap
+  final double collapsedHeight
+  final double? expandedHeight
 enum M3EMetricTone
   static const M3EMetricTone neutral
   static const M3EMetricTone positive
   static const M3EMetricTone primary
   static const M3EMetricTone secondary
+class M3EModalWideNavigationRail extends StatefulWidget
+  const M3EModalWideNavigationRail({Key? key, bool expanded = false, required void Function() onDismissRequest, bool hideOnCollapse = false, ShapeBorder collapsedShape = M3EWideNavigationRailDefaults.modalCollapsedShape, ShapeBorder expandedShape = M3EWideNavigationRailDefaults.modalExpandedShape, M3EWideNavigationRailColors? colors, Widget? header, double expandedHeaderTopPadding = 0, EdgeInsetsGeometry? windowInsets, MainAxisAlignment arrangement = M3EWideNavigationRailDefaults.arrangement, bool dismissOnBackPress = true, EdgeInsetsGeometry contentPadding = M3EWideNavigationRailDefaults.contentPadding, String? semanticLabel, String? barrierLabel, required List<Widget> children})
+  final EdgeInsetsGeometry contentPadding
+  final EdgeInsetsGeometry? windowInsets
+  final List<Widget> children
+  final M3EWideNavigationRailColors? colors
+  final MainAxisAlignment arrangement
+  final ShapeBorder collapsedShape
+  final ShapeBorder expandedShape
+  final String? barrierLabel
+  final String? semanticLabel
+  final Widget? header
+  final bool dismissOnBackPress
+  final bool expanded
+  final bool hideOnCollapse
+  final double expandedHeaderTopPadding
+  final void Function() onDismissRequest
 class M3ENavBar extends StatelessWidget
   const M3ENavBar({Key? key, required int currentIndex, required List<M3ENavDestination> destinations, required void Function(int) onDestinationSelected, M3ENavBarVariant variant = M3ENavBarVariant.floating, M3EShellNavBarStyle floatingStyle = const M3EShellNavBarStyle(), void Function(int?)? onPreviewIndexChanged})
   final List<M3ENavDestination> destinations
@@ -261,6 +534,33 @@ class M3ENavigationItemColors
 enum M3ENavigationItemIconPosition
   static const M3ENavigationItemIconPosition start
   static const M3ENavigationItemIconPosition top
+class M3ENavigationSuiteScaffold extends StatelessWidget
+  const M3ENavigationSuiteScaffold({Key? key, required int currentIndex, required List<M3ENavDestination> destinations, required void Function(int) onDestinationSelected, M3ENavBarVariant variant = M3ENavBarVariant.floating, M3ENavigationSuiteType? navigationSuiteType, M3EShellNavBarStyle floatingStyle = const M3EShellNavBarStyle(), required Widget body})
+  final List<M3ENavDestination> destinations
+  final M3ENavBarVariant variant
+  final M3ENavigationSuiteType? navigationSuiteType
+  final M3EShellNavBarStyle floatingStyle
+  final Widget body
+  final int currentIndex
+  final void Function(int) onDestinationSelected
+abstract final class M3ENavigationSuiteScaffoldDefaults
+  static Color containerColor(ColorScheme scheme)
+  static M3ENavigationSuiteType navigationSuiteType(BuildContext context)
+  static bool isTabletop(List<DisplayFeature> displayFeatures)
+  static const double compactHeightBreakpoint
+  static const double compactWidthBreakpoint
+enum M3ENavigationSuiteType
+  bool get isNavigationBar
+  static const M3ENavigationSuiteType none
+  static const M3ENavigationSuiteType shortNavigationBarCompact
+  static const M3ENavigationSuiteType shortNavigationBarMedium
+  static const M3ENavigationSuiteType wideNavigationRailCollapsed
+  static const M3ENavigationSuiteType wideNavigationRailExpanded
+class M3EOutlinedToggleButton extends M3EToggleButton
+  const M3EOutlinedToggleButton({Key? key, required bool value, required void Function(bool)? onChanged, M3EToggleButtonSize size = M3EToggleButtonDefaults.size, Widget? icon, M3EToggleButtonShapes? shapes, M3EToggleButtonColors? colors, M3EToggleButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, bool inMutuallyExclusiveGroup = false, FocusNode? focusNode, bool autofocus = false, WidgetStatesController? statesController, required Widget child})
+abstract final class M3EOutlinedToggleButtonDefaults
+  static BorderSide? border(BuildContext context, {required bool enabled, required bool checked})
+  static M3EToggleButtonColors colors(BuildContext context, {Color? containerColor, Color? contentColor, Color? disabledContainerColor, Color? disabledContentColor, Color? checkedContainerColor, Color? checkedContentColor})
 class M3EPageSkeleton extends StatelessWidget
   const M3EPageSkeleton({Key? key, bool showHero = true, bool showBento = true, int listItemCount = 2, bool scrollable = true, EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12)})
   final EdgeInsetsGeometry padding
@@ -313,6 +613,17 @@ abstract final class M3ERadius
   static const double pill
   static const double subCard
   static const double tile
+class M3ERoundedCornerShape extends OutlinedBorder
+  BorderRadius resolveRadii(Rect rect, [TextDirection? textDirection])
+  M3ERoundedCornerShape.circular(double radius, {BorderSide side = BorderSide.none})
+  const M3ERoundedCornerShape({M3ECornerSize topStart = M3ECornerSize.zero, M3ECornerSize topEnd = M3ECornerSize.zero, M3ECornerSize bottomEnd = M3ECornerSize.zero, M3ECornerSize bottomStart = M3ECornerSize.zero, BorderSide side = BorderSide.none})
+  const M3ERoundedCornerShape.all(M3ECornerSize size, {BorderSide side = BorderSide.none})
+  final M3ECornerSize bottomEnd
+  final M3ECornerSize bottomStart
+  final M3ECornerSize topEnd
+  final M3ECornerSize topStart
+  static M3ERoundedCornerShape lerpShapes(M3ERoundedCornerShape a, M3ERoundedCornerShape b, double t)
+  static const M3ERoundedCornerShape full
 class M3EScallopedBadge extends StatelessWidget
   const M3EScallopedBadge({Key? key, double size = 44, Color? color, Color? contentColor, required Widget child, RoundedPolygon? shape, Object? pulseKey})
   final Color? color
@@ -456,6 +767,110 @@ class M3EShortNavigationBarItem extends StatefulWidget
 class M3ESoftPolygonBorder extends ShapeBorder
   const M3ESoftPolygonBorder({int sides = 6})
   final int sides
+abstract final class M3ESplitButtonDefaults
+  static BorderSide outlinedButtonBorder(ColorScheme scheme, {bool enabled = true})
+  static EdgeInsetsDirectional leadingButtonContentPaddingFor(double buttonHeight)
+  static EdgeInsetsDirectional trailingButtonContentPaddingFor(double buttonHeight)
+  static M3EButtonColors buttonColors(ColorScheme scheme)
+  static M3EButtonColors elevatedButtonColors(ColorScheme scheme)
+  static M3EButtonColors filledTonalButtonColors(ColorScheme scheme)
+  static M3EButtonColors outlinedButtonColors(ColorScheme scheme)
+  static M3EButtonElevation buttonElevation({double defaultElevation = _elevationLevel0, double pressedElevation = _elevationLevel0, double focusedElevation = _elevationLevel0, double hoveredElevation = _elevationLevel1, double disabledElevation = _elevationLevel0})
+  static M3EButtonElevation elevatedButtonElevation({double defaultElevation = _elevationLevel1, double pressedElevation = _elevationLevel1, double focusedElevation = _elevationLevel1, double hoveredElevation = _elevationLevel2, double disabledElevation = _elevationLevel0})
+  static M3EButtonElevation filledTonalButtonElevation({double defaultElevation = _elevationLevel0, double pressedElevation = _elevationLevel0, double focusedElevation = _elevationLevel0, double hoveredElevation = _elevationLevel1, double disabledElevation = 0})
+  static M3ESplitButtonShapes leadingButtonShapesFor(double buttonHeight)
+  static M3ESplitButtonShapes trailingButtonShapesFor(double buttonHeight)
+  static TextStyle? textStyleFor(TextTheme textTheme, double buttonHeight)
+  static const EdgeInsetsDirectional extraLargeLeadingButtonContentPadding
+  static const EdgeInsetsDirectional extraLargeTrailingButtonContentPadding
+  static const EdgeInsetsDirectional extraSmallLeadingButtonContentPadding
+  static const EdgeInsetsDirectional extraSmallTrailingButtonContentPadding
+  static const EdgeInsetsDirectional largeLeadingButtonContentPadding
+  static const EdgeInsetsDirectional largeTrailingButtonContentPadding
+  static const EdgeInsetsDirectional mediumLeadingButtonContentPadding
+  static const EdgeInsetsDirectional mediumTrailingButtonContentPadding
+  static const EdgeInsetsDirectional smallLeadingButtonContentPadding
+  static const EdgeInsetsDirectional smallTrailingButtonContentPadding
+  static const double extraLargeContainerHeight
+  static const double extraLargeInnerCornerSize
+  static const double extraLargeInnerCornerSizePressed
+  static const double extraLargeTrailingButtonIconSize
+  static const double extraSmallContainerHeight
+  static const double extraSmallInnerCornerSize
+  static const double extraSmallInnerCornerSizePressed
+  static const double extraSmallTrailingButtonIconSize
+  static const double largeContainerHeight
+  static const double largeInnerCornerSize
+  static const double largeInnerCornerSizePressed
+  static const double largeTrailingButtonIconSize
+  static const double leadingIconSize
+  static const double mediumContainerHeight
+  static const double mediumInnerCornerSize
+  static const double mediumInnerCornerSizePressed
+  static const double mediumTrailingButtonIconSize
+  static const double outerCornerSizePercent
+  static const double smallContainerHeight
+  static const double smallInnerCornerSize
+  static const double smallInnerCornerSizePressed
+  static const double smallTrailingButtonIconSize
+  static const double spacing
+  static const double trailingIconSize
+  static double iconSpacingFor(double buttonHeight)
+  static double leadingButtonIconSizeFor(double buttonHeight)
+  static double trailingButtonIconSizeFor(double buttonHeight)
+class M3ESplitButtonLayout extends StatelessWidget
+  const M3ESplitButtonLayout({Key? key, required Widget leadingButton, required Widget trailingButton, double spacing = M3ESplitButtonDefaults.spacing})
+  final Widget leadingButton
+  final Widget trailingButton
+  final double spacing
+class M3ESplitButtonLeadingButton extends StatelessWidget
+  const M3ESplitButtonLeadingButton({Key? key, required void Function()? onPressed, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  const M3ESplitButtonLeadingButton.elevated({Key? key, required void Function()? onPressed, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  const M3ESplitButtonLeadingButton.outlined({Key? key, required void Function()? onPressed, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  const M3ESplitButtonLeadingButton.tonal({Key? key, required void Function()? onPressed, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  final BorderSide? border
+  final EdgeInsetsGeometry? contentPadding
+  final FocusNode? focusNode
+  final M3EButtonColors? colors
+  final M3EButtonElevation? elevation
+  final M3ESplitButtonShapes? shapes
+  final String? semanticLabel
+  final TextStyle? textStyle
+  final Widget child
+  final bool autofocus
+  final bool enabled
+  final void Function()? onPressed
+class M3ESplitButtonShapes
+  M3ESplitButtonShapes copyWith({OutlinedBorder? shape, OutlinedBorder? pressedShape, OutlinedBorder? checkedShape})
+  const M3ESplitButtonShapes({required OutlinedBorder shape, OutlinedBorder? pressedShape, OutlinedBorder? checkedShape})
+  final OutlinedBorder shape
+  final OutlinedBorder? checkedShape
+  final OutlinedBorder? pressedShape
+class M3ESplitButtonTrailingButton extends StatelessWidget
+  const M3ESplitButtonTrailingButton({Key? key, required bool value, required void Function(bool)? onChanged, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  const M3ESplitButtonTrailingButton.elevated({Key? key, required bool value, required void Function(bool)? onChanged, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  const M3ESplitButtonTrailingButton.outlined({Key? key, required bool value, required void Function(bool)? onChanged, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  const M3ESplitButtonTrailingButton.tonal({Key? key, required bool value, required void Function(bool)? onChanged, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  const M3ESplitButtonTrailingButton.uncheckable({Key? key, required void Function()? onPressed, bool enabled = true, M3ESplitButtonShapes? shapes, M3EButtonColors? colors, M3EButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, TextStyle? textStyle, FocusNode? focusNode, bool autofocus = false, String? semanticLabel, required Widget child})
+  final BorderSide? border
+  final EdgeInsetsGeometry? contentPadding
+  final FocusNode? focusNode
+  final M3EButtonColors? colors
+  final M3EButtonElevation? elevation
+  final M3ESplitButtonShapes? shapes
+  final String? semanticLabel
+  final TextStyle? textStyle
+  final Widget child
+  final bool autofocus
+  final bool enabled
+  final bool? value
+  final void Function()? onPressed
+  final void Function(bool)? onChanged
+class M3ESplitButtonTrailingIcon extends StatefulWidget
+  const M3ESplitButtonTrailingIcon({Key? key, required bool checked, Widget? icon, double size = M3ESplitButtonDefaults.trailingIconSize})
+  final Widget? icon
+  final bool checked
+  final double size
 class M3ESpringSlideTabStack extends StatefulWidget
   const M3ESpringSlideTabStack({Key? key, required int currentIndex, required List<Widget> children, SpringDescription spring = defaultSpring, double initialVelocity = M3ETokens.motionTabSpringInitialVelocity, bool? disableAnimations})
   final List<Widget> children
@@ -502,6 +917,68 @@ abstract final class M3ETheme
 class M3ETicketNotchBorder extends ShapeBorder
   const M3ETicketNotchBorder({double cornerRadius = 18})
   final double cornerRadius
+class M3EToggleButton extends StatefulWidget
+  const M3EToggleButton({Key? key, required bool value, required void Function(bool)? onChanged, M3EToggleButtonSize size = M3EToggleButtonDefaults.size, Widget? icon, M3EToggleButtonShapes? shapes, M3EToggleButtonColors? colors, M3EToggleButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, bool inMutuallyExclusiveGroup = false, FocusNode? focusNode, bool autofocus = false, WidgetStatesController? statesController, required Widget child})
+  final BorderSide? border
+  final EdgeInsetsGeometry? contentPadding
+  final FocusNode? focusNode
+  final M3EToggleButtonColors? colors
+  final M3EToggleButtonElevation? elevation
+  final M3EToggleButtonShapes? shapes
+  final M3EToggleButtonSize size
+  final Widget child
+  final Widget? icon
+  final WidgetStatesController? statesController
+  final bool autofocus
+  final bool inMutuallyExclusiveGroup
+  final bool value
+  final void Function(bool)? onChanged
+class M3EToggleButtonColors
+  Color containerColorFor({required bool enabled, required bool checked})
+  Color contentColorFor({required bool enabled, required bool checked})
+  M3EToggleButtonColors copyWith({Color? containerColor, Color? contentColor, Color? disabledContainerColor, Color? disabledContentColor, Color? checkedContainerColor, Color? checkedContentColor})
+  const M3EToggleButtonColors({required Color containerColor, required Color contentColor, required Color disabledContainerColor, required Color disabledContentColor, required Color checkedContainerColor, required Color checkedContentColor})
+  final Color checkedContainerColor
+  final Color checkedContentColor
+  final Color containerColor
+  final Color contentColor
+  final Color disabledContainerColor
+  final Color disabledContentColor
+abstract final class M3EToggleButtonDefaults
+  static EdgeInsetsDirectional contentPaddingFor(M3EToggleButtonSize buttonSize, {bool hasStartIcon = false, bool hasEndIcon = false})
+  static EdgeInsetsDirectional contentPaddingForHeight(double buttonHeight, {bool hasStartIcon = false, bool hasEndIcon = false})
+  static M3EToggleButtonColors colors(BuildContext context, {Color? containerColor, Color? contentColor, Color? disabledContainerColor, Color? disabledContentColor, Color? checkedContainerColor, Color? checkedContentColor})
+  static M3EToggleButtonElevation elevation({double defaultElevation = 0, double pressedElevation = 0, double focusedElevation = 0, double hoveredElevation = 1, double disabledElevation = 0})
+  static M3EToggleButtonShapes shapesFor(M3EToggleButtonSize buttonSize)
+  static M3EToggleButtonShapes shapesForHeight(double buttonHeight)
+  static const M3EToggleButtonSize size
+  static const OutlinedBorder checkedShape
+  static const OutlinedBorder pressedShape
+  static const OutlinedBorder shape
+  static const double iconSize
+  static const double iconSpacing
+  static const double minHeight
+class M3EToggleButtonElevation
+  const M3EToggleButtonElevation({required double defaultElevation, required double pressedElevation, required double focusedElevation, required double hoveredElevation, required double disabledElevation})
+  final double defaultElevation
+  final double disabledElevation
+  final double focusedElevation
+  final double hoveredElevation
+  final double pressedElevation
+  static const M3EToggleButtonElevation none
+class M3EToggleButtonShapes
+  M3EToggleButtonShapes copyWith({OutlinedBorder? shape, OutlinedBorder? pressedShape, OutlinedBorder? checkedShape})
+  const M3EToggleButtonShapes({required OutlinedBorder shape, required OutlinedBorder pressedShape, required OutlinedBorder checkedShape})
+  final OutlinedBorder checkedShape
+  final OutlinedBorder pressedShape
+  final OutlinedBorder shape
+enum M3EToggleButtonSize
+  final double height
+  static const M3EToggleButtonSize extraLarge
+  static const M3EToggleButtonSize extraSmall
+  static const M3EToggleButtonSize large
+  static const M3EToggleButtonSize medium
+  static const M3EToggleButtonSize small
 class M3EToggleFab extends StatefulWidget
   const M3EToggleFab({Key? key, required bool checked, required void Function(bool) onCheckedChange, Color Function(double)? containerColor, AlignmentGeometry contentAlignment = AlignmentDirectional.topEnd, double Function(double)? containerSize, double Function(double)? containerCornerRadius, String? semanticLabel, required Widget Function(BuildContext, double) builder})
   final AlignmentGeometry contentAlignment
@@ -533,6 +1010,42 @@ class M3EToggleRow extends StatelessWidget
   final String? subtitle
   final bool value
   final void Function(bool) onChanged
+class M3ETopAppBar extends StatefulWidget implements PreferredSizeWidget
+  const M3ETopAppBar({Key? key, required Widget title, Widget? subtitle, Widget? navigationIcon, List<Widget> actions = const <Widget>[], CrossAxisAlignment titleHorizontalAlignment = CrossAxisAlignment.start, double expandedHeight = M3ETopAppBarDefaults.topAppBarExpandedHeight, EdgeInsets? windowInsets, M3ETopAppBarColors? colors, bool Function(ScrollNotification)? notificationPredicate})
+  final CrossAxisAlignment titleHorizontalAlignment
+  final EdgeInsets? windowInsets
+  final List<Widget> actions
+  final M3ETopAppBarColors? colors
+  final Widget title
+  final Widget? navigationIcon
+  final Widget? subtitle
+  final bool Function(ScrollNotification)? notificationPredicate
+  final double expandedHeight
+class M3ETopAppBarColors
+  Color containerColorAt(double colorTransitionFraction)
+  M3ETopAppBarColors copyWith({Color? containerColor, Color? scrolledContainerColor, Color? navigationIconContentColor, Color? titleContentColor, Color? actionIconContentColor, Color? subtitleContentColor})
+  const M3ETopAppBarColors({required Color containerColor, required Color scrolledContainerColor, required Color navigationIconContentColor, required Color titleContentColor, required Color actionIconContentColor, required Color subtitleContentColor})
+  final Color actionIconContentColor
+  final Color containerColor
+  final Color navigationIconContentColor
+  final Color scrolledContainerColor
+  final Color subtitleContentColor
+  final Color titleContentColor
+abstract final class M3ETopAppBarDefaults
+  static EdgeInsets windowInsets(BuildContext context)
+  static M3ETopAppBarColors topAppBarColors(ColorScheme scheme, {Color? containerColor, Color? scrolledContainerColor, Color? navigationIconContentColor, Color? titleContentColor, Color? actionIconContentColor, Color? subtitleContentColor})
+  static const SpringDescription snapAnimationSpring
+  static const double largeAppBarCollapsedHeight
+  static const double largeFlexibleAppBarWithSubtitleExpandedHeight
+  static const double largeFlexibleAppBarWithoutSubtitleExpandedHeight
+  static const double mediumAppBarCollapsedHeight
+  static const double mediumFlexibleAppBarWithSubtitleExpandedHeight
+  static const double mediumFlexibleAppBarWithoutSubtitleExpandedHeight
+  static const double topAppBarExpandedHeight
+enum M3ETopAppBarScrollBehavior
+  static const M3ETopAppBarScrollBehavior enterAlways
+  static const M3ETopAppBarScrollBehavior exitUntilCollapsed
+  static const M3ETopAppBarScrollBehavior pinned
 class M3ETypography extends ThemeExtension<M3ETypography>
   const M3ETypography({required TextStyle pageTitle, required TextStyle secondaryPageTitle, required TextStyle amountInput, required TextStyle heroMetric, required TextStyle featuredMetric, required TextStyle supportingMetric, required TextStyle sectionTitle, required TextStyle cardTitle, required TextStyle compactMetric, required TextStyle listTitle, required TextStyle prominentBody, required TextStyle body, required TextStyle supporting, required TextStyle label, required TextStyle supportingLabel, required TextStyle chipLabel, required TextStyle segmentLabel, required TextStyle actionLabel})
   factory M3ETypography.from(TextTheme textTheme)
@@ -556,12 +1069,112 @@ class M3ETypography extends ThemeExtension<M3ETypography>
   final TextStyle supportingMetric
 extension M3ETypographyContextX on BuildContext
   M3ETypography get m3eTypography
+class M3EVerticalDragHandle extends StatefulWidget
+  const M3EVerticalDragHandle({Key? key, M3EDragHandleSizes? sizes, M3EDragHandleColors? colors, M3EDragHandleShapes? shapes, void Function(DragStartDetails)? onDragStart, void Function(DragUpdateDetails)? onDragUpdate, void Function(DragEndDetails)? onDragEnd, void Function()? onPressed, String? semanticLabel})
+  final M3EDragHandleColors? colors
+  final M3EDragHandleShapes? shapes
+  final M3EDragHandleSizes? sizes
+  final String? semanticLabel
+  final void Function()? onPressed
+  final void Function(DragEndDetails)? onDragEnd
+  final void Function(DragStartDetails)? onDragStart
+  final void Function(DragUpdateDetails)? onDragUpdate
+abstract final class M3EVerticalDragHandleDefaults
+  static M3EDragHandleColors colors(ColorScheme scheme, {Color? color, Color? pressedColor, Color? draggedColor})
+  static M3EDragHandleShapes shapes({ShapeBorder? shape, ShapeBorder? pressedShape, ShapeBorder? draggedShape})
+  static M3EDragHandleSizes sizes({Size? size, Size? pressedSize, Size? draggedSize})
+class M3EVerticalFloatingToolbar extends StatelessWidget
+  const M3EVerticalFloatingToolbar({Key? key, required bool expanded, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, List<Widget>? leadingChildren, List<Widget>? trailingChildren, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevation, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevation, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
+  const M3EVerticalFloatingToolbar.withFab({Key? key, required bool expanded, required Widget floatingActionButton, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, M3EFloatingToolbarVerticalFabPosition floatingActionButtonPosition = M3EFloatingToolbarVerticalFabPosition.bottom, SpringDescription animationSpec = M3EFloatingToolbarDefaults.animationSpec, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevationWithFab, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevationWithFab, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
+  final EdgeInsetsGeometry contentPadding
+  final List<Widget> children
+  final List<Widget>? leadingChildren
+  final List<Widget>? trailingChildren
+  final M3EFloatingToolbarColors? colors
+  final M3EFloatingToolbarScrollBehavior? scrollBehavior
+  final M3EFloatingToolbarVerticalFabPosition floatingActionButtonPosition
+  final ShapeBorder shape
+  final SpringDescription animationSpec
+  final String? collapseActionLabel
+  final String? expandActionLabel
+  final Widget? floatingActionButton
+  final bool expanded
+  final double collapsedShadowElevation
+  final double expandedShadowElevation
 class M3EWaveFillClipper extends CustomClipper<Path>
   const M3EWaveFillClipper({required double progress, double waveAmplitude = 6.0, double waveCount = 2.0, TextDirection textDirection = TextDirection.ltr})
   final TextDirection textDirection
   final double progress
   final double waveAmplitude
   final double waveCount
+abstract final class M3EWavyProgressIndicatorDefaults
+  static Color indicatorColor(BuildContext context)
+  static Color trackColor(BuildContext context)
+  static const Curve progressAnimationCurve
+  static const Duration progressAnimationDuration
+  static const StrokeCap strokeCap
+  static const double circularContainerSize
+  static const double circularIndicatorStrokeWidth
+  static const double circularIndicatorTrackGapSize
+  static const double circularTrackStrokeWidth
+  static const double circularWavelength
+  static const double linearContainerHeight
+  static const double linearContainerWidth
+  static const double linearDeterminateWavelength
+  static const double linearIndeterminateWavelength
+  static const double linearIndicatorStrokeWidth
+  static const double linearIndicatorTrackGapSize
+  static const double linearTrackStopIndicatorSize
+  static const double linearTrackStrokeWidth
+  static double indicatorAmplitude(double progress)
+class M3EWideNavigationRail extends StatelessWidget
+  const M3EWideNavigationRail({Key? key, bool expanded = false, ShapeBorder shape = M3EWideNavigationRailDefaults.shape, M3EWideNavigationRailColors? colors, Widget? header, EdgeInsetsGeometry? windowInsets, MainAxisAlignment arrangement = M3EWideNavigationRailDefaults.arrangement, EdgeInsetsGeometry contentPadding = M3EWideNavigationRailDefaults.contentPadding, required List<Widget> children})
+  final EdgeInsetsGeometry contentPadding
+  final EdgeInsetsGeometry? windowInsets
+  final List<Widget> children
+  final M3EWideNavigationRailColors? colors
+  final MainAxisAlignment arrangement
+  final ShapeBorder shape
+  final Widget? header
+  final bool expanded
+  static bool? expandedOf(BuildContext context)
+class M3EWideNavigationRailColors
+  M3EWideNavigationRailColors copyWith({Color? containerColor, Color? contentColor, Color? modalContainerColor, Color? modalScrimColor, Color? modalContentColor})
+  const M3EWideNavigationRailColors({required Color containerColor, required Color contentColor, required Color modalContainerColor, required Color modalScrimColor, required Color modalContentColor})
+  final Color containerColor
+  final Color contentColor
+  final Color modalContainerColor
+  final Color modalContentColor
+  final Color modalScrimColor
+abstract final class M3EWideNavigationRailDefaults
+  static EdgeInsets windowInsets(BuildContext context)
+  static M3EWideNavigationRailColors colors(ColorScheme scheme)
+  static const EdgeInsetsGeometry contentPadding
+  static const MainAxisAlignment arrangement
+  static const ShapeBorder modalCollapsedShape
+  static const ShapeBorder modalExpandedShape
+  static const ShapeBorder shape
+  static const double collapsedWidth
+  static const double expandedMaxWidth
+  static const double expandedMinWidth
+class M3EWideNavigationRailItem extends StatefulWidget
+  const M3EWideNavigationRailItem({Key? key, required bool selected, required void Function() onTap, required Widget icon, required Widget? label, bool? railExpanded, bool enabled = true, M3ENavigationItemIconPosition? iconPosition, M3ENavigationItemColors? colors, EdgeInsetsGeometry indicatorCollapsedPadding = M3EWideNavigationRailItemDefaults.indicatorCollapsedPadding, EdgeInsetsGeometry indicatorExpandedPadding = M3EWideNavigationRailItemDefaults.indicatorExpandedPadding, String? tooltip})
+  final EdgeInsetsGeometry indicatorCollapsedPadding
+  final EdgeInsetsGeometry indicatorExpandedPadding
+  final M3ENavigationItemColors? colors
+  final M3ENavigationItemIconPosition? iconPosition
+  final String? tooltip
+  final Widget icon
+  final Widget? label
+  final bool enabled
+  final bool selected
+  final bool? railExpanded
+  final void Function() onTap
+abstract final class M3EWideNavigationRailItemDefaults
+  static M3ENavigationItemColors colors(ColorScheme scheme)
+  static M3ENavigationItemIconPosition iconPositionFor(bool railExpanded)
+  static const EdgeInsets indicatorCollapsedPadding
+  static const EdgeInsets indicatorExpandedPadding
 bool m3eReducedMotionOf(BuildContext context)
 ColorScheme seedColorScheme({required Color seedColor, required Brightness brightness, DynamicSchemeVariant variant = DynamicSchemeVariant.expressive})
 Future<T?> showM3EBottomSheet<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder})

@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -49,6 +50,7 @@ import com.m3e.uikit.shell.M3EExpandableFab
 import com.m3e.uikit.shell.M3EFabAction
 import com.m3e.uikit.shell.M3ENavBar
 import com.m3e.uikit.shell.M3ENavBarVariant
+import com.m3e.uikit.shell.M3ENavigationSuiteScaffold
 import com.m3e.uikit.shell.M3ENavDestination
 import com.m3e.uikit.shell.M3ESecondaryAppBar
 import com.m3e.uikit.shell.M3EShellAppBar
@@ -200,5 +202,23 @@ internal object ComponentGallery {
             )
         },
         "M3EAddFab" to { M3EAddFab(onClick = {}, tooltip = w[2]) },
+        "M3ENavigationSuiteScaffold, phone" to {
+            M3ENavigationSuiteScaffold(
+                currentIndex = 1,
+                destinations = destinations(w),
+                onDestinationSelected = {},
+                modifier = Modifier.height(480.dp),
+                navigationSuiteType = NavigationSuiteType.ShortNavigationBarCompact,
+            ) { Text(w[1]) }
+        },
+        "M3ENavigationSuiteScaffold, tablet" to {
+            M3ENavigationSuiteScaffold(
+                currentIndex = 1,
+                destinations = destinations(w),
+                onDestinationSelected = {},
+                modifier = Modifier.height(480.dp),
+                navigationSuiteType = NavigationSuiteType.WideNavigationRailCollapsed,
+            ) { Text(w[1]) }
+        },
     )
 }

@@ -28,6 +28,12 @@ come from a separate SwiftUI kit.
   `LoadingIndicator`; `M3EGappedLinearProgress` and `M3EAnimatedRingProgress`
   are Material's progress indicators; `M3EScallopedBadge` takes one of
   `MaterialShapes`.
+- **Large screens:** `M3ENavigationSuiteScaffold` is Material's
+  `NavigationSuiteScaffold` (from `material3-adaptive-navigation-suite`,
+  which the kit now brings), with the kit's floating bar in place of
+  Material's bars on a phone unless the standard variant is asked for: the
+  window chooses between a bar, a bar with labels beside the icons, and the
+  wide navigation rail. The Flutter kit has the same scaffold.
 - **The kit's own pieces:** the floating nav bar `M3EShellNavBar` with its
   draggable pill and long-press tooltips, `M3ESpringSlideTabStack` (hidden
   tabs get `LocalM3ETabActive` false, and the kit's continuous animations

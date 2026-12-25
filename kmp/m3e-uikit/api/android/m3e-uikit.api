@@ -313,6 +313,11 @@ public final class com/m3e/uikit/shell/M3ENavDestination {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/m3e/uikit/shell/M3ENavigationSuiteScaffoldKt {
+	public static final fun M3ENavigationSuiteScaffold-dEjWtnc (ILjava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/m3e/uikit/shell/M3ENavBarVariant;Ljava/lang/String;Lcom/m3e/uikit/shell/M3EShellNavBarStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final synthetic fun M3ENavigationSuiteScaffold-jLl1u6M (ILjava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/m3e/uikit/shell/M3ENavBarVariant;Ljava/lang/String;Lcom/m3e/uikit/shell/M3EShellNavBarStyle;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/m3e/uikit/shell/M3EShellNavBarKt {
 	public static final fun M3EShellNavBar (ILjava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lcom/m3e/uikit/shell/M3EShellNavBarStyle;Landroidx/compose/runtime/Composer;II)V
 }

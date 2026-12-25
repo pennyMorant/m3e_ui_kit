@@ -73,8 +73,14 @@ copyright headers:
 - Apache-2.0, from Google and The Android Open Source Project: the Material
   Color Utilities (`color/mcu/` in both kits); the Flutter plugin's
   dynamic-colour code (from Compose material3, and `CoreColorUtils.kt` from
-  androidx.core); and the Flutter ports of Compose's `ShortNavigationBar` and
-  FAB menu (`flutter/lib/src/navigation/`). Two short extracts are ported
+  androidx.core); and the Flutter ports of Compose's components: the short
+  navigation bar, FAB menu, wide navigation rail, navigation suite
+  scaffold, floating toolbar and flexible app bars
+  (`flutter/lib/src/navigation/`), the toggle buttons, button groups and
+  split button (`flutter/lib/src/controls/`), and the drag handle and wavy
+  progress indicators (`flutter/lib/src/primitives/`), with Compose's
+  translations of their labels (`flutter/lib/src/platform/`). Two short
+  extracts are ported
   inline, each marked where it is: Compose's spring duration estimate
   (`flutter/lib/src/primitives/m3e_badge_pop.dart`) and its linear progress
   drawing (`flutter/lib/src/primitives/m3e_primitives.dart`).

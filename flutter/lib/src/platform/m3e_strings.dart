@@ -38,28 +38,40 @@ enum M3EString {
   final String _simplifiedChinese;
   final String _traditionalChinese;
 
-  static const Set<String> _traditionalChineseRegions = {'TW', 'HK', 'MO'};
+  /// The label in [locale]'s language: see [labelForLocale].
+  String forLocale(Locale locale) =>
+      labelForLocale(locale, _english, _simplifiedChinese, _traditionalChinese);
 
-  /// The label in [locale]'s language.
-  ///
-  /// Chinese is traditional when the locale says so (zh-Hant), or names no
-  /// script and a region that writes it (Taiwan, Hong Kong, Macau);
-  /// otherwise simplified.
-  String forLocale(Locale locale) {
-    if (locale.languageCode != 'zh') return _english;
-    final script = locale.scriptCode;
-    if (script == 'Hant') return _traditionalChinese;
-    if (script == null &&
-        _traditionalChineseRegions.contains(locale.countryCode)) {
-      return _traditionalChinese;
-    }
-    return _simplifiedChinese;
-  }
-
-  /// The label in the app's language, as Material's own labels: the locale
-  /// `Localizations` resolved, or the device's outside a `WidgetsApp`.
-  String of(BuildContext context) => forLocale(
-    Localizations.maybeLocaleOf(context) ??
-        WidgetsBinding.instance.platformDispatcher.locale,
-  );
+  /// The label in the app's language: see [appLocaleOf].
+  String of(BuildContext context) => forLocale(appLocaleOf(context));
 }
+
+const Set<String> _traditionalChineseRegions = {'TW', 'HK', 'MO'};
+
+/// Of a label's three versions, the one for [locale]: [simplifiedChinese] or
+/// [traditionalChinese] in Chinese, [english] in any other language.
+///
+/// Chinese is traditional when the locale says so (zh-Hant), or names no
+/// script and a region that writes it (Taiwan, Hong Kong, Macau);
+/// otherwise simplified.
+String labelForLocale(
+  Locale locale,
+  String english,
+  String simplifiedChinese,
+  String traditionalChinese,
+) {
+  if (locale.languageCode != 'zh') return english;
+  final script = locale.scriptCode;
+  if (script == 'Hant') return traditionalChinese;
+  if (script == null &&
+      _traditionalChineseRegions.contains(locale.countryCode)) {
+    return traditionalChinese;
+  }
+  return simplifiedChinese;
+}
+
+/// The app's language, as Material's own labels take it: the locale
+/// `Localizations` resolved, or the device's outside a `WidgetsApp`.
+Locale appLocaleOf(BuildContext context) =>
+    Localizations.maybeLocaleOf(context) ??
+    WidgetsBinding.instance.platformDispatcher.locale;

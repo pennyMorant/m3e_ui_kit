@@ -20,10 +20,12 @@ Widget componentPage(
   ),
   home: Scaffold(
     appBar: componentCase.appBar?.call(words),
-    body: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: componentCase.body(words),
-    ),
+    body: componentCase.wholePage
+        ? componentCase.body(words)
+        : SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: componentCase.body(words),
+          ),
     bottomNavigationBar: componentCase.bottom?.call(words),
   ),
 );
@@ -38,6 +40,7 @@ class ComponentCase {
     this.appBar,
     this.bottom,
     this.tilesTapTargets = false,
+    this.wholePage = false,
   });
 
   /// The test's name for it.
@@ -57,6 +60,10 @@ class ComponentCase {
   /// size guidelines then do not apply; the KMP kit's accessibility sweep
   /// passes targets that meet likewise.
   final bool tilesTapTargets;
+
+  /// Whether [body] is the whole page, as a navigation scaffold is, rather
+  /// than a component in a padded, scrolling page.
+  final bool wholePage;
 }
 
 /// Labels in English.
@@ -339,6 +346,354 @@ final componentCases = <ComponentCase>[
     (w) => Align(
       alignment: AlignmentDirectional.bottomEnd,
       child: M3EAddFab(onPressed: () {}, tooltip: w[2]),
+    ),
+  ),
+  ComponentCase(
+    'M3EToggleButton, each style',
+    (w) => Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        M3EToggleButton(value: true, onChanged: (_) {}, child: Text(w[0])),
+        M3EElevatedToggleButton(
+          value: false,
+          onChanged: (_) {},
+          child: Text(w[1]),
+        ),
+        M3EFilledTonalToggleButton(
+          value: false,
+          onChanged: (_) {},
+          icon: const Icon(Icons.star_border),
+          child: Text(w[2]),
+        ),
+        M3EOutlinedToggleButton(
+          value: true,
+          onChanged: (_) {},
+          child: Text(w[3]),
+        ),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'M3EButtonGroup',
+    (w) => M3EButtonGroup(
+      items: [
+        M3EButtonGroupItem.clickable(
+          onPressed: () {},
+          label: w[0],
+          icon: const Icon(Icons.copy),
+        ),
+        M3EButtonGroupItem.toggleable(
+          value: true,
+          onChanged: (_) {},
+          label: w[1],
+        ),
+        M3EButtonGroupItem.clickable(onPressed: () {}, label: w[2]),
+        M3EButtonGroupItem.clickable(onPressed: () {}, label: w[3]),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'Connected button group',
+    (w) => Row(
+      spacing: M3EButtonGroupDefaults.connectedSpaceBetween,
+      children: [
+        for (var i = 0; i < 3; i++)
+          Expanded(
+            child: M3EToggleButton(
+              value: i == 1,
+              onChanged: (_) {},
+              shapes: i == 0
+                  ? M3EButtonGroupDefaults.connectedLeadingButtonShapes()
+                  : i == 2
+                  ? M3EButtonGroupDefaults.connectedTrailingButtonShapes()
+                  : M3EButtonGroupDefaults.connectedMiddleButtonShapes(),
+              inMutuallyExclusiveGroup: true,
+              child: Text(w[i]),
+            ),
+          ),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'M3ESplitButtonLayout, each style',
+    (w) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        M3ESplitButtonLayout(
+          leadingButton: M3ESplitButtonLeadingButton(
+            onPressed: () {},
+            child: Text(w[0]),
+          ),
+          trailingButton: M3ESplitButtonTrailingButton.uncheckable(
+            onPressed: () {},
+            semanticLabel: w[3],
+            child: const Icon(Icons.keyboard_arrow_down),
+          ),
+        ),
+        M3ESplitButtonLayout(
+          leadingButton: M3ESplitButtonLeadingButton(
+            onPressed: () {},
+            child: Text(w[0]),
+          ),
+          trailingButton: M3ESplitButtonTrailingButton(
+            value: true,
+            onChanged: (_) {},
+            semanticLabel: w[3],
+            child: const M3ESplitButtonTrailingIcon(checked: true),
+          ),
+        ),
+        M3ESplitButtonLayout(
+          leadingButton: M3ESplitButtonLeadingButton.tonal(
+            onPressed: () {},
+            child: Text(w[1]),
+          ),
+          trailingButton: M3ESplitButtonTrailingButton.tonal(
+            value: false,
+            onChanged: (_) {},
+            semanticLabel: w[3],
+            child: const M3ESplitButtonTrailingIcon(checked: false),
+          ),
+        ),
+        M3ESplitButtonLayout(
+          leadingButton: M3ESplitButtonLeadingButton.elevated(
+            onPressed: () {},
+            child: Text(w[2]),
+          ),
+          trailingButton: M3ESplitButtonTrailingButton.elevated(
+            value: false,
+            onChanged: (_) {},
+            semanticLabel: w[3],
+            child: const Icon(Icons.keyboard_arrow_down),
+          ),
+        ),
+        M3ESplitButtonLayout(
+          leadingButton: M3ESplitButtonLeadingButton.outlined(
+            onPressed: () {},
+            child: Text(w[4]),
+          ),
+          trailingButton: M3ESplitButtonTrailingButton.outlined(
+            value: false,
+            onChanged: (_) {},
+            semanticLabel: w[3],
+            child: const M3ESplitButtonTrailingIcon(checked: false),
+          ),
+        ),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'M3EHorizontalFloatingToolbar',
+    (w) => M3EHorizontalFloatingToolbar(
+      expanded: true,
+      leadingChildren: [
+        IconButton(
+          onPressed: () {},
+          icon: const Icon(Icons.undo),
+          tooltip: w[0],
+        ),
+      ],
+      children: [
+        for (final (icon, word) in [
+          (Icons.format_bold, w[1]),
+          (Icons.share, w[2]),
+        ])
+          IconButton(onPressed: () {}, icon: Icon(icon), tooltip: word),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'M3EHorizontalFloatingToolbar.withFab, vibrant',
+    (w) => Builder(
+      builder: (context) => M3EHorizontalFloatingToolbar.withFab(
+        expanded: true,
+        colors: M3EFloatingToolbarDefaults.vibrantFloatingToolbarColors(
+          Theme.of(context).colorScheme,
+        ),
+        floatingActionButton: M3EFloatingToolbarFab.vibrant(
+          onPressed: () {},
+          semanticLabel: w[0],
+          child: const Icon(Icons.edit),
+        ),
+        children: [
+          for (final (icon, word) in [
+            (Icons.archive_outlined, w[1]),
+            (Icons.label_outline, w[2]),
+          ])
+            IconButton(onPressed: () {}, icon: Icon(icon), tooltip: word),
+        ],
+      ),
+    ),
+  ),
+  ComponentCase(
+    'M3EVerticalFloatingToolbar.withFab',
+    (w) => M3EVerticalFloatingToolbar.withFab(
+      expanded: true,
+      floatingActionButton: M3EFloatingToolbarFab.standard(
+        onPressed: () {},
+        semanticLabel: w[0],
+        child: const Icon(Icons.add),
+      ),
+      children: [
+        IconButton(
+          onPressed: () {},
+          icon: const Icon(Icons.search),
+          tooltip: w[1],
+        ),
+        IconButton(
+          onPressed: () {},
+          icon: const Icon(Icons.filter_list),
+          tooltip: w[2],
+        ),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'M3EVerticalDragHandle',
+    (w) => SizedBox(
+      height: 200,
+      child: Center(
+        child: M3EVerticalDragHandle(semanticLabel: w[4], onPressed: () {}),
+      ),
+    ),
+  ),
+  ComponentCase(
+    'Wavy progress indicators',
+    (w) => Column(
+      spacing: 16,
+      children: [
+        M3ELinearWavyProgressIndicator(value: 0.6, semanticLabel: w[0]),
+        M3ELinearWavyProgressIndicator.indeterminate(semanticLabel: w[1]),
+        Row(
+          spacing: 16,
+          children: [
+            M3ECircularWavyProgressIndicator(value: 0.6, semanticLabel: w[2]),
+            M3ECircularWavyProgressIndicator.indeterminate(semanticLabel: w[3]),
+          ],
+        ),
+      ],
+    ),
+  ),
+  for (final expanded in [false, true])
+    ComponentCase(
+      'M3EWideNavigationRail, ${expanded ? 'expanded' : 'collapsed'}',
+      (w) => Align(
+        alignment: AlignmentDirectional.topStart,
+        child: M3EWideNavigationRail(
+          expanded: expanded,
+          children: [
+            for (final (index, destination) in _navDestinations(w).indexed)
+              M3EWideNavigationRailItem(
+                selected: index == 1,
+                onTap: () {},
+                icon: Icon(destination.icon),
+                label: Text(destination.label),
+              ),
+          ],
+        ),
+      ),
+    ),
+  ComponentCase(
+    'M3ENavigationSuiteScaffold, phone',
+    (w) => M3ENavigationSuiteScaffold(
+      currentIndex: 1,
+      // Three: the bar sits 16 in from each side, and the test font,
+      // whose glyphs are squares, makes four labels too wide for 328
+      // (on a device they fit, as the example's tests note).
+      destinations: _navDestinations(w).take(3).toList(),
+      onDestinationSelected: (_) {},
+      body: Align(alignment: AlignmentDirectional.topStart, child: Text(w[1])),
+    ),
+    wholePage: true,
+  ),
+  ComponentCase(
+    'M3ETopAppBar, with a subtitle and an app bar row',
+    (w) => const SizedBox(),
+    appBar: (w) => M3ETopAppBar(
+      title: Text(w[1]),
+      subtitle: Text(w[4]),
+      navigationIcon: IconButton(
+        onPressed: () {},
+        tooltip: w[0],
+        icon: const Icon(Icons.arrow_back),
+      ),
+      actions: [
+        M3EAppBarRow(
+          maxItemCount: 3,
+          items: [
+            M3EAppBarItem.clickable(
+              onPressed: () {},
+              icon: const Icon(Icons.edit),
+              label: w[2],
+            ),
+            M3EAppBarItem.toggleable(
+              selected: true,
+              onChanged: (_) {},
+              icon: const Icon(Icons.star),
+              label: w[3],
+            ),
+            M3EAppBarItem.clickable(
+              onPressed: () {},
+              icon: const Icon(Icons.share),
+              label: w[4],
+            ),
+          ],
+        ),
+      ],
+    ),
+  ),
+  for (final large in [false, true])
+    ComponentCase(
+      large ? 'M3ELargeFlexibleTopAppBar' : 'M3EMediumFlexibleTopAppBar',
+      (w) {
+        final navigationIcon = IconButton(
+          onPressed: () {},
+          tooltip: w[0],
+          icon: const Icon(Icons.arrow_back),
+        );
+        return CustomScrollView(
+          slivers: [
+            if (large)
+              M3ELargeFlexibleTopAppBar(
+                title: Text(w[1]),
+                subtitle: Text(w[4]),
+                navigationIcon: navigationIcon,
+              )
+            else
+              M3EMediumFlexibleTopAppBar(
+                title: Text(w[1]),
+                subtitle: Text(w[4]),
+                navigationIcon: navigationIcon,
+              ),
+            SliverList.builder(
+              itemCount: 20,
+              itemBuilder: (context, index) => ListTile(title: Text(w[2])),
+            ),
+          ],
+        );
+      },
+      wholePage: true,
+    ),
+  ComponentCase(
+    'M3EAppBarColumn',
+    (w) => SizedBox(
+      height: 160,
+      child: M3EAppBarColumn(
+        items: [
+          for (final (icon, word) in [
+            (Icons.zoom_in, w[0]),
+            (Icons.zoom_out, w[1]),
+            (Icons.layers, w[2]),
+            (Icons.map, w[3]),
+          ])
+            M3EAppBarItem.clickable(
+              onPressed: () {},
+              icon: Icon(icon),
+              label: word,
+            ),
+        ],
+      ),
     ),
   ),
 ];

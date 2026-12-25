@@ -68,6 +68,7 @@ kotlin {
             api(libs.compose.runtime)
             api(libs.compose.foundation)
             api(libs.compose.material3)
+            api(libs.compose.material3.adaptive.navigation.suite)
             api(libs.compose.ui)
             // Used inside the kit only (a few default icons): consumers that
             // want the icon set declare it themselves.

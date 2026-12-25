@@ -26,8 +26,13 @@ own: Compose's `onClick` is Flutter's `onPressed` or `onTap`, a dialog is a
 composable in Compose and a `show…` function in Flutter, and Compose's text
 fields are components where Flutter's are a decoration for `TextField`.
 Where Compose has a Material component that Flutter lacks, the Flutter kit
-has a port of it (`M3EShortNavigationBar`, and `M3EFabMenu` and
-`M3EToggleFab` under the FAB menu), and the KMP kit uses Compose's own.
+has a port of it, from Compose's source, and the KMP kit uses Compose's
+own: the toggle buttons, button groups and split button, the floating
+toolbar, Material's top app bars and their action rows, the wide
+navigation rail and short navigation bar, the drag handle, the wavy
+progress indicators, and `M3EFabMenu` and `M3EToggleFab` under the FAB
+menu. The ports take Compose's names with the kit's `M3E`
+prefix, and the KMP examples below use Compose's components themselves.
 
 | Component | Compose (KMP) | Flutter |
 |---|---|---|
@@ -37,6 +42,9 @@ has a port of it (`M3EShortNavigationBar`, and `M3EFabMenu` and
 | Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
 | Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` |
 | Add button | `M3EAddFab` | `M3EAddFab` |
+| Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) |
+| Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` |
+| Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` |
 | Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
 | Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
 | Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputDecoration` on a `TextField` |
@@ -45,9 +53,15 @@ has a port of it (`M3EShortNavigationBar`, and `M3EFabMenu` and
 | Bottom navigation | `M3ENavBar` | `M3ENavBar` |
 | The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) |
 | Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) |
+| Navigation for any window | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` |
+| Wide navigation rail | Compose's `WideNavigationRail`, `ModalWideNavigationRail` | `M3EWideNavigationRail`, `M3EModalWideNavigationRail` |
+| Floating toolbar | Compose's `HorizontalFloatingToolbar`, `VerticalFloatingToolbar` | `M3EHorizontalFloatingToolbar`, `M3EVerticalFloatingToolbar` |
+| Drag handle | Compose's `VerticalDragHandle` | `M3EVerticalDragHandle` |
 | Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
 | FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) |
 | App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` |
+| Material's app bars | Compose's `TopAppBar`, `MediumFlexibleTopAppBar`, `LargeFlexibleTopAppBar` | `M3ETopAppBar`, `M3EMediumFlexibleTopAppBar`, `M3ELargeFlexibleTopAppBar` |
+| App bar actions | Compose's `AppBarRow`, `AppBarColumn` | `M3EAppBarRow`, `M3EAppBarColumn` |
 | Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` |
 | Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` |
 | Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` |
@@ -59,6 +73,7 @@ has a port of it (`M3EShortNavigationBar`, and `M3EFabMenu` and
 | Currency text | `M3ECurrencyText` | `M3ECurrencyText` |
 | Linear progress | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` |
 | Ring progress | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` |
+| Wavy progress | Compose's `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator` | `M3ELinearWavyProgressIndicator`, `M3ECircularWavyProgressIndicator` |
 | Stat card | `M3EStatBentoCard` | `M3EStatBentoCard` |
 | Bar chart | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` |
 | Pressable card | `M3EPressableCard` | `M3EPressableCard` |
@@ -314,6 +329,386 @@ return Scaffold(
   floatingActionButton: M3EAddFab(onPressed: addEntry, tooltip: 'Add entry'),
   body: const Center(child: Text('Entries')),
 );
+```
+
+### Toggle buttons
+
+A button that stays on or off. Off, it is a fully round pill; on, a
+`primary` rounded square; while pressed its corners squeeze in, all on the
+Expressive spring (at once under reduced motion). The elevated, tonal and
+outlined toggle buttons take the same arguments. Of Compose's five sizes,
+Flutter's `size` picks one and sets the padding, icon size and type to
+match; Compose sets them with `ButtonDefaults`' `…For(height)` functions.
+Screen readers hear a checkbox, or a radio button in a group where one is
+picked.
+
+<!-- snippet: kmp/toggle_button -->
+```kotlin
+var starred by remember { mutableStateOf(false) }
+// Round when off, a primary rounded square when on; the corners squeeze
+// while pressed. ElevatedToggleButton, FilledTonalToggleButton and
+// OutlinedToggleButton take the same arguments.
+ToggleButton(
+    checked = starred,
+    onCheckedChange = { starred = it },
+    icon = {
+        Icon(
+            if (starred) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+            contentDescription = null,
+        )
+    },
+) {
+    Text("Starred")
+}
+```
+
+<!-- snippet: flutter/toggle_button -->
+```dart
+bool starred = false;
+
+@override
+Widget build(BuildContext context) {
+  // Round when off, a primary rounded square when on; the corners
+  // squeeze while pressed. Elevated, FilledTonal and Outlined variants
+  // take the same arguments.
+  return M3EToggleButton(
+    value: starred,
+    onChanged: (value) => setState(() => starred = value),
+    icon: Icon(starred ? Icons.star_rounded : Icons.star_border_rounded),
+    child: const Text('Starred'),
+  );
+}
+```
+
+### Button groups
+
+A row of buttons 12 apart. The one pressed grows by 15% and its neighbours
+give way, on the Expressive spring. Items can share the width by weight,
+and those that do not fit go into a menu behind a "More options" button
+(in Compose, pass `ButtonGroupDefaults.OverflowIndicator` as the group's
+`overflowIndicator`; Flutter shows it by default). Compose builds the
+items in a scope (`clickableItem`, `toggleableItem`); Flutter takes a list
+(`M3EButtonGroupItem.clickable`, `.toggleable`, `.custom`).
+
+<!-- snippet: kmp/button_group -->
+```kotlin
+// The pressed button grows and its neighbours give way. Buttons that do
+// not fit go into a menu behind a "more" button.
+ButtonGroup(
+    overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+) {
+    clickableItem(
+        onClick = copy,
+        label = "Copy",
+        icon = { Icon(Icons.Rounded.ContentCopy, contentDescription = null) },
+    )
+    clickableItem(
+        onClick = paste,
+        label = "Paste",
+        icon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null) },
+    )
+    clickableItem(onClick = share, label = "Share")
+}
+```
+
+<!-- snippet: flutter/button_group -->
+```dart
+Widget editActions({
+  required VoidCallback copy,
+  required VoidCallback paste,
+  required VoidCallback share,
+}) {
+  // The pressed button grows and its neighbours give way. Buttons that do
+  // not fit go into a menu behind a "more" button.
+  return M3EButtonGroup(
+    items: [
+      M3EButtonGroupItem.clickable(
+        onPressed: copy,
+        label: 'Copy',
+        icon: const Icon(Icons.copy_rounded),
+      ),
+      M3EButtonGroupItem.clickable(
+        onPressed: paste,
+        label: 'Paste',
+        icon: const Icon(Icons.content_paste_rounded),
+      ),
+      M3EButtonGroupItem.clickable(onPressed: share, label: 'Share'),
+    ],
+  );
+}
+```
+
+A connected group is a single choice: toggle buttons 2 apart, round only at
+the group's two ends, the selected one fully round. The shapes come from
+the button group defaults.
+
+<!-- snippet: kmp/connected_button_group -->
+```kotlin
+val ranges = listOf("Day", "Week", "Month")
+var selected by remember { mutableIntStateOf(0) }
+// Toggle buttons 2 apart, round only at the group's ends; the selected
+// one turns fully round.
+Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+    ranges.forEachIndexed { index, range ->
+        ToggleButton(
+            checked = selected == index,
+            onCheckedChange = { selected = index },
+            modifier = Modifier
+                .weight(1f)
+                .semantics { role = Role.RadioButton }, // radio buttons to TalkBack
+            shapes = when (index) {
+                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                ranges.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+            },
+        ) {
+            Text(range)
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/connected_button_group -->
+```dart
+static const ranges = ['Day', 'Week', 'Month'];
+int selected = 0;
+
+@override
+Widget build(BuildContext context) {
+  // Toggle buttons 2 apart, round only at the group's ends; the selected
+  // one turns fully round.
+  return Row(
+    spacing: M3EButtonGroupDefaults.connectedSpaceBetween,
+    children: [
+      for (var i = 0; i < ranges.length; i++)
+        Expanded(
+          child: M3EToggleButton(
+            value: selected == i,
+            onChanged: (_) => setState(() => selected = i),
+            shapes: i == 0
+                ? M3EButtonGroupDefaults.connectedLeadingButtonShapes()
+                : i == ranges.length - 1
+                ? M3EButtonGroupDefaults.connectedTrailingButtonShapes()
+                : M3EButtonGroupDefaults.connectedMiddleButtonShapes(),
+            inMutuallyExclusiveGroup: true, // radio buttons to TalkBack
+            child: Text(ranges[i]),
+          ),
+        ),
+    ],
+  );
+}
+```
+
+### Split button
+
+A main action and, 2 apart, a button for the actions related to it,
+usually a menu, in filled, tonal, elevated or outlined style. Give both
+buttons the same style. A checkable trailing button turns round while
+checked, and its arrow turns over with it; pressed, each button's inner
+corners grow.
+
+<!-- snippet: kmp/split_button -->
+```kotlin
+var menuOpen by remember { mutableStateOf(false) }
+Box {
+    SplitButtonLayout(
+        leadingButton = {
+            SplitButtonDefaults.LeadingButton(onClick = onSend) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Send,
+                    contentDescription = null,
+                    modifier = Modifier.size(SplitButtonDefaults.LeadingIconSize),
+                )
+                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                Text("Send")
+            }
+        },
+        // Checked while the menu is open: it turns round, and its arrow
+        // turns over.
+        trailingButton = {
+            SplitButtonDefaults.TrailingButton(
+                checked = menuOpen,
+                onCheckedChange = { menuOpen = it },
+                modifier = Modifier.semantics { contentDescription = "More send options" },
+            ) {
+                val rotation by animateFloatAsState(if (menuOpen) 180f else 0f)
+                Icon(
+                    Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(SplitButtonDefaults.TrailingIconSize)
+                        .graphicsLayer { rotationZ = rotation },
+                )
+            }
+        },
+    )
+    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+        DropdownMenuItem(
+            text = { Text("Schedule send") },
+            onClick = {
+                menuOpen = false
+                onSchedule()
+            },
+        )
+        DropdownMenuItem(
+            text = { Text("Save draft") },
+            onClick = {
+                menuOpen = false
+                onSaveDraft()
+            },
+        )
+    }
+}
+```
+
+<!-- snippet: flutter/split_button -->
+```dart
+final MenuController menu = MenuController();
+bool menuOpen = false;
+
+@override
+Widget build(BuildContext context) {
+  return MenuAnchor(
+    controller: menu,
+    onOpen: () => setState(() => menuOpen = true),
+    onClose: () => setState(() => menuOpen = false),
+    menuChildren: [
+      MenuItemButton(
+        onPressed: widget.onSchedule,
+        child: const Text('Schedule send'),
+      ),
+      MenuItemButton(
+        onPressed: widget.onSaveDraft,
+        child: const Text('Save draft'),
+      ),
+    ],
+    child: M3ESplitButtonLayout(
+      leadingButton: M3ESplitButtonLeadingButton(
+        onPressed: widget.onSend,
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Icon(Icons.send, size: M3ESplitButtonDefaults.leadingIconSize),
+            Text('Send'),
+          ],
+        ),
+      ),
+      // Checked while the menu is open: it turns round, and its arrow
+      // turns over.
+      trailingButton: M3ESplitButtonTrailingButton(
+        value: menuOpen,
+        onChanged: (open) => open ? menu.open() : menu.close(),
+        semanticLabel: 'More send options',
+        child: M3ESplitButtonTrailingIcon(checked: menuOpen),
+      ),
+    ),
+  );
+}
+```
+
+For the extra small to extra large sizes, give both buttons the height, and
+take their shapes, padding, icon sizes and text style from the split
+button defaults for that height:
+
+<!-- snippet: kmp/split_button_sizes -->
+```kotlin
+var expanded by remember { mutableStateOf(false) }
+// Both buttons get the medium height, and that size's shapes, padding,
+// icon sizes and type.
+val height = SplitButtonDefaults.MediumContainerHeight
+SplitButtonLayout(
+    leadingButton = {
+        SplitButtonDefaults.TonalLeadingButton(
+            onClick = onShare,
+            modifier = Modifier.heightIn(height),
+            shapes = SplitButtonDefaults.leadingButtonShapesFor(height),
+            contentPadding = SplitButtonDefaults.leadingButtonContentPaddingFor(height),
+        ) {
+            Icon(
+                Icons.Filled.Share,
+                contentDescription = null,
+                modifier = Modifier.size(SplitButtonDefaults.leadingButtonIconSizeFor(height)),
+            )
+            Spacer(Modifier.size(ButtonDefaults.iconSpacingFor(height)))
+            Text("Share", style = ButtonDefaults.textStyleFor(height))
+        }
+    },
+    trailingButton = {
+        SplitButtonDefaults.TonalTrailingButton(
+            checked = expanded,
+            onCheckedChange = { expanded = it },
+            modifier = Modifier
+                .heightIn(height)
+                .semantics { contentDescription = "Share options" },
+            shapes = SplitButtonDefaults.trailingButtonShapesFor(height),
+            contentPadding = SplitButtonDefaults.trailingButtonContentPaddingFor(height),
+        ) {
+            val rotation by animateFloatAsState(if (expanded) 180f else 0f)
+            Icon(
+                Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(SplitButtonDefaults.trailingButtonIconSizeFor(height))
+                    .graphicsLayer { rotationZ = rotation },
+            )
+        }
+    },
+)
+```
+
+<!-- snippet: flutter/split_button_sizes -->
+```dart
+bool expanded = false;
+
+@override
+Widget build(BuildContext context) {
+  // Both buttons get the medium height, and that size's shapes, padding,
+  // icon sizes and type.
+  const height = M3ESplitButtonDefaults.mediumContainerHeight;
+  return M3ESplitButtonLayout(
+    leadingButton: SizedBox(
+      height: height,
+      child: M3ESplitButtonLeadingButton.tonal(
+        onPressed: widget.onShare,
+        shapes: M3ESplitButtonDefaults.leadingButtonShapesFor(height),
+        contentPadding: M3ESplitButtonDefaults.leadingButtonContentPaddingFor(
+          height,
+        ),
+        textStyle: M3ESplitButtonDefaults.textStyleFor(
+          Theme.of(context).textTheme,
+          height,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: M3ESplitButtonDefaults.iconSpacingFor(height),
+          children: [
+            Icon(
+              Icons.share,
+              size: M3ESplitButtonDefaults.leadingButtonIconSizeFor(height),
+            ),
+            const Text('Share'),
+          ],
+        ),
+      ),
+    ),
+    trailingButton: SizedBox(
+      height: height,
+      child: M3ESplitButtonTrailingButton.tonal(
+        value: expanded,
+        onChanged: (value) => setState(() => expanded = value),
+        shapes: M3ESplitButtonDefaults.trailingButtonShapesFor(height),
+        contentPadding:
+            M3ESplitButtonDefaults.trailingButtonContentPaddingFor(height),
+        semanticLabel: 'Share options',
+        child: M3ESplitButtonTrailingIcon(
+          checked: expanded,
+          size: M3ESplitButtonDefaults.trailingButtonIconSizeFor(height),
+        ),
+      ),
+    ),
+  );
+}
 ```
 
 ## Lists and forms
@@ -659,6 +1054,412 @@ M3ENavBar(
 In Flutter, `M3EShortNavigationBar` can be used on its own, with Compose's
 options.
 
+### Navigation for any window
+
+`M3ENavigationSuiteScaffold` is a page with its navigation, chosen by the
+window as Material's `NavigationSuiteScaffold` chooses: a bar at the
+bottom of a window under 600 wide, a bar with its labels beside the icons
+in a wide window under 480 high (or a foldable half open with its fold
+across), and the wide navigation rail beside the page otherwise. It
+follows the window as it is resized or folded. On a phone it shows the
+kit's floating bar (as `M3ENavBar` does), floating over the page, so leave
+room for it at the bottom; with `variant` set to standard it shows
+Material's bar below the page instead. Pass a type to choose the
+navigation yourself.
+
+<!-- snippet: kmp/navigation_suite -->
+```kotlin
+var tab by rememberSaveable { mutableIntStateOf(0) }
+// The floating bar on a phone, Material's rail on a tablet or desktop.
+M3ENavigationSuiteScaffold(
+    currentIndex = tab,
+    destinations = destinations,
+    onDestinationSelected = { tab = it },
+) {
+    Text(destinations[tab].label, Modifier.padding(24.dp))
+}
+```
+
+<!-- snippet: flutter/navigation_suite -->
+```dart
+int tab = 0;
+
+@override
+Widget build(BuildContext context) {
+  // The floating bar on a phone, Material's rail on a tablet or desktop.
+  return M3ENavigationSuiteScaffold(
+    currentIndex: tab,
+    destinations: destinations,
+    onDestinationSelected: (index) => setState(() => tab = index),
+    body: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(destinations[tab].label),
+    ),
+  );
+}
+```
+
+### Wide navigation rail
+
+A navigation rail for tablets and desktops. Collapsed it is 96 wide with
+the labels under the icons; expanded it springs to 220–360 wide with the
+labels beside them, and the items follow. The app holds whether it is
+expanded (in Compose, a `WideNavigationRailState`), for example toggled by
+a menu button in the header. Put it at the start of a row, with the page
+taking the rest of the width.
+
+<!-- snippet: kmp/wide_navigation_rail -->
+```kotlin
+val state = rememberWideNavigationRailState()
+val scope = rememberCoroutineScope()
+val expanded = state.targetValue == WideNavigationRailValue.Expanded
+var selected by rememberSaveable { mutableIntStateOf(0) }
+Row {
+    WideNavigationRail(
+        state = state,
+        header = {
+            // Centers the button on the collapsed rail.
+            IconButton(
+                onClick = { scope.launch { state.toggle() } },
+                modifier = Modifier.padding(start = 24.dp),
+            ) {
+                Icon(
+                    if (expanded) Icons.AutoMirrored.Filled.MenuOpen else Icons.Filled.Menu,
+                    contentDescription = if (expanded) "Collapse rail" else "Expand rail",
+                )
+            }
+        },
+    ) {
+        destinations.forEachIndexed { index, destination ->
+            WideNavigationRailItem(
+                selected = selected == index,
+                onClick = { selected = index },
+                icon = {
+                    Icon(
+                        if (selected == index) destination.selectedIcon else destination.icon,
+                        contentDescription = null,
+                    )
+                },
+                // Below the icon while collapsed, beside it while expanded.
+                label = { Text(destination.label) },
+                railExpanded = expanded,
+            )
+        }
+    }
+    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+        Text(destinations[selected].label)
+    }
+}
+```
+
+<!-- snippet: flutter/wide_navigation_rail -->
+```dart
+bool expanded = false;
+int selected = 0;
+
+@override
+Widget build(BuildContext context) {
+  return Row(
+    children: [
+      M3EWideNavigationRail(
+        expanded: expanded,
+        header: Padding(
+          // Centers the button on the collapsed rail.
+          padding: const EdgeInsetsDirectional.only(start: 24),
+          child: IconButton(
+            tooltip: expanded ? 'Collapse rail' : 'Expand rail',
+            onPressed: () => setState(() => expanded = !expanded),
+            icon: Icon(expanded ? Icons.menu_open : Icons.menu),
+          ),
+        ),
+        children: [
+          for (final (index, (icon, selectedIcon, label))
+              in destinations.indexed)
+            M3EWideNavigationRailItem(
+              selected: selected == index,
+              onTap: () => setState(() => selected = index),
+              icon: Icon(selected == index ? selectedIcon : icon),
+              // Below the icon while collapsed, beside it while expanded.
+              label: Text(label),
+            ),
+        ],
+      ),
+      Expanded(child: Center(child: Text(destinations[selected].$3))),
+    ],
+  );
+}
+```
+
+The modal rail sits in the layout like a collapsed rail; expanded, it opens
+over the page above a scrim, and the layout stays as it was. A tap on the
+scrim, Escape or back closes it: in Compose they collapse the rail's
+state, in Flutter they call `onDismissRequest`, which rebuilds the rail
+with `expanded` false.
+
+<!-- snippet: kmp/modal_wide_navigation_rail -->
+```kotlin
+val state = rememberWideNavigationRailState()
+val scope = rememberCoroutineScope()
+val expanded = state.targetValue == WideNavigationRailValue.Expanded
+var selected by rememberSaveable { mutableIntStateOf(0) }
+Row {
+    // Collapsed, it is a rail in the row; expanded, it opens over the
+    // screen, above a scrim, and the row doesn't change. A tap on the
+    // scrim, Escape or back collapses it.
+    ModalWideNavigationRail(
+        state = state,
+        header = {
+            IconButton(
+                onClick = { scope.launch { state.toggle() } },
+                modifier = Modifier.padding(start = 24.dp),
+            ) {
+                Icon(
+                    if (expanded) Icons.AutoMirrored.Filled.MenuOpen else Icons.Filled.Menu,
+                    contentDescription = if (expanded) "Collapse rail" else "Expand rail",
+                )
+            }
+        },
+    ) {
+        destinations.forEachIndexed { index, destination ->
+            WideNavigationRailItem(
+                selected = selected == index,
+                onClick = {
+                    selected = index
+                    scope.launch { state.collapse() }
+                },
+                icon = {
+                    Icon(
+                        if (selected == index) destination.selectedIcon else destination.icon,
+                        contentDescription = null,
+                    )
+                },
+                label = { Text(destination.label) },
+                railExpanded = expanded,
+            )
+        }
+    }
+    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+        Text(destinations[selected].label)
+    }
+}
+```
+
+<!-- snippet: flutter/modal_wide_navigation_rail -->
+```dart
+bool expanded = false;
+int selected = 0;
+
+@override
+Widget build(BuildContext context) {
+  return Row(
+    children: [
+      // Collapsed, it is a rail in the row; expanded, it opens over the
+      // screen, above a scrim, and the row doesn't change.
+      M3EModalWideNavigationRail(
+        expanded: expanded,
+        // A tap on the scrim, Escape or back.
+        onDismissRequest: () => setState(() => expanded = false),
+        header: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 24),
+          child: IconButton(
+            tooltip: expanded ? 'Collapse rail' : 'Expand rail',
+            onPressed: () => setState(() => expanded = !expanded),
+            icon: Icon(expanded ? Icons.menu_open : Icons.menu),
+          ),
+        ),
+        children: [
+          for (final (index, (icon, selectedIcon, label))
+              in destinations.indexed)
+            M3EWideNavigationRailItem(
+              selected: selected == index,
+              onTap: () => setState(() {
+                selected = index;
+                expanded = false;
+              }),
+              icon: Icon(selected == index ? selectedIcon : icon),
+              label: Text(label),
+            ),
+        ],
+      ),
+      Expanded(child: Center(child: Text(destinations[selected].$3))),
+    ],
+  );
+}
+```
+
+With `hideOnCollapse` it takes no room while collapsed: it slides in from
+the start edge when expanded, for example from an app bar's menu button,
+and can be swiped away.
+
+<!-- snippet: kmp/dismissible_modal_wide_navigation_rail -->
+```kotlin
+val state = rememberWideNavigationRailState()
+val scope = rememberCoroutineScope()
+var selected by rememberSaveable { mutableIntStateOf(0) }
+Scaffold(
+    topBar = {
+        TopAppBar(
+            title = { Text(destinations[selected].label) },
+            navigationIcon = {
+                IconButton(onClick = { scope.launch { state.expand() } }) {
+                    Icon(Icons.Filled.Menu, contentDescription = "Open navigation")
+                }
+            },
+        )
+    },
+) { padding ->
+    Row(Modifier.padding(padding)) {
+        // Offscreen while collapsed: it takes no room, slides in when
+        // expanded, and swipes out towards its edge.
+        ModalWideNavigationRail(state = state, hideOnCollapse = true) {
+            destinations.forEachIndexed { index, destination ->
+                WideNavigationRailItem(
+                    selected = selected == index,
+                    onClick = {
+                        selected = index
+                        scope.launch { state.collapse() }
+                    },
+                    icon = {
+                        Icon(
+                            if (selected == index) destination.selectedIcon else destination.icon,
+                            contentDescription = null,
+                        )
+                    },
+                    label = { Text(destination.label) },
+                    // It only ever shows expanded.
+                    railExpanded = true,
+                )
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            Text(destinations[selected].label)
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/dismissible_modal_wide_navigation_rail -->
+```dart
+bool expanded = false;
+int selected = 0;
+
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: AppBar(
+      leading: IconButton(
+        tooltip: 'Open navigation',
+        onPressed: () => setState(() => expanded = true),
+        icon: const Icon(Icons.menu),
+      ),
+      title: Text(destinations[selected].$3),
+    ),
+    body: Row(
+      children: [
+        // Offscreen while collapsed: it takes no room, slides in when
+        // expanded, and swipes out towards its edge.
+        M3EModalWideNavigationRail(
+          expanded: expanded,
+          hideOnCollapse: true,
+          onDismissRequest: () => setState(() => expanded = false),
+          children: [
+            for (final (index, (icon, selectedIcon, label))
+                in destinations.indexed)
+              M3EWideNavigationRailItem(
+                selected: selected == index,
+                onTap: () => setState(() {
+                  selected = index;
+                  expanded = false;
+                }),
+                icon: Icon(selected == index ? selectedIcon : icon),
+                label: Text(label),
+              ),
+          ],
+        ),
+        Expanded(child: Center(child: Text(destinations[selected].$3))),
+      ],
+    ),
+  );
+}
+```
+
+### Drag handle
+
+The handle between two panes that the user drags to resize them: a thin
+outlined pill, 4 by 48, which widens to 12 by 52 while pressed or dragged,
+in a 48 touch target. The app moves the split as it is dragged: Compose's
+handle only draws, and takes the drag from a `draggable` modifier that
+shares its interaction source; Flutter's reports it to `onDragUpdate`. Give
+it a label and an action for screen readers to move the split without
+dragging (in Compose, a `semantics` modifier with an `onClick`; in
+Flutter, `semanticLabel` and `onPressed`, which a tap also runs).
+
+<!-- snippet: kmp/vertical_drag_handle -->
+```kotlin
+// The list pane's share of the width.
+var split by remember { mutableFloatStateOf(0.5f) }
+BoxWithConstraints {
+    val listWidth = maxWidth * split
+    val widthPx = constraints.maxWidth.toFloat()
+    // The handle draws its pressed and dragged looks from the drag's
+    // interactions.
+    val interactionSource = remember { MutableInteractionSource() }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Inbox", Modifier.width(listWidth))
+        VerticalDragHandle(
+            modifier = Modifier
+                .draggable(
+                    state = rememberDraggableState { delta ->
+                        split = (split + delta / widthPx).coerceIn(0.2f, 0.8f)
+                    },
+                    orientation = Orientation.Horizontal,
+                    interactionSource = interactionSource,
+                )
+                // Screen reader users move the split by steps instead.
+                .semantics {
+                    contentDescription = "Resize panes"
+                    onClick {
+                        split = if (split < 0.65f) split + 0.15f else 0.35f
+                        true
+                    }
+                },
+            interactionSource = interactionSource,
+        )
+        Text("Message", Modifier.weight(1f))
+    }
+}
+```
+
+<!-- snippet: flutter/vertical_drag_handle -->
+```dart
+/// The list pane's share of the width.
+double split = 0.5;
+
+@override
+Widget build(BuildContext context) {
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      return Row(
+        children: [
+          SizedBox(width: width * split, child: const Text('Inbox')),
+          M3EVerticalDragHandle(
+            semanticLabel: 'Resize panes',
+            onDragUpdate: (details) => setState(() {
+              split = (split + details.delta.dx / width).clamp(0.2, 0.8);
+            }),
+            // Screen reader users move the split by steps instead.
+            onPressed: () =>
+                setState(() => split = split < 0.65 ? split + 0.15 : 0.35),
+          ),
+          const Expanded(child: Text('Message')),
+        ],
+      );
+    },
+  );
+}
+```
+
 ### Tab stack
 
 Shows one tab at a time and slides between them with a spring, straight
@@ -757,6 +1558,221 @@ The Flutter kit's menu is built from ports of Compose's
 `ToggleFloatingActionButton` (`M3EFabMenu`, `M3EFabMenuItem`,
 `M3EToggleFab`), which can be used on their own.
 
+### Floating toolbar
+
+A 64 high pill of actions that floats over the content, in standard
+(`surfaceContainer`) or vibrant (`primaryContainer`) colours. While
+expanded, optional leading and trailing groups spring open beside the main
+actions. With its exit-always scroll behaviour it slides off screen as the
+content is pulled up, returns as it is pulled down, settles fully shown or
+hidden when the scroll ends, and can be dragged. In Flutter, pass the
+behaviour's `handleScrollNotification` to a `NotificationListener` around
+the scrolling content (Compose's `nestedScroll`).
+
+<!-- snippet: kmp/floating_toolbar -->
+```kotlin
+// Hides the toolbar as the list is pulled up, shows it as it is pulled
+// down.
+val scrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
+    exitDirection = FloatingToolbarExitDirection.Bottom,
+)
+Box(Modifier.fillMaxSize().nestedScroll(scrollBehavior)) {
+    LazyColumn {
+        items(50) { index ->
+            ListItem { Text("Paragraph ${index + 1}") }
+        }
+    }
+    HorizontalFloatingToolbar(
+        expanded = true,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .offset(y = -FloatingToolbarDefaults.ScreenOffset),
+        scrollBehavior = scrollBehavior,
+        leadingContent = {
+            IconButton(onClick = onUndo) {
+                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Undo")
+            }
+        },
+    ) {
+        IconButton(onClick = onFormat) {
+            Icon(Icons.Filled.FormatBold, contentDescription = "Bold")
+        }
+        IconButton(onClick = onShare) {
+            Icon(Icons.Filled.Share, contentDescription = "Share")
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/floating_toolbar -->
+```dart
+// Hides the toolbar as the list is pulled up, shows it as it is pulled
+// down.
+final scrollBehavior = M3EFloatingToolbarScrollBehavior.exitAlways(
+  exitDirection: M3EFloatingToolbarExitDirection.bottom,
+);
+
+@override
+void dispose() {
+  scrollBehavior.dispose();
+  super.dispose();
+}
+
+@override
+Widget build(BuildContext context) {
+  return Stack(
+    children: [
+      NotificationListener<ScrollNotification>(
+        onNotification: scrollBehavior.handleScrollNotification,
+        child: ListView.builder(
+          itemCount: 50,
+          itemBuilder: (context, index) =>
+              ListTile(title: Text('Paragraph ${index + 1}')),
+        ),
+      ),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: const EdgeInsets.all(
+            M3EFloatingToolbarDefaults.screenOffset,
+          ),
+          child: M3EHorizontalFloatingToolbar(
+            expanded: true,
+            scrollBehavior: scrollBehavior,
+            leadingChildren: [
+              IconButton(
+                onPressed: widget.onUndo,
+                icon: const Icon(Icons.undo),
+                tooltip: 'Undo',
+              ),
+            ],
+            children: [
+              IconButton(
+                onPressed: widget.onFormat,
+                icon: const Icon(Icons.format_bold),
+                tooltip: 'Bold',
+              ),
+              IconButton(
+                onPressed: widget.onShare,
+                icon: const Icon(Icons.share),
+                tooltip: 'Share',
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+```
+
+With a floating action button beside it, collapsing shrinks the toolbar
+into the button, which grows from 56 to 80. The vertical nested scroll
+collapses it after 40 of scrolling down and expands it after 40 back (in
+Compose a modifier, imported from `FloatingToolbarDefaults`; in Flutter a
+widget around the list).
+Screen reader users get actions to expand and collapse it, and while touch
+exploration is on it stays expanded.
+
+<!-- snippet: kmp/floating_toolbar_fab -->
+```kotlin
+var expanded by rememberSaveable { mutableStateOf(true) }
+Box(Modifier.fillMaxSize()) {
+    // Collapses the toolbar into its button as the list scrolls down,
+    // and expands it again as the list scrolls back.
+    LazyColumn(
+        Modifier.floatingToolbarVerticalNestedScroll(
+            expanded = expanded,
+            onExpand = { expanded = true },
+            onCollapse = { expanded = false },
+        ),
+    ) {
+        items(50) { index ->
+            ListItem { Text("Message ${index + 1}") }
+        }
+    }
+    HorizontalFloatingToolbar(
+        expanded = expanded,
+        floatingActionButton = {
+            FloatingToolbarDefaults.VibrantFloatingActionButton(onClick = onCompose) {
+                Icon(Icons.Filled.Edit, contentDescription = "Compose")
+            }
+        },
+        modifier = Modifier
+            .align(Alignment.BottomEnd)
+            .offset(
+                x = -FloatingToolbarDefaults.ScreenOffset,
+                y = -FloatingToolbarDefaults.ScreenOffset,
+            ),
+        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+    ) {
+        IconButton(onClick = onArchive) {
+            Icon(Icons.Outlined.Archive, contentDescription = "Archive")
+        }
+        IconButton(onClick = {}) {
+            Icon(Icons.AutoMirrored.Outlined.Label, contentDescription = "Label")
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/floating_toolbar_fab -->
+```dart
+bool expanded = true;
+
+@override
+Widget build(BuildContext context) {
+  final scheme = Theme.of(context).colorScheme;
+  return Stack(
+    children: [
+      // Collapses the toolbar into its button as the list scrolls down,
+      // and expands it again as the list scrolls back.
+      M3EFloatingToolbarVerticalNestedScroll(
+        expanded: expanded,
+        onExpand: () => setState(() => expanded = true),
+        onCollapse: () => setState(() => expanded = false),
+        child: ListView.builder(
+          itemCount: 50,
+          itemBuilder: (context, index) =>
+              ListTile(title: Text('Message ${index + 1}')),
+        ),
+      ),
+      Align(
+        alignment: AlignmentDirectional.bottomEnd,
+        child: Padding(
+          padding: const EdgeInsets.all(
+            M3EFloatingToolbarDefaults.screenOffset,
+          ),
+          child: M3EHorizontalFloatingToolbar.withFab(
+            expanded: expanded,
+            colors: M3EFloatingToolbarDefaults.vibrantFloatingToolbarColors(
+              scheme,
+            ),
+            floatingActionButton: M3EFloatingToolbarFab.vibrant(
+              onPressed: widget.onCompose,
+              semanticLabel: 'Compose',
+              child: const Icon(Icons.edit),
+            ),
+            children: [
+              IconButton(
+                onPressed: widget.onArchive,
+                icon: const Icon(Icons.archive_outlined),
+                tooltip: 'Archive',
+              ),
+              IconButton(
+                onPressed: () {},
+                icon: const Icon(Icons.label_outline),
+                tooltip: 'Label',
+              ),
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
+}
+```
+
 ### App bars
 
 `M3EShellAppBar` is a top-level page's: a flat bar with the title at the
@@ -806,6 +1822,329 @@ own translation, and `backSemanticLabel` in Flutter, which defaults to
 Material's localized back label. The kit's other built-in labels work the
 same way in both kits: English, or Chinese (simplified or traditional) in
 a Chinese locale, until you pass your own.
+
+### Material's app bars
+
+Material's own Expressive top app bars, besides the kit's two above. The
+small one is a 64 high row with an optional subtitle under the title;
+`titleHorizontalAlignment` places both at the start, centre or end
+(centred on the whole bar for as long as they clear the icon and the
+actions). It turns `surfaceContainer` while the page scrolls under it: in
+Compose with a scroll behaviour, in Flutter with
+`notificationPredicate`.
+
+<!-- snippet: kmp/top_app_bar_subtitle -->
+```kotlin
+// Turns surfaceContainer when the list scrolls under it.
+val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    topBar = {
+        TopAppBar(
+            title = { Text("Inbox") },
+            subtitle = { Text("3 unread") },
+            titleHorizontalAlignment = Alignment.CenterHorizontally,
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                }
+            },
+            actions = {
+                IconButton(onClick = onSearch) {
+                    Icon(Icons.Filled.Search, contentDescription = "Search")
+                }
+            },
+            scrollBehavior = scrollBehavior,
+        )
+    },
+) { padding ->
+    LazyColumn(contentPadding = padding) {
+        items(30) { index ->
+            ListItem { Text("Message ${index + 1}") }
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/top_app_bar_subtitle -->
+```dart
+return Scaffold(
+  appBar: M3ETopAppBar(
+    title: const Text('Inbox'),
+    subtitle: const Text('3 unread'),
+    titleHorizontalAlignment: CrossAxisAlignment.center,
+    navigationIcon: IconButton(
+      onPressed: onBack,
+      tooltip: 'Back',
+      icon: const Icon(Icons.arrow_back),
+    ),
+    actions: [
+      IconButton(
+        onPressed: onSearch,
+        tooltip: 'Search',
+        icon: const Icon(Icons.search),
+      ),
+    ],
+    // Turns surfaceContainer when the list scrolls under it.
+    notificationPredicate: defaultScrollNotificationPredicate,
+  ),
+  body: ListView.builder(
+    itemCount: 30,
+    itemBuilder: (context, index) =>
+        ListTile(title: Text('Message ${index + 1}')),
+  ),
+);
+```
+
+The medium and large flexible bars collapse as the page scrolls: from 112
+(136 with a subtitle) or 120 (152) down to 64. The big title shrinks away
+while a small copy fades into the top row, and the bar turns
+`surfaceContainer`; a scroll that stops part way springs it open or shut,
+whichever is nearer. In Compose they take a scroll behaviour and the
+page's `nestedScroll`; in Flutter they are slivers, first in a
+`CustomScrollView`, and take the behaviour by name
+(`exitUntilCollapsed`, `enterAlways` or `pinned`).
+
+<!-- snippet: kmp/medium_flexible_top_app_bar -->
+```kotlin
+val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    topBar = {
+        // 136dp with its subtitle, collapsing to 64dp as the list scrolls.
+        MediumFlexibleTopAppBar(
+            title = { Text("Inbox") },
+            subtitle = { Text("3 unread") },
+            navigationIcon = {
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                }
+            },
+            scrollBehavior = scrollBehavior,
+        )
+    },
+) { padding ->
+    LazyColumn(contentPadding = padding) {
+        items(30) { index ->
+            ListItem { Text("Message ${index + 1}") }
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/medium_flexible_top_app_bar -->
+```dart
+return Scaffold(
+  body: CustomScrollView(
+    slivers: [
+      // 136dp with its subtitle, collapsing to 64dp as the list scrolls.
+      M3EMediumFlexibleTopAppBar(
+        title: const Text('Inbox'),
+        subtitle: const Text('3 unread'),
+        navigationIcon: IconButton(
+          onPressed: onBack,
+          tooltip: 'Back',
+          icon: const Icon(Icons.arrow_back),
+        ),
+      ),
+      SliverList.builder(
+        itemCount: 30,
+        itemBuilder: (context, index) =>
+            ListTile(title: Text('Message ${index + 1}')),
+      ),
+    ],
+  ),
+);
+```
+
+<!-- snippet: kmp/large_flexible_top_app_bar -->
+```kotlin
+// Collapses as the page scrolls up, and comes back as soon as it
+// scrolls down.
+val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+Scaffold(
+    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+    topBar = {
+        LargeFlexibleTopAppBar(
+            title = { Text("Photos") },
+            subtitle = { Text("Shared with you") },
+            titleHorizontalAlignment = Alignment.CenterHorizontally,
+            scrollBehavior = scrollBehavior,
+        )
+    },
+) { padding ->
+    Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        Spacer(Modifier.height(2000.dp))
+    }
+}
+```
+
+<!-- snippet: flutter/large_flexible_top_app_bar -->
+```dart
+return const Scaffold(
+  body: CustomScrollView(
+    slivers: [
+      // Collapses as the list scrolls up, and comes back as soon as it
+      // scrolls down.
+      M3ELargeFlexibleTopAppBar(
+        title: Text('Photos'),
+        subtitle: Text('Shared with you'),
+        titleHorizontalAlignment: CrossAxisAlignment.center,
+        scrollBehavior: M3ETopAppBarScrollBehavior.enterAlways,
+      ),
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: SizedBox(height: 2000),
+      ),
+    ],
+  ),
+);
+```
+
+An app bar row lays out the bar's actions from the start for as long as
+they fit, and puts the rest in a menu behind a "More options" button;
+`maxItemCount` caps the actions shown, the button included. Each item's
+label is its tooltip and its menu text.
+
+<!-- snippet: kmp/app_bar_row -->
+```kotlin
+var starred by remember { mutableStateOf(false) }
+Scaffold(
+    topBar = {
+        TopAppBar(
+            title = { Text("Note") },
+            actions = {
+                // Two items and the overflow indicator: Share and Delete go
+                // into its menu.
+                AppBarRow(maxItemCount = 3) {
+                    clickableItem(
+                        onClick = onEdit,
+                        icon = { Icon(Icons.Filled.Edit, contentDescription = "Edit") },
+                        label = "Edit",
+                    )
+                    toggleableItem(
+                        checked = starred,
+                        onCheckedChange = { starred = it },
+                        icon = {
+                            Icon(
+                                if (starred) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                contentDescription = "Star",
+                            )
+                        },
+                        label = "Star",
+                    )
+                    clickableItem(
+                        onClick = onShare,
+                        icon = { Icon(Icons.Filled.Share, contentDescription = "Share") },
+                        label = "Share",
+                    )
+                    clickableItem(
+                        onClick = onDelete,
+                        icon = { Icon(Icons.Filled.Delete, contentDescription = "Delete") },
+                        label = "Delete",
+                    )
+                }
+            },
+        )
+    },
+) {}
+```
+
+<!-- snippet: flutter/app_bar_row -->
+```dart
+bool starred = false;
+
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    appBar: M3ETopAppBar(
+      title: const Text('Note'),
+      actions: [
+        // Two items and the overflow indicator: Share and Delete go
+        // into its menu.
+        M3EAppBarRow(
+          maxItemCount: 3,
+          items: [
+            M3EAppBarItem.clickable(
+              onPressed: widget.onEdit,
+              icon: const Icon(Icons.edit),
+              label: 'Edit',
+            ),
+            M3EAppBarItem.toggleable(
+              selected: starred,
+              onChanged: (value) => setState(() => starred = value),
+              icon: Icon(starred ? Icons.star : Icons.star_border),
+              label: 'Star',
+            ),
+            M3EAppBarItem.clickable(
+              onPressed: widget.onShare,
+              icon: const Icon(Icons.share),
+              label: 'Share',
+            ),
+            M3EAppBarItem.clickable(
+              onPressed: widget.onDelete,
+              icon: const Icon(Icons.delete),
+              label: 'Delete',
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+```
+
+The column is the same, top to bottom, for a vertical toolbar: give it a
+height.
+
+<!-- snippet: kmp/app_bar_column -->
+```kotlin
+// What does not fit in 120dp goes into the overflow menu.
+AppBarColumn(Modifier.height(120.dp)) {
+    clickableItem(
+        onClick = onZoomIn,
+        icon = { Icon(Icons.Filled.ZoomIn, contentDescription = "Zoom in") },
+        label = "Zoom in",
+    )
+    clickableItem(
+        onClick = onZoomOut,
+        icon = { Icon(Icons.Filled.ZoomOut, contentDescription = "Zoom out") },
+        label = "Zoom out",
+    )
+    clickableItem(
+        onClick = onLayers,
+        icon = { Icon(Icons.Filled.Layers, contentDescription = "Layers") },
+        label = "Layers",
+    )
+}
+```
+
+<!-- snippet: flutter/app_bar_column -->
+```dart
+// What does not fit in 120dp goes into the overflow menu.
+return SizedBox(
+  height: 120,
+  child: M3EAppBarColumn(
+    items: [
+      M3EAppBarItem.clickable(
+        onPressed: onZoomIn,
+        icon: const Icon(Icons.zoom_in),
+        label: 'Zoom in',
+      ),
+      M3EAppBarItem.clickable(
+        onPressed: onZoomOut,
+        icon: const Icon(Icons.zoom_out),
+        label: 'Zoom out',
+      ),
+      M3EAppBarItem.clickable(
+        onPressed: onLayers,
+        icon: const Icon(Icons.layers),
+        label: 'Layers',
+      ),
+    ],
+  ),
+);
+```
 
 ## Dialogs, sheets and messages
 
@@ -1172,6 +2511,78 @@ return M3EAnimatedRingProgress(
   value: 0.62,
   child: Text('62%', style: context.m3eTypography.featuredMetric),
 );
+```
+
+### Wavy progress
+
+Material's Expressive progress indicators. The linear one is a line that
+waves while the work is under way (flat up to 10% and from 95%), with a gap
+to the track and a stop dot at its end; the circular one is a 48 ring
+whose arc morphs into a wavy star. Without a value, two wavy lines chase
+along the track, or a wavy arc spins, growing and shrinking. Like
+Compose's, they do not animate a new value themselves: ease it as the
+examples do. Under reduced motion the wave stops and the indeterminate
+ones hold still. Screen readers hear a progress bar.
+
+<!-- snippet: kmp/wavy_progress_linear -->
+```kotlin
+// downloaded: null until the size is known, then 0 to 1.
+val label = Modifier.semantics { contentDescription = "Downloading" }
+if (downloaded == null) {
+    LinearWavyProgressIndicator(modifier = label)
+} else {
+    // The indicator jumps between values; ease each step.
+    val progress by animateFloatAsState(
+        targetValue = downloaded,
+        animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
+    )
+    LinearWavyProgressIndicator(progress = { progress }, modifier = label)
+}
+```
+
+<!-- snippet: flutter/wavy_progress_linear -->
+```dart
+// downloaded: null until the size is known, then 0 to 1.
+if (downloaded == null) {
+  return const M3ELinearWavyProgressIndicator.indeterminate(
+    semanticLabel: 'Downloading',
+  );
+}
+// Ease each step, as Compose's ProgressAnimationSpec does.
+return TweenAnimationBuilder<double>(
+  tween: Tween(end: downloaded),
+  duration: m3eReducedMotionOf(context)
+      ? Duration.zero
+      : M3EWavyProgressIndicatorDefaults.progressAnimationDuration,
+  builder: (context, value, _) => M3ELinearWavyProgressIndicator(
+    value: value,
+    semanticLabel: 'Downloading',
+  ),
+);
+```
+
+<!-- snippet: kmp/wavy_progress_circular -->
+```kotlin
+// synced: null while the count is unknown, then 0 to 1.
+val label = Modifier.semantics { contentDescription = "Syncing" }
+if (synced == null) {
+    CircularWavyProgressIndicator(modifier = label)
+} else {
+    CircularWavyProgressIndicator(progress = { synced }, modifier = label)
+}
+```
+
+<!-- snippet: flutter/wavy_progress_circular -->
+```dart
+// synced: null while the count is unknown, then 0 to 1.
+return synced == null
+    ? const M3ECircularWavyProgressIndicator.indeterminate(
+        semanticLabel: 'Syncing',
+      )
+    : M3ECircularWavyProgressIndicator(
+        value: synced,
+        semanticLabel: 'Syncing',
+      );
 ```
 
 ### Stat card

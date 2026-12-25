@@ -32,6 +32,34 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3EGappedLinearProgress` draws as Compose's `LinearProgressIndicator`
   and moves on its progress spring, and `M3EScallopedBadge` takes one of
   `MaterialShapes`.
+- **More of Compose's Expressive components, ported from its source:**
+  the toggle buttons (`M3EToggleButton` and its elevated, tonal and
+  outlined kinds), `M3EButtonGroup` (with connected groups' shapes),
+  `M3ESplitButtonLayout` and its buttons, Material's top app bars
+  (`M3ETopAppBar`, and `M3EMediumFlexibleTopAppBar` and
+  `M3ELargeFlexibleTopAppBar` as slivers that collapse with the page) with
+  `M3EAppBarRow` and `M3EAppBarColumn` for their actions, the floating
+  toolbars
+  (`M3EHorizontalFloatingToolbar`, `M3EVerticalFloatingToolbar`, with a
+  FAB and the exit-always scroll behaviour), `M3EWideNavigationRail` and
+  `M3EModalWideNavigationRail`, `M3EVerticalDragHandle`, and the wavy
+  progress indicators (`M3ELinearWavyProgressIndicator`,
+  `M3ECircularWavyProgressIndicator`). Each keeps Compose's sizes, colour
+  roles, springs and semantics, mirrors in right-to-left layouts, and jumps
+  to its end under reduced motion. Their few labels are Compose's own, in
+  English and Chinese. Where Compose's floating toolbar settles a drag or a
+  fling the wrong way, the port settles it the way the user moved it.
+- **Large screens:** `M3ENavigationSuiteScaffold` chooses the navigation
+  for the window as Compose's `NavigationSuiteScaffold` does: the floating
+  bar (or Material's, with the standard variant) on a phone, a bar with
+  labels beside the icons on a wide, short window or a half-open foldable,
+  and the wide navigation rail otherwise. The KMP kit has the same
+  scaffold.
+- **`M3EExpandablePillTile`'s header** is Compose's clickable `ListItem`,
+  as in the KMP kit, rather than a `ListTile`: its padding (16 at the
+  sides, 10 above and below), 12 between the badge, the title and the
+  trailing pill, its height, and its shape, which rounds from 4 to 16 when
+  pressed or focused and to 12 under a mouse, with the ripple clipped to it.
 - **The kit's own pieces:** the floating nav bar `M3EShellNavBar`
   with its draggable pill, the spring tab stack (tabs built on first
   visit), the segmented control, selectable pills, confirm button and
