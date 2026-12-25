@@ -73,3 +73,27 @@ struct ThemeTests {
             == [28, 24, 18, 16, 12])
     }
 }
+
+@MainActor
+@Suite("Icon badge")
+struct IconBadgeTests {
+    @Test("38 points at the standard size, larger with larger text")
+    func size() throws {
+        func rendered(_ size: DynamicTypeSize) throws -> CGSize {
+            let renderer = ImageRenderer(content: M3EIconBadge(systemImage: "bell.fill")
+                .environment(\.dynamicTypeSize, size))
+            return try #require(renderer.cgImage).size(scale: renderer.scale)
+        }
+        #expect(try rendered(.large) == CGSize(width: 38, height: 38))
+        #if os(iOS)
+        // Dynamic Type scales only on iOS; the Mac has none.
+        #expect(try rendered(.accessibility3).width > 38)
+        #endif
+    }
+}
+
+extension CGImage {
+    func size(scale: CGFloat) -> CGSize {
+        CGSize(width: CGFloat(width) / scale, height: CGFloat(height) / scale)
+    }
+}
