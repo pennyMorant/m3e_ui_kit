@@ -68,6 +68,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -119,8 +120,10 @@ data class M3ENavDestination(
  *   interpolated between the neighbouring destinations, rubber-bands past the
  *   ends, and stretches with drag speed. While dragging it gains a 0.6.dp
  *   outline and a soft shadow. On release it commits the nearest destination
- *   (a fast flick advances one), and the spring starts with the release
- *   velocity.
+ *   (a fast flick advances one) and springs there from where it was let go.
+ *   Only a release back onto the current destination keeps the release
+ *   velocity: a new destination restarts the spring from rest, as the
+ *   original bar does.
  * - Items: no ripple, 160 ms colour change, 220 ms label expand, the selected
  *   icon fills in radially and bounces when highlighted.
  *
@@ -274,6 +277,7 @@ private fun ShellNavBar(
     val latestOnSelected by rememberUpdatedState(onDestinationSelected)
     val latestOnPreview by rememberUpdatedState(onPreviewIndexChanged)
     val latestReducedMotion by rememberUpdatedState(reducedMotion)
+    val isRtl by rememberUpdatedState(LocalLayoutDirection.current == LayoutDirection.Rtl)
 
     // An index change from outside (a tap, a release, or the app) springs the
     // pill from wherever it is drawn right now. Runs before this frame's
@@ -335,6 +339,7 @@ private fun ShellNavBar(
                 pillCenterOffset = state.dragLeft + state.dragWidth / 2f - state.slots[index].center,
                 flingVelocity = metrics.flingVelocity,
                 minTravel = metrics.minTravel,
+                rtl = isRtl,
             )
         } else {
             index

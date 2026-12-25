@@ -22,11 +22,15 @@ internal object ShellNavBarMath {
 
     /**
      * Pill width while dragging: interpolated between the widths of the two
-     * destinations whose centers surround the finger.
+     * destinations whose centers surround the finger. [slots] may run right to
+     * left (an RTL layout).
      */
     fun interpolatedWidth(slots: List<NavSlot>, fingerX: Float, fallback: Float): Float {
         if (slots.isEmpty()) return fallback
         if (slots.size == 1) return slots.first().width
+        if (slots.first().center > slots.last().center) {
+            return interpolatedWidth(slots.asReversed(), fingerX, fallback)
+        }
         if (fingerX <= slots.first().center) return slots.first().width
         if (fingerX >= slots.last().center) return slots.last().width
         for (i in 0 until slots.lastIndex) {
@@ -88,6 +92,8 @@ internal object ShellNavBarMath {
      * Destination to commit when the drag ends. A fast flick that has moved the
      * pill at least [minTravel] off the current destination advances one step
      * in the flick direction, even before the pill crosses the midpoint.
+     * [velocity] and [pillCenterOffset] are positive to the right; with [rtl]
+     * the destinations run right to left, so rightward is the previous one.
      */
     fun releaseTarget(
         previewIndex: Int,
@@ -97,13 +103,16 @@ internal object ShellNavBarMath {
         pillCenterOffset: Float,
         flingVelocity: Float,
         minTravel: Float,
+        rtl: Boolean = false,
     ): Int {
         if (abs(velocity) <= flingVelocity || previewIndex != currentIndex) return previewIndex
-        return when {
-            velocity > 0f && pillCenterOffset > minTravel && previewIndex < count - 1 -> previewIndex + 1
-            velocity < 0f && pillCenterOffset < -minTravel && previewIndex > 0 -> previewIndex - 1
-            else -> previewIndex
+        val rightward = if (rtl) -1 else 1
+        val step = when {
+            velocity > 0f && pillCenterOffset > minTravel -> rightward
+            velocity < 0f && pillCenterOffset < -minTravel -> -rightward
+            else -> 0
         }
+        return (previewIndex + step).takeIf { it in 0 until count } ?: previewIndex
     }
 
     /**

@@ -26,6 +26,16 @@ class ShellNavBarMathTest {
     }
 
     @Test
+    fun dragWidthBlendsInRightToLeftLayouts() {
+        // The same bar mirrored: index 0 (100 wide) is rightmost.
+        val rtl = listOf(NavSlot(104f, 100f), NavSlot(52f, 48f), NavSlot(0f, 48f))
+        assertEquals(100f, ShellNavBarMath.interpolatedWidth(rtl, 180f, fallback = 48f))
+        assertEquals(48f, ShellNavBarMath.interpolatedWidth(rtl, 10f, fallback = 48f))
+        // Halfway between centers 154 (index 0) and 76 (index 1).
+        assertEquals(74f, ShellNavBarMath.interpolatedWidth(rtl, 115f, fallback = 48f), 1e-4f)
+    }
+
+    @Test
     fun nearestSlotUsesCenters() {
         assertEquals(1, ShellNavBarMath.nearestSlot(slots, 130f))
         assertEquals(2, ShellNavBarMath.nearestSlot(slots, 160f))
@@ -68,6 +78,20 @@ class ShellNavBarMathTest {
         assertEquals(0, target(preview = 0, current = 0, velocity = -500f, offset = -10f), "already first")
         assertEquals(2, target(preview = 2, current = 2, velocity = 500f, offset = 10f), "already last")
         assertEquals(1, target(preview = 1, current = 0, velocity = -900f, offset = 60f), "pill already moved")
+    }
+
+    @Test
+    fun fastFlickFollowsTheFingerInRightToLeftLayouts() {
+        fun target(preview: Int, current: Int, velocity: Float, offset: Float) =
+            ShellNavBarMath.releaseTarget(
+                preview, current, 3, velocity, offset, flingVelocity = 450f, minTravel = 8f, rtl = true,
+            )
+
+        // Index 0 is rightmost, so a flick to the right goes to the previous one.
+        assertEquals(0, target(preview = 1, current = 1, velocity = 500f, offset = 10f))
+        assertEquals(2, target(preview = 1, current = 1, velocity = -500f, offset = -10f))
+        assertEquals(0, target(preview = 0, current = 0, velocity = 500f, offset = 10f), "already rightmost")
+        assertEquals(2, target(preview = 2, current = 2, velocity = -500f, offset = -10f), "already leftmost")
     }
 
     @Test

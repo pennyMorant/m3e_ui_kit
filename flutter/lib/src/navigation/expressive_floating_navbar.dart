@@ -63,6 +63,12 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
 
   bool _isDragging = false;
   double? _pointerDownLocalX;
+
+  /// The pointer of the current drag was cancelled (by the system taking
+  /// the gesture, say). Flutter's drag recognizer then still reports a drag
+  /// end, which must not commit the previewed destination: the KMP bar
+  /// snaps back without selecting.
+  bool _pointerCancelled = false;
   double _dragPillLeft = 0;
   double _dragPillWidth = 0;
   double _dragStretch = 0;
@@ -224,12 +230,17 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
   double _interpolatedWidthFor(double fingerX) {
     if (_slots.isEmpty) return 48;
     if (_slots.length == 1) return _slots.first.width;
-    if (fingerX <= _slots.first.center) return _slots.first.width;
-    if (fingerX >= _slots.last.center) return _slots.last.width;
+    // Left to right, whatever the text direction (in RTL, index 0 is
+    // rightmost).
+    final slots = _slots.first.center > _slots.last.center
+        ? _slots.reversed.toList(growable: false)
+        : _slots;
+    if (fingerX <= slots.first.center) return slots.first.width;
+    if (fingerX >= slots.last.center) return slots.last.width;
 
-    for (var i = 0; i < _slots.length - 1; i++) {
-      final a = _slots[i];
-      final b = _slots[i + 1];
+    for (var i = 0; i < slots.length - 1; i++) {
+      final a = slots[i];
+      final b = slots[i + 1];
       if (fingerX >= a.center && fingerX <= b.center) {
         final span = (b.center - a.center).abs();
         if (span < 0.01) return a.width;
@@ -237,7 +248,7 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
         return lerpDouble(a.width, b.width, t) ?? a.width;
       }
     }
-    return _slots.last.width;
+    return slots.last.width;
   }
 
   int _nearestSlotIndex(double centerX) {
@@ -324,6 +335,10 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
 
   void _handleDragEnd(DragEndDetails details) {
     if (!_isDragging) return;
+    if (_pointerCancelled) {
+      _handleDragCancel();
+      return;
+    }
     var targetIndex = _previewIndex ?? widget.currentIndex;
     final velocity = details.primaryVelocity ?? 0;
 
@@ -333,12 +348,19 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
       final currentSlot = _slots[widget.currentIndex];
       final movedDelta =
           (_dragPillLeft + _dragPillWidth / 2) - currentSlot.center;
-      if (velocity > 0 &&
-          movedDelta > 8 &&
-          targetIndex < widget.destinations.length - 1) {
-        targetIndex += 1;
-      } else if (velocity < 0 && movedDelta < -8 && targetIndex > 0) {
-        targetIndex -= 1;
+      // Velocity and travel are positive to the right; in RTL the
+      // destinations run right to left, so rightward is the previous one.
+      final rightward = Directionality.of(context) == TextDirection.rtl
+          ? -1
+          : 1;
+      final step = velocity > 0 && movedDelta > 8
+          ? rightward
+          : velocity < 0 && movedDelta < -8
+          ? -rightward
+          : 0;
+      final flicked = targetIndex + step;
+      if (flicked >= 0 && flicked < widget.destinations.length) {
+        targetIndex = flicked;
       }
     }
 
@@ -414,10 +436,15 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
 
     return Listener(
       onPointerDown: (event) {
+        _pointerCancelled = false;
         _pointerDownLocalX = _localFingerX(event.position);
       },
       onPointerUp: (_) => _pointerDownLocalX = null,
-      onPointerCancel: (_) => _pointerDownLocalX = null,
+      // Runs before the drag recognizer sees the cancel.
+      onPointerCancel: (_) {
+        _pointerCancelled = true;
+        _pointerDownLocalX = null;
+      },
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onHorizontalDragStart: style.enableDrag ? _handleDragStart : null,
