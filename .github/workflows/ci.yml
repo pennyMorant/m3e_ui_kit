@@ -85,6 +85,13 @@ jobs:
           :sample:linkDebugFrameworkIosSimulatorArm64
           :m3e-uikit:publishAllPublicationsToBuildRepository
 
+      - name: iOS app (the Xcode project builds the framework through Gradle)
+        working-directory: kmp/iosApp
+        run: >
+          xcodebuild -project iosApp.xcodeproj -scheme iosApp
+          -configuration Debug -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
+
       # The seed-scheme and extended-colour goldens of both kits come from
       # the KMP kit. Writing them again must change nothing, or the kits
       # have drifted apart.

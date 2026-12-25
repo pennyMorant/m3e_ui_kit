@@ -67,7 +67,7 @@ the app's own translation.
   - `components/` — `M3EPillSegmentedControl`, `M3ESegmentedCardList`, `M3EConfirmDialog`, `M3EConfirmButton`, `M3ESelectablePillGroup`, `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInputField`, `M3EAmountField`, `M3ESettingRow`, `M3EToggleRow`, `M3EStepSliderCard`, `M3EBottomSheet`, `M3EFloatingSnackBar`, `M3ESearchBar`
 - `:sample` — the 3-tab interactive showcase, shared by both apps.
 - `:androidApp` — the showcase's Android app (since AGP 9 an Android app module can't also be a Kotlin Multiplatform module).
-- `iosApp/` — the Swift sources of the showcase's iOS app (`iOSApp.swift`, and `ContentView.swift`, which hosts `MainViewController()` from the `M3ESampleApp` framework `:sample` builds). There is no Xcode project yet: to run it, put these in an iOS App project that builds the framework with `./gradlew :sample:embedAndSignAppleFrameworkForXcode`, and give the app's `Info.plist` the key `CADisableMinimumFrameDurationOnPhone` set to `true` (Compose Multiplatform's `ComposeUIViewController` checks for it and reports an error at launch without it).
+- `iosApp/` — the showcase's iOS app: an Xcode project (`iosApp.xcodeproj`) whose first build phase runs `./gradlew :sample:embedAndSignAppleFrameworkForXcode`, and the Swift sources (`iOSApp.swift`, and `ContentView.swift`, which hosts `MainViewController()` from the `M3ESampleApp` framework). Open the project in Xcode and run it on an Apple-silicon simulator, or on a device once you pick your team under Signing & Capabilities. Its `Info.plist` sets `CADisableMinimumFrameDurationOnPhone` to `true`: Compose Multiplatform's `ComposeUIViewController` checks for it and reports an error at launch without it, so an app of your own that hosts the kit needs it too.
 
 ## Build & Verify
 
@@ -82,6 +82,10 @@ the app's own translation.
 
 # iOS Simulator Arm64 Kotlin compilation check
 ./gradlew :m3e-uikit:compileKotlinIosSimulatorArm64 :sample:compileKotlinIosSimulatorArm64
+
+# The iOS app, for the simulator (Xcode runs the Gradle build itself)
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+  -destination 'generic/platform=iOS Simulator' build
 ```
 
 ## Publishing
