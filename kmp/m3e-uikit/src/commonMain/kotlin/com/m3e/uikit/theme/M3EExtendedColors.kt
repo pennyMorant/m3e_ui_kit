@@ -13,11 +13,12 @@ import com.m3e.uikit.color.seedColorScheme
 /**
  * Extended semantic M3 Expressive colors derived directly from the active [ColorScheme].
  *
- * Four-tier surface ladder:
- * - Light: canvas (`surface`, T98) > card (`surfaceContainer`, T94)
- *          > inset (`surfaceContainerHigh`, T92) > track (`surfaceContainerHighest`, T90)
- * - Dark:  canvas (`surface`, T6) < card (`surfaceContainer`, T12)
- *          < inset (`surfaceContainerHigh`, T17) < track (`surfaceContainerHighest`, T22)
+ * Four-tier surface ladder: canvas (`surface`), card (`surfaceContainer`),
+ * inset (`surfaceContainerHigh`) and track (`surfaceContainerHighest`),
+ * each darker than the last in a light scheme and lighter in a dark one.
+ * Their tones are the scheme's: the system's dynamic colors, or the seed
+ * scheme's, whose spec and variant set them (a dark spec-2025 scheme's are
+ * not the 6/12/17/22 of the 2021 spec).
  */
 @Immutable
 data class M3EExtendedColors(

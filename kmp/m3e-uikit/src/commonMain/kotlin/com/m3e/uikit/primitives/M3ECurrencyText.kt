@@ -27,7 +27,7 @@ private val EaseOutCubic = M3ETokens.EASING_EASE_OUT_CUBIC
 private val EaseInCubic = M3ETokens.EASING_EASE_IN_CUBIC
 
 /**
- * 1:1 Compose Multiplatform port of Flutter's `M3ECurrencyText`.
+ * Counterpart of the Flutter kit's `M3ECurrencyText`.
  *
  * - Enforces OpenType tabular figures (`tnum`).
  * - Automatically dims trailing `.00` / `,00` fractional digits to 54% alpha.

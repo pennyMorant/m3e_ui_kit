@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.m3e.uikit.theme.M3EThemeTokens
 
 /**
- * 1:1 Compose Multiplatform port of Flutter's `AppSegmentedCardList`.
+ * Counterpart of the Flutter kit's `M3ESegmentedCardList`.
  * Clips a stacked list inside a `28.dp` outer radius with crisp `3.dp` gaps
  * between items (zero horizontal `Divider` lines).
  */

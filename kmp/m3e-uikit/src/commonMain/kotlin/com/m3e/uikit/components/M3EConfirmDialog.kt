@@ -30,7 +30,7 @@ import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
 
 /**
- * 1:1 Compose Multiplatform port of Flutter's `M3EConfirmDialog`.
+ * Counterpart of the Flutter kit's `showM3EConfirmDialog`.
  * Centered tonal icon badge + `28.dp` container + full-pill confirm/cancel actions.
  */
 @Composable

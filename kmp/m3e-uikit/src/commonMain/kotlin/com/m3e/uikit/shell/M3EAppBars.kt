@@ -23,7 +23,7 @@ import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.theme.M3EThemeTokens
 
 /**
- * Primary top-level AppBar matching Flutter's `ShellAppBar`.
+ * Primary top-level AppBar; the Flutter kit's counterpart is `M3EShellAppBar`.
  * Seamless `surface` background with left-aligned `pageTitle`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,7 +56,7 @@ fun M3EShellAppBar(
 }
 
 /**
- * Secondary screen AppBar matching Flutter's `SecondaryAppBar`.
+ * Secondary screen AppBar; the Flutter kit's counterpart is `M3ESecondaryAppBar`.
  * Centered title + 40x40 circular `secondaryContainer` back button.
  */
 @OptIn(ExperimentalMaterial3Api::class)

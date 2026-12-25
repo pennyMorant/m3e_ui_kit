@@ -77,7 +77,8 @@ fun M3EPulseBox(
 }
 
 /**
- * Full-page M3E shimmer skeleton (Hero card + 2x2 Bento tiles + list items).
+ * Full-page M3E pulse skeleton: a hero card, a row of two metric tiles and two
+ * list items.
  */
 @Composable
 fun M3EPageSkeleton(

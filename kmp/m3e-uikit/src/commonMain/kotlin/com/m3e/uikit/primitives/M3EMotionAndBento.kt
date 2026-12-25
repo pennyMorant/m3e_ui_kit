@@ -49,6 +49,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private val EntranceEasing = M3ETokens.EASING_EASE_OUT_CUBIC
+private val StaggerGlide = 12.dp
 
 /**
  * Tactile M3E pressable card with subtle `0.975f` press compression and spring release.
@@ -170,7 +171,8 @@ fun M3EStaggeredEntrance(
 ) {
     val reducedMotion = rememberReducedMotionEnabled()
     val alpha = remember { Animatable(if (reducedMotion) 1f else 0f) }
-    val offsetY = remember { Animatable(if (reducedMotion) 0f else 24f) }
+    // The share of the 12dp glide still to go, so the distance is in dp.
+    val offsetY = remember { Animatable(if (reducedMotion) 0f else 1f) }
 
     LaunchedEffect(index, reducedMotion) {
         if (reducedMotion) {
@@ -186,7 +188,7 @@ fun M3EStaggeredEntrance(
     Box(
         modifier = modifier.graphicsLayer {
             this.alpha = alpha.value
-            translationY = offsetY.value
+            translationY = offsetY.value * StaggerGlide.toPx()
         },
     ) {
         content()

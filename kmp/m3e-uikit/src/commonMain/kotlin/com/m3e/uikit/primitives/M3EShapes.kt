@@ -27,7 +27,7 @@ import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.shell.LocalM3ETabActivationTick
 
 /**
- * 38x38 tonal icon badge matching Flutter's `AppIconBadge` (12dp radius, 9% tint).
+ * 38x38 tonal icon badge (12dp radius, 9% tint), as the Flutter kit's `M3EIconBadge`.
  */
 @Composable
 fun M3EIconBadge(
