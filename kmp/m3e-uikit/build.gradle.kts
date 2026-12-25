@@ -5,7 +5,11 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    `maven-publish`
 }
+
+group = "com.m3e.uikit"
+version = "0.1.0"
 
 kotlin {
     android {
@@ -57,5 +61,38 @@ if (providers.gradleProperty("m3e.updateGoldens").isPresent) {
     tasks.withType<Test>().configureEach {
         systemProperty("m3e.updateGoldens", repoRoot)
         outputs.upToDateWhen { false }
+    }
+}
+
+// Maven coordinates com.m3e.uikit:m3e-uikit (plus one artifact per target).
+// `publishAllPublicationsToBuildRepository` writes them to build/repo for a
+// look before they go anywhere public.
+publishing {
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name.set("M3E UI Kit")
+            description.set(
+                "Material 3 Expressive UI kit for Compose Multiplatform: " +
+                    "Jetpack Compose Material 3 Expressive on Android.",
+            )
+            licenses {
+                license {
+                    name.set("Apache-2.0")
+                    url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                }
+            }
+            developers {
+                developer {
+                    id.set("pennyMorant")
+                    name.set("pennyMorant")
+                }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = "build"
+            url = uri(layout.buildDirectory.dir("repo"))
+        }
     }
 }

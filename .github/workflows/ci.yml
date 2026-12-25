@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    name: Flutter kit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+
+      - name: The package's LICENSE is the repository's
+        run: cmp LICENSE flutter/LICENSE
+
+      - name: Generated tokens match tokens/m3e-tokens.json
+        run: python3 tools/gen_tokens.py --check
+
+      - name: Package
+        working-directory: flutter
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+
+      - name: Example
+        working-directory: flutter/example
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed lib test
+          flutter analyze
+          flutter test
+          flutter build apk --debug --config-only
+
+      - name: Android plugin unit tests
+        working-directory: flutter/example/android
+        run: ./gradlew :m3e_ui_kit:testDebugUnitTest
+
+  kmp:
+    name: KMP kit
+    # iOS targets build and test only on macOS.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK platform 37.2 (compileSdk 37, minor 2)
+        run: sdkmanager "platforms;android-37.2"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tests (Android host + iOS simulator), sample app, publications
+        working-directory: kmp
+        run: >
+          ./gradlew allTests :androidApp:assembleDebug
+          :sample:linkDebugFrameworkIosSimulatorArm64
+          :m3e-uikit:publishAllPublicationsToBuildRepository
+
+      # The seed-scheme and extended-colour goldens of both kits come from
+      # the KMP kit. Writing them again must change nothing, or the kits
+      # have drifted apart.
+      - name: Goldens are up to date in both kits
+        working-directory: kmp
+        run: |
+          ./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens --rerun
+          git diff --exit-code

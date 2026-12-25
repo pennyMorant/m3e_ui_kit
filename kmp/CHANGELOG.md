@@ -1,0 +1,29 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+First release of `com.m3e.uikit:m3e-uikit`, a Material 3 Expressive UI kit
+for Compose Multiplatform. On Android it is Jetpack Compose Material 3
+Expressive (androidx `material3` 1.5.0); on iOS it follows Apple's native
+style.
+
+- **Theme:** `M3ETheme` is Material's own `MaterialExpressiveTheme`, with the
+  expressive `MotionScheme`. Colours come from the system's dynamic colour on
+  Android, otherwise from a seed through Google's Kotlin Material Color
+  Utilities (spec 2025, Expressive), vendored in `color/mcu/`.
+  `M3EExtendedColors` adds the kit's surface ladder, fixed-role hero and
+  accent cards, and a negative accent harmonized with the primary colour.
+- **Official Expressive components:** the `Standard` variant of `M3ENavBar`
+  is `ShortNavigationBar`; `M3EExpandableFab` is `FloatingActionButtonMenu`
+  with a `ToggleFloatingActionButton`; `M3EAppLoadingScreen` shows
+  `LoadingIndicator`; `M3EGappedLinearProgress` and `M3EAnimatedRingProgress`
+  are Material's progress indicators; `M3EScallopedBadge` takes one of
+  `MaterialShapes`.
+- **The kit's own pieces:** the floating nav bar `M3EShellNavBar` with its
+  draggable pill, `M3ESpringSlideTabStack`, the segmented control, confirm
+  button and dialog, currency text, cards, skeletons and state cards.
+- **Platform:** native haptics (`VibrationEffect.Composition` on Android,
+  `UIFeedbackGenerator` on iOS, 55ms throttle; the manifest declares
+  `VIBRATE`) and reduced-motion detection.
+- **Tokens:** `M3ETokens`, generated from `tokens/m3e-tokens.json` and shared
+  with the Flutter kit.

@@ -49,3 +49,9 @@ cd kmp && ./gradlew :m3e-uikit:allTests :androidApp:assembleDebug :m3e-uikit:com
 Copyright 2026 pennyMorant.
 
 Licensed under the [Apache License, Version 2.0](LICENSE). The license covers everything in this repository: `flutter/`, `kmp/` and `tokens/`.
+
+Some files are copies or ports of Apache-2.0 code from Google and The Android
+Open Source Project, and keep their original copyright headers: the Material
+Color Utilities (`color/mcu/` in both kits), the Flutter plugin's dynamic-colour
+code (from Compose material3), and the Flutter ports of Compose's
+`ShortNavigationBar` and FAB menu (`flutter/lib/src/navigation/`).

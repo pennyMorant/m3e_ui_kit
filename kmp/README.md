@@ -8,10 +8,10 @@ Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), 
 
 - `:m3e-uikit` — Reusable Compose Multiplatform UI Kit library:
   - `color/` — `seedColorScheme` / `M3ESchemeVariant`: the seed-generated scheme (iOS, or dynamic color off), from Google's own Kotlin Material Color Utilities (spec 2025), vendored in `color/mcu/` (update with `tools/vendor_mcu.py`)
-  - `theme/` — `M3ETheme`, `M3EExtendedColors` (4-tier surface ladder, fixed-role hero/accent cards, `negativeAccent` harmonized with primary by Material Color Utilities' `Blend`), `M3ETypography` (18 semantic roles + `tnum`), `M3ERadius`, `M3EMetricTone`
-  - `platform/` — `expect`/`actual` bridges for Android 13+ Dynamic Color, 55ms throttled native haptics (`VibrationEffect.Composition` / `UIFeedbackGenerator`), and Reduced Motion detection
-  - `shell/` — `M3ENavBar` (`M3ENavBarVariant.Floating` for the kit's own bar or `Standard` for the official Material `NavigationBar`), `M3EShellNavBar` (floating capsule + drag/spring pill + `0.6.dp` outline), `M3ESpringSlideTabStack` (`stiffness=340, damping=30` unbounded spring + lazy keep-alive), `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3EExpandableFab`
-  - `primitives/` — `M3ECurrencyText`, `M3EGappedLinearProgress`, `M3EAnimatedRingProgress`, `M3EPulseBox`, `M3EPageSkeleton`, `M3EAppLoadingScreen`, `M3EScallopedShape`, `M3ECloverShape`, `M3EIconBadge`, `M3EScallopedBadge`
+  - `theme/` — `M3ETheme` (Material's own `MaterialExpressiveTheme`, with the expressive `MotionScheme`), `M3ETokens` (generated from `tokens/m3e-tokens.json` by `tools/gen_tokens.py`), `M3EExtendedColors` (4-tier surface ladder, fixed-role hero/accent cards, `negativeAccent` harmonized with primary by Material Color Utilities' `Blend`), `M3ETypography` (18 semantic roles + `tnum`), `M3ERadius`, `M3EMetricTone`
+  - `platform/` — `expect`/`actual` bridges for Android 13+ Dynamic Color, 55ms throttled native haptics (`VibrationEffect.Composition` / `UIFeedbackGenerator`; the library's manifest declares the `VIBRATE` permission, so apps get it merged in), and Reduced Motion detection
+  - `shell/` — `M3ENavBar` (`M3ENavBarVariant.Floating` for the kit's own bar or `Standard` for the official Material 3 Expressive `ShortNavigationBar`), `M3EShellNavBar` (floating capsule + drag/spring pill + `0.6.dp` outline), `M3ESpringSlideTabStack` (`stiffness=340, damping=30` unbounded spring + lazy keep-alive), `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3EExpandableFab` (Material's `FloatingActionButtonMenu` with a `ToggleFloatingActionButton`)
+  - `primitives/` — `M3ECurrencyText`, `M3EGappedLinearProgress` / `M3EAnimatedRingProgress` (Material's linear and circular progress indicators), `M3EPulseBox`, `M3EPageSkeleton`, `M3EAppLoadingScreen` (with Material's `LoadingIndicator`), `M3EIconBadge`, `M3EScallopedBadge` (in one of Material's `MaterialShapes`)
   - `components/` — `M3EPillSegmentedControl`, `M3ESegmentedCardList`, `M3EConfirmDialog`, `M3EConfirmButton`, `M3ESelectablePillGroup`, `M3EEmptyStateCard`, `M3EErrorStateCard`
 - `:sample` — the 3-tab interactive showcase, shared by both apps.
 - `:androidApp` — the showcase's Android app (since AGP 9 an Android app module can't also be a Kotlin Multiplatform module).
@@ -29,3 +29,17 @@ Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), 
 # iOS Simulator Arm64 Kotlin compilation check
 ./gradlew :m3e-uikit:compileKotlinIosSimulatorArm64 :sample:compileKotlinIosSimulatorArm64
 ```
+
+## Publishing
+
+`:m3e-uikit` has Maven coordinates `com.m3e.uikit:m3e-uikit:0.1.0` (plus one
+artifact per target: `-android`, `-iosarm64`, `-iossimulatorarm64`), with an
+Apache-2.0 POM. To see exactly what would be published:
+
+```bash
+./gradlew :m3e-uikit:publishAllPublicationsToBuildRepository
+# -> m3e-uikit/build/repo/com/m3e/uikit/...
+```
+
+Nothing is set up to publish to a public repository yet: Maven Central needs
+a verified namespace for the group id, and signing.
