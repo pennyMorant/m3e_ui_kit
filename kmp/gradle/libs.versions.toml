@@ -6,6 +6,7 @@ android-compileSdkMinor = "2"
 android-minSdk = "33"
 android-targetSdk = "37"
 androidx-activityCompose = "1.13.1"
+androidx-core = "1.18.0"
 compose-multiplatform = "1.13.0"
 # Material icons stopped at 1.7.3 (Google no longer publishes them).
 compose-material-icons = "1.7.3"
@@ -16,6 +17,8 @@ robolectric = "4.18.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
+# WindowCompat, for the system bars' icons.
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-animation = { module = "org.jetbrains.compose.animation:animation", version.ref = "compose-multiplatform" }

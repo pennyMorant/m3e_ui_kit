@@ -36,6 +36,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.m3eUikit)
+            implementation(libs.compose.material.icons.extended)
         }
     }
 }

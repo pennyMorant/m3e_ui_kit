@@ -15,7 +15,7 @@ Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), 
   - `components/` — `M3EPillSegmentedControl`, `M3ESegmentedCardList`, `M3EConfirmDialog`, `M3EConfirmButton`, `M3ESelectablePillGroup`, `M3EEmptyStateCard`, `M3EErrorStateCard`
 - `:sample` — the 3-tab interactive showcase, shared by both apps.
 - `:androidApp` — the showcase's Android app (since AGP 9 an Android app module can't also be a Kotlin Multiplatform module).
-- `iosApp/` — the Swift sources of the showcase's iOS app (`iOSApp.swift`, and `ContentView.swift`, which hosts `MainViewController()` from the `M3ESampleApp` framework `:sample` builds). There is no Xcode project yet: to run it, put these in an iOS App project that builds the framework with `./gradlew :sample:embedAndSignAppleFrameworkForXcode`.
+- `iosApp/` — the Swift sources of the showcase's iOS app (`iOSApp.swift`, and `ContentView.swift`, which hosts `MainViewController()` from the `M3ESampleApp` framework `:sample` builds). There is no Xcode project yet: to run it, put these in an iOS App project that builds the framework with `./gradlew :sample:embedAndSignAppleFrameworkForXcode`, and give the app's `Info.plist` the key `CADisableMinimumFrameDurationOnPhone` set to `true` (Compose Multiplatform's `ComposeUIViewController` checks for it and reports an error at launch without it).
 
 ## Build & Verify
 
@@ -43,7 +43,7 @@ Apache-2.0 POM. To see exactly what would be published:
 # -> m3e-uikit/build/repo/com/m3e/uikit/...
 ```
 
-Nothing is set up to publish to a public repository yet. Maven Central also
-needs a verified namespace for the group id, signed artifacts, sources and
-javadoc jars, and a project `url` and `scm` in the POM (to add once the
-repository has a public home).
+Nothing is set up to publish to a public repository yet. The build already
+writes sources jars; Maven Central also needs a verified namespace for the
+group id, signed artifacts, javadoc jars, and a project `url` and `scm` in
+the POM (to add once the repository has a public home).

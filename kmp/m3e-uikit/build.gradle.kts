@@ -46,11 +46,13 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.material3)
             api(libs.compose.ui)
-            api(libs.compose.material.icons.extended)
+            // Used inside the kit only (a few default icons): consumers that
+            // want the icon set declare it themselves.
+            implementation(libs.compose.material.icons.extended)
             api(libs.compose.animation)
         }
         androidMain.dependencies {
-            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

@@ -33,7 +33,7 @@ jobs:
       - name: Generated tokens match tokens/m3e-tokens.json
         run: python3 tools/gen_tokens.py --check
 
-      - name: The kits play the same haptics
+      - name: The kits play the same haptics; the plugin and Dart agree
         run: python3 tools/check_kits.py
 
       - name: Package
@@ -51,7 +51,9 @@ jobs:
           dart format --output=none --set-exit-if-changed lib test
           flutter analyze
           flutter test
-          flutter build apk --debug --config-only
+          # A real build: it compiles GeneratedPluginRegistrant against the
+          # plugin's class, which no other step does.
+          flutter build apk --debug
 
       - name: Android plugin unit tests
         working-directory: flutter/example/android
