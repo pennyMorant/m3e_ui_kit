@@ -1,0 +1,215 @@
+import 'dart:async';
+
+import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'shared.dart';
+
+/// The Kit tab, as the KMP sample's `ComponentsShowcaseTab`: a pill
+/// segmented control over three sub-tabs (forms, states, skeleton), then the
+/// standard navigation bar.
+///
+/// The KMP tab also shows the kit's search bar, step slider card and app
+/// loading screen. The Flutter kit has none of those components yet, so they
+/// are left out.
+class KitPage extends StatefulWidget {
+  const KitPage({
+    super.key,
+    required this.onShowConfirm,
+    required this.onShowDestructive,
+    required this.onShowSheet,
+    required this.onShowSnack,
+  });
+
+  final VoidCallback onShowConfirm;
+  final VoidCallback onShowDestructive;
+  final VoidCallback onShowSheet;
+  final ValueChanged<String> onShowSnack;
+
+  @override
+  State<KitPage> createState() => _KitPageState();
+}
+
+class _KitPageState extends State<KitPage> {
+  int _segment = 0;
+  String _selectedChip = 'Q1';
+  bool _isSaving = false;
+  int _standardIndex = 0;
+
+  /// Ends the loading demo: the button takes no presses while loading.
+  Timer? _savingTimer;
+
+  @override
+  void dispose() {
+    _savingTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startSaving() {
+    setState(() => _isSaving = true);
+    _savingTimer?.cancel();
+    _savingTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _isSaving = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return SampleTabList(
+      spacing: 16,
+      children: [
+        M3EPillSegmentedControl<int>(
+          value: _segment,
+          items: const [
+            M3EPillSegmentItem(value: 0, label: 'Forms'),
+            M3EPillSegmentItem(value: 1, label: 'States'),
+            M3EPillSegmentItem(value: 2, label: 'Skeleton'),
+          ],
+          onChanged: (value) => setState(() => _segment = value),
+        ),
+        _subTabSwitcher(context),
+        SampleSection(
+          title: 'Standard Nav Bar',
+          gap: 10,
+          // In a card here, not at the screen's bottom edge: take the
+          // system insets away so the bar does not pad for them.
+          child: Material(
+            color: cs.surfaceContainer,
+            shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+            clipBehavior: Clip.antiAlias,
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: true,
+              removeRight: true,
+              removeBottom: true,
+              child: M3ENavBar(
+                variant: M3ENavBarVariant.standard,
+                currentIndex: _standardIndex,
+                destinations: sampleDestinations,
+                onDestinationSelected: (index) =>
+                    setState(() => _standardIndex = index),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The sub-tab, switched as the KMP sample's `AnimatedContent`: the new
+  /// one fades in and rises 1.8% of its height (190ms, EaseOutCubic) as the
+  /// old one fades out (190ms, EaseInCubic); at once under reduced motion.
+  Widget _subTabSwitcher(BuildContext context) {
+    final reducedMotion = m3eReducedMotionOf(context);
+    final currentKey = ValueKey<int>(_segment);
+    return AnimatedSwitcher(
+      duration: reducedMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 190),
+      switchInCurve: M3EEasing.easeOutCubic,
+      // The outgoing child's animation runs back from 1 to 0, so its curve
+      // applies mirrored: flipped, it gives fadeOut(EaseInCubic).
+      switchOutCurve: M3EEasing.easeInCubic.flipped,
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        alignment: AlignmentDirectional.topStart,
+        children: [...previousChildren, ?currentChild],
+      ),
+      transitionBuilder: (child, animation) {
+        final fade = FadeTransition(opacity: animation, child: child);
+        if (child.key != currentKey) return fade;
+        return FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.018),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(key: currentKey, child: _subTab(context)),
+    );
+  }
+
+  Widget _subTab(BuildContext context) {
+    switch (_segment) {
+      case 0:
+        return _forms(context);
+      case 1:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            M3EEmptyStateCard(
+              title: 'No Records Yet',
+              subtitle:
+                  'Unified borderless empty state card using surfaceContainer.',
+              actionLabel: 'Add First Item',
+              onAction: widget.onShowSheet,
+            ),
+            M3ELoadErrorState(
+              title: 'Sync Interrupted',
+              message:
+                  'Unified error retry card with errorContainer tonal badge.',
+              retryLabel: 'Retry',
+              onRetry: widget.onShowDestructive,
+            ),
+          ],
+        );
+      default:
+        return const SizedBox(height: 420, child: M3EPageSkeleton());
+    }
+  }
+
+  Widget _forms(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        Text(
+          'Selectable Pill Group',
+          style: context.m3eTypography.cardTitle.copyWith(color: cs.onSurface),
+        ),
+        M3ESelectablePillWrap<String>(
+          items: const ['Q1', 'Q2', 'Q3', 'Q4', 'Annual'],
+          selectedValue: _selectedChip,
+          valueBuilder: (item) => item,
+          labelBuilder: (context, item) => item,
+          onSelected: (item) => setState(() => _selectedChip = item),
+        ),
+        M3EConfirmButton(
+          label: 'Show Loading State',
+          state: _isSaving
+              ? M3EConfirmButtonState.loading
+              : M3EConfirmButtonState.idle,
+          onPressed: _startSaving,
+        ),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: FilledButton.tonal(
+                onPressed: widget.onShowSheet,
+                child: const Text('Bottom Sheet'),
+              ),
+            ),
+            Expanded(
+              child: FilledButton.tonal(
+                onPressed: widget.onShowConfirm,
+                child: const Text('Dialog'),
+              ),
+            ),
+          ],
+        ),
+        FilledButton.tonal(
+          onPressed: () =>
+              widget.onShowSnack('Floating SnackBar clears NavBar!'),
+          child: const Text('Preview Floating SnackBar'),
+        ),
+      ],
+    );
+  }
+}
