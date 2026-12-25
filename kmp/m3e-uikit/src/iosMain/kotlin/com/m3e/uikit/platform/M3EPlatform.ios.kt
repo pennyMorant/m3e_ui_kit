@@ -3,12 +3,11 @@ package com.m3e.uikit.platform
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import platform.Foundation.NSDate
-import platform.Foundation.timeIntervalSince1970
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIImpactFeedbackGenerator
 import platform.UIKit.UIImpactFeedbackStyle
 import platform.UIKit.UISelectionFeedbackGenerator
+import kotlin.time.TimeSource
 
 @Composable
 actual fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme? = null
@@ -28,13 +27,16 @@ private class IosM3EHapticFeedback : M3EHapticFeedback {
     private val lightGenerator = UIImpactFeedbackGenerator(UIImpactFeedbackStyle.UIImpactFeedbackStyleLight)
     private val mediumGenerator = UIImpactFeedbackGenerator(UIImpactFeedbackStyle.UIImpactFeedbackStyleMedium)
     private val heavyGenerator = UIImpactFeedbackGenerator(UIImpactFeedbackStyle.UIImpactFeedbackStyleHeavy)
-    private var lastTriggerMs: Long = 0L
+    // A monotonic clock, as Android's elapsedRealtime: a change of the system
+    // time cannot silence haptics.
+    private var lastTrigger: TimeSource.Monotonic.ValueTimeMark? = null
 
     override fun perform(style: M3EHapticStyle) {
         if (!M3EHapticsConfig.enabled) return
-        val nowMs = (NSDate().timeIntervalSince1970 * 1000.0).toLong()
-        if (nowMs - lastTriggerMs < M3EHapticsConfig.MIN_INTERVAL_MS) return
-        lastTriggerMs = nowMs
+        val now = TimeSource.Monotonic.markNow()
+        val last = lastTrigger
+        if (last != null && (now - last).inWholeMilliseconds < M3EHapticsConfig.MIN_INTERVAL_MS) return
+        lastTrigger = now
 
         when (style) {
             M3EHapticStyle.Selection -> {

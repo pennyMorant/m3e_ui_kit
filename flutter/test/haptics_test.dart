@@ -12,7 +12,7 @@ void main() {
 
   late List<Object?> native;
   late List<Object?> flutter;
-  var now = DateTime(2026);
+  var now = Duration.zero;
 
   /// Answers the plugin's channel with [played], or leaves it unregistered
   /// when [played] is null.
@@ -31,7 +31,7 @@ void main() {
   setUp(() {
     native = [];
     flutter = [];
-    now = DateTime(2026);
+    now = Duration.zero;
     M3EHaptics.enabled = true;
     M3EHaptics.resetThrottle();
     M3EHaptics.clock = () => now;
@@ -43,7 +43,7 @@ void main() {
 
   tearDown(() {
     M3EHaptics.enabled = true;
-    M3EHaptics.clock = DateTime.now;
+    M3EHaptics.resetClock();
     M3EHaptics.resetThrottle();
     messenger.setMockMethodCallHandler(SystemChannels.platform, null);
     messenger.setMockMethodCallHandler(haptics, null);
@@ -62,7 +62,7 @@ void main() {
         M3EHaptics.heavyImpact,
       ]) {
         play();
-        now = now.add(M3EHaptics.minInterval);
+        now += M3EHaptics.minInterval;
       }
       await pumpEventQueue();
       expect(native, [
@@ -77,9 +77,9 @@ void main() {
     test('drops haptics closer together than 55ms, like the KMP kit', () async {
       plugin();
       M3EHaptics.selectionClick();
-      now = now.add(const Duration(milliseconds: 54));
+      now += const Duration(milliseconds: 54);
       M3EHaptics.lightImpact();
-      now = now.add(const Duration(milliseconds: 1));
+      now += const Duration(milliseconds: 1);
       M3EHaptics.mediumImpact();
       await pumpEventQueue();
       expect(native, ['perform selection', 'perform medium']);

@@ -19,7 +19,10 @@ enum M3EHapticStyle { selection, light, medium, heavy }
 ///
 /// - [enabled] silences all kit haptics at once (wire it to a Settings switch).
 /// - Haptics closer together than [minInterval] are dropped, so rapid taps or
-///   a fast drag across items do not buzz continuously.
+///   a fast drag across items do not buzz continuously. The throttle is
+///   app-wide here; the KMP kit keeps one per `rememberM3EHaptics()` call
+///   site. Like the KMP kit's, it runs on a monotonic clock, so a change of
+///   the system time cannot silence haptics.
 abstract final class M3EHaptics {
   /// Global switch for kit haptics.
   static bool enabled = true;
@@ -29,11 +32,15 @@ abstract final class M3EHaptics {
     milliseconds: M3ETokens.hapticsMinIntervalMs,
   );
 
-  /// Time source for the throttle; tests replace it to control time.
+  /// Monotonic time source for the throttle (time since the kit first
+  /// asked); tests replace it to control time.
   @visibleForTesting
-  static DateTime Function() clock = DateTime.now;
+  static Duration Function() clock = _elapsed;
 
-  static DateTime? _lastTrigger;
+  static final Stopwatch _stopwatch = Stopwatch()..start();
+  static Duration _elapsed() => _stopwatch.elapsed;
+
+  static Duration? _lastTrigger;
 
   static const MethodChannel _channel = MethodChannel('m3e_ui_kit/haptics');
 
@@ -47,7 +54,7 @@ abstract final class M3EHaptics {
     if (!enabled) return;
     final now = clock();
     final last = _lastTrigger;
-    if (last != null && now.difference(last) < minInterval) return;
+    if (last != null && now - last < minInterval) return;
     _lastTrigger = now;
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       unawaited(_performNative(style));
@@ -86,4 +93,8 @@ abstract final class M3EHaptics {
   /// Forgets the last haptic so the next one always plays; for tests.
   @visibleForTesting
   static void resetThrottle() => _lastTrigger = null;
+
+  /// Puts back the monotonic [clock] after a test replaced it.
+  @visibleForTesting
+  static void resetClock() => clock = _elapsed;
 }

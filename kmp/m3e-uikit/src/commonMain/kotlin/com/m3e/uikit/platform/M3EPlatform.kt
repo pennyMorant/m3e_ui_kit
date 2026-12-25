@@ -34,7 +34,10 @@ interface M3EHapticFeedback {
 }
 
 /**
- * Global toggle for M3E haptics (mirrors Flutter `AppHaptics.enabled`).
+ * Global toggle for M3E haptics (mirrors the Flutter kit's
+ * `M3EHaptics.enabled`). Each [rememberM3EHaptics] instance drops haptics
+ * closer together than [MIN_INTERVAL_MS] to its last one; the Flutter kit's
+ * throttle is app-wide.
  */
 object M3EHapticsConfig {
     var enabled: Boolean = true
