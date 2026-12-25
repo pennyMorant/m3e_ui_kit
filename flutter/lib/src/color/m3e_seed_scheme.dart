@@ -1,5 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:ui' show ColorSpace;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'mcu/dynamiccolor/color_spec.dart';
@@ -21,6 +23,22 @@ import 'mcu/scheme/scheme_vibrant.dart';
 /// with; the KMP kit's `M3E_SPEC_VERSION`.
 const SpecVersion _specVersion = SpecVersion.SPEC_2025;
 
+/// [color] as 8-bit sRGB ARGB, as Compose's `Color.toArgb()` gives it: a
+/// colour in another colour space (Display P3, say) is converted first, and
+/// components outside sRGB are clamped. [Color.toARGB32] alone packs the
+/// components as they are, whatever their colour space. (dart:ui converts
+/// to extended sRGB; to plain sRGB it only relabels.)
+int _srgbArgb(Color color) {
+  if (color.colorSpace == ColorSpace.sRGB) return color.toARGB32();
+  final c = color.withValues(colorSpace: ColorSpace.extendedSRGB);
+  return Color.from(
+    alpha: c.a.clamp(0.0, 1.0),
+    red: c.r.clamp(0.0, 1.0),
+    green: c.g.clamp(0.0, 1.0),
+    blue: c.b.clamp(0.0, 1.0),
+  ).toARGB32();
+}
+
 /// The Material Color Utilities scheme behind [seedColorScheme]: the KMP
 /// kit's `seedDynamicScheme`.
 @visibleForTesting
@@ -29,7 +47,7 @@ DynamicScheme seedDynamicScheme(
   Brightness brightness,
   DynamicSchemeVariant variant,
 ) {
-  final source = Hct.fromInt(seed.toARGB32());
+  final source = Hct.fromInt(_srgbArgb(seed));
   final isDark = brightness == Brightness.dark;
   const contrast = 0.0;
   const spec = _specVersion;

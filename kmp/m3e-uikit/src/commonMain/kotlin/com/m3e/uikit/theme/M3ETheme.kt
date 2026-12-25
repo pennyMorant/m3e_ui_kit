@@ -23,7 +23,8 @@ enum class M3EThemeMode {
  * - On Android 13+ (minSdk = 33), natively uses Material You dynamic colors when
  *   [useDynamicColor] is true.
  * - On iOS (or when [useDynamicColor] is false), generates a scheme from
- *   [seedColor] with [schemeVariant], as Flutter's `ColorScheme.fromSeed` does.
+ *   [seedColor] with [schemeVariant] through Google's Material Color
+ *   Utilities (spec 2025), as the Flutter kit's `seedColorScheme` does.
  *
  * It is Material's own `MaterialExpressiveTheme`, so components get the
  * expressive spring [MotionScheme] (`MaterialTheme.motionScheme`).
