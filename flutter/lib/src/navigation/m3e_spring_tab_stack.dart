@@ -7,13 +7,16 @@ import '../theme/m3e_tokens.g.dart';
 
 /// A state-preserving top-level tab viewport that transitions directly between
 /// any two tabs with a full-screen horizontal slide and a restrained Material 3
-/// Expressive spring micro-rebound, skipping intermediate tabs on jumps.
+/// Expressive spring micro-rebound, skipping intermediate tabs on jumps: the
+/// KMP kit's `M3ESpringSlideTabStack`.
 ///
-/// Each tab slot keeps a structurally constant wrapper tree across idle,
-/// entering, exiting, and offstage states so Flutter never unmounts or resets
-/// child scroll positions or entrance controllers. Also broadcasts
-/// [M3ETabActivationScope] ticks so sculptural badges inside the newly active
-/// tab can play a rotational settle accent.
+/// Tabs are built lazily, as KMP composes them: only the current tab at
+/// first, and each other tab when it is first switched to. A tab that has
+/// been built stays in the tree, offstage while it is not showing, so it
+/// keeps its state and scroll positions. Tickers are off in every tab but
+/// the current one (KMP: `LocalM3ETabActive` false), which pauses their
+/// animations. Each switch also raises the new tab's [M3ETabActivationScope]
+/// tick, so badges inside it can play their animation.
 class M3ESpringTabStack extends StatefulWidget {
   const M3ESpringTabStack({
     super.key,
@@ -46,13 +49,24 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late List<int> _tabActivationTicks;
+
+  /// Which tabs have been built: the current one, and every one switched to
+  /// since (KMP's `visited`).
+  late List<bool> _visited;
   int? _exitingIndex;
   int _direction = 1;
+
+  /// An index out of range shows the nearest tab, as in the KMP kit.
+  int _safeIndex(int index) => index.clamp(0, widget.children.length - 1);
 
   @override
   void initState() {
     super.initState();
     _tabActivationTicks = List<int>.filled(widget.children.length, 0);
+    _visited = [
+      for (var i = 0; i < widget.children.length; i++)
+        i == _safeIndex(widget.currentIndex),
+    ];
     _controller = AnimationController.unbounded(vsync: this, value: 1.0)
       ..addStatusListener((status) {
         if (status == AnimationStatus.completed && _exitingIndex != null) {
@@ -64,30 +78,38 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
   @override
   void didUpdateWidget(covariant M3ESpringTabStack oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.children.length != widget.children.length) {
-      _tabActivationTicks = List<int>.filled(widget.children.length, 0);
+    final length = widget.children.length;
+    if (oldWidget.children.length != length) {
+      // As KMP, which remembers its state per tab count: ticks start over,
+      // and the current tab shows at rest. Built tabs that still exist stay
+      // built (KMP drops them and restores their saveable state on the next
+      // visit; Flutter has no such holder, so they keep their whole state).
+      _tabActivationTicks = List<int>.filled(length, 0);
+      _visited = [
+        for (var i = 0; i < length; i++)
+          (i < _visited.length && _visited[i]) ||
+              (length > 0 && i == _safeIndex(widget.currentIndex)),
+      ];
       _exitingIndex = null;
       _controller.value = 1.0;
       return;
     }
-    if (oldWidget.currentIndex != widget.currentIndex) {
-      final safeIndex = widget.currentIndex.clamp(
-        0,
-        _tabActivationTicks.length - 1,
-      );
+    if (length == 0) return;
+    final safeIndex = _safeIndex(widget.currentIndex);
+    final previousIndex = _safeIndex(oldWidget.currentIndex);
+    // KMP compares the clamped indices: 7 then 8 of three tabs is no switch.
+    if (previousIndex != safeIndex) {
+      _visited[safeIndex] = true;
       _tabActivationTicks[safeIndex] += 1;
       final disable = widget.disableAnimations ?? m3eReducedMotionOf(context);
       if (disable) {
         _exitingIndex = null;
         _controller.value = 1.0;
       } else {
-        _exitingIndex = oldWidget.currentIndex.clamp(
-          0,
-          _tabActivationTicks.length - 1,
-        );
+        _exitingIndex = previousIndex;
         // Later tabs come in from the end side: the right, or the left in
         // right-to-left layouts, where the nav bar's later items are.
-        final forward = safeIndex > _exitingIndex! ? 1 : -1;
+        final forward = safeIndex > previousIndex ? 1 : -1;
         _direction = Directionality.of(context) == TextDirection.rtl
             ? -forward
             : forward;
@@ -164,9 +186,7 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
     required double exitDx,
     required double exitOpacity,
   }) {
-    // An index out of range shows the nearest tab, as in the KMP kit.
-    final isCurrent =
-        index == widget.currentIndex.clamp(0, widget.children.length - 1);
+    final isCurrent = index == _safeIndex(widget.currentIndex);
     final isExiting = index == _exitingIndex && !isCurrent;
     final visible = isCurrent || isExiting;
     final dx = isExiting ? exitDx : (isCurrent && isAnimating ? enterDx : 0.0);
@@ -185,7 +205,11 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
               activationTick: index < _tabActivationTicks.length
                   ? _tabActivationTicks[index]
                   : 0,
-              child: TickerMode(enabled: isCurrent, child: child),
+              child: TickerMode(
+                enabled: isCurrent,
+                // Not built until the tab is first switched to.
+                child: _visited[index] ? child : const SizedBox.shrink(),
+              ),
             ),
           ),
         ),
