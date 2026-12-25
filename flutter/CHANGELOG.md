@@ -22,8 +22,8 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3EShortNavigationBar` (`ShortNavigationBar`, the `standard` variant of
   `M3ENavBar`) and `M3EFabMenu`, `M3EFabMenuItem` and `M3EToggleFab`
   (`FloatingActionButtonMenu` and its parts, behind `M3EFloatingFabMenu`).
-  `M3EGappedLinearProgress` is Material's `LinearProgressIndicator` on
-  Compose's progress spring, and `M3EScallopedBadge` takes one of
+  `M3EGappedLinearProgress` draws as Compose's `LinearProgressIndicator`
+  and moves on its progress spring, and `M3EScallopedBadge` takes one of
   `MaterialShapes`.
 - **The kit's own pieces:** the floating nav bar `ExpressiveFloatingNavBar`
   with its draggable pill, the spring tab stack (tabs built on first

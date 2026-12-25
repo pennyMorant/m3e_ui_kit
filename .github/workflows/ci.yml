@@ -33,6 +33,9 @@ jobs:
       - name: Generated tokens match tokens/m3e-tokens.json
         run: python3 tools/gen_tokens.py --check
 
+      - name: The kits play the same haptics
+        run: python3 tools/check_kits.py
+
       - name: Package
         working-directory: flutter
         run: |

@@ -65,10 +65,10 @@ class M3EExpressiveBadge extends StatelessWidget {
   final Object? pulseKey;
 
   /// What counts as a change of shape: another Material shape (the cookie
-  /// and the clover are both [MaterialShapeBorder]s), or another kind of
-  /// border.
+  /// and the clover are both [MaterialShapeBorder]s), or any other border
+  /// that is not equal to the old one.
   static Object _shapeKind(ShapeBorder shape) =>
-      shape is MaterialShapeBorder ? shape.shape : shape.runtimeType;
+      shape is MaterialShapeBorder ? shape.shape : shape;
 
   @override
   Widget build(BuildContext context) {

@@ -22,8 +22,6 @@ The rest is not generated, so a change there must be mirrored by hand:
 - `navbar`: the two floating bars keep those values in their own code.
 - `brand.schemeVariant` and `brand.dynamicColorDefault`: each kit's
   `M3ETheme` defaults (Expressive, dynamic colour on).
-- `surfaceTones`: the tones of the scheme's surfaces, for reference. Both
-  kits take their surfaces from the colour scheme.
 
 ## Using the kits
 
@@ -60,6 +58,9 @@ copyright headers:
   Color Utilities (`color/mcu/` in both kits); the Flutter plugin's
   dynamic-colour code (from Compose material3, and `CoreColorUtils.kt` from
   androidx.core); and the Flutter ports of Compose's `ShortNavigationBar` and
-  FAB menu (`flutter/lib/src/navigation/`).
+  FAB menu (`flutter/lib/src/navigation/`). Two short extracts are ported
+  inline, each marked where it is: Compose's spring duration estimate
+  (`flutter/lib/src/primitives/m3e_badge_pop.dart`) and its linear progress
+  drawing (`flutter/lib/src/primitives/m3e_primitives.dart`).
 - `flutter/lib/src/color/mcu/utils/kotlin_math.dart` ports fdlibm's cbrt and
   hypot, under Sun Microsystems' permissive notice, which it keeps.

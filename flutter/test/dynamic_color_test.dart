@@ -1,5 +1,8 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
@@ -176,6 +179,37 @@ void main() {
       ).primary,
     );
   });
+
+  test('the roles here are the ones the Android plugin sends', () {
+    // The plugin's light and dark maps, read from its source, so a role
+    // renamed on either side fails a test.
+    final source = File(
+      'android/src/main/kotlin/com/m3e/uikit/flutter/DynamicColorSchemes.kt',
+    ).readAsStringSync();
+    final split = source.indexOf('private fun darkColorScheme(');
+    expect(split, greaterThan(0));
+    Set<String> keys(String text) => {
+      for (final m in RegExp(r'"(\w+)" to \w+').allMatches(text)) m[1]!,
+    };
+    expect(keys(source.substring(0, split)), _roles.toSet());
+    expect(keys(source.substring(split)), _roles.toSet());
+  });
+
+  test(
+    'a role the plugin does not send: the seed colours, not a crash',
+    () async {
+      final light = _fakeRoles(0x100)..remove('surfaceDim');
+      _mockChannel((_) => {'light': light, 'dark': _fakeRoles(0x200)});
+      final errors = <FlutterErrorDetails>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = errors.add;
+      addTearDown(() => FlutterError.onError = previous);
+      await M3EDynamicColor.load();
+      expect(M3EDynamicColor.light, isNull);
+      expect(M3EDynamicColor.dark, isNull);
+      expect(errors.single.exception, isA<FormatException>());
+    },
+  );
 
   test(
     'no plugin (iOS, web, desktop): load completes with no schemes',

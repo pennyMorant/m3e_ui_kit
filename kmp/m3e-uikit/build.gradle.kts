@@ -55,7 +55,9 @@ kotlin {
 }
 
 // `-Pm3e.updateGoldens` makes SeedSchemeGoldensWriter (an Android host test)
-// rewrite the seed-scheme goldens both kits are tested against.
+// rewrite the seed-scheme goldens both kits are tested against. When they
+// change, that run fails (the golden tests in it read the old ones); the next
+// run passes.
 if (providers.gradleProperty("m3e.updateGoldens").isPresent) {
     val repoRoot = rootDir.parentFile.absolutePath
     tasks.withType<Test>().configureEach {

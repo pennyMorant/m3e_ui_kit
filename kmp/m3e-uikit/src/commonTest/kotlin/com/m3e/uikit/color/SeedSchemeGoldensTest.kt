@@ -11,7 +11,9 @@ import kotlin.test.assertEquals
  * Kotlin/Native compute them with different math libraries). The goldens
  * are also what the Flutter kit's port is tested against; regenerate both
  * with `./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens` after
- * updating the vendored Material Color Utilities.
+ * updating the vendored Material Color Utilities. When the schemes change,
+ * that first run fails: this test still checks the goldens compiled before
+ * the writer rewrote them. Run it again to see it pass.
  */
 class SeedSchemeGoldensTest {
     @Test

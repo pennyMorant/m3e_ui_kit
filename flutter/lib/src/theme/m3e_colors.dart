@@ -5,7 +5,7 @@ import '../color/mcu/hct/hct.dart';
 
 /// Pure Material 3 Expressive semantic surface & chrome tokens.
 ///
-/// Relies directly on M3 color roles (including Android 14+ / iOS dynamic
+/// Relies directly on M3 color roles (including Android 12+ dynamic
 /// schemes) with zero manual `alphaBlend`:
 /// - Light: canvas (`surface`) > card (`surfaceContainer`)
 ///   > inset (`surfaceContainerHigh`) > track (`surfaceContainerHighest`)
@@ -14,13 +14,15 @@ import '../color/mcu/hct/hct.dart';
 extension M3EColorSchemeX on ColorScheme {
   bool get isLight => brightness == Brightness.light;
 
-  /// Bottom navigation bar & system nav bar surface.
+  /// The navigation bars' surface.
   Color get navigationBg => surfaceContainer;
 
   /// Primary page canvas (`Scaffold.backgroundColor` & flat `AppBar`).
   Color get scaffoldBg => surface;
 
-  /// Neutral card container surface (`CardTheme.color`).
+  /// The kit's own cards' surface (`M3EFormCard`, `M3ESegmentedCardList`,
+  /// the state cards). Material's `Card` keeps Compose's default,
+  /// `surfaceContainerLow`.
   Color get tintedCardColor => surfaceContainer;
 
   /// Recessed sub-surfaces, input fields, and nested tiles inside cards.

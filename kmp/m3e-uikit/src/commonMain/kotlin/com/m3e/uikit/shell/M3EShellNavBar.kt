@@ -110,7 +110,7 @@ private val SNAP_DAMPING_RATIO = 32f / (2f * sqrt(1f * SNAP_STIFFNESS)) // dampi
 
 /**
  * A destination of [M3EShellNavBar]. A long press on it shows [tooltip], or
- * [label] when there is none, as the Flutter kit's `FloatingNavbarDestination`.
+ * [label] when there is none, as the Flutter kit's `ExpressiveNavBarDestination`.
  */
 @Immutable
 data class M3ENavDestination(

@@ -34,12 +34,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.theme.M3EExtendedColors
 import com.m3e.uikit.theme.M3EMetricTileStyle
 import com.m3e.uikit.theme.M3EMetricTone
 import com.m3e.uikit.theme.M3ERadius
@@ -131,7 +133,7 @@ fun M3EStatBentoCard(
                     Box(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(trendColor.copy(alpha = if (ext.isLight) 0.14f else 0.18f))
+                            .background(trendChipContainer(trendColor, ext))
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                     ) {
                         Text(
@@ -311,3 +313,11 @@ fun M3ECapsuleBarChart(
         }
     }
 }
+
+/**
+ * The trend chip's container: a wash of its [trend] colour over the tile's
+ * card. Light enough in the light theme (12%) that the chip's label, in
+ * [trend] itself, keeps WCAG AA's 4.5:1.
+ */
+internal fun trendChipContainer(trend: Color, ext: M3EExtendedColors): Color =
+    trend.copy(alpha = if (ext.isLight) 0.12f else 0.18f).compositeOver(ext.tintedCardColor)

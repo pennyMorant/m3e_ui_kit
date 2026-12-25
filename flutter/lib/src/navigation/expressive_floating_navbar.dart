@@ -640,8 +640,9 @@ class _FloatingNavItem extends StatelessWidget {
       excludeSemantics: true,
       child: Tooltip(
         message: destination.tooltip ?? destination.label,
-        // Its long-press vibration follows the kit's haptics switch.
-        enableFeedback: M3EHaptics.enabled,
+        // Its long-press vibration follows the kit's haptics switch and the
+        // bar's own.
+        enableFeedback: M3EHaptics.enabled && style.enableHaptics,
         child: Material(
           color: Colors.transparent,
           child: InkWell(

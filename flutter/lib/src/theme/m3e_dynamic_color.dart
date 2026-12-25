@@ -56,8 +56,23 @@ abstract final class M3EDynamicColor {
         ),
       );
     }
-    _light = _scheme(schemes?['light'], Brightness.light);
-    _dark = _scheme(schemes?['dark'], Brightness.dark);
+    try {
+      _light = _scheme(schemes?['light'], Brightness.light);
+      _dark = _scheme(schemes?['dark'], Brightness.dark);
+    } on FormatException catch (error, stack) {
+      // A plugin that does not send what this code reads: keep the seed
+      // colours rather than fail the app's start.
+      _light = null;
+      _dark = null;
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'm3e_ui_kit',
+          context: ErrorDescription('while reading dynamic colours'),
+        ),
+      );
+    }
   }
 
   /// Forgets loaded schemes.
@@ -69,7 +84,13 @@ abstract final class M3EDynamicColor {
 
   static ColorScheme? _scheme(Object? roles, Brightness brightness) {
     if (roles is! Map) return null;
-    Color c(String role) => Color(roles[role]! as int);
+    Color c(String role) => switch (roles[role]) {
+      final int argb => Color(argb),
+      final value => throw FormatException(
+        'The plugin sent no ARGB int for "$role"',
+        value,
+      ),
+    };
     return ColorScheme(
       brightness: brightness,
       primary: c('primary'),

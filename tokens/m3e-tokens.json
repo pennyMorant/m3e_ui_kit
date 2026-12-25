@@ -14,20 +14,6 @@
     "control": 12,
     "pill": 999
   },
-  "surfaceTones": {
-    "light": {
-      "surface": 98,
-      "surfaceContainer": 94,
-      "surfaceContainerHigh": 92,
-      "surfaceContainerHighest": 90
-    },
-    "dark": {
-      "surface": 6,
-      "surfaceContainer": 12,
-      "surfaceContainerHigh": 17,
-      "surfaceContainerHighest": 22
-    }
-  },
   "navbar": {
     "minHeightDp": 64,
     "paddingDp": 8,

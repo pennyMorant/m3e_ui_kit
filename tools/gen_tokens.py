@@ -22,8 +22,8 @@ constant, named after its path (motion.tabSpring.stiffness -> Dart
 motionTabSpringStiffness, Kotlin MOTION_TAB_SPRING_STIFFNESS). Keys starting
 with "_" are notes and are skipped, and so are other strings and booleans
 (brand.schemeAlgorithm, brand.schemeVariant, brand.dynamicColorDefault: each
-kit has those as its theme's defaults). Sections not in SECTIONS (navbar,
-surfaceTones) are not generated at all. The value and its key decide the
+kit has those as its theme's defaults). Sections not in SECTIONS (navbar)
+are not generated at all. The value and its key decide the
 type:
 
     "#RRGGBB"         a colour      Dart Color,  Kotlin Long ARGB

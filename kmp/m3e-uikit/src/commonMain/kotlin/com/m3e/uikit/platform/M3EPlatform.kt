@@ -14,9 +14,10 @@ expect fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme?
 /**
  * Makes the system bars' icons readable on the theme: dark icons over a
  * light theme, light ones over a dark theme, also when the theme's mode is
- * not the system's (the Flutter kit's theme sets its SystemUiOverlayStyle
- * the same way). Android only: on iOS the status bar keeps the system's
- * appearance.
+ * not the system's. The bars themselves stay as the app's
+ * `enableEdgeToEdge()` left them (the Flutter kit's theme sets the same
+ * icons, over transparent bars, in its app bars' SystemUiOverlayStyle).
+ * Android only: on iOS the status bar keeps the system's appearance.
  */
 @Composable
 internal expect fun M3ESystemBarsAppearance(isDark: Boolean)

@@ -110,6 +110,10 @@ class M3EBadgePop extends StatefulWidget {
   State<M3EBadgePop> createState() => _M3EBadgePopState();
 }
 
+// Ported from androidx.compose.animation.core SpringEstimation.kt
+// (`estimateUnderDamped`), Copyright 2020 The Android Open Source Project,
+// licensed under the Apache License, Version 2.0.
+
 /// How long Compose runs a spring that starts at rest [displacement] away
 /// from its target: until its envelope stays within the visibility threshold
 /// (`Spring.DefaultDisplacementThreshold`, 0.01, which a `spring()` without

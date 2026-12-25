@@ -9,7 +9,6 @@ import '../theme/m3e_radius.dart';
 import '../theme/m3e_tokens.g.dart';
 import 'm3e_badge_pop.dart';
 
-/// Shared M3 Expressive connected & segmented shape helpers.
 /// Broadcasts a monotonically increasing tick each time a top-level shell tab
 /// becomes active, as the KMP kit's `LocalM3ETabActivationTick`, so badges
 /// inside that tab can play their pop without rebuilding or resetting page
@@ -35,6 +34,9 @@ class M3ETabActivationScope extends InheritedWidget {
   }
 }
 
+/// Corners for surfaces joined into one group: [outer] on the group's own
+/// corners, [inner] where two of them meet, [gap] between them. A Flutter
+/// helper; the KMP kit has none.
 abstract final class M3EShape {
   static const double outer = 28;
   static const double inner = 6;
@@ -82,25 +84,15 @@ abstract final class M3EShape {
     bottomRight: Radius.circular(outer),
   );
 
+  /// The corners `M3ESegmentedCardList` gives the item at [index] of
+  /// [count] with its default [outer] radius: rounded only on the list's
+  /// own corners, square between items.
   static BorderRadius segmentedListRadius(int index, int count) {
-    if (count <= 1) return BorderRadius.circular(24);
-    if (index == 0) {
-      return const BorderRadius.only(
-        topLeft: Radius.circular(24),
-        topRight: Radius.circular(24),
-        bottomLeft: Radius.circular(inner),
-        bottomRight: Radius.circular(inner),
-      );
-    }
-    if (index == count - 1) {
-      return const BorderRadius.only(
-        topLeft: Radius.circular(inner),
-        topRight: Radius.circular(inner),
-        bottomLeft: Radius.circular(24),
-        bottomRight: Radius.circular(24),
-      );
-    }
-    return BorderRadius.circular(inner);
+    const round = Radius.circular(outer);
+    return BorderRadius.vertical(
+      top: index == 0 ? round : Radius.zero,
+      bottom: index == count - 1 ? round : Radius.zero,
+    );
   }
 }
 
@@ -300,6 +292,10 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
   /// Compose's `LinearIndicatorTrackGapSize`.
   static const double _trackGap = 4;
 }
+
+// Ported from androidx.compose.material3 ProgressIndicator.kt
+// (`drawLinearIndicator`, `drawStopIndicator`), Copyright 2022 The Android
+// Open Source Project, licensed under the Apache License, Version 2.0.
 
 /// Compose's determinate `LinearProgressIndicator` drawing
 /// (ProgressIndicator.kt: `drawLinearIndicator` and `drawStopIndicator`),

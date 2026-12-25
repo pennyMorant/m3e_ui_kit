@@ -14,7 +14,9 @@ Then regenerate the goldens, from kmp/:
 
     ./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens --rerun
 
-and bring the Flutter kit's Dart translation (flutter/lib/src/color/mcu/) in
+(when the schemes changed, that run fails although it rewrote the goldens:
+the golden tests in it check the ones compiled before; run it again), and
+bring the Flutter kit's Dart translation (flutter/lib/src/color/mcu/) in
 step until its tests pass.
 """
 import os, re, sys

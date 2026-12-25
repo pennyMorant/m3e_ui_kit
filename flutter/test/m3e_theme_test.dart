@@ -82,6 +82,24 @@ void main() {
     }
   });
 
+  test('system bars: transparent, as enableEdgeToEdge leaves them', () {
+    for (final (built, iconBrightness) in [
+      (theme, Brightness.dark),
+      (
+        M3ETheme.build(brightness: Brightness.dark, useDynamicColor: false),
+        Brightness.light,
+      ),
+    ]) {
+      final style = built.appBarTheme.systemOverlayStyle!;
+      expect(style.statusBarColor, Colors.transparent);
+      expect(style.systemNavigationBarColor, Colors.transparent);
+      expect(style.statusBarIconBrightness, iconBrightness);
+      expect(style.systemNavigationBarIconBrightness, iconBrightness);
+      expect(style.systemStatusBarContrastEnforced, isFalse);
+      expect(style.systemNavigationBarContrastEnforced, isTrue);
+    }
+  });
+
   test('ripples as Compose does, not with InkSparkle', () {
     expect(theme.splashFactory, InkRipple.splashFactory);
   });

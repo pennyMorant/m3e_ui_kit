@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../color/m3e_seed_scheme.dart';
-import 'm3e_colors.dart';
 import 'm3e_dynamic_color.dart';
 import 'm3e_tokens.g.dart';
 import 'm3e_typography.dart';
@@ -103,15 +102,23 @@ abstract final class M3ETheme {
         toolbarHeight: 64,
         // TopAppBar ends its actions 4dp in (TopAppBarHorizontalPadding).
         actionsPadding: const EdgeInsetsDirectional.only(end: 4),
+        // The system bars as a Compose app has them after
+        // `enableEdgeToEdge()`, with the KMP kit's M3ESystemBarsAppearance:
+        // transparent (the navigation bar keeps the system's contrast scrim
+        // on 3-button navigation), icons for the theme. Android 15 draws
+        // every app edge to edge; below it, an app goes edge to edge with
+        // `SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge)`.
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: scheme.scaffoldBg,
+          statusBarColor: Colors.transparent,
           statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
           statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
-          systemNavigationBarColor: scheme.navigationBg,
+          systemStatusBarContrastEnforced: false,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarDividerColor: Colors.transparent,
           systemNavigationBarIconBrightness: isLight
               ? Brightness.dark
               : Brightness.light,
-          systemNavigationBarDividerColor: Colors.transparent,
+          systemNavigationBarContrastEnforced: true,
         ),
       ),
       // Compose's default text field is the filled TextField

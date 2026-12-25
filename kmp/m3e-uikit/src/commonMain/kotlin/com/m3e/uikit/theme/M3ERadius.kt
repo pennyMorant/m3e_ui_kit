@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Unified 5-step corner radius hierarchy matching the M3 Expressive UI Kit.
+ * The kit's six corner radii, from dialog down to pill.
  *
  * These are the kit's own components' radii. Material's components keep
  * Material's standard shape scale (`Shapes()`): [M3ETheme] does not
