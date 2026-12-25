@@ -276,8 +276,10 @@ class M3EShortNavigationBar extends StatelessWidget {
   final Color? containerColor;
 
   /// The color for the content of the bar, used by the items' ripples.
-  /// Defaults to the content color for [containerColor] in the color scheme
-  /// (onSurface for the default container).
+  /// Defaults to onSurface, the content color for the default container,
+  /// whatever [containerColor] is: Compose's
+  /// `ShortNavigationBarDefaults.contentColor` reads the default container,
+  /// not the one passed.
   final Color? contentColor;
 
   /// The insets the bar pads itself by. Defaults to the left, right and
@@ -293,10 +295,7 @@ class M3EShortNavigationBar extends StatelessWidget {
     final background =
         containerColor ?? M3EShortNavigationBarDefaults.containerColor(scheme);
     final foreground =
-        contentColor ??
-        _contentColorFor(scheme, background) ??
-        IconTheme.of(context).color ??
-        scheme.onSurface;
+        contentColor ?? M3EShortNavigationBarDefaults.contentColor(scheme);
 
     Widget content = _ShortNavigationBarLayout(
       arrangement: arrangement,
@@ -327,39 +326,6 @@ class M3EShortNavigationBar extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Compose's `ColorScheme.contentColorFor`, without the deprecated roles.
-Color? _contentColorFor(ColorScheme scheme, Color background) {
-  final pairs = <(Color, Color)>[
-    (scheme.primary, scheme.onPrimary),
-    (scheme.secondary, scheme.onSecondary),
-    (scheme.tertiary, scheme.onTertiary),
-    (scheme.error, scheme.onError),
-    (scheme.primaryContainer, scheme.onPrimaryContainer),
-    (scheme.secondaryContainer, scheme.onSecondaryContainer),
-    (scheme.tertiaryContainer, scheme.onTertiaryContainer),
-    (scheme.errorContainer, scheme.onErrorContainer),
-    (scheme.inverseSurface, scheme.onInverseSurface),
-    (scheme.surface, scheme.onSurface),
-    (scheme.surfaceBright, scheme.onSurface),
-    (scheme.surfaceContainer, scheme.onSurface),
-    (scheme.surfaceContainerHigh, scheme.onSurface),
-    (scheme.surfaceContainerHighest, scheme.onSurface),
-    (scheme.surfaceContainerLow, scheme.onSurface),
-    (scheme.surfaceContainerLowest, scheme.onSurface),
-    (scheme.surfaceDim, scheme.onSurface),
-    (scheme.primaryFixed, scheme.onPrimaryFixed),
-    (scheme.primaryFixedDim, scheme.onPrimaryFixed),
-    (scheme.secondaryFixed, scheme.onSecondaryFixed),
-    (scheme.secondaryFixedDim, scheme.onSecondaryFixed),
-    (scheme.tertiaryFixed, scheme.onTertiaryFixed),
-    (scheme.tertiaryFixedDim, scheme.onTertiaryFixed),
-  ];
-  for (final (container, content) in pairs) {
-    if (container == background) return content;
-  }
-  return null;
 }
 
 /// Material 3 Expressive short navigation bar item: a port of Compose's

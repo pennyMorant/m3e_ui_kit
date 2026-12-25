@@ -581,4 +581,33 @@ void main() {
     );
     expect(bar.getMaxIntrinsicHeight(bar.size.width), bar.size.height);
   });
+
+  testWidgets('the content color stays onSurface on another container', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        M3EShortNavigationBar(
+          containerColor: _scheme.primaryContainer,
+          children: [
+            M3EShortNavigationBarItem(
+              selected: true,
+              onTap: () {},
+              icon: const Icon(Icons.home_filled),
+              label: const Text('Home'),
+            ),
+          ],
+        ),
+      ),
+    );
+    // Compose's ShortNavigationBarDefaults.contentColor reads the default
+    // container, whatever container the bar is given.
+    final ink = tester.widget<InkResponse>(
+      find.descendant(
+        of: find.byType(M3EShortNavigationBar),
+        matching: find.byWidgetPredicate((w) => w is InkResponse),
+      ),
+    );
+    expect(_sameRgb(ink.splashColor!, _scheme.onSurface), isTrue);
+  });
 }

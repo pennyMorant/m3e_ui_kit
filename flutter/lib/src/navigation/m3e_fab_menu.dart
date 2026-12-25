@@ -186,6 +186,10 @@ class _M3EFabMenuState extends State<M3EFabMenu>
   /// The items column collapses to zero height when none is.
   List<ValueNotifier<bool>> _itemPlaced = const [];
 
+  /// The button's height, which the menu's layout reports to the items
+  /// column for its bottom padding: Compose's `buttonHeight` state.
+  final ValueNotifier<double> _buttonHeight = ValueNotifier<double>(0);
+
   final FocusNode _itemsFocusNode = FocusNode(
     debugLabel: 'M3EFabMenu items',
     canRequestFocus: false,
@@ -239,6 +243,7 @@ class _M3EFabMenuState extends State<M3EFabMenu>
   void dispose() {
     _stagger.dispose();
     _itemsFocusNode.dispose();
+    _buttonHeight.dispose();
     for (final placed in _itemPlaced) {
       placed.dispose();
     }
@@ -296,6 +301,7 @@ class _M3EFabMenuState extends State<M3EFabMenu>
       child: _FabMenuLayout(
         horizontalAlignment: widget.horizontalAlignment,
         textDirection: textDirection,
+        buttonHeight: _buttonHeight,
         children: [
           Focus(
             focusNode: _itemsFocusNode,
@@ -312,6 +318,7 @@ class _M3EFabMenuState extends State<M3EFabMenu>
                 horizontalAlignment: widget.horizontalAlignment,
                 textDirection: textDirection,
                 itemPlaced: _itemPlaced,
+                buttonHeight: _buttonHeight,
                 children: [
                   for (var i = 0; i < count; i++)
                     _FabMenuItemScope(
@@ -365,28 +372,33 @@ class _FabMenuItemScope extends InheritedWidget {
       placed != oldWidget.placed;
 }
 
-/// The menu's own layout: the items column on top, the button below it.
+/// The menu's own layout: the items column on top, the button over its
+/// bottom.
 class _FabMenuLayout extends MultiChildRenderObjectWidget {
   const _FabMenuLayout({
     required this.horizontalAlignment,
     required this.textDirection,
+    required this.buttonHeight,
     required super.children,
   });
 
   final CrossAxisAlignment horizontalAlignment;
   final TextDirection textDirection;
+  final ValueNotifier<double> buttonHeight;
 
   @override
   _RenderFabMenu createRenderObject(BuildContext context) => _RenderFabMenu(
     horizontalAlignment: horizontalAlignment,
     textDirection: textDirection,
+    buttonHeight: buttonHeight,
   );
 
   @override
   void updateRenderObject(BuildContext context, _RenderFabMenu renderObject) {
     renderObject
       ..horizontalAlignment = horizontalAlignment
-      ..textDirection = textDirection;
+      ..textDirection = textDirection
+      ..buttonHeight = buttonHeight;
   }
 }
 
@@ -399,7 +411,11 @@ class _RenderFabMenu extends RenderBox
   _RenderFabMenu({
     required this._horizontalAlignment,
     required this._textDirection,
+    required this.buttonHeight,
   });
+
+  /// Where the menu reports its button's height to the items column.
+  ValueNotifier<double> buttonHeight;
 
   CrossAxisAlignment get horizontalAlignment => _horizontalAlignment;
   CrossAxisAlignment _horizontalAlignment;
@@ -424,42 +440,41 @@ class _RenderFabMenu extends RenderBox
     }
   }
 
-  static double _bottomPadding(double buttonHeight) => buttonHeight > 0
-      ? buttonHeight + _fabMenuButtonPaddingBottom + _fabMenuPaddingBottom
-      : 0.0;
-
   /// The menu's content size (before [constraints] apply their minimum).
+  ///
+  /// Upstream measures the button after the items and gives the items its
+  /// height from the previous pass; a real layout here lays the button out
+  /// first and gives the items its height in the same pass. A dry layout
+  /// can't report it, so it uses the last one, as upstream would.
   ({double width, double height}) _measure(
     BoxConstraints constraints,
-    ChildLayouter layoutChild,
-  ) {
+    ChildLayouter layoutChild, {
+    bool dry = false,
+  }) {
     final items = firstChild!;
     final button = childAfter(items)!;
 
-    // Upstream measures the button after the items and gives the items its
-    // height from the previous pass; laying it out first gives it to them in
-    // the same pass. The items end 8dp above the button, which is 16dp above
-    // the bottom.
     final buttonSize = layoutChild(button, constraints);
-    final bottomPadding = _bottomPadding(buttonSize.height);
-    final itemsSize = layoutChild(
-      items,
-      constraints.copyWith(
-        minHeight: 0,
-        maxHeight: math.max(0.0, constraints.maxHeight - bottomPadding),
-      ),
-    );
-    // The items column reports zero height when no item is placed.
-    final itemsHeight = itemsSize.height > 0
-        ? itemsSize.height + bottomPadding
-        : 0.0;
+    if (!dry && buttonHeight.value != buttonSize.height) {
+      // Marks the items column for layout, which it is about to get.
+      invokeLayoutCallback<BoxConstraints>((_) {
+        buttonHeight.value = buttonSize.height;
+      });
+    }
+    // The items column, the button's height and its paddings below the
+    // items included, scrolls under the button as upstream's does, and is
+    // zero high when no item is placed.
+    final itemsSize = layoutChild(items, constraints.copyWith(minHeight: 0));
     return (
       width: math.min(
         math.max(buttonSize.width, itemsSize.width),
         constraints.maxWidth,
       ),
       height: math.min(
-        math.max(buttonSize.height + _fabMenuButtonPaddingBottom, itemsHeight),
+        math.max(
+          buttonSize.height + _fabMenuButtonPaddingBottom,
+          itemsSize.height,
+        ),
         constraints.maxHeight,
       ),
     );
@@ -482,18 +497,19 @@ class _RenderFabMenu extends RenderBox
       computeMaxIntrinsicHeight(width);
 
   @override
-  double computeMaxIntrinsicHeight(double width) {
-    final buttonHeight = childAfter(firstChild!)!.getMaxIntrinsicHeight(width);
-    final itemsHeight = firstChild!.getMaxIntrinsicHeight(width);
-    return math.max(
-      buttonHeight + _fabMenuButtonPaddingBottom,
-      itemsHeight > 0 ? itemsHeight + _bottomPadding(buttonHeight) : 0.0,
-    );
-  }
+  double computeMaxIntrinsicHeight(double width) => math.max(
+    childAfter(firstChild!)!.getMaxIntrinsicHeight(width) +
+        _fabMenuButtonPaddingBottom,
+    firstChild!.getMaxIntrinsicHeight(width),
+  );
 
   @override
   Size computeDryLayout(covariant BoxConstraints constraints) {
-    final measured = _measure(constraints, ChildLayoutHelper.dryLayoutChild);
+    final measured = _measure(
+      constraints,
+      ChildLayoutHelper.dryLayoutChild,
+      dry: true,
+    );
     return constraints.constrain(Size(measured.width, measured.height));
   }
 
@@ -543,19 +559,20 @@ class _RenderFabMenu extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Compose's `FloatingActionButtonMenuItemColumn`, without the bottom
-/// padding, which [_RenderFabMenu] adds.
+/// Compose's `FloatingActionButtonMenuItemColumn`.
 class _FabMenuItemColumn extends MultiChildRenderObjectWidget {
   const _FabMenuItemColumn({
     required this.horizontalAlignment,
     required this.textDirection,
     required this.itemPlaced,
+    required this.buttonHeight,
     required super.children,
   });
 
   final CrossAxisAlignment horizontalAlignment;
   final TextDirection textDirection;
   final List<ValueListenable<bool>> itemPlaced;
+  final ValueListenable<double> buttonHeight;
 
   @override
   _RenderFabMenuItemColumn createRenderObject(BuildContext context) =>
@@ -563,6 +580,7 @@ class _FabMenuItemColumn extends MultiChildRenderObjectWidget {
         horizontalAlignment: horizontalAlignment,
         textDirection: textDirection,
         itemPlaced: itemPlaced,
+        buttonHeight: buttonHeight,
       );
 
   @override
@@ -573,7 +591,8 @@ class _FabMenuItemColumn extends MultiChildRenderObjectWidget {
     renderObject
       ..horizontalAlignment = horizontalAlignment
       ..textDirection = textDirection
-      ..itemPlaced = itemPlaced;
+      ..itemPlaced = itemPlaced
+      ..buttonHeight = buttonHeight;
   }
 }
 
@@ -587,8 +606,20 @@ class _RenderFabMenuItemColumn extends RenderBox
     required this._horizontalAlignment,
     required this._textDirection,
     required List<ValueListenable<bool>> itemPlaced,
+    required this._buttonHeight,
   }) : _itemPlaced = itemPlaced,
        _itemPlacedListenable = Listenable.merge(itemPlaced);
+
+  /// The menu button's height, for the bottom padding.
+  ValueListenable<double> get buttonHeight => _buttonHeight;
+  ValueListenable<double> _buttonHeight;
+  set buttonHeight(ValueListenable<double> value) {
+    if (value == _buttonHeight) return;
+    if (attached) _buttonHeight.removeListener(markNeedsLayout);
+    _buttonHeight = value;
+    if (attached) _buttonHeight.addListener(markNeedsLayout);
+    markNeedsLayout();
+  }
 
   CrossAxisAlignment get horizontalAlignment => _horizontalAlignment;
   CrossAxisAlignment _horizontalAlignment;
@@ -622,11 +653,13 @@ class _RenderFabMenuItemColumn extends RenderBox
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _itemPlacedListenable.addListener(markNeedsLayout);
+    _buttonHeight.addListener(markNeedsLayout);
   }
 
   @override
   void detach() {
     _itemPlacedListenable.removeListener(markNeedsLayout);
+    _buttonHeight.removeListener(markNeedsLayout);
     super.detach();
   }
 
@@ -648,6 +681,14 @@ class _RenderFabMenuItemColumn extends RenderBox
   double get _spacing =>
       childCount > 1 ? _fabMenuItemSpacingVertical * (childCount - 1) : 0.0;
 
+  /// The space below the items: the button and its paddings, so that the
+  /// items end 8dp above the button, which is 16dp above the bottom.
+  double get _bottomPadding => _buttonHeight.value > 0
+      ? _buttonHeight.value +
+            _fabMenuButtonPaddingBottom +
+            _fabMenuPaddingBottom
+      : 0.0;
+
   Size _measure(BoxConstraints constraints, ChildLayouter layoutChild) {
     var width = 0.0;
     var height = 0.0;
@@ -659,7 +700,7 @@ class _RenderFabMenuItemColumn extends RenderBox
       child = childAfter(child);
     }
     return constraints.constrain(
-      Size(width, _anyPlaced ? height + _spacing : 0),
+      Size(width, _anyPlaced ? height + _spacing + _bottomPadding : 0),
     );
   }
 
@@ -688,7 +729,7 @@ class _RenderFabMenuItemColumn extends RenderBox
   @override
   double computeMaxIntrinsicHeight(double width) {
     if (!_anyPlaced) return 0;
-    var height = _spacing;
+    var height = _spacing + _bottomPadding;
     for (var c = firstChild; c != null; c = childAfter(c)) {
       height += c.getMaxIntrinsicHeight(width);
     }
@@ -885,9 +926,10 @@ class _M3EFabMenuItemState extends State<M3EFabMenuItem>
           ignoring: !_placed,
           child: FadeTransition(
             opacity: _alpha,
+            // Upstream's Surface(onClick) sets no role, so neither does
+            // this: the ink well's tap action is what TalkBack offers.
             child: Semantics(
               container: true,
-              button: true,
               child: Material(
                 color: containerColor,
                 shape: shape,
@@ -1217,53 +1259,65 @@ class _M3EToggleFabState extends State<M3EToggleFab>
 
     return SizedBox.square(
       dimension: initialSize,
-      child: Align(
-        alignment: widget.contentAlignment,
-        child: AnimatedBuilder(
-          animation: _checkedProgress,
-          builder: (context, _) {
-            final progress = _checkedProgress.value;
-            final shape = RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(
-                containerCornerRadius(progress),
-              ),
-            );
-            return Semantics(
-              container: true,
-              button: true,
-              checked: widget.checked,
-              label: widget.semanticLabel,
-              child: Material(
-                color: containerColor(progress),
-                shadowColor: const Color(0xFF000000),
-                elevation: _fabShadowElevation,
-                shape: shape,
-                clipBehavior: Clip.antiAlias,
-                animationDuration: Duration.zero,
-                child: InkWell(
-                  onTap: () => widget.onCheckedChange(!widget.checked),
-                  customBorder: shape,
-                  radius: rippleRadius,
-                  splashFactory: InkRipple.splashFactory,
-                  splashColor: rippleColor.withValues(
-                    alpha: _pressedStateLayerOpacity,
-                  ),
-                  highlightColor: Colors.transparent,
-                  focusColor: rippleColor.withValues(
-                    alpha: _focusStateLayerOpacity,
-                  ),
-                  hoverColor: rippleColor.withValues(
-                    alpha: _hoverStateLayerOpacity,
-                  ),
-                  child: SizedBox.square(
-                    dimension: containerSize(progress),
-                    child: Center(child: widget.builder(context, progress)),
+      child: AnimatedBuilder(
+        animation: _checkedProgress,
+        builder: (context, _) {
+          final progress = _checkedProgress.value;
+          final size = containerSize(progress);
+          final shape = RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(
+              containerCornerRadius(progress),
+            ),
+          );
+          // Upstream lays the container out at its own size, which the
+          // spring overshoots past the initial size when closing; Compose
+          // centres a child bigger than its constraints on the space it
+          // gets, so the container grows past the box around it.
+          return Align(
+            alignment: widget.contentAlignment,
+            child: SizedBox.square(
+              dimension: math.min(size, initialSize),
+              child: OverflowBox(
+                minWidth: size,
+                maxWidth: size,
+                minHeight: size,
+                maxHeight: size,
+                // Upstream's toggleable sets no role; Flutter has no checked
+                // state without one, so TalkBack calls it a checkbox.
+                child: Semantics(
+                  container: true,
+                  checked: widget.checked,
+                  label: widget.semanticLabel,
+                  child: Material(
+                    color: containerColor(progress),
+                    shadowColor: const Color(0xFF000000),
+                    elevation: _fabShadowElevation,
+                    shape: shape,
+                    clipBehavior: Clip.antiAlias,
+                    animationDuration: Duration.zero,
+                    child: InkWell(
+                      onTap: () => widget.onCheckedChange(!widget.checked),
+                      customBorder: shape,
+                      radius: rippleRadius,
+                      splashFactory: InkRipple.splashFactory,
+                      splashColor: rippleColor.withValues(
+                        alpha: _pressedStateLayerOpacity,
+                      ),
+                      highlightColor: Colors.transparent,
+                      focusColor: rippleColor.withValues(
+                        alpha: _focusStateLayerOpacity,
+                      ),
+                      hoverColor: rippleColor.withValues(
+                        alpha: _hoverStateLayerOpacity,
+                      ),
+                      child: Center(child: widget.builder(context, progress)),
+                    ),
                   ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }

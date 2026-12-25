@@ -448,7 +448,8 @@ void main() {
       expect(
         tester.getSemantics(find.bySemanticsLabel('Quick actions')),
         isSemantics(
-          isButton: true,
+          // Compose's toggleable and Surface(onClick) set no role.
+          isButton: false,
           hasTapAction: true,
           hasCheckedState: true,
           isChecked: false,
@@ -462,7 +463,7 @@ void main() {
       expect(
         tester.getSemantics(find.bySemanticsLabel('Close actions')),
         isSemantics(
-          isButton: true,
+          isButton: false,
           hasTapAction: true,
           hasCheckedState: true,
           isChecked: true,
@@ -470,7 +471,7 @@ void main() {
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel('New Note')),
-        isSemantics(isButton: true, hasTapAction: true),
+        isSemantics(isButton: false, hasTapAction: true),
       );
       semantics.dispose();
     });
