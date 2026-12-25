@@ -574,6 +574,7 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
                                     index == widget.currentIndex,
                                 indicatorColor: indicatorColor,
                                 disableAnimations: disableAnimations,
+                                dragging: _isDragging,
                                 onTap: () => _handleTap(index),
                               ),
                             ),
@@ -592,7 +593,7 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
   }
 }
 
-class _FloatingNavItem extends StatelessWidget {
+class _FloatingNavItem extends StatefulWidget {
   const _FloatingNavItem({
     super.key,
     required this.destination,
@@ -603,6 +604,7 @@ class _FloatingNavItem extends StatelessWidget {
     required this.showFallbackPill,
     required this.indicatorColor,
     required this.disableAnimations,
+    required this.dragging,
     required this.onTap,
   });
 
@@ -619,10 +621,39 @@ class _FloatingNavItem extends StatelessWidget {
   final bool showFallbackPill;
   final Color indicatorColor;
   final bool disableAnimations;
+
+  /// Whether the bar is being dragged: the drag owns the gesture, so the
+  /// item offers no long press meanwhile, as the KMP item.
+  final bool dragging;
   final VoidCallback onTap;
 
   @override
+  State<_FloatingNavItem> createState() => _FloatingNavItemState();
+}
+
+class _FloatingNavItemState extends State<_FloatingNavItem> {
+  final GlobalKey<TooltipState> _tooltipKey = GlobalKey<TooltipState>();
+
+  // Its long-press vibration follows the kit's haptics switch and the bar's
+  // own.
+  bool get _feedbackEnabled => M3EHaptics.enabled && widget.style.enableHaptics;
+
+  /// The long press a screen reader offers, as the KMP item's onLongClick:
+  /// it opens the tooltip a touch long press opens, with the same haptic
+  /// (Tooltip plays Feedback.forLongPress as a long press opens it).
+  void _showTooltip() {
+    final shown = _tooltipKey.currentState?.ensureTooltipVisible() ?? false;
+    if (shown && _feedbackEnabled) Feedback.forLongPress(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final destination = widget.destination;
+    final style = widget.style;
+    final expanded = widget.expanded;
+    final highlighted = widget.highlighted;
+    final disableAnimations = widget.disableAnimations;
+    final onTap = widget.onTap;
     final cs = Theme.of(context).colorScheme;
     final selectedFg = style.selectedForegroundColor ?? cs.onSecondaryContainer;
     final unselectedFg = style.unselectedForegroundColor ?? cs.onSurfaceVariant;
@@ -636,23 +667,34 @@ class _FloatingNavItem extends StatelessWidget {
         : Duration(milliseconds: expanded ? 190 : 90);
     final baseLabelStyle =
         style.labelStyle ?? context.m3eTypography.segmentLabel;
+    const labelPadding = EdgeInsetsDirectional.only(start: 8);
+    Widget label(Color fg) => ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: style.maxLabelWidth),
+      child: Text(
+        destination.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: baseLabelStyle.copyWith(color: fg),
+      ),
+    );
 
     // One node that says the label once, as the KMP bar's item does: the
     // tooltip and the visible label would otherwise repeat it. A tab with
-    // its selected state, as a Compose NavigationBarItem (Role.Tab).
+    // its selected state, as a Compose NavigationBarItem (Role.Tab), and the
+    // tooltip's long press, which the excluded Tooltip cannot offer.
     return Semantics(
       container: true,
-      selected: selected,
+      selected: widget.selected,
       role: SemanticsRole.tab,
       label: destination.label,
       tooltip: destination.tooltip,
       onTap: onTap,
+      onLongPress: widget.dragging ? null : _showTooltip,
       excludeSemantics: true,
       child: Tooltip(
+        key: _tooltipKey,
         message: destination.tooltip ?? destination.label,
-        // Its long-press vibration follows the kit's haptics switch and the
-        // bar's own.
-        enableFeedback: M3EHaptics.enabled && style.enableHaptics,
+        enableFeedback: _feedbackEnabled,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -680,8 +722,8 @@ class _FloatingNavItem extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: showFallbackPill
-                        ? indicatorColor
+                    color: widget.showFallbackPill
+                        ? widget.indicatorColor
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(999),
                   ),
@@ -697,44 +739,39 @@ class _FloatingNavItem extends StatelessWidget {
                         highlighted: highlighted,
                         disableAnimations: disableAnimations,
                       ),
-                      AnimatedSize(
-                        duration: duration,
-                        curve: Curves.easeOutCubic,
-                        // From the start side, as the KMP bar's CenterStart.
-                        alignment: AlignmentDirectional.centerStart,
-                        child: expanded
-                            ? Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: 8,
-                                ),
-                                child: AnimatedOpacity(
-                                  opacity: expanded ? 1.0 : 0.0,
-                                  duration: labelOpacityDuration,
-                                  curve: Curves.easeOutCubic,
-                                  child: AnimatedSlide(
-                                    offset: expanded
-                                        ? Offset.zero
-                                        : const Offset(-0.18, 0),
-                                    duration: duration,
+                      // Under reduced motion the label snaps in and out, as
+                      // the KMP bar's tween(0). An AnimatedSize with a zero
+                      // duration would instead finish its animation inside
+                      // its own layout, which Flutter rejects.
+                      if (disableAnimations)
+                        expanded
+                            ? Padding(padding: labelPadding, child: label(fg))
+                            : const SizedBox.shrink()
+                      else
+                        AnimatedSize(
+                          duration: duration,
+                          curve: Curves.easeOutCubic,
+                          // From the start side, as the KMP bar's CenterStart.
+                          alignment: AlignmentDirectional.centerStart,
+                          child: expanded
+                              ? Padding(
+                                  padding: labelPadding,
+                                  child: AnimatedOpacity(
+                                    opacity: expanded ? 1.0 : 0.0,
+                                    duration: labelOpacityDuration,
                                     curve: Curves.easeOutCubic,
-                                    child: ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        maxWidth: style.maxLabelWidth,
-                                      ),
-                                      child: Text(
-                                        destination.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: baseLabelStyle.copyWith(
-                                          color: fg,
-                                        ),
-                                      ),
+                                    child: AnimatedSlide(
+                                      offset: expanded
+                                          ? Offset.zero
+                                          : const Offset(-0.18, 0),
+                                      duration: duration,
+                                      curve: Curves.easeOutCubic,
+                                      child: label(fg),
                                     ),
                                   ),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
                     ],
                   ),
                 );

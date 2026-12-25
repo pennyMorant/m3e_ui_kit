@@ -417,13 +417,17 @@ class M3ECurrencyText extends StatelessWidget {
     required this.formatted,
     required this.style,
     required this.color,
-    this.alignment = Alignment.centerLeft,
+    this.alignment = AlignmentDirectional.centerStart,
     this.dimCents = true,
   });
 
   final String formatted;
   final TextStyle style;
   final Color color;
+
+  /// Where the value sits in the space it is given: at the start side by
+  /// default, as the KMP kit's `Alignment.CenterStart`, so on the right in
+  /// a right-to-left layout.
   final AlignmentGeometry alignment;
 
   /// Whether a two-digit fraction that ends [formatted] is dimmed.

@@ -11,6 +11,7 @@ class M3EIconBadge extends StatelessWidget {
     this.radius = 12,
     this.backgroundColor,
     this.iconColor,
+    this.semanticLabel,
   });
 
   final IconData icon;
@@ -20,6 +21,11 @@ class M3EIconBadge extends StatelessWidget {
   final Color? backgroundColor;
   final Color? iconColor;
 
+  /// What the icon is called to assistive tech, as the KMP badge's
+  /// `contentDescription`; when null, the badge is decorative and says
+  /// nothing.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final resolvedIconColor =
@@ -27,6 +33,12 @@ class M3EIconBadge extends StatelessWidget {
         IconTheme.of(context).color ??
         Theme.of(context).colorScheme.onSurfaceVariant;
     final bg = backgroundColor ?? resolvedIconColor.withValues(alpha: 0.09);
+    final glyph = Icon(
+      icon,
+      size: iconSize,
+      color: iconColor,
+      semanticLabel: semanticLabel,
+    );
 
     return Container(
       width: size,
@@ -36,7 +48,11 @@ class M3EIconBadge extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(radius),
       ),
-      child: Icon(icon, size: iconSize, color: iconColor),
+      child: semanticLabel == null
+          ? glyph
+          // An image, as Compose's Icon with a contentDescription
+          // (Role.Image, Icon.kt).
+          : Semantics(image: true, child: glyph),
     );
   }
 }

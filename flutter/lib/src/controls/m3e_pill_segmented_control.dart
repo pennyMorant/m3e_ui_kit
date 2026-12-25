@@ -220,6 +220,10 @@ class _SegmentItemWidget extends StatelessWidget {
   final bool disableAnimations;
   final VoidCallback onTap;
 
+  /// Compose's `StateTokens.PressedStateLayerOpacity`, the alpha of the
+  /// theme ripple on press (Ripple.kt).
+  static const double _pressedRippleAlpha = 0.10;
+
   @override
   Widget build(BuildContext context) {
     final effectiveRadius = selected ? selectedRadius : normalRadius;
@@ -247,6 +251,13 @@ class _SegmentItemWidget extends StatelessWidget {
           curve: curve,
           builder: (context, foreground, _) {
             final fg = foreground ?? targetFg;
+            // Compose's theme ripple in the segment's content colour, which
+            // the KMP segment sets to its label's, as SegmentedButton's
+            // Surface does (SegmentedButton.kt:244-245; Ripple.kt
+            // DelegatingThemeAwareRippleNode.calculateColor), at the pressed
+            // state's 10% (StateTokens.PressedStateLayerOpacity). Flutter's
+            // own grey splash and press highlight are not Compose's.
+            final rippleColor = fg.withValues(alpha: _pressedRippleAlpha);
             final labelWidget = Text(
               label,
               maxLines: 1,
@@ -267,6 +278,8 @@ class _SegmentItemWidget extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: onTap,
+                      splashColor: rippleColor,
+                      highlightColor: Colors.transparent,
                       child: Container(
                         height: double.infinity,
                         padding: padding,

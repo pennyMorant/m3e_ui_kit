@@ -65,11 +65,21 @@ class M3EFloatingFabMenu extends StatelessWidget {
     required this.expanded,
     required this.onToggle,
     required this.actions,
+    this.openSemanticLabel = 'Quick actions',
+    this.closeSemanticLabel = 'Close actions',
   });
 
   final bool expanded;
   final VoidCallback onToggle;
   final List<M3EFabMenuAction> actions;
+
+  /// What the button is called to assistive tech while the menu is closed,
+  /// as the KMP kit's `openContentDescription`.
+  final String openSemanticLabel;
+
+  /// What the button is called to assistive tech while the menu is open, as
+  /// the KMP kit's `closeContentDescription`.
+  final String closeSemanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +91,7 @@ class M3EFloatingFabMenu extends StatelessWidget {
           M3EHaptics.lightImpact();
           onToggle();
         },
-        semanticLabel: expanded ? 'Close actions' : 'Quick actions',
+        semanticLabel: expanded ? closeSemanticLabel : openSemanticLabel,
         containerSize: M3EToggleFabDefaults.containerSize(_fabSize),
         containerCornerRadius: M3EToggleFabDefaults.containerCornerRadius(
           _fabCornerRadius,

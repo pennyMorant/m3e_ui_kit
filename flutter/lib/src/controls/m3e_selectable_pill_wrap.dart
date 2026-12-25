@@ -116,12 +116,12 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
 /// [onReselected], if set. A null [onSelected] disables it.
 ///
 /// Its press ripple is the KMP pill's: Compose's theme ripple
-/// (`LocalIndication`, MaterialTheme.kt) in the content colour around the
-/// pill (`LocalContentColor`, which the pill's Box does not set: Ripple.kt
-/// `DelegatingThemeAwareRippleNode.calculateColor`) at the pressed state's
-/// 10% (`StateTokens.PressedStateLayerOpacity`). Here that colour is the
-/// surrounding [DefaultTextStyle]'s, which a [Material] sets as a Compose
-/// `Surface` sets its content colour; `onSurface` without one.
+/// (`LocalIndication`, MaterialTheme.kt) in the content colour
+/// (`LocalContentColor`, Ripple.kt `DelegatingThemeAwareRippleNode
+/// .calculateColor`), which the KMP pill sets to its label's colour, as a
+/// `SegmentedButton`'s Surface does (SegmentedButton.kt), at the pressed
+/// state's 10% (`StateTokens.PressedStateLayerOpacity`). So it is the label's
+/// colour at 10%, selected or not.
 ///
 /// To assistive tech it is a radio button, reported as Flutter's [Radio]
 /// reports one (raw_radio.dart): in a mutually exclusive group, checked when
@@ -183,10 +183,6 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
         : _colorDuration;
     final targetBg = selected ? colors.selectedBackground : colors.background;
     final targetFg = selected ? colors.selectedForeground : colors.foreground;
-    final rippleColor =
-        (DefaultTextStyle.of(context).style.color ?? cs.onSurface).withValues(
-          alpha: _pressedRippleAlpha,
-        );
     final apple = switch (defaultTargetPlatform) {
       TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
@@ -225,7 +221,8 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
                   child: InkWell(
                     onTap: enabled ? _onTap : null,
                     customBorder: const StadiumBorder(),
-                    splashColor: rippleColor,
+                    // The label's colour, as the KMP pill's content colour.
+                    splashColor: fg.withValues(alpha: _pressedRippleAlpha),
                     highlightColor: Colors.transparent,
                     child: Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(

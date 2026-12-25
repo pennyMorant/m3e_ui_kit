@@ -8,7 +8,8 @@ import 'm3e_selectable_pill_wrap.dart';
 
 /// A settings list tile that displays the active selection as a pill badge on
 /// the main bar and smoothly expands an inline [M3ESelectablePillWrap] below
-/// the header instead of interrupting flow with a modal bottom sheet.
+/// the header instead of interrupting flow with a modal bottom sheet. Under
+/// reduced motion the options appear and go at once.
 ///
 /// Its header tells assistive tech whether the options are expanded or
 /// collapsed, as [PopupMenuButton] and [SubmenuButton] mark theirs.
@@ -68,6 +69,19 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
         ? Duration.zero
         : const Duration(milliseconds: 240);
 
+    final options = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: M3ESelectablePillWrap<T>(
+        items: widget.items,
+        selectedValue: widget.selectedValue,
+        valueBuilder: widget.valueBuilder,
+        labelBuilder: widget.labelBuilder,
+        onSelected: _select,
+        // Tapping the current option closes the tile too.
+        onReselected: (_) => _collapse(),
+      ),
+    );
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,28 +137,24 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
             onTap: _toggle,
           ),
         ),
-        AnimatedCrossFade(
-          duration: duration,
-          sizeCurve: M3EEasing.easeOutCubic,
-          firstCurve: M3EEasing.easeOutCubic,
-          secondCurve: M3EEasing.easeOutCubic,
-          crossFadeState: _expanded
-              ? CrossFadeState.showSecond
-              : CrossFadeState.showFirst,
-          firstChild: const SizedBox(width: double.infinity),
-          secondChild: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: M3ESelectablePillWrap<T>(
-              items: widget.items,
-              selectedValue: widget.selectedValue,
-              valueBuilder: widget.valueBuilder,
-              labelBuilder: widget.labelBuilder,
-              onSelected: _select,
-              // Tapping the current option closes the tile too.
-              onReselected: (_) => _collapse(),
-            ),
-          ),
-        ),
+        // Under reduced motion the options appear and go at once, as the
+        // kit's other components snap (KMP's tween(0)). An AnimatedCrossFade
+        // with a zero duration would instead finish its size animation
+        // inside its own layout, which Flutter rejects.
+        if (!disableAnimations)
+          AnimatedCrossFade(
+            duration: duration,
+            sizeCurve: M3EEasing.easeOutCubic,
+            firstCurve: M3EEasing.easeOutCubic,
+            secondCurve: M3EEasing.easeOutCubic,
+            crossFadeState: _expanded
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            firstChild: const SizedBox(width: double.infinity),
+            secondChild: options,
+          )
+        else if (_expanded)
+          options,
       ],
     );
   }

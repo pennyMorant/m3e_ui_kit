@@ -294,6 +294,19 @@ class M3ESoftPolygonBorder extends ShapeBorder {
 
   @override
   ShapeBorder scale(double t) => this;
+
+  // Equal values are the same shape, so that [M3EExpressiveBadge] does not
+  // replay its pop when a rebuild hands it a new but equal border.
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other.runtimeType == runtimeType &&
+        other is M3ESoftPolygonBorder &&
+        other.sides == sides;
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, sides);
 }
 
 class M3EScallopedStampPillBorder extends ShapeBorder {
@@ -339,6 +352,13 @@ class M3EScallopedStampPillBorder extends ShapeBorder {
 
   @override
   ShapeBorder scale(double t) => this;
+
+  // It has no fields: every instance is the same shape.
+  @override
+  bool operator ==(Object other) => other.runtimeType == runtimeType;
+
+  @override
+  int get hashCode => runtimeType.hashCode;
 }
 
 class M3ETicketNotchBorder extends ShapeBorder {
@@ -391,4 +411,15 @@ class M3ETicketNotchBorder extends ShapeBorder {
 
   @override
   ShapeBorder scale(double t) => this;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other.runtimeType == runtimeType &&
+        other is M3ETicketNotchBorder &&
+        other.cornerRadius == cornerRadius;
+  }
+
+  @override
+  int get hashCode => Object.hash(runtimeType, cornerRadius);
 }

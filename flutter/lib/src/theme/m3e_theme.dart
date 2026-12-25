@@ -24,6 +24,14 @@ abstract final class M3ETheme {
   /// [useDynamicColor] is true and [M3EDynamicColor.load] has read them; else
   /// [seedColorScheme] from [seedColor] with [schemeVariant]. This mirrors the
   /// KMP kit's `M3ETheme(useDynamicColor = true, seedColor = ...)`.
+  ///
+  /// Text fields are Compose's default, the filled `TextField`: the theme's
+  /// [InputDecorationThemeData.filled] is true. For Compose's
+  /// `OutlinedTextField`, give the decoration an [OutlineInputBorder] and
+  /// `filled: false`; otherwise the field is drawn filled inside its outline.
+  /// The date picker's text input is outlined, as Compose's `DateInput`; the
+  /// date range picker's fields stay filled, as Flutter builds them from the
+  /// ambient [InputDecorationThemeData] alone.
   static ThemeData build({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
@@ -126,8 +134,42 @@ abstract final class M3ETheme {
       // surfaceContainerHighest, 4dp top corners, a 1dp onSurfaceVariant
       // indicator that turns 2dp primary on focus, a floating bodyLarge
       // label. Unfilled, Flutter would draw a bare underline, which Material
-      // 3 has no composable for.
+      // 3 has no composable for. A field with an OutlineInputBorder needs
+      // filled: false, as Compose's OutlinedTextField has no container
+      // colour (OutlinedTextFieldDefaults.colors()).
       inputDecorationTheme: const InputDecorationThemeData(filled: true),
+      // DatePicker's text input is an OutlinedTextField (DateInput.kt:192).
+      // Flutter's date input takes the theme's filled: true, and a date
+      // picker theme cannot turn it off (InputDecorationThemeData.merge keeps
+      // the ambient filled). So its fill and hover are transparent, which
+      // paints nothing, and its outline is OutlinedTextField's in each state
+      // (OutlinedTextFieldTokens, 1dp or 2dp focused): filled, Flutter would
+      // draw the filled field's indicator colours around it. As in Compose,
+      // hovering does not change it.
+      datePickerTheme: DatePickerThemeData(
+        inputDecorationTheme: InputDecorationThemeData(
+          fillColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          border: const OutlineInputBorder(),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: scheme.outline),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: scheme.primary, width: 2),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: scheme.error),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: scheme.error, width: 2),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: scheme.onSurface.withValues(alpha: 0.12),
+            ),
+          ),
+        ),
+      ),
       sliderTheme: SliderThemeData(
         // The 2024 (Expressive) slider, which is Compose's. The flag is
         // deprecated only because that look will become the default.

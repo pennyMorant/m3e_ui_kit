@@ -292,18 +292,24 @@ void main() {
       handle.dispose();
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-    testWidgets('press ripple: the surrounding content colour at 10%', (
-      tester,
-    ) async {
-      InkWell ink() => tester.widget<InkWell>(
-        find.ancestor(of: find.text('Pill a'), matching: find.byType(InkWell)),
+    testWidgets('press ripple: the label\'s colour at 10%', (tester) async {
+      InkWell ink(String label) => tester.widget<InkWell>(
+        find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
       );
-      // A Scaffold's Material: onSurface, as a Compose Scaffold's
-      // LocalContentColor. The pill's own text colour plays no part.
+      // The KMP pill's content colour is its label's, selected or not.
       await tester.pumpWidget(pills('b'));
-      expect(ink().splashColor, _cs.onSurface.withValues(alpha: 0.10));
-      expect(ink().highlightColor, Colors.transparent);
+      await tester.pumpAndSettle();
+      expect(
+        ink('Pill a').splashColor,
+        _cs.onSurfaceVariant.withValues(alpha: 0.10),
+      );
+      expect(
+        ink('Pill b').splashColor,
+        _cs.onSecondaryContainer.withValues(alpha: 0.10),
+      );
+      expect(ink('Pill a').highlightColor, Colors.transparent);
 
+      // The surrounding content colour plays no part.
       const content = Color(0xFF123456);
       await tester.pumpWidget(
         pills(
@@ -314,7 +320,10 @@ void main() {
           ),
         ),
       );
-      expect(ink().splashColor, content.withValues(alpha: 0.10));
+      expect(
+        ink('Pill a').splashColor,
+        _cs.onSurfaceVariant.withValues(alpha: 0.10),
+      );
     });
 
     testWidgets('48dp touch targets around the drawn pills', (tester) async {

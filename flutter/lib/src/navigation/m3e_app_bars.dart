@@ -69,6 +69,7 @@ class M3ESecondaryAppBar extends StatelessWidget
     this.actions,
     this.onBack,
     this.showBackButton = true,
+    this.backSemanticLabel,
   });
 
   final String title;
@@ -78,6 +79,11 @@ class M3ESecondaryAppBar extends StatelessWidget
   /// null.
   final VoidCallback? onBack;
   final bool showBackButton;
+
+  /// What the back button is called to assistive tech, as the KMP bar's
+  /// `backContentDescription`. When null, the app's
+  /// [MaterialLocalizations.backButtonTooltip], as Flutter's [BackButton].
+  final String? backSemanticLabel;
 
   @override
   Size get preferredSize => const Size.fromHeight(M3EShellAppBar.height);
@@ -93,6 +99,9 @@ class M3ESecondaryAppBar extends StatelessWidget
       leading: showBackButton
           ? _M3EBackButton(
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+              semanticLabel:
+                  backSemanticLabel ??
+                  MaterialLocalizations.of(context).backButtonTooltip,
             )
           : const SizedBox.shrink(),
       leadingWidth: showBackButton
@@ -118,12 +127,12 @@ class M3ESecondaryAppBar extends StatelessWidget
 
 /// The KMP secondary bar's back button, Compose's `FilledTonalIconButton`
 /// (IconButton.kt): a 40dp `secondaryContainer` circle in a 48dp touch
-/// target (`minimumInteractiveComponentSize()`), a button named "Back",
-/// with a 20dp auto-mirrored back arrow in `onSecondaryContainer`. The
-/// circle stays where it was, 16dp from the start edge: the bar's 4dp, 8dp,
-/// and the touch target's 4dp margin.
+/// target (`minimumInteractiveComponentSize()`), a button named
+/// [semanticLabel], with a 20dp auto-mirrored back arrow in
+/// `onSecondaryContainer`. The circle stays where it was, 16dp from the start
+/// edge: the bar's 4dp, 8dp, and the touch target's 4dp margin.
 class _M3EBackButton extends StatelessWidget {
-  const _M3EBackButton({required this.onPressed});
+  const _M3EBackButton({required this.onPressed, required this.semanticLabel});
 
   static const double startPadding = 8;
 
@@ -131,6 +140,7 @@ class _M3EBackButton extends StatelessWidget {
   static const double touchTargetSize = kMinInteractiveDimension;
 
   final VoidCallback onPressed;
+  final String semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +161,7 @@ class _M3EBackButton extends StatelessWidget {
             Icons.arrow_back_rounded,
             size: 20,
             color: Theme.of(context).colorScheme.onSecondaryContainer,
-            semanticLabel: 'Back',
+            semanticLabel: semanticLabel,
           ),
         ),
       ),
