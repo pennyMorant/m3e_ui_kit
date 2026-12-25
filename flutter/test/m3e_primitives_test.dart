@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _active = Color(0xFF7D5260);
+const _track = Color(0xFFE8DEF8);
+
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(
       theme: M3ETheme.light(),
@@ -13,6 +16,31 @@ Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
 
 void main() {
   group('M3EGappedLinearProgress', () {
+    Widget progress({
+      required double value,
+      double width = 256,
+      TextDirection direction = TextDirection.ltr,
+    }) => _app(
+      Center(
+        child: SizedBox(
+          width: width,
+          child: M3EGappedLinearProgress(
+            value: value,
+            activeColor: _active,
+            trackColor: _track,
+          ),
+        ),
+      ),
+      direction: direction,
+    );
+
+    RenderObject painter(WidgetTester tester) => tester.renderObject(
+      find.descendant(
+        of: find.byType(M3EGappedLinearProgress),
+        matching: find.byType(CustomPaint),
+      ),
+    );
+
     testWidgets('takes Compose\'s 240dp default width when unbounded', (
       tester,
     ) async {
@@ -20,27 +48,59 @@ void main() {
         _app(const Row(children: [M3EGappedLinearProgress(value: 0.5)])),
       );
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(LinearProgressIndicator)).width, 240);
+      expect(tester.getSize(find.byType(CustomPaint).last).width, 240);
     });
 
-    testWidgets('has round ends and a stop dot in the active colour', (
-      tester,
-    ) async {
-      const active = Color(0xFF7D5260);
-      await tester.pumpWidget(
-        _app(
-          const M3EGappedLinearProgress(
-            value: 0.5,
-            height: 8,
-            activeColor: active,
+    testWidgets('draws as Compose: round caps past the value, then the gap, '
+        'the track and the stop dot', (tester) async {
+      await tester.pumpWidget(progress(value: 0.5));
+      // 256 wide, 8 high: the active line ends at the value (128), its
+      // round cap reaching 4 past it; the track starts 4 + 8 later; the 4dp
+      // dot sits 2 from the end.
+      expect(
+        painter(tester),
+        paints
+          ..line(
+            p1: const Offset(140, 4),
+            p2: const Offset(252, 4),
+            color: _track,
+            strokeWidth: 8,
+          )
+          ..line(
+            p1: const Offset(4, 4),
+            p2: const Offset(128, 4),
+            color: _active,
+            strokeWidth: 8,
+          )
+          ..circle(x: 252, y: 4, radius: 2, color: _active),
+      );
+    });
+
+    testWidgets('a small value still shows a dot', (tester) async {
+      await tester.pumpWidget(progress(value: 0.01));
+      expect(
+        painter(tester),
+        paints
+          ..line(color: _track)
+          ..line(
+            p1: const Offset(4, 4),
+            p2: const Offset(4, 4),
+            color: _active,
           ),
-        ),
       );
-      final indicator = tester.widget<LinearProgressIndicator>(
-        find.byType(LinearProgressIndicator),
+    });
+
+    testWidgets('mirrors in right-to-left layouts', (tester) async {
+      await tester.pumpWidget(
+        progress(value: 0.5, direction: TextDirection.rtl),
       );
-      expect(indicator.borderRadius, BorderRadius.circular(4));
-      expect(indicator.stopIndicatorColor, active);
+      expect(
+        painter(tester),
+        paints
+          ..line(p1: const Offset(4, 4), p2: const Offset(116, 4))
+          ..line(p1: const Offset(128, 4), p2: const Offset(252, 4))
+          ..circle(x: 4, y: 4, radius: 2),
+      );
     });
   });
 
@@ -72,6 +132,86 @@ void main() {
       closeTo(1 - M3EEasing.easeInCubic.transform(0.25), 0.01),
     );
     await tester.pumpAndSettle();
+  });
+
+  group('M3ECurrencyText', () {
+    Widget currency(String value, {bool reduced = false}) => MaterialApp(
+      theme: M3ETheme.light(),
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 300,
+                height: 40,
+                child: M3ECurrencyText(
+                  formatted: value,
+                  style: const TextStyle(fontSize: 24),
+                  color: Colors.black,
+                  alignment: Alignment.centerRight,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('keeps its alignment with reduced motion on', (tester) async {
+      await tester.pumpWidget(currency('12.00', reduced: true));
+      final box = tester.getRect(find.byType(SizedBox).last);
+      final text = tester.getRect(find.byType(RichText).last);
+      // Laid out at its own width at the end of the box, not stretched
+      // across it with the glyphs at the start.
+      expect(text.width, lessThan(box.width));
+      expect(text.right, closeTo(box.right, 0.01));
+    });
+
+    testWidgets('takes the new value\'s size at once, as KMP\'s snap', (
+      tester,
+    ) async {
+      Widget loose(String value) => _app(
+        Center(
+          child: M3ECurrencyText(
+            formatted: value,
+            style: const TextStyle(fontSize: 24),
+            color: Colors.black,
+            alignment: Alignment.centerRight,
+          ),
+        ),
+      );
+      await tester.pumpWidget(loose('123456789.00'));
+      await tester.pumpWidget(loose('1.00'));
+      await tester.pump(const Duration(milliseconds: 60));
+
+      final stack = tester.getSize(
+        find
+            .descendant(
+              of: find.byType(M3ECurrencyText),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      final newText = tester.getSize(find.textContaining('1.00').last);
+      expect(stack, newText);
+      // The old value still shows, fading, at its own size.
+      expect(find.textContaining('123456789'), findsOneWidget);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('ellipsizes a value too long for its box', (tester) async {
+      for (final value in ['12345678901234567890.00', '1234567890123456789']) {
+        await tester.pumpWidget(currency(value, reduced: true));
+        final text = tester.widget<Text>(
+          find.descendant(
+            of: find.byType(M3ECurrencyText),
+            matching: find.byType(Text),
+          ),
+        );
+        expect(text.overflow, TextOverflow.ellipsis, reason: value);
+      }
+    });
   });
 
   group('M3EExpressiveBadge', () {

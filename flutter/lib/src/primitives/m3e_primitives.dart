@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/m3e_motion.dart';
@@ -240,14 +241,19 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
   }
 }
 
-/// Determinate linear progress: Material's own [LinearProgressIndicator] in
-/// its Expressive form (a gap between the active part and the track, and a
-/// stop dot at the end of the track), drawn [height] thick.
+/// Determinate linear progress, drawn as Compose's Expressive
+/// `LinearProgressIndicator` draws it (the KMP kit uses that one): a gap
+/// between the active part and the track, round ends, and a stop dot at the
+/// end of the track, [height] thick.
+///
+/// Flutter's [LinearProgressIndicator] ends the active part at exactly the
+/// value; Compose's round caps reach half the height past it, so a small
+/// value still shows a dot. Hence its own painter.
 ///
 /// Changes in [value] animate with the spring Compose recommends for progress
 /// (`ProgressIndicatorDefaults.ProgressAnimationSpec`), or jump when the
-/// platform asks for reduced motion. Colors and [gap] default to the
-/// indicator's own.
+/// platform asks for reduced motion. Colors and [gap] default to Compose's:
+/// primary, secondaryContainer and 4.
 class M3EGappedLinearProgress extends StatefulWidget {
   const M3EGappedLinearProgress({
     super.key,
@@ -325,23 +331,27 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
   @override
   Widget build(BuildContext context) {
     final target = _target(widget.value);
-    final indicator = AnimatedBuilder(
-      animation: _progress,
-      builder: (context, _) => LinearProgressIndicator(
-        value: _progress.value.clamp(0.0, 1.0),
-        // The 2024 look is Compose's; the flag is deprecated only because
-        // that look will become the default.
-        // ignore: deprecated_member_use
-        year2023: false,
-        minHeight: widget.height,
-        // Compose draws both parts with round caps (LinearStrokeCap).
-        borderRadius: BorderRadius.circular(widget.height / 2),
-        color: widget.activeColor,
-        backgroundColor: widget.trackColor,
-        // Compose draws the stop indicator in the active part's colour.
-        stopIndicatorColor: widget.stopDotColor ?? widget.activeColor,
-        trackGap: widget.gap,
-        semanticsValue: '${(target * 100).round()}%',
+    final scheme = Theme.of(context).colorScheme;
+    final color = widget.activeColor ?? scheme.primary;
+    final indicator = Semantics(
+      role: SemanticsRole.progressBar,
+      minValue: '0',
+      maxValue: '100',
+      value: '${(target * 100).round()}%',
+      child: SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: CustomPaint(
+          painter: _LinearProgressPainter(
+            progress: _progress,
+            color: color,
+            trackColor: widget.trackColor ?? scheme.secondaryContainer,
+            // Compose draws the stop indicator in the active part's colour.
+            stopColor: widget.stopDotColor ?? color,
+            gap: widget.gap ?? _trackGap,
+            textDirection: Directionality.of(context),
+          ),
+        ),
       ),
     );
     // With no width to fill (in a Row, say), take Compose's default width
@@ -355,6 +365,109 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
 
   /// Compose's `LinearIndicatorWidth`.
   static const double _unboundedWidth = 240;
+
+  /// Compose's `LinearIndicatorTrackGapSize`.
+  static const double _trackGap = 4;
+}
+
+/// Compose's determinate `LinearProgressIndicator` drawing
+/// (ProgressIndicator.kt: `drawLinearIndicator` and `drawStopIndicator`),
+/// with `StrokeCap.Round`.
+class _LinearProgressPainter extends CustomPainter {
+  _LinearProgressPainter({
+    required this.progress,
+    required this.color,
+    required this.trackColor,
+    required this.stopColor,
+    required this.gap,
+    required this.textDirection,
+  }) : super(repaint: progress);
+
+  final Animation<double> progress;
+  final Color color;
+  final Color trackColor;
+  final Color stopColor;
+  final double gap;
+  final TextDirection textDirection;
+
+  /// Compose's `LinearTrackStopIndicatorSize`.
+  static const double _stopSize = 4;
+
+  /// Compose's `StopIndicatorTrailingSpace`.
+  static const double _maxStopOffset = 6;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final value = progress.value;
+    final current = value.isNaN ? 0.0 : value.clamp(0.0, 1.0);
+    // Without room for the round caps, Compose falls back to butt caps.
+    final roundCaps = size.height <= size.width;
+    // The caps reach half the stroke into the gap from each side, so the
+    // gap grows by the stroke width and shows as [gap].
+    final gapFraction = (roundCaps ? gap + size.height : gap) / size.width;
+
+    final trackStart = current + math.min(current, gapFraction);
+    if (trackStart <= 1) {
+      _drawLine(canvas, size, trackStart, 1, trackColor, roundCaps);
+    }
+    _drawLine(canvas, size, 0, current, color, roundCaps);
+    _drawStop(canvas, size);
+  }
+
+  void _drawLine(
+    Canvas canvas,
+    Size size,
+    double start,
+    double end,
+    Color color,
+    bool roundCaps,
+  ) {
+    final width = size.width;
+    final y = size.height / 2;
+    final ltr = textDirection == TextDirection.ltr;
+    final barStart = (ltr ? start : 1 - end) * width;
+    final barEnd = (ltr ? end : 1 - start) * width;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = size.height;
+    if (!roundCaps) {
+      canvas.drawLine(Offset(barStart, y), Offset(barEnd, y), paint);
+      return;
+    }
+    if ((end - start).abs() <= 0) return;
+    final capOffset = size.height / 2;
+    canvas.drawLine(
+      Offset(barStart.clamp(capOffset, width - capOffset), y),
+      Offset(barEnd.clamp(capOffset, width - capOffset), y),
+      paint..strokeCap = StrokeCap.round,
+    );
+  }
+
+  void _drawStop(Canvas canvas, Size size) {
+    // The stop can't be bigger than the track.
+    final stopSize = math.min(_stopSize, size.height);
+    final stopOffset = math.min((size.height - stopSize) / 2, _maxStopOffset);
+    final radius = stopSize / 2;
+    final fromEnd = radius + stopOffset;
+    canvas.drawCircle(
+      Offset(
+        textDirection == TextDirection.ltr ? size.width - fromEnd : fromEnd,
+        size.height / 2,
+      ),
+      radius,
+      Paint()..color = stopColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LinearProgressPainter oldDelegate) =>
+      progress != oldDelegate.progress ||
+      color != oldDelegate.color ||
+      trackColor != oldDelegate.trackColor ||
+      stopColor != oldDelegate.stopColor ||
+      gap != oldDelegate.gap ||
+      textDirection != oldDelegate.textDirection;
 }
 
 /// Animated currency/metric display that subtly dims trailing decimal cents.
@@ -387,6 +500,7 @@ class M3ECurrencyText extends StatelessWidget {
         formatted,
         key: ValueKey<String>(formatted),
         maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: tabularStyle,
       );
     } else {
@@ -408,10 +522,14 @@ class M3ECurrencyText extends StatelessWidget {
         ),
         key: ValueKey<String>(formatted),
         maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       );
     }
 
-    if (MediaQuery.disableAnimationsOf(context)) return content;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      // The same box as the animated path, so the alignment still applies.
+      return Stack(alignment: alignment, children: [content]);
+    }
 
     // Matches the KMP kit: the new value fades in and rises 12% over 220ms;
     // the old one only fades out, over 180ms.
@@ -425,9 +543,24 @@ class M3ECurrencyText extends StatelessWidget {
       // applied mirrored. Flipped, it gives Compose's fadeOut(EaseInCubic):
       // opacity 1 - easeIn(t).
       switchOutCurve: M3EEasing.easeInCubic.flipped,
+      // As the KMP kit's SizeTransform(clip = false) { snap() }: the size
+      // follows the new value at once, and the old one fades out over it at
+      // its own size, unclipped, aligned the same way.
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: alignment,
-        children: <Widget>[...previousChildren, ?currentChild],
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          for (final child in previousChildren)
+            SizedBox.shrink(
+              child: OverflowBox(
+                alignment: alignment,
+                maxWidth: double.infinity,
+                maxHeight: double.infinity,
+                child: child,
+              ),
+            ),
+          ?currentChild,
+        ],
       ),
       transitionBuilder: (child, animation) {
         final fade = FadeTransition(opacity: animation, child: child);
