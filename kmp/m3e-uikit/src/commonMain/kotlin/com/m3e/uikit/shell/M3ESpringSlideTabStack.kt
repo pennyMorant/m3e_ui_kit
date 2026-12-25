@@ -32,6 +32,15 @@ import com.m3e.uikit.theme.M3ETokens
 val LocalM3ETabActivationTick = compositionLocalOf { 0 }
 
 /**
+ * False inside a tab of [M3ESpringSlideTabStack] that is not the current one:
+ * the counterpart of the Flutter kit's `TickerMode` there. Hidden tabs stay
+ * composed, so their continuous animations would keep asking for frames; the
+ * kit's own (skeleton pulse, loading indicator) stop while this is false.
+ * Read it to pause your own.
+ */
+val LocalM3ETabActive = compositionLocalOf { true }
+
+/**
  * 1:1 Compose Multiplatform port of Flutter's `_SpringSlideTabStack`.
  *
  * Physics:
@@ -43,7 +52,8 @@ val LocalM3ETabActivationTick = compositionLocalOf { 0 }
  *   back into view), `dx = -direction * exitProgress * width`,
  *   `opacity = (1f - exitProgress * 0.45f).coerceIn(0f, 1f)`.
  * - Lazy keep-alive: tabs mount on first visit and remain composed without losing
- *   scroll position or internal state.
+ *   scroll position or internal state. Tabs that are not current get
+ *   [LocalM3ETabActive] false.
  */
 @Composable
 fun M3ESpringSlideTabStack(
@@ -108,18 +118,31 @@ fun M3ESpringSlideTabStack(
             .clipToBounds(),
     ) {
         val widthPx = constraints.maxWidth.toFloat()
-        val t = progress.value
-        val isAnimating = progress.isRunning
-        val enterDx = if (isAnimating) direction * (1f - t) * widthPx else 0f
+        // The LaunchedEffect above starts a switch only after this frame is
+        // composed. Until it has, draw the switch's first frame from the
+        // previous index, so the new tab never shows at rest (or, on a first
+        // visit, blank) before sliding in.
+        val pendingFrom = previousIndex.takeIf {
+            it != safeCurrentIndex && !reducedMotion && it in 0 until tabCount
+        }
+        val shownExitingIndex = pendingFrom ?: exitingIndex
+        val shownDirection = when {
+            pendingFrom == null -> direction
+            safeCurrentIndex > pendingFrom -> 1
+            else -> -1
+        }
+        val t = if (pendingFrom != null) 0f else progress.value
+        val isAnimating = pendingFrom != null || progress.isRunning
+        val enterDx = if (isAnimating) shownDirection * (1f - t) * widthPx else 0f
         val exitProgress = t.coerceIn(0f, 1f)
-        val exitDx = -direction * exitProgress * widthPx
+        val exitDx = -shownDirection * exitProgress * widthPx
         val exitOpacity = (1f - exitProgress * M3ETokens.MOTION_TAB_SPRING_EXIT_FADE_FACTOR).coerceIn(0f, 1f)
 
         Layout(
             content = {
                 for (index in 0 until tabCount) {
                     val isCurrent = index == safeCurrentIndex
-                    val isExiting = index == exitingIndex && !isCurrent
+                    val isExiting = index == shownExitingIndex && !isCurrent
                     val dx = when {
                         isExiting -> exitDx
                         isCurrent && isAnimating -> enterDx
@@ -150,10 +173,11 @@ fun M3ESpringSlideTabStack(
                                 },
                             ),
                     ) {
-                        if (visited[index]) {
+                        if (visited[index] || isCurrent) {
                             stateHolder.SaveableStateProvider(key = "m3e-tab-$index") {
                                 CompositionLocalProvider(
                                     LocalM3ETabActivationTick provides activationTicks[index],
+                                    LocalM3ETabActive provides isCurrent,
                                 ) {
                                     tabContent(index)
                                 }
@@ -164,12 +188,12 @@ fun M3ESpringSlideTabStack(
             },
         ) { measurables, childConstraints ->
             val placeables = measurables.mapIndexed { index, measurable ->
-                val isVisible = index == safeCurrentIndex || index == exitingIndex
+                val isVisible = index == safeCurrentIndex || index == shownExitingIndex
                 if (isVisible) measurable.measure(childConstraints) else null
             }
             layout(childConstraints.maxWidth, childConstraints.maxHeight) {
                 // Draw exiting tab underneath, current tab on top.
-                exitingIndex?.let { exitIdx ->
+                shownExitingIndex?.let { exitIdx ->
                     if (exitIdx != safeCurrentIndex && exitIdx in placeables.indices) {
                         placeables[exitIdx]?.place(0, 0)
                     }

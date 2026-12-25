@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LoadingIndicatorDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -35,12 +36,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.shell.LocalM3ETabActive
 import com.m3e.uikit.theme.M3ERadius
 
 @Composable
 private fun rememberPulseAlpha(): Float {
     val reducedMotion = rememberReducedMotionEnabled()
-    if (reducedMotion) return 0.85f
+    // Static under reduced motion, and in a tab that is not showing.
+    if (reducedMotion || !LocalM3ETabActive.current) return 0.85f
     val transition = rememberInfiniteTransition(label = "m3ePulse")
     val alpha by transition.animateFloat(
         initialValue = 0.55f,
@@ -159,7 +162,17 @@ fun M3EAppLoadingScreen(
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                LoadingIndicator(color = cs.primary)
+                if (LocalM3ETabActive.current) {
+                    LoadingIndicator(color = cs.primary)
+                } else {
+                    // Same size, without the animation, in a hidden tab.
+                    Spacer(
+                        Modifier.size(
+                            LoadingIndicatorDefaults.ContainerWidth,
+                            LoadingIndicatorDefaults.ContainerHeight,
+                        ),
+                    )
+                }
             }
         }
     }
