@@ -17,7 +17,8 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   default differs (ripple, the Expressive typography, 64dp app bars,
   buttons, dialogs, sheets, sliders, snackbars, tooltips), and leaves page
   transitions to each platform. Progress indicators take their Expressive
-  look.
+  look. App bars draw the system bars edge to edge, as `enableEdgeToEdge()`
+  does, with icons for the theme. A seed's scheme is built once and reused.
 - **Official Expressive components, ported from Compose:**
   `M3EShortNavigationBar` (`ShortNavigationBar`, the `standard` variant of
   `M3ENavBar`) and `M3EFabMenu`, `M3EFabMenuItem` and `M3EToggleFab`
@@ -30,6 +31,15 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   visit), the segmented control, selectable pills, confirm button and
   dialog, app bars, input decoration, currency text, card lists, skeletons
   and state widgets. They follow the KMP kit's look and behaviour.
+- **Accessibility,** as Compose's components report it: the floating nav
+  bar's items are tabs in a tab bar; selectable pills are radio buttons in
+  a group; the confirm button keeps its name while it loads; the confirm
+  dialog's message scrolls when it is long and the dialog is 280 to 560dp
+  wide; the add FAB is a button named by its tooltip; an expandable tile
+  reports whether it is expanded. Pills, the segmented control and the
+  back button keep a 48dp touch target (following `MaterialTapTargetSize`).
+  Field hints and the cents `M3ECurrencyText` dims (`dimCents`) pass WCAG
+  AA contrast on the kit's surfaces.
 - **Platform:** `M3EHaptics`, played on Android by the plugin as the KMP kit
   plays them (`VibrationEffect.Composition`, 55ms throttle; the plugin's
   manifest declares `VIBRATE`), elsewhere by Flutter's `HapticFeedback`.

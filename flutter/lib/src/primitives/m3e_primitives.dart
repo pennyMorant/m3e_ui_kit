@@ -407,6 +407,10 @@ class _LinearProgressPainter extends CustomPainter {
 /// kits' golden seeds in light and dark: 4.5:1 for `onSurface` on
 /// `tintedCardColor`, and 3:1 (large text) for `onHeroSurface` on
 /// `heroSurface`.
+///
+/// Set [dimCents] false where the dimmed digits would fall below WCAG AA,
+/// as the KMP kit does for its bar chart's readout (16sp `primary` on the
+/// card).
 class M3ECurrencyText extends StatelessWidget {
   const M3ECurrencyText({
     super.key,
@@ -414,12 +418,16 @@ class M3ECurrencyText extends StatelessWidget {
     required this.style,
     required this.color,
     this.alignment = Alignment.centerLeft,
+    this.dimCents = true,
   });
 
   final String formatted;
   final TextStyle style;
   final Color color;
   final AlignmentGeometry alignment;
+
+  /// Whether a two-digit fraction that ends [formatted] is dimmed.
+  final bool dimCents;
 
   static final RegExp _centsPattern = RegExp(r'([.,]\d{2})$');
 
@@ -432,7 +440,7 @@ class M3ECurrencyText extends StatelessWidget {
       color: color,
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
-    final match = _centsPattern.firstMatch(formatted);
+    final match = dimCents ? _centsPattern.firstMatch(formatted) : null;
     final Widget content;
     if (match == null) {
       content = Text(

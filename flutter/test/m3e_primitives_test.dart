@@ -1,4 +1,4 @@
-import 'package:flutter/rendering.dart' show SemanticsRole;
+import 'package:flutter/rendering.dart' show RenderParagraph, SemanticsRole;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -242,6 +242,46 @@ void main() {
         );
         expect(text.overflow, TextOverflow.ellipsis, reason: value);
       }
+    });
+
+    testWidgets('dims the cents unless dimCents is off, as KMP', (
+      tester,
+    ) async {
+      // The colour each run of text is drawn in, inherited where a span
+      // sets none.
+      List<Color?> runs() {
+        final colors = <Color?>[];
+        void walk(InlineSpan span, Color? inherited) {
+          if (span is! TextSpan) return;
+          final color = span.style?.color ?? inherited;
+          if (span.text != null) colors.add(color);
+          for (final child in span.children ?? const <InlineSpan>[]) {
+            walk(child, color);
+          }
+        }
+
+        walk(
+          tester.renderObject<RenderParagraph>(find.byType(RichText)).text,
+          null,
+        );
+        return colors;
+      }
+
+      Widget value({required bool dimCents}) => _app(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: M3ECurrencyText(
+            formatted: r'$4,820.50',
+            style: const TextStyle(fontSize: 24),
+            color: Colors.black,
+            dimCents: dimCents,
+          ),
+        ),
+      );
+      await tester.pumpWidget(value(dimCents: true));
+      expect(runs(), [Colors.black, Colors.black.withValues(alpha: 0.69)]);
+      await tester.pumpWidget(value(dimCents: false));
+      expect(runs(), [Colors.black]);
     });
   });
 
