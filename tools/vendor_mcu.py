@@ -4,16 +4,22 @@ Changes only: package prefix, internal visibility of top-level declarations,
 and the handful of JVM-only calls Kotlin Multiplatform common code lacks.
 utils/KmpCompat.kt is the kit's own and is not touched.
 
-Usage, from a checkout of github.com/material-foundation/material-color-utilities:
+Usage, from this repository's root, with a checkout of
+github.com/material-foundation/material-color-utilities at <mcu-checkout>:
 
     python3 tools/vendor_mcu.py <mcu-checkout>/kotlin \
         kmp/m3e-uikit/src/commonMain/kotlin/com/m3e/uikit/color/mcu <mcu-commit>
 
-Then regenerate the goldens (./gradlew :m3e-uikit:testAndroidHostTest
--Pm3e.updateGoldens) and bring the Flutter kit's Dart translation
-(flutter/lib/src/color/mcu/) in step until its tests pass.
+Then regenerate the goldens, from kmp/:
+
+    ./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens --rerun
+
+and bring the Flutter kit's Dart translation (flutter/lib/src/color/mcu/) in
+step until its tests pass.
 """
 import os, re, sys
+if len(sys.argv) != 4:
+    sys.exit(__doc__)
 src, dst, commit = sys.argv[1], sys.argv[2], sys.argv[3]
 PKGS = ['blend', 'contrast', 'dislike', 'dynamiccolor', 'hct', 'palettes', 'scheme', 'temperature', 'utils']
 SKIP = {'utils/StringUtils.kt', 'palettes/CorePalettes.kt'}

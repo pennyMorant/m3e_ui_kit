@@ -17,10 +17,13 @@
     python3 tools/gen_tokens.py          # write the generated files
     python3 tools/gen_tokens.py --check  # exit 1 if they are out of date
 
-Every leaf of the sections in SECTIONS becomes one constant, named after its
-path (motion.tabSpring.stiffness -> Dart motionTabSpringStiffness, Kotlin
-MOTION_TAB_SPRING_STIFFNESS). Keys starting with "_" are notes and are
-skipped. The value decides the type:
+Every number, colour and curve in the sections in SECTIONS becomes one
+constant, named after its path (motion.tabSpring.stiffness -> Dart
+motionTabSpringStiffness, Kotlin MOTION_TAB_SPRING_STIFFNESS). Keys starting
+with "_" are notes and are skipped, and so are other strings and booleans
+(brand.schemeAlgorithm, brand.schemeVariant, brand.dynamicColorDefault: each
+kit has those as its theme's defaults). Sections not in SECTIONS (navbar,
+surfaceTones) are not generated at all. The value decides the type:
 
     "#RRGGBB"         a colour      Dart Color,  Kotlin Long ARGB
     [x1, y1, x2, y2]  a cubic curve Dart Cubic,  Kotlin CubicBezierEasing

@@ -20,10 +20,12 @@ style.
   are Material's progress indicators; `M3EScallopedBadge` takes one of
   `MaterialShapes`.
 - **The kit's own pieces:** the floating nav bar `M3EShellNavBar` with its
-  draggable pill, `M3ESpringSlideTabStack`, the segmented control, confirm
+  draggable pill, `M3ESpringSlideTabStack` (hidden tabs get
+  `LocalM3ETabActive` false, and the kit's continuous animations stop there), the segmented control, confirm
   button and dialog, currency text, cards, skeletons and state cards.
 - **Platform:** native haptics (`VibrationEffect.Composition` on Android,
   `UIFeedbackGenerator` on iOS, 55ms throttle; the manifest declares
   `VIBRATE`) and reduced-motion detection.
-- **Tokens:** `M3ETokens`, generated from `tokens/m3e-tokens.json` and shared
-  with the Flutter kit.
+- **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
+  come from `tokens/m3e-tokens.json`, shared with the Flutter kit, through a
+  generated internal `M3ETokens`.

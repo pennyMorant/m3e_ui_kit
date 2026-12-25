@@ -27,5 +27,6 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
 - **Platform:** `M3EHaptics`, played on Android by the plugin as the KMP kit
   plays them (`VibrationEffect.Composition`, 55ms throttle; the plugin's
   manifest declares `VIBRATE`), elsewhere by Flutter's `HapticFeedback`.
-- **Tokens:** `M3ETokens`, generated from `tokens/m3e-tokens.json` and shared
-  with the KMP kit.
+- **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
+  come from `tokens/m3e-tokens.json`, shared with the KMP kit, through a
+  generated `M3ETokens` that the package does not export.

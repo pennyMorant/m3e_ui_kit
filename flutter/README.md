@@ -76,3 +76,9 @@ algorithm is an older revision.
 The dynamic colours come from the kit's Android plugin code, which copies
 Compose material3's mapping, so a Flutter app and a Compose app on the same
 device get the same colours. `example/` shows them.
+
+## License
+
+Copyright 2026 pennyMorant. Licensed under the [Apache License, Version 2.0](LICENSE).
+Files ported from Google's, the Android Open Source Project's and fdlibm's
+code keep their original copyright headers.

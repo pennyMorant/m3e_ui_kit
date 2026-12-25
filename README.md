@@ -17,9 +17,13 @@ Shared design values live in `tokens/m3e-tokens.json`. After changing one, run
 `python3 tools/gen_tokens.py`: it writes the constants both kits read
 (`M3ETokens` in `flutter/lib/src/theme/m3e_tokens.g.dart` and in
 `kmp/.../theme/M3ETokens.kt`) for the brand seed colour, corner radii, motion,
-easing and haptics. CI fails if the generated files are out of date. The
-`navbar` section is the exception: the two floating bars keep those values in
-their own code, so mirror a change there by hand.
+easing and haptics. CI fails if the generated files are out of date.
+The rest is not generated, so a change there must be mirrored by hand:
+- `navbar`: the two floating bars keep those values in their own code.
+- `brand.schemeVariant` and `brand.dynamicColorDefault`: each kit's
+  `M3ETheme` defaults (Expressive, dynamic colour on).
+- `surfaceTones`: the tones of the scheme's surfaces, for reference. Both
+  kits take their surfaces from the colour scheme.
 
 ## Using the kits
 
@@ -50,8 +54,12 @@ Copyright 2026 pennyMorant.
 
 Licensed under the [Apache License, Version 2.0](LICENSE). The license covers everything in this repository: `flutter/`, `kmp/` and `tokens/`.
 
-Some files are copies or ports of Apache-2.0 code from Google and The Android
-Open Source Project, and keep their original copyright headers: the Material
-Color Utilities (`color/mcu/` in both kits), the Flutter plugin's dynamic-colour
-code (from Compose material3), and the Flutter ports of Compose's
-`ShortNavigationBar` and FAB menu (`flutter/lib/src/navigation/`).
+Some files are copies or ports of others' code, and keep their original
+copyright headers:
+- Apache-2.0, from Google and The Android Open Source Project: the Material
+  Color Utilities (`color/mcu/` in both kits); the Flutter plugin's
+  dynamic-colour code (from Compose material3, and `CoreColorUtils.kt` from
+  androidx.core); and the Flutter ports of Compose's `ShortNavigationBar` and
+  FAB menu (`flutter/lib/src/navigation/`).
+- `flutter/lib/src/color/mcu/utils/kotlin_math.dart` ports fdlibm's cbrt and
+  hypot, under Sun Microsystems' permissive notice, which it keeps.
