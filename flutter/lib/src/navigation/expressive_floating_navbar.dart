@@ -5,10 +5,10 @@ import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 import 'floating_navbar_destination.dart';
 import 'floating_navbar_style.dart';
-import '../theme/m3e_motion.dart';
 
 /// A Material 3 Expressive floating pill navigation bar whose active indicator
 /// can be dragged continuously across destinations with spring physics,
@@ -628,12 +628,20 @@ class _FloatingNavItem extends StatelessWidget {
     final baseLabelStyle =
         style.labelStyle ?? context.m3eTypography.segmentLabel;
 
+    // One node that says the label once, as the KMP bar's item does: the
+    // tooltip and the visible label would otherwise repeat it.
     return Semantics(
+      container: true,
       selected: selected,
       button: true,
       label: destination.label,
+      tooltip: destination.tooltip,
+      onTap: onTap,
+      excludeSemantics: true,
       child: Tooltip(
         message: destination.tooltip ?? destination.label,
+        // Its long-press vibration follows the kit's haptics switch.
+        enableFeedback: M3EHaptics.enabled,
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -681,10 +689,13 @@ class _FloatingNavItem extends StatelessWidget {
                       AnimatedSize(
                         duration: duration,
                         curve: Curves.easeOutCubic,
-                        alignment: Alignment.centerLeft,
+                        // From the start side, as the KMP bar's CenterStart.
+                        alignment: AlignmentDirectional.centerStart,
                         child: expanded
                             ? Padding(
-                                padding: const EdgeInsets.only(left: 8),
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: 8,
+                                ),
                                 child: AnimatedOpacity(
                                   opacity: expanded ? 1.0 : 0.0,
                                   duration: labelOpacityDuration,

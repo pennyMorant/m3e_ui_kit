@@ -2,8 +2,8 @@ import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../primitives/m3e_primitives.dart';
-import '../theme/m3e_tokens.g.dart';
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_tokens.g.dart';
 
 /// A state-preserving top-level tab viewport that transitions directly between
 /// any two tabs with a full-screen horizontal slide and a restrained Material 3

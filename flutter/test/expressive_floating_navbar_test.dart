@@ -99,4 +99,49 @@ void main() {
       expect(selections, [0], reason: 'the flick advanced one');
     });
   }
+
+  testWidgets('an item reads its label once and can be tapped', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final selections = <int>[];
+    await _pumpBar(tester, currentIndex: 0, selections: selections);
+
+    // The selected item shows its label; the tooltip says it too.
+    expect(find.bySemanticsLabel('Home'), findsOneWidget);
+    final node = tester.getSemantics(find.bySemanticsLabel('Home'));
+    expect(node.label, 'Home');
+    expect(node.tooltip, isEmpty);
+    expect(
+      node,
+      isSemantics(isSelected: true, isButton: true, hasTapAction: true),
+    );
+
+    tester.semantics.tap(find.semantics.byLabel('Explore'));
+    await tester.pumpAndSettle();
+    expect(selections, [1]);
+    semantics.dispose();
+  });
+
+  testWidgets('the tooltip\'s long-press feedback follows M3EHaptics', (
+    tester,
+  ) async {
+    addTearDown(() => M3EHaptics.enabled = true);
+    M3EHaptics.enabled = false;
+    await _pumpBar(tester, currentIndex: 0, selections: []);
+    for (final tooltip in tester.widgetList<Tooltip>(find.byType(Tooltip))) {
+      expect(tooltip.enableFeedback, isFalse);
+    }
+  });
+
+  testWidgets('the label grows from the start side in RTL', (tester) async {
+    await _pumpBar(
+      tester,
+      currentIndex: 0,
+      selections: [],
+      direction: TextDirection.rtl,
+    );
+    final icon = tester.getRect(find.byIcon(Icons.home_filled));
+    final label = tester.getRect(find.text('Home'));
+    // In RTL the label sits 8 to the left of the icon.
+    expect(icon.left - label.right, closeTo(8, 0.5));
+  });
 }
