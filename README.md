@@ -1,24 +1,27 @@
 # M3E UI Kit
 
-One Material 3 Expressive design system, implemented twice:
+One Material 3 Expressive design system, in three kits:
 
 | Folder | Stack | Package / module |
 |---|---|---|
 | [`flutter/`](flutter/) | Flutter 3.50+, `material_ui` | Dart package `m3e_ui_kit` |
 | [`kmp/`](kmp/) | Kotlin Multiplatform / Compose Multiplatform (Android 13+, iOS) | Gradle module `:m3e-uikit` |
+| [`swift/`](swift/) | SwiftUI (iOS 18+), in iOS's own style | Swift package `M3EUIKit` (manifest at the root) |
 | [`tokens/`](tokens/) | Shared design tokens (`m3e-tokens.json`) | — |
 
 The reference is native Android: the KMP kit on Android is Jetpack Compose
 Material 3 Expressive, and the Flutter kit follows it, colour for colour and
-motion for motion. Only Flutter and KMP Android are kept identical: iOS is
-to get Apple's native style instead, from a separate SwiftUI kit that is not
-started yet. Until then the KMP kit draws the same Compose UI on iOS as on
-Android, with iOS haptics and Reduce Motion.
+motion for motion. Only Flutter and KMP Android are kept identical. The
+SwiftUI kit keeps their structure — the same components, parts, states,
+spacing and haptic moments — in Apple's native style: Dynamic Type, iOS's
+semantic colours with the brand colour as the tint, SF Symbols, the system
+tab bar and Liquid Glass ([`swift/README.md`](swift/README.md)). The KMP
+kit still draws its Compose UI on iOS too, for apps that share their UI.
 
 Shared design values live in `tokens/m3e-tokens.json`. After changing one, run
-`python3 tools/gen_tokens.py`: it writes the constants both kits read
-(`M3ETokens` in `flutter/lib/src/theme/m3e_tokens.g.dart` and in
-`kmp/.../theme/M3ETokens.kt`) for the brand seed colour, corner radii, motion,
+`python3 tools/gen_tokens.py`: it writes the constants the kits read
+(`M3ETokens` in `flutter/lib/src/theme/m3e_tokens.g.dart`, in
+`kmp/.../theme/M3ETokens.kt` and in `swift/.../Theme/M3ETokens.g.swift`) for the brand seed colour, corner radii, motion,
 easing and haptics. CI fails if the generated files are out of date.
 The rest is not generated, so a change there must be mirrored by hand:
 - `navbar`: the two floating bars keep those values in their own code.
@@ -44,7 +47,8 @@ moves it to the newest one on `ref`. The kit needs Dart 3.14 and Flutter
 3.50 or later; its Android plugin registers itself, as any plugin's does.
 For a local checkout, use `path: ../m3e_ui_kit/flutter` instead of `git:`.
 
-Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md).
+Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md). SwiftUI: see
+[`swift/README.md`](swift/README.md).
 
 Then see [the guide](docs/README.md): [theming](docs/theming.md) and
 [every component](docs/components.md), with an example in each kit.
@@ -60,6 +64,10 @@ cd flutter && flutter analyze && flutter test
 
 # Kotlin Multiplatform
 cd kmp && ./gradlew :m3e-uikit:allTests :androidApp:assembleDebug :m3e-uikit:compileKotlinIosSimulatorArm64
+
+# SwiftUI (from the root, where Package.swift is)
+swift build && swift test
+xcodebuild -scheme M3EUIKit -destination 'generic/platform=iOS Simulator' build
 ```
 
 ## License

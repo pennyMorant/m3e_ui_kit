@@ -1,4 +1,9 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 /// Whether the app is light, dark, or follows the system: the same choice
 /// as the Flutter and KMP kits' `M3EThemeMode`.
@@ -35,9 +40,32 @@ public enum M3EThemeMode: Sendable, CaseIterable {
 ///     .m3eTheme()                          // the brand tint, light or dark as the system is
 /// ```
 public enum M3ETheme {
-    /// The kit's brand colour, the same seed as the other kits'
-    /// (`#0B6C7E`): the default tint.
-    public static let brandColor: Color = M3ETokens.brandSeedColor
+    /// The kit's brand colour, the default tint: the other kits' seed
+    /// (`#0B6C7E`) in light mode, and in dark mode the same hue and chroma
+    /// at tone 58 (`#4796A9`), as iOS's own tints lighten in the dark. Both
+    /// read as text on their mode's cards (6.1:1 and 5.0:1) and carry a white
+    /// label or glyph (6.1:1 and 3.4:1, as iOS's dark blue does).
+    ///
+    /// A tint of your own should adapt too: an asset catalog colour with a
+    /// dark appearance, or ``adaptive(light:dark:)``.
+    public static let brandColor: Color = adaptive(light: M3ETokens.brandSeedColor, dark: brandDark)
+
+    /// The brand colour in dark mode.
+    static let brandDark = Color(.sRGB, red: 0x47 / 255, green: 0x96 / 255, blue: 0xA9 / 255)
+
+    /// A colour that is `light` in light mode and `dark` in dark mode, as
+    /// an asset catalog colour with a dark appearance is.
+    public static func adaptive(light: Color, dark: Color) -> Color {
+        #if canImport(UIKit)
+        Color(uiColor: UIColor { traits in
+            UIColor(traits.userInterfaceStyle == .dark ? dark : light)
+        })
+        #elseif canImport(AppKit)
+        Color(nsColor: NSColor(name: nil) { appearance in
+            NSColor(appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light)
+        })
+        #endif
+    }
 }
 
 extension View {

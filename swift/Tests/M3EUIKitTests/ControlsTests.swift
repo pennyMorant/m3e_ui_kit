@@ -1,0 +1,396 @@
+import Foundation
+import SwiftUI
+import Testing
+@testable import M3EUIKit
+
+/// Haptics that record what they play, on a clock the test moves on past
+/// the 55 ms spacing between two haptics.
+@MainActor
+private final class ControlsHapticsRecorder {
+    var instant = ContinuousClock().now
+    var played: [M3EHapticStyle] = []
+    lazy var haptics = M3EHaptics(now: { [unowned self] in instant }, play: { [unowned self] in played.append($0) })
+
+    /// Moves the clock past the spacing, so the next haptic plays.
+    func wait() { instant = instant.advanced(by: .milliseconds(100)) }
+}
+
+/// A value a `Binding` reads and writes, as a view's state would be.
+@MainActor
+private final class ControlsBox<Value> {
+    var value: Value
+    init(_ value: Value) { self.value = value }
+    var binding: Binding<Value> { Binding(get: { self.value }, set: { self.value = $0 }) }
+}
+
+@MainActor
+@Suite("Controls: taps and haptics")
+struct ControlsInteractionTests {
+    @Test("The confirm button plays a light impact, then acts; nothing while loading")
+    func confirmButton() {
+        let recorder = ControlsHapticsRecorder()
+        var taps = 0
+        ControlsInteraction.confirm(isLoading: true, haptics: recorder.haptics) { taps += 1 }
+        #expect(taps == 0)
+        #expect(recorder.played.isEmpty)
+        ControlsInteraction.confirm(isLoading: false, haptics: recorder.haptics) { taps += 1 }
+        #expect(taps == 1)
+        #expect(recorder.played == [.light])
+    }
+
+    @Test("A state card's button plays a light impact, then acts")
+    func cardAction() {
+        let recorder = ControlsHapticsRecorder()
+        var taps = 0
+        ControlsInteraction.cardAction(haptics: recorder.haptics) { taps += 1 }
+        #expect(taps == 1)
+        #expect(recorder.played == [.light])
+    }
+
+    @Test("Confirming plays medium when destructive, light otherwise; cancelling a selection tick")
+    func dialog() {
+        let recorder = ControlsHapticsRecorder()
+        var confirmed = 0
+        var cancelled = 0
+        ControlsInteraction.dialogConfirm(isDestructive: true, haptics: recorder.haptics) { confirmed += 1 }
+        recorder.wait()
+        ControlsInteraction.dialogConfirm(isDestructive: false, haptics: recorder.haptics) { confirmed += 1 }
+        recorder.wait()
+        ControlsInteraction.dialogCancel(haptics: recorder.haptics) { cancelled += 1 }
+        recorder.wait()
+        ControlsInteraction.dialogCancel(haptics: recorder.haptics, action: nil)
+        #expect(confirmed == 2)
+        #expect(cancelled == 1)
+        #expect(recorder.played == [.medium, .light, .selection, .selection])
+    }
+
+    @Test("The confirming button is destructive when asked, else iOS 26's confirm role")
+    func confirmRole() {
+        #expect(ControlsConfirmDialog.confirmRole(isDestructive: true) == .destructive)
+        if #available(iOS 26.0, macOS 26.0, *) {
+            #expect(ControlsConfirmDialog.confirmRole(isDestructive: false) == .confirm)
+        } else {
+            #expect(ControlsConfirmDialog.confirmRole(isDestructive: false) == nil)
+        }
+    }
+
+    @Test("A new segment ticks and becomes the selection; the selected one does nothing")
+    func segment() {
+        let recorder = ControlsHapticsRecorder()
+        var selection = "week"
+        #expect(ControlsInteraction.segmentTap("week", selection: &selection, haptics: recorder.haptics) == false)
+        #expect(selection == "week")
+        #expect(recorder.played.isEmpty)
+        #expect(ControlsInteraction.segmentTap("month", selection: &selection, haptics: recorder.haptics))
+        #expect(selection == "month")
+        #expect(recorder.played == [.selection])
+    }
+
+    @Test("A chip not selected ticks and selects; selected, it reselects silently")
+    func pill() {
+        let recorder = ControlsHapticsRecorder()
+        var selects = 0
+        var reselects = 0
+        ControlsInteraction.pillTap(
+            isSelected: false, enableHaptics: true, haptics: recorder.haptics,
+            select: { selects += 1 }, reselect: { reselects += 1 }
+        )
+        recorder.wait()
+        ControlsInteraction.pillTap(
+            isSelected: true, enableHaptics: true, haptics: recorder.haptics,
+            select: { selects += 1 }, reselect: { reselects += 1 }
+        )
+        recorder.wait()
+        ControlsInteraction.pillTap(
+            isSelected: true, enableHaptics: true, haptics: recorder.haptics,
+            select: { selects += 1 }, reselect: nil
+        )
+        #expect(selects == 1)
+        #expect(reselects == 1)
+        #expect(recorder.played == [.selection])
+    }
+
+    @Test("A chip without its haptics selects silently")
+    func pillWithoutHaptics() {
+        let recorder = ControlsHapticsRecorder()
+        var selects = 0
+        ControlsInteraction.pillTap(
+            isSelected: false, enableHaptics: false, haptics: recorder.haptics,
+            select: { selects += 1 }, reselect: nil
+        )
+        #expect(selects == 1)
+        #expect(recorder.played.isEmpty)
+    }
+
+    @Test("The tile's row ticks and opens, then closes; without its haptics, silently")
+    func tileToggle() {
+        let recorder = ControlsHapticsRecorder()
+        var isExpanded = false
+        ControlsInteraction.tileToggle(isExpanded: &isExpanded, enableHaptics: true, haptics: recorder.haptics)
+        #expect(isExpanded)
+        recorder.wait()
+        ControlsInteraction.tileToggle(isExpanded: &isExpanded, enableHaptics: true, haptics: recorder.haptics)
+        #expect(!isExpanded)
+        recorder.wait()
+        ControlsInteraction.tileToggle(isExpanded: &isExpanded, enableHaptics: false, haptics: recorder.haptics)
+        #expect(isExpanded)
+        #expect(recorder.played == [.selection, .selection])
+    }
+
+    @Test("Picking a choice in the open tile sets it and closes the tile")
+    func tilePick() {
+        let recorder = ControlsHapticsRecorder()
+        let selection = ControlsBox("English")
+        let isExpanded = ControlsBox(true)
+        let choice = ControlsInteraction.tileChoice(selection: selection.binding, isExpanded: isExpanded.binding)
+        #expect(choice.wrappedValue == "English")
+        // As the tile's pill group plays a tap on "French".
+        ControlsInteraction.pillTap(
+            isSelected: choice.wrappedValue == "French", enableHaptics: true, haptics: recorder.haptics,
+            select: { choice.wrappedValue = "French" }, reselect: { isExpanded.value = false }
+        )
+        #expect(selection.value == "French")
+        #expect(!isExpanded.value)
+        #expect(recorder.played == [.selection])
+    }
+
+    @Test("Tapping the tile's current choice only closes it, silently")
+    func tileReselect() {
+        let recorder = ControlsHapticsRecorder()
+        let selection = ControlsBox("English")
+        let isExpanded = ControlsBox(true)
+        let choice = ControlsInteraction.tileChoice(selection: selection.binding, isExpanded: isExpanded.binding)
+        ControlsInteraction.pillTap(
+            isSelected: choice.wrappedValue == "English", enableHaptics: true, haptics: recorder.haptics,
+            select: { choice.wrappedValue = "English" }, reselect: { isExpanded.value = false }
+        )
+        #expect(selection.value == "English")
+        #expect(!isExpanded.value)
+        #expect(recorder.played.isEmpty)
+    }
+}
+
+@Suite("Controls: labels and rules")
+struct ControlsRulesTests {
+    @Test("Retry and Cancel come from the kit's table, in the locale's language", arguments: [
+        ("en_US", "Retry", "Cancel"), ("fr_FR", "Retry", "Cancel"),
+        ("zh-Hans", "重试", "取消"), ("zh_TW", "重試", "取消"),
+    ])
+    func labels(identifier: String, retry: String, cancel: String) {
+        let locale = Locale(identifier: identifier)
+        #expect(ControlsLabels.retry(locale) == retry)
+        #expect(ControlsLabels.cancel(locale) == cancel)
+    }
+
+    @Test("A nil or blank subtitle is none")
+    func subtitle() {
+        #expect(M3EExpandablePillTile<String>.visibleSubtitle(nil) == nil)
+        #expect(M3EExpandablePillTile<String>.visibleSubtitle("") == nil)
+        #expect(M3EExpandablePillTile<String>.visibleSubtitle(" \n ") == nil)
+        #expect(M3EExpandablePillTile<String>.visibleSubtitle("For the whole app") == "For the whole app")
+    }
+
+    @Test("The chevron turns down when open, either way round")
+    func chevron() {
+        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: false, layoutDirection: .leftToRight) == 0)
+        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: true, layoutDirection: .leftToRight) == 90)
+        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: false, layoutDirection: .rightToLeft) == 0)
+        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: true, layoutDirection: .rightToLeft) == -90)
+    }
+
+    @Test("Reduce Motion takes the animation away")
+    func reducedMotion() {
+        #expect(ControlsMotion.animation(ControlsMotion.segment, reduceMotion: true) == nil)
+        #expect(ControlsMotion.animation(ControlsMotion.segment, reduceMotion: false) == ControlsMotion.segment)
+    }
+
+    @Test("Segments are 3 points apart and in from the track")
+    func segmentGap() {
+        #expect(M3EPillSegmentedControl<String>.gap == 3)
+    }
+}
+
+@Suite("Controls: flow layout")
+struct ControlsFlowLayoutTests {
+    private func arrange(_ widths: [CGFloat], in width: CGFloat?) -> (frames: [CGRect], size: CGSize) {
+        ControlsFlowLayout.arrange(
+            widths.map { CGSize(width: $0, height: 36) }, maxWidth: width, spacing: 8, lineSpacing: 8
+        )
+    }
+
+    @Test("Views run along a line, 8 apart, and wrap where the next would not fit")
+    func wraps() {
+        let result = arrange([60, 80, 100], in: 160)
+        #expect(result.frames == [
+            CGRect(x: 0, y: 0, width: 60, height: 36),
+            CGRect(x: 68, y: 0, width: 80, height: 36),
+            CGRect(x: 0, y: 44, width: 100, height: 36),
+        ])
+        #expect(result.size == CGSize(width: 148, height: 80))
+    }
+
+    @Test("A view that just fits stays on the line")
+    func exactFit() {
+        let result = arrange([76, 76], in: 160)
+        #expect(result.frames.map(\.minY) == [0, 0])
+        #expect(result.size.width == 160)
+    }
+
+    @Test("With no width limit, one line")
+    func unlimited() {
+        let result = arrange([60, 80, 100], in: nil)
+        #expect(result.frames.map(\.minY) == [0, 0, 0])
+        #expect(result.size == CGSize(width: 256, height: 36))
+    }
+
+    @Test("A view wider than the line is narrowed to it, on a line of its own")
+    func narrowed() {
+        let result = arrange([40, 300, 40], in: 200)
+        #expect(result.frames.map(\.width) == [40, 200, 40])
+        #expect(result.frames.map(\.minY) == [0, 44, 88])
+    }
+
+    @Test("No views take no space")
+    func empty() {
+        #expect(arrange([], in: 200).size == .zero)
+    }
+}
+
+@MainActor
+@Suite("Controls: rendering")
+struct ControlsRenderingTests {
+    enum Language: String, CaseIterable { case english = "English", french = "French", german = "German" }
+
+    /// The size `view` renders at, offered `width`, in the kit's theme.
+    private func rendered(
+        _ view: some View,
+        width: CGFloat = 390,
+        scheme: ColorScheme = .light,
+        textSize: DynamicTypeSize = .large
+    ) throws -> CGSize {
+        let renderer = ImageRenderer(content: view
+            .m3eTheme()
+            .environment(\.colorScheme, scheme)
+            .environment(\.dynamicTypeSize, textSize))
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        return try #require(renderer.cgImage).size(scale: renderer.scale)
+    }
+
+    private func components() -> [(String, AnyView)] {
+        let segments = [
+            M3EPillSegmentItem("Week", value: "week"),
+            M3EPillSegmentItem("Month", value: "month", systemImage: "calendar"),
+        ]
+        return [
+            ("confirm button", AnyView(M3EConfirmButton("Save") {})),
+            ("loading confirm button", AnyView(M3EConfirmButton("Save", isLoading: true) {})),
+            ("empty state card", AnyView(M3EEmptyStateCard(
+                "No transactions", description: Text("Transactions you add appear here."), actionTitle: "Add"
+            ) {})),
+            ("error state card", AnyView(M3EErrorStateCard("Couldn't load", description: Text("Try again.")) {})),
+            ("inline error card", AnyView(M3EInlineErrorCard("Rates couldn't refresh.") {})),
+            ("confirm dialog's host", AnyView(Text("Budget").padding().m3eConfirmDialog(
+                "Delete?", isPresented: .constant(false), confirmTitle: "Delete", isDestructive: true
+            ) {} message: { Text("Its history goes too.") })),
+            ("segmented control", AnyView(M3EPillSegmentedControl(selection: .constant("week"), items: segments))),
+            ("content-width segmented control", AnyView(M3EPillSegmentedControl(
+                selection: .constant("month"), items: segments, equalWidth: false
+            ))),
+            ("chip", AnyView(M3ESelectablePillChip("Food", systemImage: "fork.knife", isSelected: true) {})),
+            ("outlined chip", AnyView(M3ESelectablePillChip(
+                "Food", isSelected: false, style: .filledSelectedOutlineRest
+            ) {})),
+            ("pill group", AnyView(M3ESelectablePillGroup(
+                Language.allCases, selection: .constant(.english)
+            ) { Text($0.rawValue) })),
+            ("expandable pill tile", AnyView(M3EExpandablePillTile(
+                "Language", subtitle: "For the whole app", systemImage: "globe",
+                items: Language.allCases, selection: .constant(.english), selectedBadgeLabel: Text("EN")
+            ) { Text($0.rawValue) })),
+        ]
+    }
+
+    @Test("Every component lays out at a sensible size, light and dark")
+    func everyComponent() throws {
+        for scheme in [ColorScheme.light, .dark] {
+            for (name, view) in components() {
+                let size = try rendered(view, scheme: scheme)
+                #expect(size.width > 0 && size.width <= 390, "\(name) in \(scheme): \(size)")
+                #expect(size.height >= 20 && size.height < 400, "\(name) in \(scheme): \(size)")
+            }
+        }
+    }
+
+    @Test("Full-width components take the width they are offered")
+    func fullWidth() throws {
+        let views: [AnyView] = [
+            AnyView(M3EConfirmButton("Save") {}),
+            AnyView(M3EEmptyStateCard("Empty", description: Text("Nothing yet."))),
+            AnyView(M3EErrorStateCard("Couldn't load", description: Text("Try again.")) {}),
+            AnyView(M3EInlineErrorCard("Couldn't refresh.") {}),
+            AnyView(M3EPillSegmentedControl(selection: .constant(1), items: [
+                M3EPillSegmentItem("One", value: 1), M3EPillSegmentItem("Two", value: 2),
+            ])),
+            AnyView(M3ESelectablePillGroup([1, 2], selection: .constant(1)) { Text("\($0)") }),
+        ]
+        for view in views {
+            #expect(try rendered(view, width: 320).width == 320)
+        }
+    }
+
+    @Test("A chip takes at least iOS's 44-point tap target")
+    func chipTarget() throws {
+        let size = try rendered(M3ESelectablePillChip("A", isSelected: false) {}.fixedSize())
+        #expect(size.width >= 44)
+        #expect(size.height >= 44)
+    }
+
+    @Test("Chips that do not fit on a line wrap onto the next")
+    func groupWraps() throws {
+        let items = (1...12).map { "Choice \($0)" }
+        let group = M3ESelectablePillGroup(items, selection: .constant("Choice 1")) { Text($0) }
+        let wide = try rendered(group, width: 2000)
+        let narrow = try rendered(group, width: 240)
+        #expect(narrow.height > wide.height * 2)
+    }
+
+    @Test("The open tile shows its choices beneath the row")
+    func tileOpens() throws {
+        func tile(isExpanded: Bool) -> some View {
+            M3EExpandablePillTile(
+                "Language", systemImage: "globe", items: Language.allCases, selection: .constant(.english),
+                selectedBadgeLabel: Text("EN"), isExpanded: .constant(isExpanded)
+            ) { Text($0.rawValue) }
+        }
+        let closed = try rendered(tile(isExpanded: false))
+        let open = try rendered(tile(isExpanded: true))
+        #expect(closed.height >= 58)
+        #expect(open.height > closed.height + 40)
+    }
+
+    @Test("A segmented control without segments draws nothing")
+    func emptySegments() {
+        let renderer = ImageRenderer(content: M3EPillSegmentedControl<Int>(selection: .constant(0), items: [])
+            .m3eTheme())
+        let image = renderer.cgImage
+        #expect(image == nil || image?.width == 0)
+    }
+
+    #if os(iOS)
+    // Dynamic Type scales only on iOS; the Mac has none.
+    @Test("At accessibility text sizes the cards grow and the inline card restacks")
+    func accessibilitySizes() throws {
+        let inline = M3EInlineErrorCard("Rates couldn't refresh.") {}
+        #expect(try rendered(inline, textSize: .accessibility3).height > rendered(inline).height)
+        let segments = M3EPillSegmentedControl(selection: .constant(1), items: [
+            M3EPillSegmentItem("Weekly", value: 1), M3EPillSegmentItem("Monthly", value: 2),
+        ])
+        #expect(try rendered(segments, textSize: .accessibility3).height > rendered(segments).height)
+        let tile = M3EExpandablePillTile(
+            "Language", systemImage: "globe", items: Language.allCases, selection: .constant(.english),
+            selectedBadgeLabel: Text("EN")
+        ) { Text($0.rawValue) }
+        #expect(try rendered(tile, textSize: .accessibility3).height > rendered(tile).height)
+    }
+    #endif
+}

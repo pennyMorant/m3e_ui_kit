@@ -1,0 +1,144 @@
+import SwiftUI
+
+/// An amount being typed, in a large figure: the counterpart of the other
+/// kits' `M3EAmountField`.
+///
+/// The label, as ``M3EInputField``'s, over the currency symbol, in the
+/// kit's `featuredMetric` role in the tint, and the field, in the kit's
+/// `amountInput` role: a large rounded figure whose digits keep one width,
+/// as iOS's own figures do. The prompt ("0.00" by default) shows in iOS's
+/// placeholder colour while it is empty. On iOS it opens the decimal
+/// keyboard. In error the label turns red and a red exclamation mark ends
+/// the field. VoiceOver names the field by its label and the currency
+/// symbol, as the other kits do.
+///
+/// It does not check or format what is typed: the app does that as the
+/// text changes. It is a row's content: put it in a `List` or `Form`
+/// section, or an ``M3EFormCard``. Hide the label above it with SwiftUI's
+/// `labelsHidden()`; it still names the field. Where the other kits draw
+/// the field on an inset surface with an outline, iOS draws a grouped
+/// row's field, with no surface or outline.
+public struct M3EAmountField: View {
+    private let title: Text
+    @Binding private var text: String
+    private let currencySymbol: String
+    private let prompt: Text
+    private let isError: Bool
+
+    @Environment(\.m3eTypography) private var type
+    @Environment(\.m3eColors) private var colors
+    @Environment(\.labelsVisibility) private var labelsVisibility
+
+    /// An amount field labelled with a localized key.
+    ///
+    /// - Parameters:
+    ///   - titleKey: the label above the field, and the field's name.
+    ///   - text: the amount as typed, set on each edit.
+    ///   - currencySymbol: the symbol before the amount.
+    ///   - prompt: the hint shown while the field is empty.
+    ///   - isError: whether the amount is in error: the label turns red, and
+    ///     a red mark ends the field.
+    public init(
+        _ titleKey: LocalizedStringKey,
+        text: Binding<String>,
+        currencySymbol: String = "$",
+        prompt: Text = Text(verbatim: "0.00"),
+        isError: Bool = false
+    ) {
+        self.init(title: Text(titleKey), text: text, currencySymbol: currencySymbol, prompt: prompt, isError: isError)
+    }
+
+    /// An amount field labelled with a string, shown as it is.
+    ///
+    /// - Parameters:
+    ///   - title: the label above the field, and the field's name.
+    ///   - text: the amount as typed, set on each edit.
+    ///   - currencySymbol: the symbol before the amount.
+    ///   - prompt: the hint shown while the field is empty.
+    ///   - isError: whether the amount is in error: the label turns red, and
+    ///     a red mark ends the field.
+    @_disfavoredOverload
+    public init<S: StringProtocol>(
+        _ title: S,
+        text: Binding<String>,
+        currencySymbol: String = "$",
+        prompt: Text = Text(verbatim: "0.00"),
+        isError: Bool = false
+    ) {
+        self.init(title: Text(title), text: text, currencySymbol: currencySymbol, prompt: prompt, isError: isError)
+    }
+
+    private init(title: Text, text: Binding<String>, currencySymbol: String, prompt: Text, isError: Bool) {
+        self.title = title
+        self._text = text
+        self.currencySymbol = currencySymbol
+        self.prompt = prompt
+        self.isError = isError
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if labelsVisibility != .hidden {
+                title
+                    .font(type.supportingLabel)
+                    .foregroundStyle(isError ? AnyShapeStyle(colors.negativeAccent) : AnyShapeStyle(.secondary))
+                    // The field says it, as its name.
+                    .accessibilityHidden(true)
+                    .padding(.bottom, 6)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: currencySymbol)
+                    .font(type.featuredMetric)
+                    .foregroundStyle(.tint)
+                    .accessibilityHidden(true)
+                field
+                if isError {
+                    FormsErrorMark()
+                        .font(type.featuredMetric)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var field: some View {
+        let currencySymbol = self.currencySymbol
+        return TextField(text: $text, prompt: prompt) { title }
+            .textFieldStyle(.plain)
+            .font(type.amountInput)
+            .foregroundStyle(.primary)
+            #if os(iOS)
+            .keyboardType(.decimalPad)
+            #endif
+            .accessibilityLabel { label in
+                label
+                Text(verbatim: currencySymbol)
+            }
+    }
+}
+
+#Preview("Amount fields") {
+    @Previewable @State var amount = ""
+    @Previewable @State var limit = "1234567.89"
+    ScrollView {
+        M3EFormCard("New expense") {
+            M3EAmountField("Amount", text: $amount)
+            M3EAmountField("Monthly limit", text: $limit, currencySymbol: "¥", isError: true)
+        }
+        .padding()
+    }
+    .background(M3EExtendedColors(brand: M3ETheme.brandColor).scaffoldBg)
+    .m3eTheme()
+}
+
+#Preview("Amount field, dark") {
+    @Previewable @State var amount = "42.50"
+    ScrollView {
+        M3EFormCard {
+            M3EAmountField("Amount", text: $amount, currencySymbol: "€").labelsHidden()
+        }
+        .padding()
+    }
+    .background(M3EExtendedColors(brand: M3ETheme.brandColor).scaffoldBg)
+    .m3eTheme(themeMode: .dark)
+}

@@ -1,0 +1,37 @@
+# Changelog
+
+## 0.1.0 (unreleased)
+
+The first version of the kit's iOS side: the M3E kits' components in
+SwiftUI, in iOS's own style.
+
+- **Theme:** `m3eTheme(themeMode:tint:typography:)` sets the brand colour as
+  the tint (`#0B6C7E`, and `#4796A9` in dark mode, where iOS's tints
+  lighten), the colour scheme, the kit's type roles in Dynamic Type styles
+  (`M3ETypography`) and its colours in iOS's semantic colours
+  (`M3EExtendedColors`, `M3EMetricTone`). `M3ERadius` has the shared radii
+  as continuous corners.
+- **Navigation:** `M3EShellNavBar` and `M3ENavBar` are the system tab bar
+  (floating Liquid Glass on iOS 26); `M3ENavigationSuiteScaffold` becomes a
+  sidebar on iPad; `M3ESpringSlideTabStack` keeps visited pages alive and
+  slides between them. The app bars, the add and expandable FABs, the
+  bottom sheet, the floating snack bar and the search bar are there too, as
+  views or as modifiers where SwiftUI presents.
+- **Forms and rows:** `M3EFormCard`, `M3ESegmentedCardList`,
+  `M3ESettingRow`, `M3EToggleRow`, `M3EInputField`, `M3EAmountField` and
+  `M3EStepSliderCard`, as inset grouped rows, in a `List` or on a page.
+- **Controls and states:** `M3EConfirmButton`, `m3eConfirmDialog`, the
+  empty, error and inline error cards, `M3EPillSegmentedControl`, the
+  selectable pills and `M3EExpandablePillTile`.
+- **Display:** `M3ECurrencyText` (digits that roll), `M3EStatBentoCard`,
+  `M3EPressableCard`, `M3ECapsuleBarChart` (Swift Charts), the ring and
+  linear progress, the skeleton, pulse box and loading screen,
+  `M3EStaggeredEntrance`, `M3EIconBadge` and `M3EDashedVerticalLine`.
+  Material's own shapes stay in the other kits.
+- **Haptics and labels:** `M3EHaptics` plays the four strengths with
+  UIKit's feedback generators, at the other kits' moments; the kit's few
+  labels are in English and Chinese. `tools/check_kits.py` keeps both alike
+  across the kits.
+- **Accessibility:** VoiceOver labels, values and traits as the other kits'
+  semantics; Dynamic Type throughout, restacking rows at accessibility
+  sizes; Reduce Motion jumps instead of animating.

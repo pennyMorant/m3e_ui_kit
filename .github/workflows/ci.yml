@@ -130,3 +130,24 @@ jobs:
         run: |
           ./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens --rerun
           git diff --exit-code
+
+  swift:
+    name: SwiftUI kit
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # The kit uses iOS 26's Liquid Glass behind availability checks, so
+      # it needs the iOS 26 SDK or later: the runner's newest Xcode.
+      - name: The newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Build and test on the Mac
+        run: swift build && swift test
+
+      - name: Build for iOS
+        run: >
+          xcodebuild -scheme M3EUIKit -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build

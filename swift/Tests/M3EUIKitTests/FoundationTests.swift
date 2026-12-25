@@ -97,3 +97,41 @@ extension CGImage {
         CGSize(width: CGFloat(width) / scale, height: CGFloat(height) / scale)
     }
 }
+
+@MainActor
+@Suite("Brand colour")
+struct BrandColorTests {
+    static func resolved(_ color: Color, _ scheme: ColorScheme) -> Color.Resolved {
+        var environment = EnvironmentValues()
+        environment.colorScheme = scheme
+        return color.resolve(in: environment)
+    }
+
+    /// WCAG's relative luminance, from linear components.
+    static func luminance(_ c: Color.Resolved) -> Double {
+        0.2126 * Double(c.linearRed) + 0.7152 * Double(c.linearGreen) + 0.0722 * Double(c.linearBlue)
+    }
+
+    static func contrast(_ a: Double, _ b: Double) -> Double {
+        (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+
+    @Test("The seed in light mode, tone 58 in dark")
+    func adapts() {
+        let light = Self.resolved(M3ETheme.brandColor, .light)
+        let dark = Self.resolved(M3ETheme.brandColor, .dark)
+        #expect(abs(Double(light.red) - 0x0B / 255.0) < 0.005)
+        #expect(abs(Double(dark.red) - 0x47 / 255.0) < 0.005)
+        #expect(abs(Double(dark.blue) - 0xA9 / 255.0) < 0.005)
+    }
+
+    @Test("Readable as text on its mode's cards, and under a white label")
+    func contrast() {
+        let light = Self.luminance(Self.resolved(M3ETheme.brandColor, .light))
+        let dark = Self.luminance(Self.resolved(M3ETheme.brandColor, .dark))
+        let darkCard = Self.luminance(Color.Resolved(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255))
+        #expect(Self.contrast(light, 1) >= 4.5)    // on white, and white on it
+        #expect(Self.contrast(dark, darkCard) >= 4.5)
+        #expect(Self.contrast(1, dark) >= 3)        // a white glyph or bold label
+    }
+}

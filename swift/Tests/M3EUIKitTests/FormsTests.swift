@@ -1,0 +1,270 @@
+import Foundation
+import SwiftUI
+import Testing
+@testable import M3EUIKit
+
+@Suite("Step slider stops")
+struct FormsStepSliderMathTests {
+    @Test("A value moves to the nearest stop", arguments: [
+        (30.0, 0.0...100.0, 25.0, 25.0),
+        (40.0, 0.0...100.0, 25.0, 50.0),
+        (37.5, 0.0...100.0, 25.0, 50.0), // halfway: the higher
+        (14.0, 10.0...20.0, 5.0, 15.0),
+        (-5.0, 0.0...100.0, 25.0, 0.0), // below the range: its lower bound
+        (120.0, 0.0...100.0, 25.0, 100.0), // above: its upper bound
+        (9.6, 0.0...10.0, 3.0, 10.0), // the upper bound is a stop
+        (7.4, 0.0...10.0, 3.0, 6.0),
+    ])
+    func snap(value: Double, bounds: ClosedRange<Double>, step: Double, expected: Double) {
+        #expect(FormsStepSliderMath.snap(value, in: bounds, step: step) == expected)
+    }
+
+    @Test("A continuous slider and an empty range leave the value as it is")
+    func noStops() {
+        #expect(FormsStepSliderMath.snap(30, in: 0...100, step: nil) == 30)
+        #expect(FormsStepSliderMath.snap(30, in: 0...100, step: 0) == 30)
+        #expect(FormsStepSliderMath.snap(5, in: 5...5, step: 1) == 5)
+    }
+
+    @Test("Another stop is reached only when the snapped value changes")
+    func anotherStop() {
+        // Stops at 0, 25, 50, 75 and 100. The caller's 40 is on none: the
+        // slider shows it at the nearest, 50.
+        #expect(!FormsStepSliderMath.reachesAnotherStop(from: 40, to: 50, in: 0...100, step: 25))
+        #expect(FormsStepSliderMath.reachesAnotherStop(from: 50, to: 25, in: 0...100, step: 25))
+        #expect(!FormsStepSliderMath.reachesAnotherStop(from: 26, to: 30, in: 0...100, step: 25))
+        // A continuous slider has no stops to reach.
+        #expect(!FormsStepSliderMath.reachesAnotherStop(from: 10, to: 90, in: 0...100, step: nil))
+    }
+}
+
+/// Records the haptics a test's ``M3EHaptics`` plays, and what the
+/// components did, in order. Its clock moves 100ms each time it is read,
+/// so the 55ms throttle never drops a haptic here.
+@MainActor
+private final class FormsRecorder {
+    private var instant = ContinuousClock().now
+    var events: [String] = []
+
+    var played: [M3EHapticStyle] {
+        events.compactMap { event in M3EHapticStyle.allCases.first { "haptic \($0)" == event } }
+    }
+
+    func haptics() -> M3EHaptics {
+        M3EHaptics(
+            now: {
+                self.instant = self.instant.advanced(by: .milliseconds(100))
+                return self.instant
+            },
+            play: { self.events.append("haptic \($0)") }
+        )
+    }
+}
+
+@MainActor
+@Suite("Form haptics")
+struct FormsFeedbackTests {
+    @Test("A setting row plays a selection haptic, then acts")
+    func rowTap() {
+        let recorder = FormsRecorder()
+        FormsFeedback.rowTapped(haptics: recorder.haptics()) { recorder.events.append("action") }
+        #expect(recorder.events == ["haptic selection", "action"])
+    }
+
+    @Test("A toggle row plays a selection haptic when its switch changes")
+    func toggle() {
+        let recorder = FormsRecorder()
+        let haptics = recorder.haptics()
+        FormsFeedback.toggled(from: false, to: true, haptics: haptics) { recorder.events.append("set \($0)") }
+        FormsFeedback.toggled(from: true, to: true, haptics: haptics) { recorder.events.append("set \($0)") }
+        FormsFeedback.toggled(from: true, to: false, haptics: haptics) { recorder.events.append("set \($0)") }
+        #expect(recorder.events == ["haptic selection", "set true", "set true", "haptic selection", "set false"])
+    }
+
+    @Test("A continuous slider plays no haptics")
+    func continuousSlider() {
+        let recorder = FormsRecorder()
+        let haptics = recorder.haptics()
+        var value = 50.0
+        for next in [10.0, 49, 51, 90] {
+            FormsFeedback.slid(from: value, to: next, in: 0...100, step: nil, haptics: haptics) { value = $0 }
+        }
+        #expect(value == 90)
+        #expect(recorder.played.isEmpty)
+    }
+
+    @Test("A stepped slider plays one selection haptic for each stop reached")
+    func steppedSlider() {
+        let recorder = FormsRecorder()
+        let haptics = recorder.haptics()
+        var value = 40.0
+        func move(to next: Double) {
+            FormsFeedback.slid(from: value, to: next, in: 0...100, step: 25, haptics: haptics) { value = $0 }
+        }
+        move(to: 50)
+        #expect(recorder.played.isEmpty, "the thumb was already at 50")
+        move(to: 25)
+        #expect(recorder.played.count == 1, "50 to 25")
+        move(to: 25)
+        #expect(recorder.played.count == 1, "no move")
+        move(to: 100)
+        #expect(recorder.played.count == 2, "25 to 100")
+        value = 0 // the caller resets it; reaching 100 again is a stop reached
+        move(to: 100)
+        #expect(recorder.played == [.selection, .selection, .selection])
+        #expect(value == 100)
+    }
+}
+
+@Suite("Form row metrics")
+struct FormsRowMetricsTests {
+    @Test("A row's separator starts at its text, past its icon")
+    func separatorLeading() {
+        #expect(FormsRowMetrics.separatorLeading(badgeSize: nil) == 16)
+        #expect(FormsRowMetrics.separatorLeading(badgeSize: 38) == CGFloat(16 + 38 + 14))
+    }
+}
+
+@MainActor
+@Suite("Form components render")
+struct FormsRenderTests {
+    /// The size `view` lays out at, `width` wide, in the kit's theme.
+    private func size(
+        _ view: some View,
+        width: CGFloat? = 360,
+        scheme: ColorScheme = .light,
+        dynamicTypeSize: DynamicTypeSize = .large
+    ) throws -> CGSize {
+        let renderer = ImageRenderer(content: view
+            .frame(width: width)
+            .m3eTheme()
+            .environment(\.colorScheme, scheme)
+            .environment(\.dynamicTypeSize, dynamicTypeSize))
+        return try #require(renderer.cgImage).size(scale: renderer.scale)
+    }
+
+    @Test("Every component lays out, light and dark", arguments: [ColorScheme.light, .dark])
+    func everyComponent(scheme: ColorScheme) throws {
+        let views: [(String, AnyView)] = [
+            ("M3EFormCard", AnyView(M3EFormCard("Details", footer: Text(verbatim: "A note")) {
+                Text(verbatim: "Row")
+            } trailing: {
+                Button("Edit") {}
+            })),
+            ("M3ESegmentedCardList", AnyView(M3ESegmentedCardList {
+                Text(verbatim: "One")
+                Text(verbatim: "Two")
+            })),
+            ("M3ESettingRow", AnyView(M3ESettingRow("Language", value: Text(verbatim: "English"), systemImage: "globe") {})),
+            ("M3EToggleRow", AnyView(M3EToggleRow("Haptics", subtitle: Text(verbatim: "On taps"), isOn: .constant(true)))),
+            ("M3EInputField", AnyView(M3EInputField("Name", text: .constant("Ann"), supportingText: Text(verbatim: "Shown")))),
+            ("M3EAmountField", AnyView(M3EAmountField("Amount", text: .constant("12.50"), currencySymbol: "¥"))),
+            ("M3EStepSliderCard", AnyView(M3EStepSliderCard("Days", value: .constant(3), in: 0...10, step: 1) { "\(Int($0))" })),
+        ]
+        for (name, view) in views {
+            let size = try size(view, scheme: scheme)
+            #expect(size.width == 360, "\(name)")
+            #expect(size.height > 20 && size.height < 400, "\(name): \(size)")
+        }
+    }
+
+    @Test("Each view in a grouped card is a row at least 44 points tall")
+    func plainRows() throws {
+        let list = M3ESegmentedCardList {
+            Text(verbatim: "One")
+            ForEach(["Two", "Three"], id: \.self) { Text(verbatim: $0) }
+        }
+        #expect(try size(list).height == 3 * 44)
+    }
+
+    @Test("A grouped card with no rows draws nothing")
+    func emptyCard() {
+        let renderer = ImageRenderer(content: M3ESegmentedCardList { EmptyView() }.m3eTheme())
+        let image = renderer.cgImage
+        #expect(image == nil || image!.width == 0 || image!.height == 0)
+    }
+
+    @Test("A setting row insets itself in a grouped card, and only there")
+    func settingRowInsets() throws {
+        let row = M3ESettingRow("Language", value: Text(verbatim: "English"), systemImage: "globe") {}
+        // On its own, as in a list, which insets it: the badge's height.
+        // (The Mac's automatic button is a bordered one; iOS's, borderless.)
+        let alone = try size(row.buttonStyle(.borderless))
+        #expect(alone.height == 38, "\(alone)")
+        // In the card: 14 above and below, not the card's 11 as well.
+        #expect(try size(M3ESegmentedCardList { row }).height == 38 + 2 * 14)
+        #expect(try size(M3EFormCard { row }).height == 38 + 2 * 14)
+    }
+
+    @Test("A toggle row insets itself in a grouped card")
+    func toggleRowInsets() throws {
+        let row = M3EToggleRow("Haptics", systemImage: "hand.tap.fill", isOn: .constant(true))
+        #expect(try size(M3ESegmentedCardList { row }).height == 38 + 2 * 12)
+    }
+
+    @Test("A form card's header and footer sit outside its card")
+    func formCardHeaderAndFooter() throws {
+        let bare = try size(M3EFormCard { Text(verbatim: "Row") })
+        let titled = try size(M3EFormCard("Details") { Text(verbatim: "Row") })
+        let actionOnly = try size(M3EFormCard { Text(verbatim: "Row") } trailing: { Text(verbatim: "Edit") })
+        let footed = try size(M3EFormCard(footer: Text(verbatim: "A note")) { Text(verbatim: "Row") })
+        #expect(bare.height == 44)
+        #expect(titled.height > bare.height + 12)
+        #expect(actionOnly.height > bare.height + 12)
+        #expect(footed.height > bare.height + 8)
+    }
+
+    @Test("A hidden label still leaves the field")
+    func hiddenLabel() throws {
+        let shown = try size(M3EInputField("Name", text: .constant("")))
+        let hidden = try size(M3EInputField("Name", text: .constant("")).labelsHidden())
+        #expect(hidden.height > 0)
+        #expect(shown.height > hidden.height + 6)
+        let amountShown = try size(M3EAmountField("Amount", text: .constant("")))
+        let amountHidden = try size(M3EAmountField("Amount", text: .constant("")).labelsHidden())
+        #expect(amountShown.height > amountHidden.height + 6)
+    }
+
+    @Test("The step slider card shows only stops, and is a plain row in a grouped card")
+    func stepSliderCard() throws {
+        let shown = FormsShownValues()
+        let stepped = M3EStepSliderCard("Days", value: .constant(40), in: 0...100, step: 25) {
+            shown.values.append($0)
+            return "\($0)"
+        }
+        let standalone = try size(stepped)
+        #expect(Set(shown.values) == [50])
+
+        shown.values = []
+        _ = try size(M3EStepSliderCard("Volume", value: .constant(40), in: 0...100) {
+            shown.values.append($0)
+            return "\($0)"
+        })
+        #expect(Set(shown.values) == [40], "a continuous slider shows the value as it is")
+
+        // Its own card is inset 16 above and below; as a card's row, 11.
+        let row = try size(M3ESegmentedCardList { stepped })
+        #expect(standalone.height - row.height == CGFloat(2 * 16 - 2 * 11))
+    }
+
+    @Test("At the accessibility sizes a setting row's value goes under its title")
+    func settingRowRestacks() throws {
+        let row = M3ESettingRow(
+            "Currency", subtitle: Text(verbatim: "Shown on every amount"),
+            value: Text(verbatim: "CNY"), systemImage: "dollarsign.circle.fill"
+        ) {}
+        let standard = try size(row)
+        let large = try size(row, dynamicTypeSize: .accessibility3)
+        #expect(large.height > standard.height)
+        #if os(iOS)
+        // The text grows too, on iOS.
+        #expect(large.height > standard.height * 1.5)
+        #endif
+    }
+}
+
+/// The values a step slider card's `valueText` was given.
+@MainActor
+private final class FormsShownValues {
+    var values: [Double] = []
+}
