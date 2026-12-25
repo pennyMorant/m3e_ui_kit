@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_tokens.g.dart';
+import 'm3e_badge_pop.dart';
 
 /// Shared M3 Expressive connected & segmented shape helpers.
 /// Broadcasts a monotonically increasing tick each time a top-level shell tab
-/// becomes active, allowing sculptural badges inside that tab to play a subtle
-/// spin-to-settle accent without rebuilding or resetting page state.
+/// becomes active, as the KMP kit's `LocalM3ETabActivationTick`, so badges
+/// inside that tab can play their pop without rebuilding or resetting page
+/// state. 0 until the tab is first switched to.
 class M3ETabActivationScope extends InheritedWidget {
   const M3ETabActivationScope({
     super.key,
@@ -102,141 +104,69 @@ abstract final class M3EShape {
   }
 }
 
-/// M3 Expressive badge for empty states, lock screens, and heroes, in one of
-/// Material's own [MaterialShapes] (a 12-sided cookie by default).
-class M3EScallopedBadge extends StatefulWidget {
+/// M3 Expressive icon badge in one of Material's own [MaterialShapes] (a
+/// 12-sided cookie by default), as the KMP kit's `M3EScallopedBadge`: 44dp,
+/// primaryContainer, with an onPrimaryContainer icon 0.46 of its size.
+///
+/// The whole badge pops (scales up from 0.86 and turns upright from a 10°
+/// tilt, on KMP's springs) whenever the tab of an `M3ESpringTabStack` it is
+/// in becomes the current one again, and when it appears in a tab that has
+/// already been switched to. Under reduced motion it holds still.
+class M3EScallopedBadge extends StatelessWidget {
   const M3EScallopedBadge({
     super.key,
-    required this.size,
-    required this.color,
+    this.size = 44,
+    this.color,
+    this.contentColor,
     required this.child,
     this.shape,
     this.pulseKey,
   });
 
   final double size;
-  final Color color;
+
+  /// The badge's fill; the scheme's primaryContainer when null.
+  final Color? color;
+
+  /// The default color of an [Icon] [child]; the scheme's onPrimaryContainer
+  /// when null.
+  final Color? contentColor;
+
+  /// Centred in the badge. An [Icon] takes [contentColor] and 0.46 of [size]
+  /// unless it sets its own.
   final Widget child;
 
   /// The badge's outline, one of [MaterialShapes];
   /// [MaterialShapes.cookie12Sided] when null.
   final RoundedPolygon? shape;
 
-  /// When this value changes, the scalloped silhouette performs a subtle
-  /// M3 Expressive rotational settle while keeping [child] upright.
+  /// When this value changes, the badge plays its pop again (Flutter only).
   final Object? pulseKey;
 
   @override
-  State<M3EScallopedBadge> createState() => _M3EScallopedBadgeState();
-}
-
-class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _hasPlayedEntrance = false;
-  int? _lastActivationTick;
-  double _baseAngle = 0.0;
-  double _spinDelta = 0.0;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 680),
-      value: 1.0,
-    );
-  }
-
-  void _triggerSpin({double radians = math.pi / 2}) {
-    if (m3eReducedMotionOf(context)) return;
-    final currentProgress = M3EEasing.easeOutCubic.transform(_controller.value);
-    _baseAngle = (_baseAngle + _spinDelta * currentProgress) % (math.pi * 2);
-    _spinDelta = radians;
-    _controller.forward(from: 0.0);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tick = M3ETabActivationScope.maybeTickOf(context);
-    if (!_hasPlayedEntrance) {
-      _hasPlayedEntrance = true;
-      _lastActivationTick = tick;
-      _triggerSpin();
-      return;
-    }
-    if (tick != null && tick != _lastActivationTick) {
-      _lastActivationTick = tick;
-      _triggerSpin();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant M3EScallopedBadge oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.pulseKey != null && widget.pulseKey != oldWidget.pulseKey) {
-      _triggerSpin(radians: math.pi / 3);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Widget _cookie() {
-    return SizedBox.square(
-      dimension: widget.size,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: widget.color,
-          shape: MaterialShapeBorder(
-            shape: widget.shape ?? MaterialShapes.cookie12Sided,
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    if (m3eReducedMotionOf(context)) {
-      return SizedBox.square(
-        dimension: widget.size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            _cookie(),
-            Padding(
-              padding: EdgeInsets.all(widget.size * 0.16),
-              child: widget.child,
+    final cs = Theme.of(context).colorScheme;
+    return M3EBadgePop(
+      pulseKey: pulseKey,
+      child: SizedBox.square(
+        dimension: size,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: color ?? cs.primaryContainer,
+            shape: MaterialShapeBorder(
+              shape: shape ?? MaterialShapes.cookie12Sided,
             ),
-          ],
-        ),
-      );
-    }
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final t = M3EEasing.easeOutCubic.transform(_controller.value);
-        final cookieAngle = _baseAngle + _spinDelta * t;
-        return SizedBox.square(
-          dimension: widget.size,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Transform.rotate(angle: cookieAngle, child: _cookie()),
-              child!,
-            ],
           ),
-        );
-      },
-      child: Padding(
-        padding: EdgeInsets.all(widget.size * 0.16),
-        child: widget.child,
+          child: Center(
+            child: IconTheme.merge(
+              data: IconThemeData(
+                size: size * 0.46,
+                color: contentColor ?? cs.onPrimaryContainer,
+              ),
+              child: child,
+            ),
+          ),
+        ),
       ),
     );
   }

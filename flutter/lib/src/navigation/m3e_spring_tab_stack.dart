@@ -16,7 +16,7 @@ import '../theme/m3e_tokens.g.dart';
 /// keeps its state and scroll positions. Tickers are off in every tab but
 /// the current one (KMP: `LocalM3ETabActive` false), which pauses their
 /// animations. Each switch also raises the new tab's [M3ETabActivationScope]
-/// tick, so badges inside it can play their animation.
+/// tick, so badges inside it play their pop.
 class M3ESpringTabStack extends StatefulWidget {
   const M3ESpringTabStack({
     super.key,

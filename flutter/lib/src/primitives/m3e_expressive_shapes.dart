@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/m3e_motion.dart';
+import 'm3e_badge_pop.dart';
 import 'm3e_primitives.dart';
 
 /// Shared Material 3 Expressive sculptural shapes and organic visual primitives.
@@ -44,9 +44,11 @@ abstract final class M3EExpressiveShapes {
   static const ShapeBorder stadium = StadiumBorder();
 }
 
-/// Sculptural M3 Expressive badge supporting any [ShapeBorder] with a subtle
-/// rotational settle animation when mounted or when [pulseKey] changes.
-class M3EExpressiveBadge extends StatefulWidget {
+/// Sculptural M3 Expressive badge supporting any [ShapeBorder], with the pop
+/// of [M3EScallopedBadge] (the KMP kit's): when its tab of an
+/// `M3ESpringTabStack` becomes the current one again, when [pulseKey]
+/// changes, and when [shape] becomes another shape.
+class M3EExpressiveBadge extends StatelessWidget {
   const M3EExpressiveBadge({
     super.key,
     required this.size,
@@ -62,61 +64,6 @@ class M3EExpressiveBadge extends StatefulWidget {
   final Widget child;
   final Object? pulseKey;
 
-  @override
-  State<M3EExpressiveBadge> createState() => _M3EExpressiveBadgeState();
-}
-
-class _M3EExpressiveBadgeState extends State<M3EExpressiveBadge>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _hasPlayedEntrance = false;
-  int? _lastActivationTick;
-  double _baseAngle = 0.0;
-  double _spinDelta = 0.0;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 680),
-      value: 1.0,
-    );
-  }
-
-  void _triggerSpin({double radians = math.pi / 2}) {
-    if (m3eReducedMotionOf(context)) return;
-    final currentProgress = M3EEasing.easeOutCubic.transform(_controller.value);
-    _baseAngle = (_baseAngle + _spinDelta * currentProgress) % (math.pi * 2);
-    _spinDelta = radians;
-    _controller.forward(from: 0.0);
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tick = M3ETabActivationScope.maybeTickOf(context);
-    if (!_hasPlayedEntrance) {
-      _hasPlayedEntrance = true;
-      _lastActivationTick = tick;
-      _triggerSpin();
-      return;
-    }
-    if (tick != null && tick != _lastActivationTick) {
-      _lastActivationTick = tick;
-      _triggerSpin();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant M3EExpressiveBadge oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if ((widget.pulseKey != null && widget.pulseKey != oldWidget.pulseKey) ||
-        _shapeKind(widget.shape) != _shapeKind(oldWidget.shape)) {
-      _triggerSpin(radians: math.pi / 3);
-    }
-  }
-
   /// What counts as a change of shape: another Material shape (the cookie
   /// and the clover are both [MaterialShapeBorder]s), or another kind of
   /// border.
@@ -124,57 +71,21 @@ class _M3EExpressiveBadgeState extends State<M3EExpressiveBadge>
       shape is MaterialShapeBorder ? shape.shape : shape.runtimeType;
 
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final paddedChild = Padding(
-      padding: EdgeInsets.all(widget.size * 0.16),
-      child: widget.child,
-    );
-
-    if (m3eReducedMotionOf(context)) {
-      return SizedBox.square(
-        dimension: widget.size,
+    return M3EBadgePop(
+      pulseKey: pulseKey,
+      shapeKey: _shapeKind(shape),
+      child: SizedBox.square(
+        dimension: size,
         child: Material(
-          color: widget.color,
-          shape: widget.shape,
+          color: color,
+          shape: shape,
           clipBehavior: Clip.antiAlias,
-          child: Center(child: paddedChild),
-        ),
-      );
-    }
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final t = M3EEasing.easeOutCubic.transform(_controller.value);
-        final angle = _baseAngle + _spinDelta * t;
-        return SizedBox.square(
-          dimension: widget.size,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Transform.rotate(
-                angle: angle,
-                child: SizedBox.square(
-                  dimension: widget.size,
-                  child: Material(
-                    color: widget.color,
-                    shape: widget.shape,
-                    clipBehavior: Clip.antiAlias,
-                  ),
-                ),
-              ),
-              child!,
-            ],
+          child: Center(
+            child: Padding(padding: EdgeInsets.all(size * 0.16), child: child),
           ),
-        );
-      },
-      child: paddedChild,
+        ),
+      ),
     );
   }
 }

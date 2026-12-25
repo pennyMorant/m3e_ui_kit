@@ -1,6 +1,9 @@
 // The kit's own shell pieces against the KMP kit (com.m3e.uikit):
-// M3EPageSkeleton (primitives/M3ELoadingPrimitives.kt) and M3ESpringTabStack
-// (shell/M3ESpringSlideTabStack.kt).
+// M3EPageSkeleton (primitives/M3ELoadingPrimitives.kt), M3ESpringTabStack
+// (shell/M3ESpringSlideTabStack.kt) and M3EScallopedBadge
+// (primitives/M3EShapes.kt).
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +57,19 @@ class _TabState extends State<_Tab> {
 }
 
 const _tabs = [_Tab('A'), _Tab('B'), _Tab('C')];
+
+/// Compose's (and Flutter's) under-damped spring from rest, written out:
+/// x(t) = to + (from - to)·e^(−ζω t)·(cos ω_d t + ζω/ω_d · sin ω_d t).
+double _spring(double from, double to, double ratio, double stiffness, int ms) {
+  final t = ms / 1000;
+  final omega = math.sqrt(stiffness);
+  final decay = ratio * omega;
+  final damped = omega * math.sqrt(1 - ratio * ratio);
+  return to +
+      (from - to) *
+          math.exp(-decay * t) *
+          (math.cos(damped * t) + decay / damped * math.sin(damped * t));
+}
 
 void main() {
   group('M3EPageSkeleton, as KMP', () {
@@ -195,6 +211,177 @@ void main() {
       expect(_Tab.built, ['A', 'B']);
       expect(find.text('A taps 0 tick 0'), findsOneWidget);
       expect(find.text('B taps 0 tick 0', skipOffstage: false), findsOneWidget);
+    });
+  });
+
+  group('M3EScallopedBadge, as KMP', () {
+    const badge = M3EScallopedBadge(child: Icon(Icons.star));
+
+    ({double scale, double degrees}) pose(WidgetTester tester) {
+      final m = tester
+          .widget<Transform>(
+            find
+                .descendant(
+                  of: find.byType(M3EScallopedBadge, skipOffstage: false),
+                  matching: find.byType(Transform, skipOffstage: false),
+                )
+                .first,
+          )
+          .transform;
+      return (
+        scale: math.sqrt(m[0] * m[0] + m[1] * m[1]),
+        degrees: math.atan2(m[1], m[0]) * 180 / math.pi,
+      );
+    }
+
+    void expectPose(WidgetTester tester, double scale, double degrees) {
+      final p = pose(tester);
+      expect(p.scale, closeTo(scale, 1e-6), reason: 'scale');
+      expect(p.degrees, closeTo(degrees, 1e-6), reason: 'degrees');
+    }
+
+    testWidgets('is a 44dp cookie12Sided in primaryContainer, its icon 0.46 '
+        'of that in onPrimaryContainer', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme,
+          home: const Scaffold(body: Center(child: badge)),
+        ),
+      );
+      final scheme = _theme.colorScheme;
+      expect(
+        tester.getSize(find.byType(M3EScallopedBadge)),
+        const Size(44, 44),
+      );
+      final decoration =
+          tester
+                  .widget<DecoratedBox>(
+                    find.descendant(
+                      of: find.byType(M3EScallopedBadge),
+                      matching: find.byType(DecoratedBox),
+                    ),
+                  )
+                  .decoration
+              as ShapeDecoration;
+      expect(decoration.color, scheme.primaryContainer);
+      expect(
+        decoration.shape,
+        MaterialShapeBorder(shape: MaterialShapes.cookie12Sided),
+      );
+      expect(tester.getSize(find.byType(Icon)), const Size.square(44 * 0.46));
+      expect(
+        IconTheme.of(tester.element(find.byType(Icon))).color,
+        scheme.onPrimaryContainer,
+      );
+      expect(
+        tester.getCenter(find.byType(Icon)),
+        tester.getCenter(find.byType(M3EScallopedBadge)),
+      );
+    });
+
+    testWidgets('does not pop in the first tab', (tester) async {
+      await tester.pumpWidget(_stack(0, const [badge, SizedBox()]));
+      expectPose(tester, 1, 0);
+      // The app applies its first focus change a frame later.
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('does not pop outside a tab stack', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme,
+          home: const Scaffold(body: Center(child: badge)),
+        ),
+      );
+      expectPose(tester, 1, 0);
+      // The app applies its first focus change a frame later.
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('pops when its tab is switched to: up from 0.86 on '
+        'spring(0.52, 360), then upright from -10° on spring(0.65, 320)', (
+      tester,
+    ) async {
+      const tabs = [SizedBox(), badge];
+      await tester.pumpWidget(_stack(0, tabs));
+      // The first visit pops too: KMP raises the tick after composing.
+      await tester.pumpWidget(_stack(1, tabs));
+      expectPose(tester, 0.86, -10);
+
+      // The scale first, the tilt held: KMP's animateTo calls run one
+      // after the other.
+      await tester.pump(const Duration(milliseconds: 100));
+      expectPose(tester, _spring(0.86, 1, 0.52, 360, 100), -10);
+      await tester.pump(const Duration(milliseconds: 182));
+      expectPose(tester, _spring(0.86, 1, 0.52, 360, 282), -10);
+
+      // Compose ends the scale spring at 283 ms, then turns.
+      await tester.pump(const Duration(milliseconds: 1));
+      expectPose(tester, 1, -10);
+      await tester.pump(const Duration(milliseconds: 150));
+      expectPose(tester, 1, _spring(-10, 0, 0.65, 320, 150));
+
+      // And ends the turn 617 ms later, upright.
+      await tester.pump(const Duration(milliseconds: 466));
+      expectPose(tester, 1, _spring(-10, 0, 0.65, 320, 616));
+      expect(pose(tester).degrees, isNot(0));
+      await tester.pump(const Duration(milliseconds: 1));
+      expectPose(tester, 1, 0);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('pops again each time its tab comes back', (tester) async {
+      const tabs = [SizedBox(), badge];
+      await tester.pumpWidget(_stack(0, tabs));
+      await tester.pumpWidget(_stack(1, tabs));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(_stack(0, tabs));
+      await tester.pumpAndSettle();
+      expectPose(tester, 1, 0);
+
+      await tester.pumpWidget(_stack(1, tabs));
+      expectPose(tester, 0.86, -10);
+      await tester.pumpAndSettle();
+      expectPose(tester, 1, 0);
+    });
+
+    testWidgets('holds still with reduced motion on', (tester) async {
+      const tabs = [SizedBox(), badge];
+      await tester.pumpWidget(_stack(0, tabs, reduced: true));
+      await tester.pumpWidget(_stack(1, tabs, reduced: true));
+      expectPose(tester, 1, 0);
+      // The app applies its first focus change a frame later.
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('M3EExpressiveBadge pops the same way', (tester) async {
+      final tabs = [
+        const SizedBox(),
+        M3EExpressiveBadge(
+          size: 64,
+          color: Colors.teal,
+          shape: M3EExpressiveShapes.clover,
+          child: const Icon(Icons.star),
+        ),
+      ];
+      await tester.pumpWidget(_stack(0, tabs));
+      await tester.pumpWidget(_stack(1, tabs));
+      final m = tester
+          .widget<Transform>(
+            find
+                .descendant(
+                  of: find.byType(M3EExpressiveBadge),
+                  matching: find.byType(Transform),
+                )
+                .first,
+          )
+          .transform;
+      expect(math.sqrt(m[0] * m[0] + m[1] * m[1]), closeTo(0.86, 1e-6));
+      expect(math.atan2(m[1], m[0]) * 180 / math.pi, closeTo(-10, 1e-6));
+      await tester.pumpAndSettle();
     });
   });
 }
