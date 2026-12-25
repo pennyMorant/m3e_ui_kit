@@ -23,7 +23,11 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
-        withHostTest {}
+        // The Compose UI tests in commonTest run here on Robolectric, which
+        // needs the merged test manifest (ComponentActivity) and resources.
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
 
     listOf(
@@ -50,8 +54,19 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.compose.ui.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.robolectric)
+            implementation(libs.androidx.compose.ui.test.manifest)
         }
     }
+}
+
+// Robolectric draws with real Skia (native graphics), so the UI tests'
+// captureToImage sees the pixels Android would draw.
+tasks.withType<Test>().configureEach {
+    systemProperty("robolectric.graphicsMode", "NATIVE")
 }
 
 // `-Pm3e.updateGoldens` makes SeedSchemeGoldensWriter (an Android host test)

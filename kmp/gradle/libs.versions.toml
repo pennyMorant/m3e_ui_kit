@@ -10,6 +10,9 @@ compose-multiplatform = "1.13.0"
 # Material icons stopped at 1.7.3 (Google no longer publishes them).
 compose-material-icons = "1.7.3"
 kotlin = "2.5.0"
+# Compose UI tests: androidx Compose UI under CMP 1.13.0 is 1.13.0.
+androidx-compose-ui = "1.13.0"
+robolectric = "4.18.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
@@ -20,6 +23,10 @@ compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-mu
 # On Android this is androidx.compose.material3 1.5.0, with the Expressive APIs.
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
 compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "compose-material-icons" }
+compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
+# The ComponentActivity runComposeUiTest starts on the Android host (Robolectric).
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose-ui" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
