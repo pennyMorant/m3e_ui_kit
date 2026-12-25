@@ -70,6 +70,14 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ListTile(
+          // The kit's row type, as the KMP kit's setting rows: a listTitle
+          // title over a supporting subtitle.
+          titleTextStyle: context.m3eTypography.listTitle.copyWith(
+            color: cs.onSurface,
+          ),
+          subtitleTextStyle: context.m3eTypography.supporting.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
           leading: M3EIconBadge(widget.icon),
           title: Text(widget.title),
           subtitle: widget.subtitle == null

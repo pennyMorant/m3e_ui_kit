@@ -9,6 +9,12 @@ import 'm3e_tokens.g.dart';
 import 'm3e_typography.dart';
 
 /// Material 3 Expressive [ThemeData] builder.
+///
+/// Material's own widgets keep the look that Compose Material 3 (1.5) gives
+/// the matching composables by default, under `MaterialExpressiveTheme` with
+/// Material's standard `Shapes()`, as in the KMP kit. The theme sets a value
+/// only where Flutter's own default differs from Compose's; each one names
+/// the Compose source it follows.
 abstract final class M3ETheme {
   static const Color defaultSeedColor = M3ETokens.brandSeedColor;
 
@@ -47,12 +53,13 @@ abstract final class M3ETheme {
           ? baseTextTheme
           : baseTextTheme.apply(fontFamily: fontFamily),
     );
-    final buttonStyle = ButtonStyle(
-      textStyle: WidgetStatePropertyAll(typography.actionLabel),
-      shape: const WidgetStatePropertyAll(StadiumBorder()),
-    );
 
-    final appBarBackground = scheme.scaffoldBg;
+    // Compose's ButtonDefaults.MinWidth x MinHeight, which every button
+    // takes (Flutter's own minimum is 64 wide).
+    const buttonMinimumSize = Size(58, 40);
+    // The disabled label of Button, ElevatedButton, OutlinedButton and
+    // TextButton (their *Tokens.DisabledLabelTextColor/Opacity).
+    final disabledButtonLabel = scheme.onSurfaceVariant.withValues(alpha: 0.38);
 
     return ThemeData(
       useMaterial3: true,
@@ -69,6 +76,11 @@ abstract final class M3ETheme {
       extensions: <ThemeExtension<dynamic>>[typography],
       // Compose's ripple(), not the InkSparkle Flutter picks on Android.
       splashFactory: InkRipple.splashFactory,
+      // Compose sizes components the same on every platform, with a 48dp
+      // minimum touch target (LocalMinimumInteractiveComponentSize); Flutter
+      // would shrink both on desktop.
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
       // Progress indicators in their 2024 (Expressive) look, which is what
       // Compose draws. The flag is deprecated only because that look will
       // become the default.
@@ -79,18 +91,21 @@ abstract final class M3ETheme {
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
         },
       ),
-      scaffoldBackgroundColor: scheme.scaffoldBg,
-      appBarTheme: AppBarTheme(
-        backgroundColor: appBarBackground,
-        elevation: 0,
+      appBarTheme: AppBarThemeData(
+        // A TopAppBar without a scrollBehavior keeps its `surface` when
+        // content scrolls under it. Flutter's AppBar would turn
+        // surfaceContainer, unless the theme names a background, and tint.
+        backgroundColor: scheme.surface,
         scrolledUnderElevation: 0,
+        // TopAppBar's title is never centred; Flutter centres it on iOS.
         centerTitle: false,
         // Compose's TopAppBar height (AppBarSmallTokens.ContainerHeight), as
         // M3EShellAppBar.height; Flutter's own default, kToolbarHeight, is 56.
         toolbarHeight: 64,
-        titleSpacing: 24,
+        // TopAppBar ends its actions 4dp in (TopAppBarHorizontalPadding).
+        actionsPadding: const EdgeInsetsDirectional.only(end: 4),
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: appBarBackground,
+          statusBarColor: scheme.scaffoldBg,
           statusBarIconBrightness: isLight ? Brightness.dark : Brightness.light,
           statusBarBrightness: isLight ? Brightness.light : Brightness.dark,
           systemNavigationBarColor: scheme.navigationBg,
@@ -99,161 +114,137 @@ abstract final class M3ETheme {
               : Brightness.light,
           systemNavigationBarDividerColor: Colors.transparent,
         ),
-        titleTextStyle: typography.pageTitle.copyWith(color: scheme.onSurface),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: scheme.insetSurfaceColor,
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: scheme.primary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: scheme.error, width: 1.2),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: scheme.error, width: 1.5),
-        ),
-        labelStyle: typography.body,
-        floatingLabelStyle: typography.supportingLabel,
-        hintStyle: typography.body,
-        helperStyle: typography.supporting,
-        errorStyle: typography.supporting,
-      ),
+      // Compose's default text field is the filled TextField
+      // (FilledTextFieldTokens), and Flutter's filled decoration draws it:
+      // surfaceContainerHighest, 4dp top corners, a 1dp onSurfaceVariant
+      // indicator that turns 2dp primary on focus, a floating bodyLarge
+      // label. Unfilled, Flutter would draw a bare underline, which Material
+      // 3 has no composable for.
+      inputDecorationTheme: const InputDecorationThemeData(filled: true),
       sliderTheme: SliderThemeData(
         // The 2024 (Expressive) slider, which is Compose's. The flag is
         // deprecated only because that look will become the default.
         // ignore: deprecated_member_use
         year2023: false,
-        trackHeight: 6,
-        activeTrackColor: scheme.primary,
-        inactiveTrackColor: scheme.surfaceContainerHighest,
-        thumbColor: scheme.primary,
-        overlayColor: scheme.primary.withValues(alpha: 0.14),
+        // Compose's thumb has no press halo, only the handle's narrowing.
+        overlayColor: Colors.transparent,
+        // SliderDefaults.colors(): ticks take the other track's colour, and
+        // the disabled thumb is opaque.
+        activeTickMarkColor: scheme.secondaryContainer,
+        inactiveTickMarkColor: scheme.primary,
+        disabledActiveTickMarkColor: scheme.onSurface.withValues(alpha: 0.12),
+        disabledInactiveTickMarkColor: scheme.onSurface.withValues(alpha: 0.38),
+        disabledThumbColor: Color.alphaBlend(
+          scheme.onSurface.withValues(alpha: 0.38),
+          scheme.surface,
+        ),
       ),
-      switchTheme: SwitchThemeData(
-        thumbIcon: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return const Icon(Icons.check_rounded);
-          }
-          return null;
-        }),
-      ),
-      listTileTheme: ListTileThemeData(
-        textColor: scheme.onSurface,
-        iconColor: scheme.onSurfaceVariant,
-        titleTextStyle: typography.listTitle,
-        subtitleTextStyle: typography.supporting,
+      // ListItem pads 16dp on both sides (ListItemStartPadding/EndPadding);
+      // Flutter's tile pads 24 at the end.
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: scheme.tintedCardColor,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        titleTextStyle: typography.secondaryPageTitle.copyWith(
-          color: scheme.onSurface,
+        // AlertDialog's text is onSurfaceVariant
+        // (DialogTokens.SupportingTextColor); Flutter's is the text theme's
+        // onSurface.
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
         ),
-        contentTextStyle: typography.body.copyWith(color: scheme.onSurface),
+        // AlertDialog is 280 to 560dp wide (DialogMinWidth, DialogMaxWidth).
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 560),
+        // A Compose Surface clips its content to its shape.
+        clipBehavior: Clip.antiAlias,
       ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: scheme.tintedCardColor,
-        surfaceTintColor: Colors.transparent,
+      bottomSheetTheme: const BottomSheetThemeData(
+        // ModalBottomSheet shows BottomSheetDefaults.DragHandle() by default.
         showDragHandle: true,
-        dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.36),
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
+        clipBehavior: Clip.antiAlias,
       ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: scheme.tintedCardColor,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      ),
-      datePickerTheme: DatePickerThemeData(
-        backgroundColor: scheme.tintedCardColor,
-        surfaceTintColor: Colors.transparent,
-        headerBackgroundColor: scheme.heroSurface,
-        headerForegroundColor: scheme.onHeroSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      ),
-      timePickerTheme: TimePickerThemeData(
-        backgroundColor: scheme.tintedCardColor,
-        dialBackgroundColor: scheme.insetSurfaceColor,
-        hourMinuteColor: scheme.insetSurfaceColor,
-        hourMinuteTextColor: scheme.onSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      ),
-      filledButtonTheme: FilledButtonThemeData(style: buttonStyle),
-      elevatedButtonTheme: ElevatedButtonThemeData(style: buttonStyle),
-      outlinedButtonTheme: OutlinedButtonThemeData(style: buttonStyle),
-      textButtonTheme: TextButtonThemeData(style: buttonStyle),
-      segmentedButtonTheme: SegmentedButtonThemeData(
+      filledButtonTheme: const FilledButtonThemeData(
         style: ButtonStyle(
-          textStyle: WidgetStatePropertyAll(typography.segmentLabel),
+          minimumSize: WidgetStatePropertyAll<Size>(buttonMinimumSize),
         ),
       ),
-      chipTheme: ChipThemeData(
-        side: BorderSide.none,
-        backgroundColor: scheme.surfaceContainerHigh,
-        selectedColor: scheme.secondaryContainer,
-        disabledColor: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
-        shape: const StadiumBorder(),
-        labelStyle: typography.chipLabel,
-        checkmarkColor: scheme.onSecondaryContainer,
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: buttonMinimumSize,
+          disabledBackgroundColor: scheme.onSurface.withValues(alpha: 0.1),
+          disabledForegroundColor: disabledButtonLabel,
+          disabledIconColor: disabledButtonLabel,
+        ),
       ),
-      tabBarTheme: TabBarThemeData(
-        dividerColor: Colors.transparent,
-        indicatorSize: TabBarIndicatorSize.tab,
-        splashBorderRadius: BorderRadius.circular(999),
-        labelColor: scheme.onSecondaryContainer,
-        unselectedLabelColor: scheme.onSurfaceVariant,
-        labelStyle: typography.segmentLabel,
-        unselectedLabelStyle: typography.segmentLabel,
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style:
+            OutlinedButton.styleFrom(
+              minimumSize: buttonMinimumSize,
+              // OutlinedButtonTokens: an onSurfaceVariant label in an
+              // outlineVariant border, which focus doesn't change.
+              foregroundColor: scheme.onSurfaceVariant,
+              iconColor: scheme.onSurfaceVariant,
+              disabledForegroundColor: disabledButtonLabel,
+              disabledIconColor: disabledButtonLabel,
+            ).copyWith(
+              side: WidgetStateProperty.resolveWith(
+                (states) => BorderSide(
+                  color: states.contains(WidgetState.disabled)
+                      ? scheme.outlineVariant.withValues(alpha: 0.1)
+                      : scheme.outlineVariant,
+                ),
+              ),
+            ),
       ),
-      snackBarTheme: SnackBarThemeData(
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: buttonMinimumSize,
+          disabledForegroundColor: disabledButtonLabel,
+          disabledIconColor: disabledButtonLabel,
+        ),
+      ),
+      // A floating snackbar, as Compose's always is: 12dp from the edges.
+      snackBarTheme: const SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        elevation: 0,
-        backgroundColor: scheme.inverseSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        contentTextStyle: typography.body.copyWith(
+        insetPadding: EdgeInsets.all(12),
+      ),
+      // NavigationBar's selected label is secondary
+      // (NavigationBarTokens.ItemActiveLabelTextColor); Flutter's is
+      // onSurface.
+      navigationBarTheme: NavigationBarThemeData(
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final Color color;
+          if (states.contains(WidgetState.disabled)) {
+            color = scheme.onSurfaceVariant.withValues(alpha: 0.38);
+          } else if (states.contains(WidgetState.selected)) {
+            color = scheme.secondary;
+          } else {
+            color = scheme.onSurfaceVariant;
+          }
+          return textTheme.labelMedium?.copyWith(color: color);
+        }),
+      ),
+      // Compose's Card (a Surface) clips its content and has no margin.
+      cardTheme: const CardThemeData(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+      ),
+      // PlainTooltip: inverseSurface, 4dp corners, bodySmall, 8x4 padding,
+      // 40x24 to 200 wide, above its anchor when there is room.
+      tooltipTheme: TooltipThemeData(
+        constraints: const BoxConstraints(
+          minWidth: 40,
+          minHeight: 24,
+          maxWidth: 200,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        preferBelow: false,
+        decoration: BoxDecoration(
+          color: scheme.inverseSurface,
+          borderRadius: const BorderRadius.all(Radius.circular(4)),
+        ),
+        textStyle: textTheme.bodySmall?.copyWith(
           color: scheme.onInverseSurface,
         ),
-      ),
-      // The official bar keeps Compose's NavigationBar defaults: 24dp icons,
-      // labelMedium labels, and the spec's state layers.
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.navigationBg,
-        indicatorColor: scheme.secondaryContainer,
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: scheme.onSecondaryContainer, size: 24);
-          }
-          return IconThemeData(color: scheme.onSurfaceVariant, size: 24);
-        }),
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
-          return textTheme.labelMedium?.copyWith(
-            color: isSelected ? scheme.onSurface : scheme.onSurfaceVariant,
-          );
-        }),
-        elevation: 0,
-        height: 80,
-      ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        color: scheme.tintedCardColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        margin: EdgeInsets.zero,
       ),
     );
   }
