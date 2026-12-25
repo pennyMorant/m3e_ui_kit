@@ -5,17 +5,18 @@ import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
 
-/// Load error state with a retry button: the KMP kit's `M3EErrorStateCard`,
-/// centred with a 24dp margin so it can stand for a whole page.
+/// A card for content that failed to load, with a retry button, centred with
+/// a 24dp margin so it can stand for a whole page. The KMP kit's
+/// `M3EErrorStateCard`.
 ///
 /// The card is laid out as `M3EEmptyStateCard`: on `tintedCardColor` with the
 /// card radius and 24dp of padding, a 52dp `errorContainer` circle with a
 /// 24dp `onErrorContainer` [icon], 14dp, the optional [title], 6dp, the
-/// [message], and 16dp above a tonal pill retry button, which plays no
-/// haptic of its own.
-class M3ELoadErrorState extends StatelessWidget {
-  /// Creates a load error state with a retry button.
-  const M3ELoadErrorState({
+/// [message], and 16dp above a tonal pill retry button, which plays a light
+/// haptic.
+class M3EErrorStateCard extends StatelessWidget {
+  /// Creates an error card with a retry button.
+  const M3EErrorStateCard({
     super.key,
     this.title,
     required this.message,
@@ -105,14 +106,13 @@ class M3ELoadErrorState extends StatelessWidget {
   }
 }
 
-/// Inline card variant for section-level load errors.
+/// A smaller error card for one section of a page, inline with the rest.
 ///
-/// Its retry button is styled as [M3ELoadErrorState]'s, the KMP error
-/// card's: a tonal pill (`onSecondaryContainer` on `secondaryContainer`,
+/// Its retry button is styled as [M3EErrorStateCard]'s: a tonal pill (`onSecondaryContainer` on `secondaryContainer`,
 /// above 4.5:1) with an `actionLabel` label.
-class M3ELoadErrorCard extends StatelessWidget {
-  /// Creates an inline load error card with a retry button.
-  const M3ELoadErrorCard({
+class M3EInlineErrorCard extends StatelessWidget {
+  /// Creates an inline error card with a retry button.
+  const M3EInlineErrorCard({
     super.key,
     required this.message,
     required this.retryLabel,

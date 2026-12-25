@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
-/// A single destination rendered inside `ExpressiveFloatingNavBar`.
-class ExpressiveNavBarDestination {
+/// A single destination rendered inside `M3EShellNavBar`.
+class M3ENavDestination {
   /// Creates a destination; [selectedIcon] defaults to [icon].
-  const ExpressiveNavBarDestination({
+  const M3ENavDestination({
     required this.icon,
     IconData? selectedIcon,
     required this.label,

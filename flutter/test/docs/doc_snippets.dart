@@ -57,6 +57,18 @@ Widget themeOptionsSnippet() {
   return app;
 }
 
+Widget kitTypeScaleSnippet() {
+  // [START kit_type_scale]
+  // Material's widgets in the kit's scale too, as the kit's own are.
+  final app = MaterialApp(
+    theme: M3ETheme.light(textTheme: M3ETextTheme.build()),
+    darkTheme: M3ETheme.dark(textTheme: M3ETextTheme.build()),
+    home: const Text('Themed'),
+  );
+  // [END kit_type_scale]
+  return app;
+}
+
 ColorScheme seedSchemeSnippet() {
   // [START seed_scheme]
   final scheme = seedColorScheme(
@@ -208,13 +220,13 @@ class SelectablePillWrapDemo extends StatefulWidget {
 }
 
 class _SelectablePillWrapDemoState extends State<SelectablePillWrapDemo> {
-  // [START selectable_pill_wrap]
+  // [START selectable_pill_group]
   static const categories = ['Food', 'Transport', 'Rent', 'Fun'];
   String category = categories.first;
 
   @override
   Widget build(BuildContext context) {
-    return M3ESelectablePillWrap<String>(
+    return M3ESelectablePillGroup<String>(
       items: categories,
       selectedValue: category,
       valueBuilder: (item) => item,
@@ -222,7 +234,7 @@ class _SelectablePillWrapDemoState extends State<SelectablePillWrapDemo> {
       onSelected: (item) => setState(() => category = item),
     );
   }
-  // [END selectable_pill_wrap]
+  // [END selectable_pill_group]
 }
 
 class ExpandablePillTileDemo extends StatefulWidget {
@@ -316,17 +328,17 @@ Widget addFabSnippet(VoidCallback addEntry) {
 
 // [START nav_destinations]
 const destinations = [
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.home_outlined,
     selectedIcon: Icons.home_rounded,
     label: 'Home',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.bar_chart_outlined,
     selectedIcon: Icons.bar_chart_rounded,
     label: 'Stats',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.settings_outlined,
     selectedIcon: Icons.settings_rounded,
     label: 'Settings',
@@ -350,7 +362,7 @@ class _NavBarDemoState extends State<NavBarDemo> {
     return Scaffold(
       body: Stack(
         children: [
-          M3ESpringTabStack(
+          M3ESpringSlideTabStack(
             currentIndex: tab,
             children: [
               for (final destination in destinations)
@@ -426,11 +438,11 @@ class _FloatingFabMenuDemoState extends State<FloatingFabMenuDemo> {
     return SafeArea(
       child: Align(
         alignment: AlignmentDirectional.bottomEnd,
-        child: M3EFloatingFabMenu(
+        child: M3EExpandableFab(
           expanded: fabOpen,
           onToggle: () => setState(() => fabOpen = !fabOpen),
           actions: [
-            M3EFabMenuAction(
+            M3EFabAction(
               label: 'Expense',
               icon: Icons.shopping_cart_rounded,
               onTap: () {
@@ -438,7 +450,7 @@ class _FloatingFabMenuDemoState extends State<FloatingFabMenuDemo> {
                 widget.addExpense();
               },
             ),
-            M3EFabMenuAction(
+            M3EFabAction(
               label: 'Income',
               icon: Icons.savings_rounded,
               onTap: () {
@@ -506,14 +518,14 @@ Widget errorStateSnippet(VoidCallback reload) {
   return Column(
     children: [
       // A whole page that failed to load:
-      M3ELoadErrorState(
+      M3EErrorStateCard(
         title: "Couldn't load your entries",
         message: 'Check your connection and try again.',
         retryLabel: 'Retry',
         onRetry: reload,
       ),
       // One section of a page that did load:
-      M3ELoadErrorCard(
+      M3EInlineErrorCard(
         message: "Couldn't load this week's chart.",
         retryLabel: 'Try again',
         onRetry: reload,

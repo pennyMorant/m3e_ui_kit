@@ -4,10 +4,10 @@ import '../platform/m3e_haptics.dart';
 import '../primitives/m3e_icon_badge.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
-import 'm3e_selectable_pill_wrap.dart';
+import 'm3e_selectable_pill_group.dart';
 
 /// A settings list tile that displays the active selection as a pill badge on
-/// the main bar and smoothly expands an inline [M3ESelectablePillWrap] below
+/// the main bar and smoothly expands an inline [M3ESelectablePillGroup] below
 /// the header instead of interrupting flow with a modal bottom sheet. Under
 /// reduced motion the options appear and go at once.
 ///
@@ -39,10 +39,10 @@ class M3EExpandablePillTile<T> extends StatefulWidget {
   /// when null.
   final String? subtitle;
 
-  /// The options, a pill each, as [M3ESelectablePillWrap.items].
+  /// The options, a pill each, as [M3ESelectablePillGroup.items].
   final List<T> items;
 
-  /// The selected option's value, as [M3ESelectablePillWrap.selectedValue].
+  /// The selected option's value, as [M3ESelectablePillGroup.selectedValue].
   final Object? selectedValue;
 
   /// The value an option stands for, compared with [selectedValue].
@@ -98,7 +98,7 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
 
     final options = Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      child: M3ESelectablePillWrap<T>(
+      child: M3ESelectablePillGroup<T>(
         items: widget.items,
         selectedValue: widget.selectedValue,
         valueBuilder: widget.valueBuilder,

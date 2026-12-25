@@ -10,9 +10,11 @@ come from a separate SwiftUI kit.
 
 - **Theme:** `M3ETheme` is Material's own `MaterialExpressiveTheme`, with the
   expressive `MotionScheme`, and leaves Material's own shape scale and
-  component colours and sizes as Compose gives them; text takes the kit's
-  type scale (0 letter spacing, for mixed CJK and Latin text), in an
-  optional `fontFamily`. On Android it sets the system bars' icons for the
+  component colours, sizes and type scale (`Typography()`) as Compose gives
+  them, unless `typography` is given, such as the kit's own
+  `M3EBaseTypography` (0 letter spacing, for mixed CJK and Latin text),
+  which the kit's type roles always come from; all in an optional
+  `fontFamily`. On Android it sets the system bars' icons for the
   newest theme on screen, and gives them back as themes leave, in any
   order. Colours
   come from the system's dynamic colour on Android, otherwise from a seed
@@ -31,6 +33,16 @@ come from a separate SwiftUI kit.
   tabs get `LocalM3ETabActive` false, and the kit's continuous animations
   stop there), the segmented control, confirm button and dialog, currency
   text, cards, skeletons and state cards.
+- **Decorative shapes:** the Flutter kit's, drawn the same, each a Compose
+  `Shape`: `M3EExpressiveShapes` (ten, among them `MaterialShapes`' cookie
+  and clover as `toShape()` draws them, with no opt-in),
+  `M3ESoftPolygonBorder`, `M3EScallopedStampPillBorder`,
+  `M3ETicketNotchBorder`, and the wavy fills `M3EWaveFillClipper` (from
+  the right in right-to-left layouts) and `M3EBottomWaveFillClipper`. With
+  them `M3EDashedVerticalLine`, a ticket's tear line, and
+  `M3EExpressiveBadge`, a badge in any shape that pops as
+  `M3EScallopedBadge` does, and also when its shape or its `pulseKey`
+  changes.
 - **Accessibility:** each `M3EShellNavBar` item is one tab in a selectable
   group, its tooltip a long-press action; pills and `M3ECapsuleBarChart`'s
   bars are radio buttons in a group, the chart's readout a polite live

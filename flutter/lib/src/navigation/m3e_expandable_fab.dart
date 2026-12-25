@@ -8,10 +8,10 @@ import 'm3e_fab_menu.dart';
 const double _fabSize = 64;
 const double _fabCornerRadius = 22;
 
-/// A single action of an [M3EFloatingFabMenu].
-class M3EFabMenuAction {
+/// A single action of an [M3EExpandableFab].
+class M3EFabAction {
   /// Creates an action labelled [label].
-  const M3EFabMenuAction({
+  const M3EFabAction({
     required this.label,
     required this.icon,
     required this.onTap,
@@ -56,7 +56,7 @@ class M3EFabMenuAction {
 /// Align(
 ///   alignment: AlignmentDirectional.bottomEnd,
 ///   child: SafeArea(
-///     child: M3EFloatingFabMenu(
+///     child: M3EExpandableFab(
 ///       expanded: expanded,
 ///       onToggle: () => setState(() => expanded = !expanded),
 ///       actions: actions,
@@ -67,9 +67,9 @@ class M3EFabMenuAction {
 ///
 /// [Scaffold.floatingActionButton] is the wrong slot: it adds another 16dp
 /// margin around the menu.
-class M3EFloatingFabMenu extends StatelessWidget {
+class M3EExpandableFab extends StatelessWidget {
   /// Creates a FAB menu of [actions].
-  const M3EFloatingFabMenu({
+  const M3EExpandableFab({
     super.key,
     required this.expanded,
     required this.onToggle,
@@ -88,7 +88,7 @@ class M3EFloatingFabMenu extends StatelessWidget {
   final VoidCallback onToggle;
 
   /// The menu's items, top first.
-  final List<M3EFabMenuAction> actions;
+  final List<M3EFabAction> actions;
 
   /// What the button is called to assistive tech while the menu is closed,
   /// as the KMP kit's `openContentDescription`.

@@ -93,28 +93,10 @@ fun M3EScallopedBadge(
     shape: RoundedPolygon = MaterialShapes.Cookie12Sided,
     contentDescription: String? = null,
 ) {
-    val activationTick = LocalM3ETabActivationTick.current
-    val reducedMotion = rememberReducedMotionEnabled()
-    val scale = remember { Animatable(1f) }
-    val rotation = remember { Animatable(0f) }
-
-    LaunchedEffect(activationTick) {
-        if (activationTick > 0 && !reducedMotion) {
-            scale.snapTo(0.86f)
-            rotation.snapTo(-10f)
-            scale.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 360f))
-            rotation.animateTo(0f, spring(dampingRatio = 0.65f, stiffness = 320f))
-        }
-    }
-
     Box(
         modifier = modifier
             .size(size)
-            .graphicsLayer {
-                scaleX = scale.value
-                scaleY = scale.value
-                rotationZ = rotation.value
-            }
+            .then(rememberM3EBadgePop())
             .background(
                 color = containerColor,
                 shape = shape.toShape(),
@@ -127,5 +109,55 @@ fun M3EScallopedBadge(
             tint = contentColor,
             modifier = Modifier.size(size * 0.46f),
         )
+    }
+}
+
+/**
+ * The pop of [M3EScallopedBadge] and [M3EExpressiveBadge], as a modifier that
+ * scales and turns what comes after it about its centre.
+ *
+ * It plays when [LocalM3ETabActivationTick] changes, and when the badge
+ * enters composition with a tick above 0; when [pulseKey] changes to another
+ * non-null value; and when [shapeKey] changes (by `equals`). Neither key
+ * plays it on the first composition. Under reduced motion it holds still.
+ *
+ * The pop snaps to 86% scale and a 10° counter-clockwise tilt, springs the
+ * scale back to 1, and only then turns upright: the two `animateTo` calls
+ * suspend one after the other. A new pop cuts the running one short.
+ */
+@Composable
+internal fun rememberM3EBadgePop(pulseKey: Any? = null, shapeKey: Any? = null): Modifier {
+    val activationTick = LocalM3ETabActivationTick.current
+    val reducedMotion = rememberReducedMotionEnabled()
+    val scale = remember { Animatable(1f) }
+    val rotation = remember { Animatable(0f) }
+
+    suspend fun pop() {
+        scale.snapTo(0.86f)
+        rotation.snapTo(-10f)
+        scale.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 360f))
+        rotation.animateTo(0f, spring(dampingRatio = 0.65f, stiffness = 320f))
+    }
+
+    LaunchedEffect(activationTick) {
+        if (activationTick > 0 && !reducedMotion) pop()
+    }
+
+    // The keys last seen: a change from these plays the pop.
+    val seen = remember { arrayOf(pulseKey, shapeKey) }
+    LaunchedEffect(pulseKey, shapeKey) {
+        val pulsed = pulseKey != null && pulseKey != seen[0]
+        val reshaped = shapeKey != seen[1]
+        seen[0] = pulseKey
+        seen[1] = shapeKey
+        if ((pulsed || reshaped) && !reducedMotion) pop()
+    }
+
+    return remember(scale, rotation) {
+        Modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+            rotationZ = rotation.value
+        }
     }
 }

@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Visual and behavioral configuration for `ExpressiveFloatingNavBar`.
-class ExpressiveNavBarStyle {
+/// Visual and behavioral configuration for `M3EShellNavBar`.
+class M3EShellNavBarStyle {
   /// Creates a style; every argument has a default.
-  const ExpressiveNavBarStyle({
+  const M3EShellNavBarStyle({
     this.backgroundColor,
     this.indicatorColor,
     this.selectedForegroundColor,

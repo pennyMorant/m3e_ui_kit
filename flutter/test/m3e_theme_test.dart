@@ -109,18 +109,65 @@ void main() {
     expect(theme.sliderTheme.year2023, isFalse);
   });
 
-  test('each emphasized style is its baseline, as in the KMP kit', () {
-    final t = theme.textTheme;
-    final pairs = <(TextStyle?, TextStyle?)>[
-      (t.displayLarge, t.displayLargeEmphasized),
-      (t.headlineSmall, t.headlineSmallEmphasized),
-      (t.titleMedium, t.titleMediumEmphasized),
-      (t.bodyLarge, t.bodyLargeEmphasized),
-      (t.labelSmall, t.labelSmallEmphasized),
-    ];
-    for (final (baseline, emphasized) in pairs) {
-      expect(emphasized, baseline);
+  group('type scale, as the KMP kit', () {
+    Future<ThemeData> inTree(WidgetTester tester, ThemeData theme) async {
+      late ThemeData resolved;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Builder(
+            builder: (context) {
+              resolved = Theme.of(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      return resolved;
     }
+
+    testWidgets('Material\'s widgets get Compose\'s Typography() by default', (
+      tester,
+    ) async {
+      final t = (await inTree(tester, theme)).textTheme;
+      // TypeScaleTokens: sizes, weights and letter spacing.
+      expect(t.headlineMedium!.fontSize, 28);
+      expect(t.titleLarge!.fontWeight, FontWeight.w400);
+      expect(t.titleMedium!.fontWeight, FontWeight.w500);
+      expect(t.titleMedium!.letterSpacing, 0.15);
+      expect(t.bodyLarge!.letterSpacing, 0.5);
+      expect(t.bodyMedium!.letterSpacing, 0.25);
+      expect(t.labelLarge!.letterSpacing, 0.1);
+    });
+
+    testWidgets('the kit\'s scale when given as textTheme', (tester) async {
+      final t = (await inTree(
+        tester,
+        M3ETheme.light(useDynamicColor: false, textTheme: M3ETextTheme.build()),
+      )).textTheme;
+      expect(t.bodyLarge!.letterSpacing, 0);
+      expect(t.titleMedium!.fontWeight, FontWeight.w600);
+      // Each emphasized style is its baseline, as in M3EBaseTypography.
+      expect(t.titleMediumEmphasized, t.titleMedium);
+      expect(t.labelSmallEmphasized, t.labelSmall);
+    });
+
+    test('the kit\'s roles come from its own scale either way', () {
+      final byDefault = theme.extension<M3ETypography>()!;
+      final given = M3ETheme.light(
+        useDynamicColor: false,
+        textTheme: M3ETextTheme.build(),
+      ).extension<M3ETypography>()!;
+      for (final (a, b) in [
+        (byDefault.cardTitle, given.cardTitle),
+        (byDefault.body, given.body),
+        (byDefault.actionLabel, given.actionLabel),
+      ]) {
+        expect(a, b);
+        expect(a.letterSpacing, 0);
+      }
+      expect(byDefault.cardTitle.fontWeight, FontWeight.w600);
+    });
   });
 
   testWidgets('app bars are Compose\'s 64dp TopAppBar height', (tester) async {

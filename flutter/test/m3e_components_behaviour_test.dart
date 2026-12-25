@@ -42,12 +42,12 @@ void main() {
   }
 
   testWidgets(
-    'M3ELoadErrorCard\'s retry plays a light haptic, as the page\'s',
+    'M3EInlineErrorCard\'s retry plays a light haptic, as the page\'s',
     (tester) async {
       var retries = 0;
       await show(
         tester,
-        M3ELoadErrorCard(
+        M3EInlineErrorCard(
           message: 'Failed',
           retryLabel: 'Retry',
           onRetry: () => retries++,
@@ -94,11 +94,11 @@ void main() {
       expect(haptics, ['perform selection', 'perform selection']);
     });
 
-    testWidgets('off, M3ESelectablePillWrap plays none', (tester) async {
+    testWidgets('off, M3ESelectablePillGroup plays none', (tester) async {
       String? picked;
       await show(
         tester,
-        M3ESelectablePillWrap<String>(
+        M3ESelectablePillGroup<String>(
           items: const ['A', 'B'],
           selectedValue: 'A',
           valueBuilder: (item) => item,
@@ -250,23 +250,23 @@ void main() {
     });
   });
 
-  group('ExpressiveNavBarStyle.dragScale', () {
+  group('M3EShellNavBarStyle.dragScale', () {
     testWidgets('is the held indicator\'s scale, 1.02 by default', (
       tester,
     ) async {
-      expect(const ExpressiveNavBarStyle().dragScale, 1.02);
+      expect(const M3EShellNavBarStyle().dragScale, 1.02);
 
       await show(
         tester,
         Align(
           alignment: Alignment.bottomCenter,
-          child: ExpressiveFloatingNavBar(
+          child: M3EShellNavBar(
             currentIndex: 0,
             onDestinationSelected: (_) {},
-            style: const ExpressiveNavBarStyle(dragScale: 1.2),
+            style: const M3EShellNavBarStyle(dragScale: 1.2),
             destinations: const [
-              ExpressiveNavBarDestination(icon: Icons.home, label: 'Home'),
-              ExpressiveNavBarDestination(icon: Icons.settings, label: 'More'),
+              M3ENavDestination(icon: Icons.home, label: 'Home'),
+              M3ENavDestination(icon: Icons.settings, label: 'More'),
             ],
           ),
         ),
@@ -285,7 +285,7 @@ void main() {
       final scales = tester
           .widgetList<Transform>(
             find.descendant(
-              of: find.byType(ExpressiveFloatingNavBar),
+              of: find.byType(M3EShellNavBar),
               matching: find.byType(Transform),
             ),
           )

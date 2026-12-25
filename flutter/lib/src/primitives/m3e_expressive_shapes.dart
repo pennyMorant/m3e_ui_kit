@@ -64,7 +64,7 @@ abstract final class M3EExpressiveShapes {
 
 /// Sculptural M3 Expressive badge supporting any [ShapeBorder], with the pop
 /// of [M3EScallopedBadge] (the KMP kit's): when its tab of an
-/// `M3ESpringTabStack` becomes the current one again, when [pulseKey]
+/// `M3ESpringSlideTabStack` becomes the current one again, when [pulseKey]
 /// changes, and when [shape] becomes another shape.
 class M3EExpressiveBadge extends StatelessWidget {
   /// Creates a badge in [shape] around [child].
@@ -91,7 +91,7 @@ class M3EExpressiveBadge extends StatelessWidget {
   final Widget child;
 
   /// When this changes to another non-null value, the badge plays its pop
-  /// again (Flutter only).
+  /// again.
   final Object? pulseKey;
 
   /// What counts as a change of shape: another Material shape (the cookie

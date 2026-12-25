@@ -50,8 +50,11 @@ internal fun Typography.withFontFamily(fontFamily: FontFamily): Typography = cop
 )
 
 /**
- * Base Material 3 15-slot typography scale with letterSpacing = 0.sp
- * for clean CJK / Latin mixed rendering.
+ * The kit's type scale: Material's 15 styles at Material's sizes, with 0
+ * letter spacing for mixed CJK and Latin text and heavier display, headline
+ * and title weights. The kit's type roles ([M3ETypography]) are built from
+ * it. Material's components keep Compose's own scale unless the app passes
+ * this one to [M3ETheme]'s `typography`.
  *
  * Each slot is Material's style with the kit's size, line height, weight and
  * letter spacing, so it keeps what Material's styles carry besides: the line

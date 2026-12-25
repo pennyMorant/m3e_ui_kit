@@ -1,5 +1,5 @@
 // The kit's own shell pieces against the KMP kit (com.m3e.uikit):
-// M3EPageSkeleton (primitives/M3ELoadingPrimitives.kt), M3ESpringTabStack
+// M3EPageSkeleton (primitives/M3ELoadingPrimitives.kt), M3ESpringSlideTabStack
 // (shell/M3ESpringSlideTabStack.kt) and M3EScallopedBadge
 // (primitives/M3EShapes.kt).
 import 'dart:math' as math;
@@ -18,7 +18,7 @@ Widget _stack(int index, List<Widget> tabs, {bool reduced = false}) =>
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
           child: Scaffold(
-            body: M3ESpringTabStack(currentIndex: index, children: tabs),
+            body: M3ESpringSlideTabStack(currentIndex: index, children: tabs),
           ),
         ),
       ),
@@ -153,7 +153,7 @@ void main() {
     });
   });
 
-  group('M3ESpringTabStack, as KMP', () {
+  group('M3ESpringSlideTabStack, as KMP', () {
     setUp(_Tab.built.clear);
 
     testWidgets('builds a tab when it is first switched to, then keeps it '

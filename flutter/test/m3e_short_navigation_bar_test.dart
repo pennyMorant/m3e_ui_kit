@@ -6,17 +6,17 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _destinations = [
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.home_outlined,
     selectedIcon: Icons.home_filled,
     label: 'Home',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.explore_outlined,
     selectedIcon: Icons.explore,
     label: 'Explore',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.settings_outlined,
     selectedIcon: Icons.settings,
     label: 'Settings',
@@ -252,12 +252,14 @@ void main() {
       labelStyle('Settings').color,
       _scheme.onSurfaceVariant.withValues(alpha: 0.38),
     );
-    // labelMedium.
-    expect(labelStyle('Home').fontSize, _theme.textTheme.labelMedium!.fontSize);
-    expect(
-      labelStyle('Home').fontWeight,
-      _theme.textTheme.labelMedium!.fontWeight,
-    );
+    // labelMedium, as the theme in the tree has it (Theme.of fills in the
+    // sizes for the locale's script).
+    final labelMedium = Theme.of(tester.element(find.text('Home')))
+        .textTheme
+        .labelMedium!;
+    expect(labelStyle('Home').fontSize, labelMedium.fontSize);
+    expect(labelStyle('Home').fontWeight, labelMedium.fontWeight);
+    expect(labelStyle('Home').letterSpacing, labelMedium.letterSpacing);
   });
 
   testWidgets('a start-icon item uses the selected start label color', (

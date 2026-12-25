@@ -44,9 +44,15 @@ jobs:
         working-directory: flutter
         run: |
           flutter pub get
-          dart format --output=none --set-exit-if-changed lib test
+          dart format --output=none --set-exit-if-changed lib test tool
           flutter analyze
           flutter test
+
+      # A change to the public API must show in review, as a change to the
+      # file; after a release, a breaking one needs a major version.
+      - name: The package's public API is the one in api/m3e_ui_kit.api
+        working-directory: flutter
+        run: dart run tool/api_dump.dart --check
 
       - name: Example
         working-directory: flutter/example
@@ -88,6 +94,11 @@ jobs:
           ./gradlew allTests :androidApp:assembleDebug
           :sample:linkDebugFrameworkIosSimulatorArm64
           :m3e-uikit:publishAllPublicationsToBuildRepository
+
+      # As the Flutter job's api file: an API change shows in review.
+      - name: The kit's public API is the one in m3e-uikit/api
+        working-directory: kmp
+        run: ./gradlew :m3e-uikit:checkKotlinAbi
 
       - name: iOS app (the Xcode project builds the framework through Gradle)
         working-directory: kmp/iosApp

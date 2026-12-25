@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -12,6 +13,12 @@ group = "com.m3e.uikit"
 version = "0.1.0"
 
 kotlin {
+    // The public API, Android's and the iOS klibs', is kept in api/; CI
+    // fails when the code no longer matches it. After an intended change,
+    // regenerate it (see CONTRIBUTING.md).
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
+
     android {
         namespace = "com.m3e.uikit"
         compileSdk {

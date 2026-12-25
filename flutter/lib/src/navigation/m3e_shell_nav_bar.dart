@@ -7,21 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
-import 'floating_navbar_destination.dart';
-import 'floating_navbar_style.dart';
+import 'm3e_nav_destination.dart';
+import 'm3e_shell_nav_bar_style.dart';
 
 /// A Material 3 Expressive floating pill navigation bar whose active indicator
 /// can be dragged continuously across destinations with spring physics,
 /// velocity stretch, icon micro-bounce, and release-to-commit page switching.
-class ExpressiveFloatingNavBar extends StatefulWidget {
+class M3EShellNavBar extends StatefulWidget {
   /// Creates a floating navigation bar.
-  const ExpressiveFloatingNavBar({
+  const M3EShellNavBar({
     super.key,
     required this.currentIndex,
     required this.destinations,
     required this.onDestinationSelected,
     this.onPreviewIndexChanged,
-    this.style = const ExpressiveNavBarStyle(),
+    this.style = const M3EShellNavBarStyle(),
   });
 
   /// The index of the current destination in [destinations].
@@ -29,7 +29,7 @@ class ExpressiveFloatingNavBar extends StatefulWidget {
 
   /// The destinations, from the start side: left to right, or right to left
   /// in a right-to-left layout.
-  final List<ExpressiveNavBarDestination> destinations;
+  final List<M3ENavDestination> destinations;
 
   /// Called with the index of the destination the user picks, by a tap or
   /// by releasing (or flicking) the dragged indicator; never with
@@ -45,11 +45,10 @@ class ExpressiveFloatingNavBar extends StatefulWidget {
   final ValueChanged<int?>? onPreviewIndexChanged;
 
   /// The bar's colors, sizes and behaviour.
-  final ExpressiveNavBarStyle style;
+  final M3EShellNavBarStyle style;
 
   @override
-  State<ExpressiveFloatingNavBar> createState() =>
-      _ExpressiveFloatingNavBarState();
+  State<M3EShellNavBar> createState() => _M3EShellNavBarState();
 }
 
 class _SlotMetric {
@@ -64,7 +63,7 @@ class _SlotMetric {
       (left - other.left).abs() < 0.5 && (width - other.width).abs() < 0.5;
 }
 
-class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
+class _M3EShellNavBarState extends State<M3EShellNavBar>
     with SingleTickerProviderStateMixin {
   static const _snapSpring = SpringDescription(
     mass: 1,
@@ -106,7 +105,7 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
   }
 
   @override
-  void didUpdateWidget(covariant ExpressiveFloatingNavBar oldWidget) {
+  void didUpdateWidget(covariant M3EShellNavBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncItemKeys();
     if (oldWidget.destinations.length != widget.destinations.length) {
@@ -626,14 +625,14 @@ class _FloatingNavItem extends StatefulWidget {
     required this.onTap,
   });
 
-  final ExpressiveNavBarDestination destination;
-  final ExpressiveNavBarStyle style;
+  final M3ENavDestination destination;
+  final M3EShellNavBarStyle style;
 
   /// Whether this is the current destination (reported to accessibility).
   final bool selected;
 
   /// Whether the label is shown; false for every item when
-  /// [ExpressiveNavBarStyle.showSelectedLabel] is off.
+  /// [M3EShellNavBarStyle.showSelectedLabel] is off.
   final bool expanded;
   final bool highlighted;
   final bool showFallbackPill;

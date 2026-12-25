@@ -20,14 +20,18 @@ examples that keep state show the body of a `State` class.
 
 ## Kits compared
 
-The kits look and behave the same where both have a component, but some
-names differ, and each has components the other lacks.
+The kits look and behave the same where both have a component, under the
+same name. Where the two frameworks differ in idiom, each kit follows its
+own: Compose's `onClick` is Flutter's `onPressed` or `onTap`, a dialog is a
+composable in Compose and a `show…` function in Flutter, and Compose's text
+fields are components where Flutter's are a decoration for `TextField`. Each
+kit also has components the other lacks.
 
 | Component | Compose (KMP) | Flutter |
 |---|---|---|
 | Confirm button | `M3EConfirmButton` | `M3EConfirmButton` |
 | Pill segmented control | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` |
-| Selectable pills | `M3ESelectablePillGroup` | `M3ESelectablePillWrap`, `M3ESelectablePillChip` |
+| Selectable pills | `M3ESelectablePillGroup` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
 | Expandable choice tile | – | `M3EExpandablePillTile` |
 | Step slider card | `M3EStepSliderCard` | – |
 | Add button | – | `M3EAddFab` |
@@ -37,16 +41,16 @@ names differ, and each has components the other lacks.
 | Form card | – | `M3EFormCard` |
 | Search bar | `M3ESearchBar` | – |
 | Bottom navigation | `M3ENavBar` | `M3ENavBar` |
-| The kit's floating bar | `M3EShellNavBar` | `ExpressiveFloatingNavBar` (+ `ExpressiveNavBarStyle`) |
+| The kit's floating bar | `M3EShellNavBar` | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) |
 | Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) |
-| Tab stack | `M3ESpringSlideTabStack` | `M3ESpringTabStack` |
-| FAB menu | `M3EExpandableFab` | `M3EFloatingFabMenu` (on `M3EFabMenu`, `M3EToggleFab`) |
+| Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
+| FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) |
 | App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` |
 | Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` |
 | Bottom sheet | `M3EBottomSheet` | – |
 | Floating snack bar | `M3EFloatingSnackBar` | – |
 | Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
-| Error state | `M3EErrorStateCard` | `M3ELoadErrorState`, `M3ELoadErrorCard` |
+| Error state | `M3EErrorStateCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
 | Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton` |
 | App loading screen | `M3EAppLoadingScreen` | – |
 | Staggered entrance | `M3EStaggeredEntrance` | – |
@@ -57,7 +61,7 @@ names differ, and each has components the other lacks.
 | Bar chart | `M3ECapsuleBarChart` | – |
 | Pressable card | `M3EPressableCard` | – |
 | Badges | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge`, `M3EScallopedBadge` |
-| Decorative shapes | – | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others |
+| Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others |
 
 Each component's own documentation (KDoc in the KMP kit, dartdoc in the
 Flutter kit) describes every parameter.
@@ -144,7 +148,7 @@ Widget build(BuildContext context) {
 
 A wrapping row of pills for one choice among many, 8dp apart both ways.
 Choosing a pill plays a selection haptic; in Flutter, `enableHaptics: false`
-turns it off for one wrap.
+turns it off for one group.
 
 <!-- snippet: kmp/selectable_pill_group -->
 ```kotlin
@@ -158,14 +162,14 @@ M3ESelectablePillGroup(
 )
 ```
 
-<!-- snippet: flutter/selectable_pill_wrap -->
+<!-- snippet: flutter/selectable_pill_group -->
 ```dart
 static const categories = ['Food', 'Transport', 'Rent', 'Fun'];
 String category = categories.first;
 
 @override
 Widget build(BuildContext context) {
-  return M3ESelectablePillWrap<String>(
+  return M3ESelectablePillGroup<String>(
     items: categories,
     selectedValue: category,
     valueBuilder: (item) => item,
@@ -175,7 +179,7 @@ Widget build(BuildContext context) {
 }
 ```
 
-The Flutter wrap also takes an icon per item (`iconBuilder`), a callback for
+The Flutter group also takes an icon per item (`iconBuilder`), a callback for
 tapping the selected pill again (`onReselected`) and an outlined style for
 unselected pills (`M3ESelectablePillStyle.filledSelectedOutlineRest`).
 `M3ESelectablePillChip` is one pill on its own.
@@ -382,22 +386,22 @@ M3ESearchBar(
   spans the width and pads itself for the system inset: put it in the
   scaffold's bottom bar.
 
-In Flutter, the destinations are a list of `ExpressiveNavBarDestination`:
+In Flutter, the destinations are a list of `M3ENavDestination`:
 
 <!-- snippet: flutter/nav_destinations -->
 ```dart
 const destinations = [
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.home_outlined,
     selectedIcon: Icons.home_rounded,
     label: 'Home',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.bar_chart_outlined,
     selectedIcon: Icons.bar_chart_rounded,
     label: 'Stats',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.settings_outlined,
     selectedIcon: Icons.settings_rounded,
     label: 'Settings',
@@ -440,7 +444,7 @@ Widget build(BuildContext context) {
   return Scaffold(
     body: Stack(
       children: [
-        M3ESpringTabStack(
+        M3ESpringSlideTabStack(
           currentIndex: tab,
           children: [
             for (final destination in destinations)
@@ -506,7 +510,7 @@ Widget build(BuildContext context) {
 The floating bar does not report a tap on the current destination; the
 standard bar does, as Compose's does. `onPreviewIndexChanged` reports the
 destination under the pill while it is dragged. In Flutter,
-`floatingStyle` (an `ExpressiveNavBarStyle`) changes the floating bar's
+`floatingStyle` (an `M3EShellNavBarStyle`) changes the floating bar's
 colours and sizes and turns dragging or haptics off, and
 `M3EShortNavigationBar` can be used on its own, with Compose's options.
 
@@ -576,11 +580,11 @@ Widget build(BuildContext context) {
   return SafeArea(
     child: Align(
       alignment: AlignmentDirectional.bottomEnd,
-      child: M3EFloatingFabMenu(
+      child: M3EExpandableFab(
         expanded: fabOpen,
         onToggle: () => setState(() => fabOpen = !fabOpen),
         actions: [
-          M3EFabMenuAction(
+          M3EFabAction(
             label: 'Expense',
             icon: Icons.shopping_cart_rounded,
             onTap: () {
@@ -588,7 +592,7 @@ Widget build(BuildContext context) {
               widget.addExpense();
             },
           ),
-          M3EFabMenuAction(
+          M3EFabAction(
             label: 'Income',
             icon: Icons.savings_rounded,
             onTap: () {
@@ -782,7 +786,7 @@ return M3EEmptyStateCard(
 ### Error state
 
 A card for content that failed to load, with a retry button. In Flutter,
-`M3ELoadErrorState` stands for a whole page and `M3ELoadErrorCard` for one
+`M3EErrorStateCard` stands for a whole page and `M3EInlineErrorCard` for one
 section.
 
 <!-- snippet: kmp/error_state -->
@@ -799,14 +803,14 @@ M3EErrorStateCard(
 return Column(
   children: [
     // A whole page that failed to load:
-    M3ELoadErrorState(
+    M3EErrorStateCard(
       title: "Couldn't load your entries",
       message: 'Check your connection and try again.',
       retryLabel: 'Retry',
       onRetry: reload,
     ),
     // One section of a page that did load:
-    M3ELoadErrorCard(
+    M3EInlineErrorCard(
       message: "Couldn't load this week's chart.",
       retryLabel: 'Try again',
       onRetry: reload,
@@ -1008,14 +1012,34 @@ return Row(
 In Compose, `MaterialShapes` needs `ExperimentalMaterial3ExpressiveApi`, as
 above.
 
-The Flutter kit also has decorative shapes from the app it came from, with
-no KMP counterpart yet: `M3EExpressiveShapes` (a set of `ShapeBorder`s),
-`M3EExpressiveBadge` (a badge in any of them), `M3ESoftPolygonBorder`,
-`M3EScallopedStampPillBorder`, `M3ETicketNotchBorder`,
-`M3EWaveFillClipper`, `M3EBottomWaveFillClipper` and
-`M3EDashedVerticalLine`. A clipper cannot read the layout direction: give
-`M3EWaveFillClipper` `textDirection: Directionality.of(context)` for its fill
-to grow from the right in right-to-left layouts.
+Both kits also have decorative shapes from the app the Flutter kit came
+from, drawn the same in each: `M3EExpressiveShapes` (a set of ten: a cookie
+and a clover from `MaterialShapes`, a soft hexagon, a scalloped stamp, a
+ticket, a leaf, an arch, two with cut corners and a stadium),
+`M3EExpressiveBadge` (a badge in any shape, with `M3EScallopedBadge`'s
+pop, which it also plays when its shape or its `pulseKey` changes),
+`M3ESoftPolygonBorder`, `M3EScallopedStampPillBorder`,
+`M3ETicketNotchBorder`, `M3EWaveFillClipper` and `M3EBottomWaveFillClipper`
+(fills that grow with a wavy edge), and `M3EDashedVerticalLine` (a
+ticket's tear line). In Compose each of the shapes and clippers is a
+`Shape` (give a clipper to `Modifier.clip`), and `M3EExpressiveShapes`
+needs no opt-in; in Flutter they are `ShapeBorder`s and `CustomClipper`s.
+`M3EWaveFillClipper`'s fill grows from the right in right-to-left layouts:
+in Compose on its own, as a shape is drawn for the layout direction; in
+Flutter give it `textDirection: Directionality.of(context)`, as a clipper
+cannot read it.
+
+<!-- snippet: kmp/expressive_shapes -->
+```kotlin
+Row {
+    M3EExpressiveBadge(shape = M3EExpressiveShapes.clover, size = 56.dp) {
+        Icon(Icons.Rounded.Eco, contentDescription = null) // tinted onPrimaryContainer
+    }
+    Surface(shape = M3ETicketNotchBorder(), color = MaterialTheme.colorScheme.tertiaryContainer) {
+        Text("Ticket", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+    }
+}
+```
 
 <!-- snippet: flutter/expressive_shapes -->
 ```dart

@@ -13,7 +13,7 @@ internal data class NavSlot(val left: Float, val width: Float) {
 
 /**
  * The geometry of [M3EShellNavBar], kept free of Compose so it can be unit
- * tested. Every formula mirrors the Flutter kit's `ExpressiveFloatingNavBar`,
+ * tested. Every formula mirrors the Flutter kit's `M3EShellNavBar`,
  * which is the reference for this component. All lengths are in pixels.
  */
 internal object ShellNavBarMath {

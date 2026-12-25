@@ -246,7 +246,7 @@ Future<void> _pumpApp(WidgetTester tester, Brightness brightness) async {
 Future<void> _goToTab(WidgetTester tester, String label) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(ExpressiveFloatingNavBar),
+      of: find.byType(M3EShellNavBar),
       matching: find.byTooltip(label),
     ),
   );

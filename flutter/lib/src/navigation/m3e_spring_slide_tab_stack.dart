@@ -17,9 +17,9 @@ import '../theme/m3e_tokens.g.dart';
 /// the current one (KMP: `LocalM3ETabActive` false), which pauses their
 /// animations. Each switch also raises the new tab's [M3ETabActivationScope]
 /// tick, so badges inside it play their pop.
-class M3ESpringTabStack extends StatefulWidget {
+class M3ESpringSlideTabStack extends StatefulWidget {
   /// Creates a tab stack that shows [children] at [currentIndex].
-  const M3ESpringTabStack({
+  const M3ESpringSlideTabStack({
     super.key,
     required this.currentIndex,
     required this.children,
@@ -59,10 +59,10 @@ class M3ESpringTabStack extends StatefulWidget {
   final bool? disableAnimations;
 
   @override
-  State<M3ESpringTabStack> createState() => _M3ESpringTabStackState();
+  State<M3ESpringSlideTabStack> createState() => _M3ESpringSlideTabStackState();
 }
 
-class _M3ESpringTabStackState extends State<M3ESpringTabStack>
+class _M3ESpringSlideTabStackState extends State<M3ESpringSlideTabStack>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late List<int> _tabActivationTicks;
@@ -93,7 +93,7 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
   }
 
   @override
-  void didUpdateWidget(covariant M3ESpringTabStack oldWidget) {
+  void didUpdateWidget(covariant M3ESpringSlideTabStack oldWidget) {
     super.didUpdateWidget(oldWidget);
     final length = widget.children.length;
     if (oldWidget.children.length != length) {

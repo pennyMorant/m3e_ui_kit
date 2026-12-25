@@ -121,7 +121,7 @@ abstract final class M3EShape {
 /// primaryContainer, with an onPrimaryContainer icon 0.46 of its size.
 ///
 /// The whole badge pops (scales up from 0.86 and turns upright from a 10°
-/// tilt, on KMP's springs) whenever the tab of an `M3ESpringTabStack` it is
+/// tilt, on KMP's springs) whenever the tab of an `M3ESpringSlideTabStack` it is
 /// in becomes the current one again, and when it appears in a tab that has
 /// already been switched to. Under reduced motion it holds still.
 class M3EScallopedBadge extends StatelessWidget {
@@ -728,7 +728,7 @@ class _M3EPulseShimmerState extends State<_M3EPulseShimmer>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // As KMP's rememberPulseAlpha: still under reduced motion, and where
-    // tickers are off, as in a tab of M3ESpringTabStack that is not showing
+    // tickers are off, as in a tab of M3ESpringSlideTabStack that is not showing
     // (KMP: LocalM3ETabActive false). It then asks for no frames, and
     // starts again from 0.55, as KMP's new transition does.
     _still =

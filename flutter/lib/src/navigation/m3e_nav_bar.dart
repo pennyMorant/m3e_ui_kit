@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'expressive_floating_navbar.dart';
-import 'floating_navbar_destination.dart';
-import 'floating_navbar_style.dart';
+import 'm3e_shell_nav_bar.dart';
+import 'm3e_nav_destination.dart';
+import 'm3e_shell_nav_bar_style.dart';
 import 'm3e_short_navigation_bar.dart';
 
 /// Which bottom navigation bar [M3ENavBar] shows.
 enum M3ENavBarVariant {
-  /// The kit's own floating capsule ([ExpressiveFloatingNavBar]) with a
+  /// The kit's own floating capsule ([M3EShellNavBar]) with a
   /// draggable indicator pill.
   floating,
 
@@ -33,7 +33,7 @@ class M3ENavBar extends StatelessWidget {
     required this.destinations,
     required this.onDestinationSelected,
     this.variant = M3ENavBarVariant.floating,
-    this.floatingStyle = const ExpressiveNavBarStyle(),
+    this.floatingStyle = const M3EShellNavBarStyle(),
     this.onPreviewIndexChanged,
   });
 
@@ -42,7 +42,7 @@ class M3ENavBar extends StatelessWidget {
 
   /// The destinations, from the start side. Both bars show their icons,
   /// selected icons, labels and tooltips.
-  final List<ExpressiveNavBarDestination> destinations;
+  final List<M3ENavDestination> destinations;
 
   /// Called with the index of the destination the user picks.
   ///
@@ -57,7 +57,7 @@ class M3ENavBar extends StatelessWidget {
   /// Look of the floating bar. The standard bar uses Compose's
   /// `ShortNavigationBar` defaults from the theme's [ColorScheme] and
   /// [TextTheme] instead.
-  final ExpressiveNavBarStyle floatingStyle;
+  final M3EShellNavBarStyle floatingStyle;
 
   /// Floating bar only: the destination under the pill while dragging, and
   /// `null` when the drag ends.
@@ -67,7 +67,7 @@ class M3ENavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (variant) {
       case M3ENavBarVariant.floating:
-        return ExpressiveFloatingNavBar(
+        return M3EShellNavBar(
           currentIndex: currentIndex,
           destinations: destinations,
           onDestinationSelected: onDestinationSelected,

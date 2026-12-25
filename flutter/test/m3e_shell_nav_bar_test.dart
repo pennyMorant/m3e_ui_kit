@@ -5,17 +5,17 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _items = [
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.home_outlined,
     selectedIcon: Icons.home_filled,
     label: 'Home',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.explore_outlined,
     selectedIcon: Icons.explore,
     label: 'Explore',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.settings_outlined,
     selectedIcon: Icons.settings,
     label: 'Settings',
@@ -28,7 +28,7 @@ Future<void> _pumpBar(
   required List<int> selections,
   List<int?>? previews,
   TextDirection direction = TextDirection.ltr,
-  ExpressiveNavBarStyle style = const ExpressiveNavBarStyle(),
+  M3EShellNavBarStyle style = const M3EShellNavBarStyle(),
   bool settle = true,
 }) async {
   await tester.pumpWidget(
@@ -38,7 +38,7 @@ Future<void> _pumpBar(
         textDirection: direction,
         child: Scaffold(
           body: Center(
-            child: ExpressiveFloatingNavBar(
+            child: M3EShellNavBar(
               currentIndex: currentIndex,
               destinations: _items,
               onDestinationSelected: selections.add,
@@ -60,7 +60,7 @@ void main() {
     final selections = <int>[];
     await _pumpBar(tester, currentIndex: 0, selections: selections);
 
-    final rect = tester.getRect(find.byType(ExpressiveFloatingNavBar));
+    final rect = tester.getRect(find.byType(M3EShellNavBar));
     final gesture = await tester.startGesture(
       Offset(rect.left + 32, rect.center.dy),
     );
@@ -270,7 +270,7 @@ void main() {
         currentIndex: 0,
         selections: selections,
         previews: previews,
-        style: const ExpressiveNavBarStyle(enableHaptics: false),
+        style: const M3EShellNavBarStyle(enableHaptics: false),
       );
 
       await tester.tapAt(itemAt(tester, Icons.explore_outlined));
@@ -317,7 +317,7 @@ void main() {
         tester,
         currentIndex: 0,
         selections: [],
-        style: const ExpressiveNavBarStyle(enableHaptics: false),
+        style: const M3EShellNavBarStyle(enableHaptics: false),
       );
       expect(feedback(tester), [false, false, false]);
     });

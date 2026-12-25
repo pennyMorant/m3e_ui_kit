@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 /**
  * Expected values are worked out by hand from the Flutter kit's
- * `ExpressiveFloatingNavBar`, the reference for [M3EShellNavBar].
+ * `M3EShellNavBar`, the reference for [M3EShellNavBar].
  */
 class ShellNavBarMathTest {
     // Selected item with its label (100 wide), then two icon-only items.

@@ -17,8 +17,8 @@ kit (`package:m3e_ui_kit`).
 ## Set up the theme
 
 **Compose.** Wrap the app in `M3ETheme`. It provides `MaterialTheme` (colour
-scheme and the kit's type scale) and the kit's own tokens, which
-`M3EThemeTokens` reads.
+scheme, Compose's type scale and the expressive motion) and the kit's own
+tokens, which `M3EThemeTokens` reads.
 
 <!-- snippet: kmp/theme_app -->
 ```kotlin
@@ -181,12 +181,36 @@ return Material(
 
 ## Type
 
-Material's 15 text styles take the kit's type scale: Material's sizes, some
-weights heavier, and no letter spacing, which suits text that mixes CJK and
-Latin. In Compose it is `M3EBaseTypography`; in Flutter, `M3ETextTheme`.
+Material's components keep the framework's own Material 3 type scale,
+Compose's `Typography()` (in Flutter, its Material 3 Expressive
+`Typography`, which has the same sizes, weights and letter spacing).
 
-On top of it the kit names 18 roles (`M3ETypography`). The metric roles use
-tabular figures, so digits line up and do not shift as they change.
+The kit's own components use the kit's scale: Material's sizes, some
+weights heavier, and no letter spacing, which suits text that mixes CJK and
+Latin. In Compose it is `M3EBaseTypography`; in Flutter, `M3ETextTheme`. To
+give Material's components the same scale:
+
+<!-- snippet: kmp/kit_type_scale -->
+```kotlin
+// Material's components in the kit's scale too, as the kit's own are.
+M3ETheme(typography = M3EBaseTypography) {
+    Text("Themed", style = MaterialTheme.typography.bodyLarge)
+}
+```
+
+<!-- snippet: flutter/kit_type_scale -->
+```dart
+// Material's widgets in the kit's scale too, as the kit's own are.
+final app = MaterialApp(
+  theme: M3ETheme.light(textTheme: M3ETextTheme.build()),
+  darkTheme: M3ETheme.dark(textTheme: M3ETextTheme.build()),
+  home: const Text('Themed'),
+);
+```
+
+On top of the kit's scale the kit names 18 roles (`M3ETypography`). The
+metric roles use tabular figures, so digits line up and do not shift as they
+change.
 
 | Role | Use | Style |
 |---|---|---|

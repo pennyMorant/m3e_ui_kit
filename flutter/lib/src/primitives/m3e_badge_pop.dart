@@ -28,8 +28,9 @@ import 'm3e_primitives.dart' show M3ETabActivationScope;
 /// scale spring has ended.
 ///
 /// Outside a tab stack, and in the tab that shows first, the tick is 0: the
-/// badge does not pop. [pulseKey] and [shapeKey] are Flutter-only ways to
-/// replay the same pop.
+/// badge does not pop. [pulseKey] and [shapeKey] replay the same pop; in the
+/// KMP kit, `M3EExpressiveBadge` replays it for both too, and
+/// `M3EScallopedBadge` for neither.
 class M3EBadgePop extends StatefulWidget {
   /// Creates a pop around [child].
   const M3EBadgePop({

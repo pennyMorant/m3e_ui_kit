@@ -31,9 +31,9 @@ enum M3ESelectablePillStyle {
 /// Each pill keeps a 48dp touch target in the layout (see
 /// [M3ESelectablePillChip]), so the rows sit further apart than [runSpacing]
 /// on a touch platform.
-class M3ESelectablePillWrap<T> extends StatelessWidget {
-  /// Creates a wrap with a pill for each of [items].
-  const M3ESelectablePillWrap({
+class M3ESelectablePillGroup<T> extends StatelessWidget {
+  /// Creates a group with a pill for each of [items].
+  const M3ESelectablePillGroup({
     super.key,
     required this.items,
     required this.selectedValue,
@@ -64,7 +64,7 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
 
   /// Called with the tapped pill's item when it was not selected.
   ///
-  /// The wrap does not change its own selection: rebuild it with the new
+  /// The group does not change its own selection: rebuild it with the new
   /// [selectedValue].
   final ValueChanged<T> onSelected;
 
@@ -96,7 +96,7 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
   /// Whether selecting a pill plays a selection haptic. Defaults to true.
   ///
   /// [M3EHaptics.enabled] turns off every kit haptic; this turns off this
-  /// wrap's only.
+  /// group's only.
   final bool enableHaptics;
 
   @override

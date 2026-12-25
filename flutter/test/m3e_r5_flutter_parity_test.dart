@@ -35,12 +35,12 @@ Widget _app(
 );
 
 const _destinations = [
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.home_outlined,
     selectedIcon: Icons.home,
     label: 'Home',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.list_outlined,
     selectedIcon: Icons.list,
     label: 'List',
@@ -52,11 +52,11 @@ Widget _bar(
   int index, {
   bool disableAnimations = false,
   bool reduceMotion = false,
-  ExpressiveNavBarStyle style = const ExpressiveNavBarStyle(),
+  M3EShellNavBarStyle style = const M3EShellNavBarStyle(),
 }) => _app(
   Scaffold(
     body: Center(
-      child: ExpressiveFloatingNavBar(
+      child: M3EShellNavBar(
         currentIndex: index,
         destinations: _destinations,
         onDestinationSelected: (_) {},
@@ -339,12 +339,12 @@ void main() {
       body: Align(
         alignment: AlignmentDirectional.bottomEnd,
         child: open == null || close == null
-            ? M3EFloatingFabMenu(
+            ? M3EExpandableFab(
                 expanded: expanded,
                 onToggle: () {},
                 actions: const [],
               )
-            : M3EFloatingFabMenu(
+            : M3EExpandableFab(
                 expanded: expanded,
                 onToggle: () {},
                 actions: const [],
@@ -476,7 +476,7 @@ void main() {
     ) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
-        _bar(0, style: const ExpressiveNavBarStyle(enableHaptics: false)),
+        _bar(0, style: const M3EShellNavBarStyle(enableHaptics: false)),
       );
       await tester.pumpAndSettle();
       tester.semantics.longPress(find.semantics.byLabel('Home'));
@@ -523,12 +523,9 @@ void main() {
 
   group('icons as the KMP kit\'s', () {
     test('a destination\'s selected icon is its icon unless given', () {
-      const plain = ExpressiveNavBarDestination(
-        icon: Icons.home_outlined,
-        label: 'Home',
-      );
+      const plain = M3ENavDestination(icon: Icons.home_outlined, label: 'Home');
       expect(plain.selectedIcon, Icons.home_outlined);
-      const both = ExpressiveNavBarDestination(
+      const both = M3ENavDestination(
         icon: Icons.home_outlined,
         selectedIcon: Icons.home,
         label: 'Home',
@@ -541,11 +538,11 @@ void main() {
         _app(
           Scaffold(
             body: Center(
-              child: ExpressiveFloatingNavBar(
+              child: M3EShellNavBar(
                 currentIndex: 0,
                 destinations: const [
-                  ExpressiveNavBarDestination(icon: Icons.home, label: 'Home'),
-                  ExpressiveNavBarDestination(icon: Icons.list, label: 'List'),
+                  M3ENavDestination(icon: Icons.home, label: 'Home'),
+                  M3ENavDestination(icon: Icons.list, label: 'List'),
                 ],
                 onDestinationSelected: (_) {},
               ),

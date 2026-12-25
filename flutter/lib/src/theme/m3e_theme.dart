@@ -34,12 +34,21 @@ abstract final class M3ETheme {
   /// The date picker's text input is outlined, as Compose's `DateInput`; the
   /// date range picker's fields stay filled, as Flutter builds them from the
   /// ambient [InputDecorationThemeData] alone.
+  ///
+  /// Material's widgets take their text from [textTheme] when given, such as
+  /// the kit's own scale, [M3ETextTheme.build] (0 letter spacing for mixed
+  /// CJK and Latin text, heavier titles); otherwise from Flutter's Material 3
+  /// Expressive type scale, which is Compose's `Typography()`. The kit's own
+  /// widgets take theirs from its type roles ([M3ETypography]), built from
+  /// [M3ETextTheme.build] either way. [fontFamily], when set, is the font of
+  /// every style, Material's and the kit's.
   static ThemeData build({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
     bool useDynamicColor = true,
     Brightness brightness = Brightness.light,
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
+    TextTheme? textTheme,
     String? fontFamily,
   }) {
     final bool isLight = brightness == Brightness.light;
@@ -51,16 +60,30 @@ abstract final class M3ETheme {
           brightness: brightness,
           variant: schemeVariant,
         );
-    final baseTextTheme = M3ETextTheme.build();
-    final textTheme = baseTextTheme.apply(
+    // Material's widgets: Flutter's M3 Expressive type scale (Compose's
+    // Typography()), unless the caller gives one. ThemeData builds the
+    // default itself, adapting it to the locale's script.
+    final materialTypography = Typography.material2025(
+      platform: defaultTargetPlatform,
+      colorScheme: scheme,
+    );
+    final callerTextTheme = textTheme?.apply(
       fontFamily: fontFamily,
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,
     );
+    // The styles the component themes below start from.
+    final materialTextTheme =
+        callerTextTheme ??
+        (isLight ? materialTypography.black : materialTypography.white)
+            .merge(materialTypography.englishLike)
+            .apply(fontFamily: fontFamily);
+    // The kit's widgets: its roles, from its own scale.
+    final kitTextTheme = M3ETextTheme.build();
     final typography = M3ETypography.from(
       fontFamily == null
-          ? baseTextTheme
-          : baseTextTheme.apply(fontFamily: fontFamily),
+          ? kitTextTheme
+          : kitTextTheme.apply(fontFamily: fontFamily),
     );
 
     // Compose's ButtonDefaults.MinWidth x MinHeight, which every button
@@ -74,14 +97,11 @@ abstract final class M3ETheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      textTheme: textTheme,
+      textTheme: callerTextTheme,
+      fontFamily: fontFamily,
       // The Material 3 Expressive typography, whose typeface also covers the
-      // emphasized styles (material2021 has none). The kit's text theme
-      // sets every style's geometry.
-      typography: Typography.material2025(
-        platform: defaultTargetPlatform,
-        colorScheme: scheme,
-      ),
+      // emphasized styles (material2021 has none).
+      typography: materialTypography,
       extensions: <ThemeExtension<dynamic>>[typography],
       // Compose's ripple(), not the InkSparkle Flutter picks on Android.
       splashFactory: InkRipple.splashFactory,
@@ -199,7 +219,7 @@ abstract final class M3ETheme {
         // AlertDialog's text is onSurfaceVariant
         // (DialogTokens.SupportingTextColor); Flutter's is the text theme's
         // onSurface.
-        contentTextStyle: textTheme.bodyMedium?.copyWith(
+        contentTextStyle: materialTextTheme.bodyMedium?.copyWith(
           color: scheme.onSurfaceVariant,
         ),
         // AlertDialog is 280 to 560dp wide (DialogMinWidth, DialogMaxWidth).
@@ -270,7 +290,7 @@ abstract final class M3ETheme {
           } else {
             color = scheme.onSurfaceVariant;
           }
-          return textTheme.labelMedium?.copyWith(color: color);
+          return materialTextTheme.labelMedium?.copyWith(color: color);
         }),
       ),
       // Compose's Card (a Surface) clips its content and has no margin.
@@ -292,7 +312,7 @@ abstract final class M3ETheme {
           color: scheme.inverseSurface,
           borderRadius: const BorderRadius.all(Radius.circular(4)),
         ),
-        textStyle: textTheme.bodySmall?.copyWith(
+        textStyle: materialTextTheme.bodySmall?.copyWith(
           color: scheme.onInverseSurface,
         ),
       ),
@@ -305,6 +325,7 @@ abstract final class M3ETheme {
     ColorScheme? dynamicColorScheme,
     bool useDynamicColor = true,
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
+    TextTheme? textTheme,
     String? fontFamily,
   }) => build(
     seedColor: seedColor,
@@ -312,6 +333,7 @@ abstract final class M3ETheme {
     useDynamicColor: useDynamicColor,
     brightness: Brightness.light,
     schemeVariant: schemeVariant,
+    textTheme: textTheme,
     fontFamily: fontFamily,
   );
 
@@ -321,6 +343,7 @@ abstract final class M3ETheme {
     ColorScheme? dynamicColorScheme,
     bool useDynamicColor = true,
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
+    TextTheme? textTheme,
     String? fontFamily,
   }) => build(
     seedColor: seedColor,
@@ -328,6 +351,7 @@ abstract final class M3ETheme {
     useDynamicColor: useDynamicColor,
     brightness: Brightness.dark,
     schemeVariant: schemeVariant,
+    textTheme: textTheme,
     fontFamily: fontFamily,
   );
 }

@@ -35,8 +35,8 @@ import kotlin.math.sqrt
  * Inside a tab of [M3ESpringSlideTabStack], the number of times that tab has
  * been switched to (counted again from 0 when the stack's tab count
  * changes). It is 0 in the tab shown first until it is switched back to,
- * and outside a tab stack. [com.m3e.uikit.primitives.M3EScallopedBadge]
- * pops when it changes.
+ * and outside a tab stack. [com.m3e.uikit.primitives.M3EScallopedBadge] and
+ * [com.m3e.uikit.primitives.M3EExpressiveBadge] pop when it changes.
  */
 val LocalM3ETabActivationTick = compositionLocalOf { 0 }
 
@@ -50,7 +50,7 @@ val LocalM3ETabActivationTick = compositionLocalOf { 0 }
 val LocalM3ETabActive = compositionLocalOf { true }
 
 /**
- * The spring tab stack the Flutter kit's `M3ESpringTabStack` also is.
+ * The spring tab stack the Flutter kit's `M3ESpringSlideTabStack` also is.
  *
  * Physics:
  * - Unbounded spring: stiffness = 340f, damping = 30f (dampingRatio ≈ 0.813f),

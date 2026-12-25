@@ -4,17 +4,17 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _destinations = [
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.home_outlined,
     selectedIcon: Icons.home_filled,
     label: 'Home',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.explore_outlined,
     selectedIcon: Icons.explore,
     label: 'Explore',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.settings_outlined,
     selectedIcon: Icons.settings,
     label: 'Settings',
@@ -24,13 +24,13 @@ const _destinations = [
 /// Left edge of the sliding indicator pill inside the navbar.
 double _pillLeft(WidgetTester tester) {
   final pill = find.descendant(
-    of: find.byType(ExpressiveFloatingNavBar),
+    of: find.byType(M3EShellNavBar),
     matching: find.byType(Positioned),
   );
   return tester.widget<Positioned>(pill.first).left!;
 }
 
-/// Drives an [M3EFloatingFabMenu] pumped by [_pumpFabMenu].
+/// Drives an [M3EExpandableFab] pumped by [_pumpFabMenu].
 class _FabMenuHarness {
   _FabMenuHarness(this.expanded);
 
@@ -41,21 +41,21 @@ class _FabMenuHarness {
   void setExpanded(bool value) => rebuild(() => expanded = value);
 }
 
-List<M3EFabMenuAction> _fabActions() => [
-  M3EFabMenuAction(label: 'New Note', icon: Icons.edit_outlined, onTap: () {}),
-  M3EFabMenuAction(
+List<M3EFabAction> _fabActions() => [
+  M3EFabAction(label: 'New Note', icon: Icons.edit_outlined, onTap: () {}),
+  M3EFabAction(
     label: 'Scan',
     icon: Icons.qr_code_scanner_rounded,
     onTap: () {},
   ),
 ];
 
-/// Pumps an [M3EFloatingFabMenu] where it belongs: at the bottom end of a
+/// Pumps an [M3EExpandableFab] where it belongs: at the bottom end of a
 /// [Stack] over the content. Its button flips the harness's `expanded`.
 Future<_FabMenuHarness> _pumpFabMenu(
   WidgetTester tester, {
   bool expanded = false,
-  List<M3EFabMenuAction>? actions,
+  List<M3EFabAction>? actions,
   bool disableAnimations = false,
 }) async {
   final harness = _FabMenuHarness(expanded);
@@ -75,7 +75,7 @@ Future<_FabMenuHarness> _pumpFabMenu(
                   child: StatefulBuilder(
                     builder: (context, setState) {
                       harness.rebuild = setState;
-                      return M3EFloatingFabMenu(
+                      return M3EExpandableFab(
                         expanded: harness.expanded,
                         onToggle: () {
                           harness.toggles++;
@@ -159,22 +159,22 @@ void main() {
     expect(scheme.accentCardSurface, scheme.tertiaryFixed);
   });
 
-  testWidgets('ExpressiveFloatingNavBar drags and commits only on release', (
+  testWidgets('M3EShellNavBar drags and commits only on release', (
     tester,
   ) async {
     final selections = <int>[];
     const items = [
-      ExpressiveNavBarDestination(
+      M3ENavDestination(
         icon: Icons.home_outlined,
         selectedIcon: Icons.home_filled,
         label: 'Home',
       ),
-      ExpressiveNavBarDestination(
+      M3ENavDestination(
         icon: Icons.explore_outlined,
         selectedIcon: Icons.explore,
         label: 'Explore',
       ),
-      ExpressiveNavBarDestination(
+      M3ENavDestination(
         icon: Icons.settings_outlined,
         selectedIcon: Icons.settings,
         label: 'Settings',
@@ -186,7 +186,7 @@ void main() {
         theme: M3ETheme.light(),
         home: Scaffold(
           body: Center(
-            child: ExpressiveFloatingNavBar(
+            child: M3EShellNavBar(
               currentIndex: 0,
               destinations: items,
               onDestinationSelected: selections.add,
@@ -197,7 +197,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final rect = tester.getRect(find.byType(ExpressiveFloatingNavBar));
+    final rect = tester.getRect(find.byType(M3EShellNavBar));
     final gesture = await tester.startGesture(
       Offset(rect.left + 32, rect.center.dy),
     );
@@ -277,7 +277,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  group('M3EFloatingFabMenu', () {
+  group('M3EExpandableFab', () {
     testWidgets('renders arbitrary action items', (tester) async {
       var called = false;
       const teal = Color(0xFF00695C);
@@ -286,12 +286,12 @@ void main() {
         tester,
         expanded: true,
         actions: [
-          M3EFabMenuAction(
+          M3EFabAction(
             label: 'New Note',
             icon: Icons.edit_outlined,
             onTap: () => called = true,
           ),
-          M3EFabMenuAction(
+          M3EFabAction(
             label: 'Scan',
             icon: Icons.qr_code_scanner_rounded,
             onTap: () {},
@@ -381,7 +381,7 @@ void main() {
         tester,
         actions: [
           for (final label in ['Top', 'Middle', 'Bottom'])
-            M3EFabMenuAction(label: label, icon: Icons.add, onTap: () {}),
+            M3EFabAction(label: label, icon: Icons.add, onTap: () {}),
         ],
       );
       final items = find.byType(M3EFabMenuItem);
@@ -545,87 +545,79 @@ void main() {
     });
   });
 
-  testWidgets(
-    'ExpressiveFloatingNavBar animates an external index change from the '
-    'slot the pill is resting on',
-    (tester) async {
-      var index = 0;
-      late StateSetter rebuild;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: M3ETheme.light(),
-          home: Scaffold(
-            body: Center(
-              child: StatefulBuilder(
-                builder: (context, setState) {
-                  rebuild = setState;
-                  return ExpressiveFloatingNavBar(
-                    currentIndex: index,
-                    destinations: _destinations,
-                    onDestinationSelected: (i) => setState(() => index = i),
-                    style: const ExpressiveNavBarStyle(
-                      showSelectedLabel: false,
-                    ),
-                  );
-                },
-              ),
+  testWidgets('M3EShellNavBar animates an external index change from the '
+      'slot the pill is resting on', (tester) async {
+    var index = 0;
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(),
+        home: Scaffold(
+          body: Center(
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                rebuild = setState;
+                return M3EShellNavBar(
+                  currentIndex: index,
+                  destinations: _destinations,
+                  onDestinationSelected: (i) => setState(() => index = i),
+                  style: const M3EShellNavBarStyle(showSelectedLabel: false),
+                );
+              },
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      final slot0 = _pillLeft(tester);
+      ),
+    );
+    await tester.pumpAndSettle();
+    final slot0 = _pillLeft(tester);
 
-      await tester.tap(find.byTooltip('Explore'));
-      await tester.pumpAndSettle();
-      final slot1 = _pillLeft(tester);
-      expect(slot1, greaterThan(slot0));
+    await tester.tap(find.byTooltip('Explore'));
+    await tester.pumpAndSettle();
+    final slot1 = _pillLeft(tester);
+    expect(slot1, greaterThan(slot0));
 
-      // A programmatic change (e.g. a PageView swipe) must start from slot 1,
-      // not jump back to slot 0 where the previous tap animation began.
-      rebuild(() => index = 2);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(_pillLeft(tester), greaterThanOrEqualTo(slot1));
+    // A programmatic change (e.g. a PageView swipe) must start from slot 1,
+    // not jump back to slot 0 where the previous tap animation began.
+    rebuild(() => index = 2);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(_pillLeft(tester), greaterThanOrEqualTo(slot1));
 
-      await tester.pumpAndSettle();
-      expect(_pillLeft(tester), greaterThan(slot1));
-    },
-  );
+    await tester.pumpAndSettle();
+    expect(_pillLeft(tester), greaterThan(slot1));
+  });
 
-  testWidgets(
-    'ExpressiveFloatingNavBar exposes the current destination as selected '
-    'even when labels are hidden',
-    (tester) async {
-      final semantics = tester.ensureSemantics();
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: M3ETheme.light(),
-          home: Scaffold(
-            body: Center(
-              child: ExpressiveFloatingNavBar(
-                currentIndex: 1,
-                destinations: _destinations,
-                onDestinationSelected: (_) {},
-                style: const ExpressiveNavBarStyle(showSelectedLabel: false),
-              ),
+  testWidgets('M3EShellNavBar exposes the current destination as selected '
+      'even when labels are hidden', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(),
+        home: Scaffold(
+          body: Center(
+            child: M3EShellNavBar(
+              currentIndex: 1,
+              destinations: _destinations,
+              onDestinationSelected: (_) {},
+              style: const M3EShellNavBarStyle(showSelectedLabel: false),
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(
-        tester.getSemantics(find.bySemanticsLabel(RegExp('^Explore')).first),
-        isSemantics(isSelected: true),
-      );
-      expect(
-        tester.getSemantics(find.bySemanticsLabel(RegExp('^Home')).first),
-        isSemantics(isSelected: false),
-      );
-      semantics.dispose();
-    },
-  );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^Explore')).first),
+      isSemantics(isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^Home')).first),
+      isSemantics(isSelected: false),
+    );
+    semantics.dispose();
+  });
 
   test('M3EEasing uses the control points of Compose EaseOut/InCubic', () {
     expect(M3EEasing.easeOutCubic, const Cubic(0.33, 1.0, 0.68, 1.0));
@@ -689,7 +681,7 @@ void main() {
 
     testWidgets('defaults to the floating bar', (tester) async {
       await tester.pumpWidget(host(null, []));
-      expect(find.byType(ExpressiveFloatingNavBar), findsOneWidget);
+      expect(find.byType(M3EShellNavBar), findsOneWidget);
       expect(find.byType(M3EShortNavigationBar), findsNothing);
     });
 
@@ -697,7 +689,7 @@ void main() {
       final selections = <int>[];
       await tester.pumpWidget(host(M3ENavBarVariant.standard, selections));
 
-      expect(find.byType(ExpressiveFloatingNavBar), findsNothing);
+      expect(find.byType(M3EShellNavBar), findsNothing);
       expect(find.byType(M3EShortNavigationBar), findsOneWidget);
       expect(find.byType(M3EShortNavigationBarItem), findsNWidgets(3));
 

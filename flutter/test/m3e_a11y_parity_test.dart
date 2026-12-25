@@ -235,7 +235,7 @@ void main() {
       ThemeData? theme,
       Widget Function(Widget)? wrap,
     }) {
-      final group = M3ESelectablePillWrap<String>(
+      final group = M3ESelectablePillGroup<String>(
         items: const ['a', 'b', 'c'],
         selectedValue: selected,
         valueBuilder: (item) => item,
@@ -331,7 +331,7 @@ void main() {
       final selections = <String>[];
       await tester.pumpWidget(
         _app(
-          M3ESelectablePillWrap<String>(
+          M3ESelectablePillGroup<String>(
             items: const ['a', 'b'],
             selectedValue: 'a',
             valueBuilder: (item) => item,
@@ -372,12 +372,12 @@ void main() {
 
   group('floating nav bar', () {
     const destinations = [
-      ExpressiveNavBarDestination(
+      M3ENavDestination(
         icon: Icons.home_outlined,
         selectedIcon: Icons.home_filled,
         label: 'Home',
       ),
-      ExpressiveNavBarDestination(
+      M3ENavDestination(
         icon: Icons.explore_outlined,
         selectedIcon: Icons.explore,
         label: 'Explore',
@@ -392,7 +392,7 @@ void main() {
         _app(
           Align(
             alignment: Alignment.bottomCenter,
-            child: ExpressiveFloatingNavBar(
+            child: M3EShellNavBar(
               currentIndex: 0,
               destinations: destinations,
               onDestinationSelected: (_) {},
@@ -740,12 +740,12 @@ void main() {
       expect(lowerFails, isTrue);
     });
 
-    testWidgets('M3ELoadErrorCard\'s Retry: the error card\'s tonal pill, '
+    testWidgets('M3EInlineErrorCard\'s Retry: the error card\'s tonal pill, '
         'at least 4.5:1', (tester) async {
       for (final (name, theme) in _goldenThemes) {
         await tester.pumpWidget(
           _app(
-            M3ELoadErrorCard(
+            M3EInlineErrorCard(
               message: 'Could not load',
               retryLabel: 'Retry',
               onRetry: () {},

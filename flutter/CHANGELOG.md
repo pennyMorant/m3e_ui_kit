@@ -16,9 +16,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   shapes and sizes by default: the theme sets Compose's values only where
   Flutter's default differs (ripple, 64dp app bars, buttons, dialogs,
   sheets, sliders, snackbars, tooltips, the date picker's outlined text
-  input), and leaves page transitions to each platform. Their text takes
-  the kit's type scale (0 letter spacing, for mixed CJK and Latin text), as
-  in the KMP kit. Text fields are filled, as Compose's `TextField`; one with
+  input), and leaves page transitions to each platform. Their text keeps
+  Flutter's Material 3 Expressive type scale (Compose's `Typography()`)
+  unless `textTheme` is given, such as the kit's own `M3ETextTheme` (0
+  letter spacing, for mixed CJK and Latin text), which the kit's type roles
+  always come from, as in the KMP kit. Text fields are filled, as Compose's `TextField`; one with
   an `OutlineInputBorder` needs `filled: false`, as `OutlinedTextField`.
   Progress indicators take their Expressive look. App bars draw the system
   bars edge to edge, as `enableEdgeToEdge()` does, with icons for the
@@ -26,11 +28,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
 - **Official Expressive components, ported from Compose:**
   `M3EShortNavigationBar` (`ShortNavigationBar`, the `standard` variant of
   `M3ENavBar`) and `M3EFabMenu`, `M3EFabMenuItem` and `M3EToggleFab`
-  (`FloatingActionButtonMenu` and its parts, behind `M3EFloatingFabMenu`).
+  (`FloatingActionButtonMenu` and its parts, behind `M3EExpandableFab`).
   `M3EGappedLinearProgress` draws as Compose's `LinearProgressIndicator`
   and moves on its progress spring, and `M3EScallopedBadge` takes one of
   `MaterialShapes`.
-- **The kit's own pieces:** the floating nav bar `ExpressiveFloatingNavBar`
+- **The kit's own pieces:** the floating nav bar `M3EShellNavBar`
   with its draggable pill, the spring tab stack (tabs built on first
   visit), the segmented control, selectable pills, confirm button and
   dialog, app bars, input decoration, currency text, card lists, skeletons
@@ -71,7 +73,7 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   from the right in right-to-left. `M3EAddFab` blends its colours in Oklab.
   `M3EFormCard` puts `trailing` at the end without a title.
   `M3EExpandablePillTile.enableHaptics` silences its options too, through a
-  new `enableHaptics` on `M3ESelectablePillWrap` and `M3ESelectablePillChip`.
-  `ExpressiveNavBarStyle.dragScale` is the scale applied, now 1.02 (it was
+  new `enableHaptics` on `M3ESelectablePillGroup` and `M3ESelectablePillChip`.
+  `M3EShellNavBarStyle.dragScale` is the scale applied, now 1.02 (it was
   1.03, applied less 0.01: the same look). The empty and error states'
   buttons play a light haptic, as the kit's other buttons do.

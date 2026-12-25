@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Notifications
@@ -84,6 +85,8 @@ import com.m3e.uikit.primitives.M3EAppLoadingScreen
 import com.m3e.uikit.primitives.M3EBarDatum
 import com.m3e.uikit.primitives.M3ECapsuleBarChart
 import com.m3e.uikit.primitives.M3ECurrencyText
+import com.m3e.uikit.primitives.M3EExpressiveBadge
+import com.m3e.uikit.primitives.M3EExpressiveShapes
 import com.m3e.uikit.primitives.M3EGappedLinearProgress
 import com.m3e.uikit.primitives.M3EIconBadge
 import com.m3e.uikit.primitives.M3EPageSkeleton
@@ -92,6 +95,7 @@ import com.m3e.uikit.primitives.M3EPulseBox
 import com.m3e.uikit.primitives.M3EScallopedBadge
 import com.m3e.uikit.primitives.M3EStaggeredEntrance
 import com.m3e.uikit.primitives.M3EStatBentoCard
+import com.m3e.uikit.primitives.M3ETicketNotchBorder
 import com.m3e.uikit.shell.LocalM3ETabActive
 import com.m3e.uikit.shell.M3EExpandableFab
 import com.m3e.uikit.shell.M3EFabAction
@@ -101,6 +105,7 @@ import com.m3e.uikit.shell.M3ENavDestination
 import com.m3e.uikit.shell.M3ESecondaryAppBar
 import com.m3e.uikit.shell.M3EShellAppBar
 import com.m3e.uikit.shell.M3ESpringSlideTabStack
+import com.m3e.uikit.theme.M3EBaseTypography
 import com.m3e.uikit.theme.M3EMetricTone
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3ETheme
@@ -137,6 +142,16 @@ fun ThemeOptionsSnippet() {
         Text("Themed")
     }
     // [END theme_options]
+}
+
+@Composable
+fun KitTypeScaleSnippet() {
+    // [START kit_type_scale]
+    // Material's components in the kit's scale too, as the kit's own are.
+    M3ETheme(typography = M3EBaseTypography) {
+        Text("Themed", style = MaterialTheme.typography.bodyLarge)
+    }
+    // [END kit_type_scale]
 }
 
 fun seedSchemeSnippet(): ColorScheme {
@@ -612,6 +627,20 @@ fun CategoryBadges() {
     }
 }
 // [END badges]
+
+@Composable
+fun ExpressiveShapesSnippet() {
+    // [START expressive_shapes]
+    Row {
+        M3EExpressiveBadge(shape = M3EExpressiveShapes.clover, size = 56.dp) {
+            Icon(Icons.Rounded.Eco, contentDescription = null) // tinted onPrimaryContainer
+        }
+        Surface(shape = M3ETicketNotchBorder(), color = MaterialTheme.colorScheme.tertiaryContainer) {
+            Text("Ticket", Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        }
+    }
+    // [END expressive_shapes]
+}
 
 // ------------------------------------------------------ loading and motion
 

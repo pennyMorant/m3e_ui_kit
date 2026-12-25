@@ -149,7 +149,7 @@ class _KitPageState extends State<KitPage> {
               actionLabel: 'Add First Item',
               onAction: widget.onShowSheet,
             ),
-            M3ELoadErrorState(
+            M3EErrorStateCard(
               title: 'Sync Interrupted',
               message:
                   'Unified error retry card with errorContainer tonal badge.',
@@ -173,7 +173,7 @@ class _KitPageState extends State<KitPage> {
           'Selectable Pill Group',
           style: context.m3eTypography.cardTitle.copyWith(color: cs.onSurface),
         ),
-        M3ESelectablePillWrap<String>(
+        M3ESelectablePillGroup<String>(
           items: const ['Q1', 'Q2', 'Q3', 'Q4', 'Annual'],
           selectedValue: _selectedChip,
           valueBuilder: (item) => item,

@@ -3,18 +3,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// The sample's three destinations, in the floating bar and in the Kit
 /// page's standard bar, as the KMP sample's `sampleDestinations`.
-const List<ExpressiveNavBarDestination> sampleDestinations = [
-  ExpressiveNavBarDestination(
+const List<M3ENavDestination> sampleDestinations = [
+  M3ENavDestination(
     icon: Icons.dashboard_outlined,
     selectedIcon: Icons.dashboard_rounded,
     label: 'Overview',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.widgets_outlined,
     selectedIcon: Icons.widgets_rounded,
     label: 'Kit',
   ),
-  ExpressiveNavBarDestination(
+  M3ENavDestination(
     icon: Icons.palette_outlined,
     selectedIcon: Icons.palette_rounded,
     label: 'Theme',

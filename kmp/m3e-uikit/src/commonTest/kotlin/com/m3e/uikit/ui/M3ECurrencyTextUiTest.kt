@@ -126,9 +126,11 @@ class M3ECurrencyTextUiTest : UiTest() {
                 val density = LocalDensity.current.density
                 CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
                     val measurer = rememberTextMeasurer()
+                    // The style the component's Text draws with: the one it
+                    // is given, not merged into LocalTextStyle.
                     fullSize = measurer.measure(
                         value,
-                        LocalTextStyle.current.merge(TextStyle(fontSize = 32.sp, fontFeatureSettings = "tnum")),
+                        TextStyle(fontSize = 32.sp, fontFeatureSettings = "tnum"),
                     ).size
                     Box(Modifier.width(width.dp)) {
                         M3ECurrencyText(
@@ -142,7 +144,7 @@ class M3ECurrencyTextUiTest : UiTest() {
         }
         waitForIdle()
         val layouts = mutableListOf<TextLayoutResult>()
-        onNodeWithText(value).fetchSemanticsNode()
+        val _ = onNodeWithText(value).fetchSemanticsNode()
             .config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
         return layouts.single() to fullSize
     }

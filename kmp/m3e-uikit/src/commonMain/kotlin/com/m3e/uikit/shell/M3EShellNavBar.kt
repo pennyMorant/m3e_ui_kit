@@ -105,7 +105,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The nav bar's easing. This component follows the Flutter kit's
- * `ExpressiveFloatingNavBar`, which uses Flutter's `Curves.easeOutCubic`;
+ * `M3EShellNavBar`, which uses Flutter's `Curves.easeOutCubic`;
  * Compose's `EaseOutCubic` has different control points.
  */
 private val NavEaseOutCubic = CubicBezierEasing(0.215f, 0.61f, 0.355f, 1f)
@@ -116,7 +116,7 @@ private val SNAP_DAMPING_RATIO = 32f / (2f * sqrt(1f * SNAP_STIFFNESS)) // dampi
 
 /**
  * A destination of [M3EShellNavBar]. A long press on it shows [tooltip], or
- * [label] when there is none, as the Flutter kit's `ExpressiveNavBarDestination`.
+ * [label] when there is none, as the Flutter kit's `M3ENavDestination`.
  *
  * [M3ENavBar] takes the same destinations for both its bars.
  *
@@ -141,7 +141,7 @@ data class M3ENavDestination(
 /**
  * Floating capsule navigation bar whose indicator pill can be dragged across
  * destinations, ported line for line from the Flutter kit's
- * `ExpressiveFloatingNavBar`.
+ * `M3EShellNavBar`.
  *
  * - Bar: `surfaceContainer` stadium, at least 64.dp tall, 8.dp padding,
  *   6.dp elevation, 0.6.dp `outlineVariant` outline (alpha 0.30 light /

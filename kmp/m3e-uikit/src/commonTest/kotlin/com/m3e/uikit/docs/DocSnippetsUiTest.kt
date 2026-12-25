@@ -57,6 +57,12 @@ class DocSnippetsUiTest : UiTest() {
     }
 
     @Test
+    fun kitTypeScale() = runComposeUiTest {
+        setContent { KitTypeScaleSnippet() }
+        onNodeWithText("Themed").assertExists()
+    }
+
+    @Test
     fun seedScheme() {
         val scheme = seedSchemeSnippet()
         assertTrue(scheme.surface.luminance() > 0.5f, "a light scheme: ${scheme.surface}")
@@ -323,6 +329,12 @@ class DocSnippetsUiTest : UiTest() {
             }
         }
         onNodeWithText("Loaded").assertExists()
+    }
+
+    @Test
+    fun expressiveShapes() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { ExpressiveShapesSnippet() } }
+        onNodeWithText("Ticket").assertExists()
     }
 
     @Test

@@ -63,13 +63,13 @@ void main() {
     messenger.setMockMethodCallHandler(pluginChannel, null);
   });
 
-  group('M3ESelectablePillWrap, as the KMP M3ESelectablePillGroup', () {
+  group('M3ESelectablePillGroup, as the KMP M3ESelectablePillGroup', () {
     Widget pills(
       String selected, {
       ValueChanged<String>? onSelected,
       bool reduceMotion = false,
     }) => _app(
-      M3ESelectablePillWrap<String>(
+      M3ESelectablePillGroup<String>(
         items: const ['a', 'b', 'c'],
         selectedValue: selected,
         valueBuilder: (item) => item,
@@ -136,7 +136,7 @@ void main() {
             child: SizedBox(
               width: 120,
               child: Center(
-                child: M3ESelectablePillWrap<String>(
+                child: M3ESelectablePillGroup<String>(
                   items: const ['one', 'two'],
                   selectedValue: 'one',
                   valueBuilder: (item) => item,
@@ -159,7 +159,7 @@ void main() {
       );
       // FlowRow(Modifier.fillMaxWidth()): pills start at the parent's start
       // even when the parent would center a narrower row.
-      final row = tester.getRect(find.byType(M3ESelectablePillWrap<String>));
+      final row = tester.getRect(find.byType(M3ESelectablePillGroup<String>));
       expect(row.width, 120);
       expect(one.left, row.left);
     });
@@ -534,13 +534,13 @@ void main() {
       expect(haptics, ['perform light']);
     });
 
-    testWidgets('M3ELoadErrorState is the KMP M3EErrorStateCard', (
+    testWidgets('M3EErrorStateCard is the KMP M3EErrorStateCard', (
       tester,
     ) async {
       var retries = 0;
       await tester.pumpWidget(
         _app(
-          M3ELoadErrorState(
+          M3EErrorStateCard(
             title: 'Sync interrupted',
             message: 'Could not load.',
             retryLabel: 'Retry',

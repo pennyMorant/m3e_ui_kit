@@ -6,7 +6,7 @@ Widget _stack(int index, {TextDirection direction = TextDirection.ltr}) {
   return MaterialApp(
     home: Directionality(
       textDirection: direction,
-      child: M3ESpringTabStack(
+      child: M3ESpringSlideTabStack(
         currentIndex: index,
         children: [for (var i = 0; i < 3; i++) Center(child: Text('Tab $i'))],
       ),
@@ -60,7 +60,7 @@ void main() {
               onTap: () => behind++,
             ),
           ),
-          M3ESpringTabStack(
+          M3ESpringSlideTabStack(
             currentIndex: index,
             children: [
               const SizedBox.expand(),
@@ -79,7 +79,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 40));
     // Mid-slide: the old tab still covers the left edge, the new one the
     // right edge.
-    final size = tester.getSize(find.byType(M3ESpringTabStack));
+    final size = tester.getSize(find.byType(M3ESpringSlideTabStack));
     await tester.tapAt(Offset(4, size.height / 2));
     await tester.tapAt(Offset(size.width - 4, size.height / 2));
     expect(behind, 0);

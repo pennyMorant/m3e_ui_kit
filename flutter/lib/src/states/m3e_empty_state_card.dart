@@ -11,7 +11,7 @@ import '../theme/m3e_typography.dart';
 /// A full-width card on `tintedCardColor` with the card radius and 24dp of
 /// padding holds, centred: a 52dp `secondaryContainer` circle with a 24dp
 /// [icon], 14dp, the [title], 6dp, the [subtitle], and 16dp above a tonal
-/// pill button for the action, which plays no haptic of its own.
+/// pill button for the action, which plays a light haptic.
 class M3EEmptyStateCard extends StatelessWidget {
   /// Creates an empty-state card titled [title].
   ///

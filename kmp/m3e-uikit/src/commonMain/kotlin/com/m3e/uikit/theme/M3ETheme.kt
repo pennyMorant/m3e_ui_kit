@@ -3,6 +3,7 @@ package com.m3e.uikit.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
@@ -37,10 +38,10 @@ enum class M3EThemeMode {
  *
  * It is Material's own `MaterialExpressiveTheme`, so components get the
  * expressive spring [MotionScheme] (`MaterialTheme.motionScheme`). They keep
- * Compose's colours, shapes and sizes; their text takes the kit's type scale,
- * [M3EBaseTypography] (Material's styles with 0 letter spacing, for mixed
- * CJK and Latin text, and some weights heavier), as the Flutter kit's theme
- * does. [fontFamily], when set, is the font of every style, Material's and
+ * Compose's colours, shapes, sizes and, unless [typography] says otherwise,
+ * type scale. The kit's own components take their text from the kit's type
+ * roles ([M3EThemeTokens.typography]), built from [M3EBaseTypography] either
+ * way. [fontFamily], when set, is the font of every style, Material's and
  * the kit's.
  *
  * On Android it also sets the system bars' icons to suit the theme (dark on
@@ -59,8 +60,11 @@ enum class M3EThemeMode {
  *   [M3EBrandPrimary], by default.
  * @param schemeVariant how [seedColor] is spread into palettes;
  *   [M3ESchemeVariant.Expressive] by default.
+ * @param typography the type scale of Material's components: Compose's
+ *   own, `Typography()`, by default. Pass [M3EBaseTypography] for the kit's,
+ *   with 0 letter spacing for mixed CJK and Latin text and heavier titles.
  * @param fontFamily the font of every text style, Material's and the kit's,
- *   or `null` to keep the font Material's styles have.
+ *   or `null` to keep the font the styles have.
  * @param content the app's content, composed inside the theme.
  */
 @Composable
@@ -69,6 +73,7 @@ fun M3ETheme(
     useDynamicColor: Boolean = true,
     seedColor: Color = M3EBrandPrimary,
     schemeVariant: M3ESchemeVariant = M3ESchemeVariant.Expressive,
+    typography: Typography = Typography(),
     fontFamily: FontFamily? = null,
     content: @Composable () -> Unit,
 ) {
@@ -93,21 +98,25 @@ fun M3ETheme(
         M3EExtendedColors.from(scheme = colorScheme, isLight = !isDark)
     }
 
-    val baseTypography = remember(fontFamily) {
-        if (fontFamily == null) M3EBaseTypography else M3EBaseTypography.withFontFamily(fontFamily)
+    val materialTypography = remember(typography, fontFamily) {
+        if (fontFamily == null) typography else typography.withFontFamily(fontFamily)
     }
-    val typography = remember(baseTypography) { M3ETypography.from(baseTypography) }
+    val kitTypography = remember(fontFamily) {
+        M3ETypography.from(
+            if (fontFamily == null) M3EBaseTypography else M3EBaseTypography.withFontFamily(fontFamily),
+        )
+    }
 
     M3ESystemBarsAppearance(isDark = isDark)
 
     CompositionLocalProvider(
         LocalM3EExtendedColors provides extendedColors,
-        LocalM3ETypography provides typography,
+        LocalM3ETypography provides kitTypography,
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
-            typography = baseTypography,
+            typography = materialTypography,
             // Material's own shape scale (Shapes()), as Compose gives it.
             content = content,
         )

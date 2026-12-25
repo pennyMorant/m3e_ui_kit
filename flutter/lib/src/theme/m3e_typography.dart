@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The kit's text theme: the 15 Material 3 styles, as the KMP kit's
-/// `M3EBaseTypography`.
+/// The kit's type scale, as the KMP kit's `M3EBaseTypography`: Material's
+/// 15 styles at Material's sizes, with 0 letter spacing for mixed CJK and
+/// Latin text and heavier display, headline and title weights.
+///
+/// The kit's type roles ([M3ETypography]) are built from it. Material's
+/// widgets keep Flutter's own Material 3 scale unless the app passes this one
+/// to `M3ETheme.build`'s `textTheme`.
 abstract final class M3ETextTheme {
   static const TextStyle _displayLarge = TextStyle(
     fontSize: 57,

@@ -56,6 +56,14 @@ void main() {
       expect(Theme.of(context).brightness, Brightness.dark);
     });
 
+    testWidgets('the kit\'s type scale for Material\'s widgets', (
+      tester,
+    ) async {
+      await tester.pumpWidget(snippets.kitTypeScaleSnippet());
+      final context = tester.element(find.text('Themed'));
+      expect(Theme.of(context).textTheme.bodyLarge!.letterSpacing, 0);
+    });
+
     test('seed scheme', () {
       final scheme = snippets.seedSchemeSnippet();
       expect(scheme.brightness, Brightness.light);
@@ -120,8 +128,8 @@ void main() {
       await _show(tester, const snippets.SelectablePillWrapDemo());
       await tester.tap(find.text('Rent'));
       await tester.pumpAndSettle();
-      final wrap = tester.widget<M3ESelectablePillWrap<String>>(
-        find.byType(M3ESelectablePillWrap<String>),
+      final wrap = tester.widget<M3ESelectablePillGroup<String>>(
+        find.byType(M3ESelectablePillGroup<String>),
       );
       expect(wrap.selectedValue, 'Rent');
     });

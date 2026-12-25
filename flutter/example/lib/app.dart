@@ -142,7 +142,7 @@ class _SampleShellState extends State<SampleShell> {
             appBar: M3EShellAppBar(
               title: sampleDestinations[_currentIndex].label,
             ),
-            body: M3ESpringTabStack(
+            body: M3ESpringSlideTabStack(
               currentIndex: _currentIndex,
               children: [
                 OverviewPage(onShowSnack: _showSnack),
@@ -190,7 +190,7 @@ class _SampleShellState extends State<SampleShell> {
                     child: Align(
                       alignment: Alignment.bottomCenter,
                       heightFactor: 1,
-                      child: ExpressiveFloatingNavBar(
+                      child: M3EShellNavBar(
                         currentIndex: _currentIndex,
                         destinations: sampleDestinations,
                         onDestinationSelected: (index) => setState(() {
@@ -203,22 +203,22 @@ class _SampleShellState extends State<SampleShell> {
                 ),
                 Align(
                   alignment: AlignmentDirectional.bottomEnd,
-                  child: M3EFloatingFabMenu(
+                  child: M3EExpandableFab(
                     expanded: _fabExpanded,
                     onToggle: () =>
                         setState(() => _fabExpanded = !_fabExpanded),
                     actions: [
-                      M3EFabMenuAction(
+                      M3EFabAction(
                         label: 'Bottom Sheet',
                         icon: Icons.tune_rounded,
                         onTap: () => _closeFabThen(_showSheet),
                       ),
-                      M3EFabMenuAction(
+                      M3EFabAction(
                         label: 'Confirm Dialog',
                         icon: Icons.auto_awesome_rounded,
                         onTap: () => _closeFabThen(_showConfirm),
                       ),
-                      M3EFabMenuAction(
+                      M3EFabAction(
                         label: 'Destructive',
                         icon: Icons.delete_outline_rounded,
                         onTap: () => _closeFabThen(_showDestructive),

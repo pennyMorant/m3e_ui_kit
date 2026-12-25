@@ -37,7 +37,7 @@
     "labelExpandMs": 220,
     "colorMs": 160,
     "easeOutCubic": [0.215, 0.61, 0.355, 1.0],
-    "_note": "Follows the Flutter kit's ExpressiveFloatingNavBar; it uses Flutter's easeOutCubic, not Compose's"
+    "_note": "Follows the Flutter kit's M3EShellNavBar; it uses Flutter's easeOutCubic, not Compose's"
   },
   "motion": {
     "tabSpring": {
