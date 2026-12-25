@@ -76,13 +76,13 @@ class M3EShellNavBarUiTest : UiTest() {
         onNodeWithContentDescription("Stats").performTouchInput { longClick() }
         onNodeWithText("Statistics").assertExists()
         assertEquals(emptyList(), selections)
-        onNodeWithText("Home").assertExists()
+        onNodeWithContentDescription("Home").assertIsSelected()
     }
 
     @Test
     fun longPressWithoutATooltipShowsTheLabel() = runComposeUiTest {
         val selections = showBar()
-        // Unselected, the bar shows only Settings' icon; its label is the tooltip.
+        // No tooltip yet; then the long press shows Settings' label as one.
         onNodeWithText("Settings").assertDoesNotExist()
         onNodeWithContentDescription("Settings").performTouchInput { longClick() }
         onNodeWithText("Settings").assertExists()
@@ -95,7 +95,7 @@ class M3EShellNavBarUiTest : UiTest() {
         onNodeWithContentDescription("Stats").performClick()
         assertEquals(listOf(1), selections)
         // Selected, it shows its label; tapping it again selects nothing new.
-        onNodeWithText("Stats").assertIsSelected().performClick()
+        onNodeWithContentDescription("Stats").assertIsSelected().performClick()
         assertEquals(listOf(1), selections)
     }
 

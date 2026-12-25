@@ -80,6 +80,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -532,9 +537,36 @@ private fun ShellNavItem(
     LaunchedEffect(dragging) {
         if (dragging) tooltipState.dismiss()
     }
+    val scope = rememberCoroutineScope()
     // The slot is measured on this Box, the track's direct child: TooltipBox
     // wraps the item in boxes of its own.
-    Box(modifier = Modifier.onGloballyPositioned(onPositioned)) {
+    //
+    // It is also the item's one semantics node, a tab of the track's
+    // selectable group, with the tooltip's long press. TooltipBox puts its
+    // long press on a node of its own around the content; Compose's own
+    // components hand that action down to theirs (an internal childSemantics),
+    // which the kit cannot call. Left as it is, every item would be two stops
+    // for a screen reader, one of them without a name, and the group could
+    // not count its tabs. Touch input is unchanged.
+    Box(
+        modifier = Modifier
+            .onGloballyPositioned(onPositioned)
+            .clearAndSetSemantics {
+                role = Role.Tab
+                this.selected = selected
+                contentDescription = destination.label
+                onClick {
+                    onClick()
+                    true
+                }
+                if (!dragging) {
+                    onLongClick {
+                        scope.launch { tooltipState.show() }
+                        true
+                    }
+                }
+            },
+    ) {
         TooltipBox(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = { PlainTooltip { Text(destination.tooltip ?: destination.label) } },
