@@ -132,9 +132,10 @@ double _alignHorizontally(
 /// Port of Compose's `FloatingActionButtonMenu`. It keeps Material's FAB
 /// margins itself: 16dp at both sides and 16dp below [button]. The items end
 /// 8dp above the button, 4dp apart, aligned by [horizontalAlignment]. When
-/// [expanded] changes, they are shown or hidden one at a time from the bottom
-/// item up, on the expressive slow-effects spring; each item then springs
-/// its own width and opacity. If they do not fit, they scroll.
+/// [expanded] changes, they are shown one at a time from the bottom item up,
+/// and hidden from the top item down, on the expressive slow-effects spring;
+/// each item then springs its own width and opacity. If they do not fit,
+/// they scroll.
 ///
 /// Place it at the bottom end of the screen over the content, with no margin
 /// of its own: for example as the last child of a [Stack] that fills the
@@ -206,6 +207,15 @@ class _M3EFabMenuState extends State<M3EFabMenu>
   void didUpdateWidget(covariant M3EFabMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
     _syncItemSlots();
+    // A slot whose child is replaced by another kind of widget starts over
+    // as placed: a new item reports its own state, and a child that is not
+    // an item counts as placed.
+    final shared = math.min(oldWidget.children.length, widget.children.length);
+    for (var i = 0; i < shared; i++) {
+      if (!Widget.canUpdate(oldWidget.children[i], widget.children[i])) {
+        _itemPlaced[i].value = true;
+      }
+    }
     final target = widget.expanded ? _itemCount.toDouble() : 0.0;
     if (target == _staggerTarget) return;
     _staggerTarget = target;
@@ -291,6 +301,10 @@ class _M3EFabMenuState extends State<M3EFabMenu>
             focusNode: _itemsFocusNode,
             child: SingleChildScrollView(
               primary: false,
+              // Only the items take taps: the gaps between them and the space
+              // beside shorter ones pass to the content below, as upstream
+              // (whose column has no pointer input unless it scrolls).
+              hitTestBehavior: HitTestBehavior.deferToChild,
               physics: widget.expanded
                   ? null
                   : const NeverScrollableScrollPhysics(),
@@ -410,8 +424,15 @@ class _RenderFabMenu extends RenderBox
     }
   }
 
-  @override
-  void performLayout() {
+  static double _bottomPadding(double buttonHeight) => buttonHeight > 0
+      ? buttonHeight + _fabMenuButtonPaddingBottom + _fabMenuPaddingBottom
+      : 0.0;
+
+  /// The menu's content size (before [constraints] apply their minimum).
+  ({double width, double height}) _measure(
+    BoxConstraints constraints,
+    ChildLayouter layoutChild,
+  ) {
     final items = firstChild!;
     final button = childAfter(items)!;
 
@@ -419,31 +440,72 @@ class _RenderFabMenu extends RenderBox
     // height from the previous pass; laying it out first gives it to them in
     // the same pass. The items end 8dp above the button, which is 16dp above
     // the bottom.
-    button.layout(constraints, parentUsesSize: true);
-    final buttonHeight = button.size.height;
-    final bottomPadding = buttonHeight > 0
-        ? buttonHeight + _fabMenuButtonPaddingBottom + _fabMenuPaddingBottom
-        : 0.0;
-    items.layout(
+    final buttonSize = layoutChild(button, constraints);
+    final bottomPadding = _bottomPadding(buttonSize.height);
+    final itemsSize = layoutChild(
+      items,
       constraints.copyWith(
         minHeight: 0,
         maxHeight: math.max(0.0, constraints.maxHeight - bottomPadding),
       ),
-      parentUsesSize: true,
     );
     // The items column reports zero height when no item is placed.
-    final itemsHeight = items.size.height > 0
-        ? items.size.height + bottomPadding
+    final itemsHeight = itemsSize.height > 0
+        ? itemsSize.height + bottomPadding
         : 0.0;
+    return (
+      width: math.min(
+        math.max(buttonSize.width, itemsSize.width),
+        constraints.maxWidth,
+      ),
+      height: math.min(
+        math.max(buttonSize.height + _fabMenuButtonPaddingBottom, itemsHeight),
+        constraints.maxHeight,
+      ),
+    );
+  }
 
-    final width = math.min(
-      math.max(button.size.width, items.size.width),
-      constraints.maxWidth,
+  @override
+  double computeMinIntrinsicWidth(double height) => math.max(
+    firstChild!.getMinIntrinsicWidth(double.infinity),
+    childAfter(firstChild!)!.getMinIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => math.max(
+    firstChild!.getMaxIntrinsicWidth(double.infinity),
+    childAfter(firstChild!)!.getMaxIntrinsicWidth(double.infinity),
+  );
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeMaxIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final buttonHeight = childAfter(firstChild!)!.getMaxIntrinsicHeight(width);
+    final itemsHeight = firstChild!.getMaxIntrinsicHeight(width);
+    return math.max(
+      buttonHeight + _fabMenuButtonPaddingBottom,
+      itemsHeight > 0 ? itemsHeight + _bottomPadding(buttonHeight) : 0.0,
     );
-    final height = math.min(
-      math.max(buttonHeight + _fabMenuButtonPaddingBottom, itemsHeight),
-      constraints.maxHeight,
+  }
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final measured = _measure(constraints, ChildLayoutHelper.dryLayoutChild);
+    return constraints.constrain(Size(measured.width, measured.height));
+  }
+
+  @override
+  void performLayout() {
+    final items = firstChild!;
+    final button = childAfter(items)!;
+    final (:width, :height) = _measure(
+      constraints,
+      ChildLayoutHelper.layoutChild,
     );
+    final buttonHeight = button.size.height;
     size = constraints.constrain(Size(width, height));
     // Compose centres a layout smaller than its minimum constraints.
     final origin = Offset((size.width - width) / 2, (size.height - height) / 2);
@@ -575,31 +637,74 @@ class _RenderFabMenuItemColumn extends RenderBox
     }
   }
 
-  @override
-  void performLayout() {
+  bool get _anyPlaced {
+    for (var i = 0; i < childCount; i++) {
+      // A child that is not an M3EFabMenuItem counts as placed, as upstream.
+      if (i >= _itemPlaced.length || _itemPlaced[i].value) return true;
+    }
+    return false;
+  }
+
+  double get _spacing =>
+      childCount > 1 ? _fabMenuItemSpacingVertical * (childCount - 1) : 0.0;
+
+  Size _measure(BoxConstraints constraints, ChildLayouter layoutChild) {
     var width = 0.0;
     var height = 0.0;
-    var anyPlaced = false;
-    var index = 0;
     var child = firstChild;
     while (child != null) {
-      child.layout(constraints, parentUsesSize: true);
-      width = math.max(width, child.size.width);
-      height += child.size.height;
-      // A child that is not an M3EFabMenuItem counts as placed, as upstream.
-      if (index >= _itemPlaced.length || _itemPlaced[index].value) {
-        anyPlaced = true;
-      }
-      index++;
+      final childSize = layoutChild(child, constraints);
+      width = math.max(width, childSize.width);
+      height += childSize.height;
       child = childAfter(child);
     }
-    if (childCount > 1) {
-      height += _fabMenuItemSpacingVertical * (childCount - 1);
+    return constraints.constrain(
+      Size(width, _anyPlaced ? height + _spacing : 0),
+    );
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) {
+    var width = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      width = math.max(width, c.getMinIntrinsicWidth(double.infinity));
     }
-    size = constraints.constrain(Size(width, anyPlaced ? height : 0));
+    return width;
+  }
+
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    var width = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      width = math.max(width, c.getMaxIntrinsicWidth(double.infinity));
+    }
+    return width;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      computeMaxIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    if (!_anyPlaced) return 0;
+    var height = _spacing;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      height += c.getMaxIntrinsicHeight(width);
+    }
+    return height;
+  }
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) =>
+      _measure(constraints, ChildLayoutHelper.dryLayoutChild);
+
+  @override
+  void performLayout() {
+    size = _measure(constraints, ChildLayoutHelper.layoutChild);
+    var child = firstChild;
 
     var y = 0.0;
-    child = firstChild;
     while (child != null) {
       final parentData = child.parentData! as _FabMenuItemParentData;
       parentData.offset = Offset(
@@ -732,6 +837,36 @@ class _M3EFabMenuItemState extends State<M3EFabMenuItem>
     setState(() => _placed = placed);
   }
 
+  /// The icon and the label. The label wraps in the width the item is
+  /// given, and at most in the screen's width when that is unbounded (the
+  /// menu placed without a width), so the item never runs off screen. No
+  /// LayoutBuilder, so the item has intrinsic sizes and a dry layout.
+  Widget _itemContent(BuildContext context) {
+    final screenWidth = MediaQuery.maybeSizeOf(context)?.width;
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: _fabMenuItemContentSpacingHorizontal,
+      children: [
+        widget.icon,
+        if (screenWidth != null) Flexible(child: widget.text) else widget.text,
+      ],
+    );
+    if (screenWidth == null) return row;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: math.max(
+          0.0,
+          screenWidth -
+              2 * _fabMenuPaddingHorizontal -
+              _fabMenuItemContentPaddingStart -
+              _fabMenuItemContentPaddingEnd,
+        ),
+      ),
+      child: row,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -794,23 +929,7 @@ class _M3EFabMenuItemState extends State<M3EFabMenuItem>
                             color: contentColor,
                             size: _fabMenuItemIconSize,
                           ),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) => Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              spacing: _fabMenuItemContentSpacingHorizontal,
-                              children: [
-                                widget.icon,
-                                // The label wraps in the width it is given,
-                                // and stays on one line when that is
-                                // unbounded.
-                                if (constraints.hasBoundedWidth)
-                                  Flexible(child: widget.text)
-                                else
-                                  widget.text,
-                              ],
-                            ),
-                          ),
+                          child: _itemContent(context),
                         ),
                       ),
                     ),
@@ -905,6 +1024,28 @@ class _RenderFabMenuItemWidth extends RenderShiftedBox {
     super.detach();
   }
 
+  // The spatial spring overshoots, so the width can briefly exceed the
+  // content's; it never goes below zero.
+  double get _widthFactor => math.max(progress.value, 0.0);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      super.computeMinIntrinsicWidth(height) * _widthFactor;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      super.computeMaxIntrinsicWidth(height) * _widthFactor;
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    final childSize = child.getDryLayout(constraints);
+    return constraints.constrain(
+      Size(childSize.width * _widthFactor, childSize.height),
+    );
+  }
+
   @override
   void performLayout() {
     final child = this.child;
@@ -913,9 +1054,7 @@ class _RenderFabMenuItemWidth extends RenderShiftedBox {
       return;
     }
     child.layout(constraints, parentUsesSize: true);
-    // The spatial spring overshoots, so the width can briefly exceed the
-    // content's; it never goes below zero.
-    final width = child.size.width * math.max(progress.value, 0.0);
+    final width = child.size.width * _widthFactor;
     size = constraints.constrain(Size(width, child.size.height));
     (child.parentData! as BoxParentData).offset = Offset(
       _alignHorizontally(

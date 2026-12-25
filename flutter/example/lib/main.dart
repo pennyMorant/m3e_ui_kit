@@ -145,7 +145,8 @@ class ColorsPage extends StatelessWidget {
 }
 
 /// The kit's Material 3 Expressive components, with the FAB menu over the
-/// content at the bottom end, as the KMP sample places it.
+/// content at the bottom end, as the KMP sample places it
+/// (`Modifier.align(Alignment.BottomEnd)`).
 class ComponentsPage extends StatefulWidget {
   const ComponentsPage({super.key});
 
@@ -228,9 +229,11 @@ class _ComponentsPageState extends State<ComponentsPage> {
             Text('Last FAB menu action: $_lastAction', style: text.bodyMedium),
           ],
         ),
-        Positioned(
-          right: 0,
-          bottom: 0,
+        // Aligned, not Positioned: the menu gets the page's size as its
+        // bounds, so long labels wrap and many items scroll, and it mirrors
+        // in right-to-left layouts.
+        Align(
+          alignment: AlignmentDirectional.bottomEnd,
           child: M3EFloatingFabMenu(
             expanded: _fabExpanded,
             onToggle: () => setState(() => _fabExpanded = !_fabExpanded),

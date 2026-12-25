@@ -539,4 +539,46 @@ void main() {
     final label = tester.getRect(find.text('Home'));
     expect(icon.left - label.right, 4);
   });
+
+  testWidgets('items ripple with InkRipple, as Compose\'s ripple does', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(_statefulBar(taps: [])));
+    for (final ink in tester.widgetList<InkResponse>(
+      find.descendant(
+        of: find.byType(M3EShortNavigationBar),
+        matching: find.byWidgetPredicate((w) => w is InkResponse),
+      ),
+    )) {
+      expect(ink.splashFactory, InkRipple.splashFactory);
+    }
+  });
+
+  testWidgets('the centered intrinsic height measures the narrower items', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      _app(
+        M3EShortNavigationBar(
+          arrangement: M3EShortNavigationBarArrangement.centered,
+          children: [
+            for (final label in ['A long label that wraps', 'B', 'C'])
+              M3EShortNavigationBarItem(
+                selected: false,
+                onTap: () {},
+                icon: const Icon(Icons.home_outlined),
+                label: Text(label),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    final bar = tester.renderObject<RenderBox>(
+      find.byType(M3EShortNavigationBar),
+    );
+    expect(bar.getMaxIntrinsicHeight(bar.size.width), bar.size.height);
+  });
 }

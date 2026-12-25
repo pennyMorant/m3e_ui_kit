@@ -517,6 +517,8 @@ class _M3EShortNavigationBarItemState extends State<M3EShortNavigationBarItem>
         type: MaterialType.transparency,
         child: _IndicatorInkResponse(
           onTap: widget.enabled ? widget.onTap : null,
+          // Compose's plain ripple(), not the theme's InkSparkle.
+          splashFactory: InkRipple.splashFactory,
           customBorder: const StadiumBorder(),
           splashColor: rippleColor.withValues(alpha: _pressedStateLayerOpacity),
           highlightColor: Colors.transparent,
@@ -549,6 +551,7 @@ class _M3EShortNavigationBarItemState extends State<M3EShortNavigationBarItem>
 class _IndicatorInkResponse extends InkResponse {
   const _IndicatorInkResponse({
     super.onTap,
+    super.splashFactory,
     super.customBorder,
     super.splashColor,
     super.highlightColor,
@@ -679,7 +682,16 @@ class _RenderShortNavigationBar extends RenderBox
     final children = _children;
     var height = M3EShortNavigationBarDefaults.containerHeight;
     if (children.isEmpty) return height;
-    final itemWidth = width.isFinite ? width / children.length : width;
+    final count = children.length;
+    // The widths the real layout measures heights at.
+    final itemWidth = !width.isFinite
+        ? width
+        : switch (arrangement) {
+            M3EShortNavigationBarArrangement.equalWeight => width / count,
+            M3EShortNavigationBarArrangement.centered =>
+              (width - _centeredContentHorizontalPadding(count, width) * 2) /
+                  count,
+          };
     for (final child in children) {
       height = math.max(height, child.getMaxIntrinsicHeight(itemWidth));
     }
