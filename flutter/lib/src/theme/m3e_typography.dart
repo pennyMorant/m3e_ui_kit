@@ -1,98 +1,134 @@
 import 'package:material_ui/material_ui.dart';
 
+/// The kit's text theme: the 15 Material 3 styles, as the KMP kit's
+/// `M3EBaseTypography`.
 abstract final class M3ETextTheme {
+  static const TextStyle _displayLarge = TextStyle(
+    fontSize: 57,
+    height: 64 / 57,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  static const TextStyle _displayMedium = TextStyle(
+    fontSize: 45,
+    height: 52 / 45,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  static const TextStyle _displaySmall = TextStyle(
+    fontSize: 36,
+    height: 44 / 36,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+  );
+  static const TextStyle _headlineLarge = TextStyle(
+    fontSize: 32,
+    height: 40 / 32,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+  );
+  static const TextStyle _headlineMedium = TextStyle(
+    fontSize: 28,
+    height: 36 / 28,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+  );
+  static const TextStyle _headlineSmall = TextStyle(
+    fontSize: 24,
+    height: 32 / 24,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+  static const TextStyle _titleLarge = TextStyle(
+    fontSize: 22,
+    height: 28 / 22,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+  static const TextStyle _titleMedium = TextStyle(
+    fontSize: 16,
+    height: 24 / 16,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+  static const TextStyle _titleSmall = TextStyle(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+  static const TextStyle _bodyLarge = TextStyle(
+    fontSize: 16,
+    height: 24 / 16,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  static const TextStyle _bodyMedium = TextStyle(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  static const TextStyle _bodySmall = TextStyle(
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  static const TextStyle _labelLarge = TextStyle(
+    fontSize: 14,
+    height: 20 / 14,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+  static const TextStyle _labelMedium = TextStyle(
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+  static const TextStyle _labelSmall = TextStyle(
+    fontSize: 11,
+    height: 16 / 11,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+  );
+
+  /// The text theme. Each emphasized style is its baseline style, as in the
+  /// KMP kit: Compose's `Typography` constructor that takes the 15 baseline
+  /// styles makes each emphasized style the same as its baseline.
   static TextTheme build() {
     return const TextTheme(
-      displayLarge: TextStyle(
-        fontSize: 57,
-        height: 64 / 57,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-      ),
-      displayMedium: TextStyle(
-        fontSize: 45,
-        height: 52 / 45,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-      ),
-      displaySmall: TextStyle(
-        fontSize: 36,
-        height: 44 / 36,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0,
-      ),
-      headlineLarge: TextStyle(
-        fontSize: 32,
-        height: 40 / 32,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0,
-      ),
-      headlineMedium: TextStyle(
-        fontSize: 28,
-        height: 36 / 28,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0,
-      ),
-      headlineSmall: TextStyle(
-        fontSize: 24,
-        height: 32 / 24,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-      titleLarge: TextStyle(
-        fontSize: 22,
-        height: 28 / 22,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-      titleMedium: TextStyle(
-        fontSize: 16,
-        height: 24 / 16,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-      titleSmall: TextStyle(
-        fontSize: 14,
-        height: 20 / 14,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-      bodyLarge: TextStyle(
-        fontSize: 16,
-        height: 24 / 16,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-      ),
-      bodyMedium: TextStyle(
-        fontSize: 14,
-        height: 20 / 14,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-      ),
-      bodySmall: TextStyle(
-        fontSize: 12,
-        height: 16 / 12,
-        fontWeight: FontWeight.w400,
-        letterSpacing: 0,
-      ),
-      labelLarge: TextStyle(
-        fontSize: 14,
-        height: 20 / 14,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-      labelMedium: TextStyle(
-        fontSize: 12,
-        height: 16 / 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
-      labelSmall: TextStyle(
-        fontSize: 11,
-        height: 16 / 11,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0,
-      ),
+      displayLarge: _displayLarge,
+      displayMedium: _displayMedium,
+      displaySmall: _displaySmall,
+      headlineLarge: _headlineLarge,
+      headlineMedium: _headlineMedium,
+      headlineSmall: _headlineSmall,
+      titleLarge: _titleLarge,
+      titleMedium: _titleMedium,
+      titleSmall: _titleSmall,
+      bodyLarge: _bodyLarge,
+      bodyMedium: _bodyMedium,
+      bodySmall: _bodySmall,
+      labelLarge: _labelLarge,
+      labelMedium: _labelMedium,
+      labelSmall: _labelSmall,
+      displayLargeEmphasized: _displayLarge,
+      displayMediumEmphasized: _displayMedium,
+      displaySmallEmphasized: _displaySmall,
+      headlineLargeEmphasized: _headlineLarge,
+      headlineMediumEmphasized: _headlineMedium,
+      headlineSmallEmphasized: _headlineSmall,
+      titleLargeEmphasized: _titleLarge,
+      titleMediumEmphasized: _titleMedium,
+      titleSmallEmphasized: _titleSmall,
+      bodyLargeEmphasized: _bodyLarge,
+      bodyMediumEmphasized: _bodyMedium,
+      bodySmallEmphasized: _bodySmall,
+      labelLargeEmphasized: _labelLarge,
+      labelMediumEmphasized: _labelMedium,
+      labelSmallEmphasized: _labelSmall,
     );
   }
 }

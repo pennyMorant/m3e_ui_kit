@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,7 +59,16 @@ abstract final class M3ETheme {
       brightness: brightness,
       colorScheme: scheme,
       textTheme: textTheme,
+      // The Material 3 Expressive typography, whose typeface also covers the
+      // emphasized styles (material2021 has none). The kit's text theme
+      // sets every style's geometry.
+      typography: Typography.material2025(
+        platform: defaultTargetPlatform,
+        colorScheme: scheme,
+      ),
       extensions: <ThemeExtension<dynamic>>[typography],
+      // Compose's ripple(), not the InkSparkle Flutter picks on Android.
+      splashFactory: InkRipple.splashFactory,
       // Progress indicators in their 2024 (Expressive) look, which is what
       // Compose draws. The flag is deprecated only because that look will
       // become the default.
@@ -75,6 +85,9 @@ abstract final class M3ETheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        // Compose's TopAppBar height (AppBarSmallTokens.ContainerHeight), as
+        // M3EShellAppBar.height; Flutter's own default, kToolbarHeight, is 56.
+        toolbarHeight: 64,
         titleSpacing: 24,
         systemOverlayStyle: SystemUiOverlayStyle(
           statusBarColor: appBarBackground,
@@ -119,6 +132,10 @@ abstract final class M3ETheme {
         errorStyle: typography.supporting,
       ),
       sliderTheme: SliderThemeData(
+        // The 2024 (Expressive) slider, which is Compose's. The flag is
+        // deprecated only because that look will become the default.
+        // ignore: deprecated_member_use
+        year2023: false,
         trackHeight: 6,
         activeTrackColor: scheme.primary,
         inactiveTrackColor: scheme.surfaceContainerHighest,
