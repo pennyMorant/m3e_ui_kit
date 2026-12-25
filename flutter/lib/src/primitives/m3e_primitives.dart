@@ -262,6 +262,9 @@ class M3EGappedLinearProgress extends StatefulWidget {
   final double value;
   final Color? activeColor;
   final Color? trackColor;
+
+  /// The stop dot at the end of the track; [activeColor] when null, as in
+  /// Compose.
   final Color? stopDotColor;
   final double height;
 
@@ -322,7 +325,7 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
   @override
   Widget build(BuildContext context) {
     final target = _target(widget.value);
-    return AnimatedBuilder(
+    final indicator = AnimatedBuilder(
       animation: _progress,
       builder: (context, _) => LinearProgressIndicator(
         value: _progress.value.clamp(0.0, 1.0),
@@ -331,14 +334,27 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
         // ignore: deprecated_member_use
         year2023: false,
         minHeight: widget.height,
+        // Compose draws both parts with round caps (LinearStrokeCap).
+        borderRadius: BorderRadius.circular(widget.height / 2),
         color: widget.activeColor,
         backgroundColor: widget.trackColor,
-        stopIndicatorColor: widget.stopDotColor,
+        // Compose draws the stop indicator in the active part's colour.
+        stopIndicatorColor: widget.stopDotColor ?? widget.activeColor,
         trackGap: widget.gap,
         semanticsValue: '${(target * 100).round()}%',
       ),
     );
+    // With no width to fill (in a Row, say), take Compose's default width
+    // instead of failing.
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.hasBoundedWidth
+          ? indicator
+          : SizedBox(width: _unboundedWidth, child: indicator),
+    );
   }
+
+  /// Compose's `LinearIndicatorWidth`.
+  static const double _unboundedWidth = 240;
 }
 
 /// Animated currency/metric display that subtly dims trailing decimal cents.
@@ -405,7 +421,10 @@ class M3ECurrencyText extends StatelessWidget {
         milliseconds: M3ETokens.motionCurrencySwitchOutMs,
       ),
       switchInCurve: M3EEasing.easeOutCubic,
-      switchOutCurve: M3EEasing.easeInCubic,
+      // The outgoing child's animation runs from 1 back to 0, so its curve is
+      // applied mirrored. Flipped, it gives Compose's fadeOut(EaseInCubic):
+      // opacity 1 - easeIn(t).
+      switchOutCurve: M3EEasing.easeInCubic.flipped,
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: alignment,
         children: <Widget>[...previousChildren, ?currentChild],

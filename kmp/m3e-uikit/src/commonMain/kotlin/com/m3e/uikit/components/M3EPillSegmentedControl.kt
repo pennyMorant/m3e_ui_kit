@@ -49,8 +49,8 @@ data class M3EPillSegmentItem<T>(
 /**
  * 1:1 Compose Multiplatform port of Flutter's `AppPillSegmentedControl`.
  *
- * - Selected segment morphs to full pill radius (`999.dp`).
- * - Unselected segments use outer pill corners (`999.dp`) and `6.dp` inner corners.
+ * - Selected segment morphs to a full pill (corners of half [height]).
+ * - Unselected segments use outer pill corners and `6.dp` inner corners.
  * - Separated by `3.dp` transparent gap; animates color & corner radii over `180ms`.
  */
 @Composable
@@ -95,6 +95,7 @@ fun <T> M3EPillSegmentedControl(
                 icon = item.icon,
                 isFirst = isFirst,
                 isLast = isLast,
+                pillRadius = height / 2,
                 reducedMotion = reducedMotion,
                 selectedColor = selectedColor,
                 unselectedColor = unselectedColor,
@@ -119,6 +120,7 @@ private fun SegmentPillItem(
     icon: ImageVector?,
     isFirst: Boolean,
     isLast: Boolean,
+    pillRadius: Dp,
     reducedMotion: Boolean,
     selectedColor: Color,
     unselectedColor: Color,
@@ -130,8 +132,8 @@ private fun SegmentPillItem(
     val duration = if (reducedMotion) 0 else M3ETokens.MOTION_SEGMENT_MORPH_MS
     val typography = M3EThemeTokens.typography
 
-    val targetStartRadius = if (selected || isFirst) 20.dp else 6.dp
-    val targetEndRadius = if (selected || isLast) 20.dp else 6.dp
+    val targetStartRadius = if (selected || isFirst) pillRadius else 6.dp
+    val targetEndRadius = if (selected || isLast) pillRadius else 6.dp
 
     val startRadius by animateDpAsState(
         targetValue = targetStartRadius,

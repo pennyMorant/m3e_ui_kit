@@ -1,11 +1,14 @@
 package com.m3e.uikit.primitives
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -71,7 +74,10 @@ fun M3ECurrencyText(
     }
 
     if (reducedMotion) {
-        renderText(formatted)
+        // Same box as the animated path, so modifier and alignment still apply.
+        Box(modifier = modifier, contentAlignment = contentAlignment) {
+            renderText(formatted)
+        }
         return
     }
 
@@ -84,7 +90,10 @@ fun M3ECurrencyText(
                 slideInVertically(tween(M3ETokens.MOTION_CURRENCY_SWITCH_MS, easing = EaseOutCubic)) {
                     (it * 0.12f).toInt()
                 }) togetherWith
-                fadeOut(tween(M3ETokens.MOTION_CURRENCY_SWITCH_OUT_MS, easing = EaseInCubic))
+                fadeOut(tween(M3ETokens.MOTION_CURRENCY_SWITCH_OUT_MS, easing = EaseInCubic)) using
+                // The size follows the new value at once, unclipped, as in the
+                // Flutter kit's AnimatedSwitcher: a longer value shows whole.
+                SizeTransform(clip = false) { _, _ -> snap() }
         },
         label = "M3ECurrencyText",
     ) { target ->

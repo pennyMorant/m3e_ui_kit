@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -108,6 +109,16 @@ import com.m3e.uikit.theme.M3EThemeMode
 import com.m3e.uikit.theme.M3EThemeTokens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+
+/**
+ * Padding for a tab's list: the last item clears the floating bar (64.dp,
+ * 16.dp up) and, with 3-button navigation, the system bar under it.
+ */
+@Composable
+private fun tabListPadding(): PaddingValues {
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp + navigationBar)
+}
 
 private val SampleSeeds = listOf(
     "Teal" to M3EBrandPrimary,
@@ -358,7 +369,7 @@ private fun OverviewShowcaseTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        contentPadding = tabListPadding(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
@@ -530,10 +541,17 @@ private fun ComponentsShowcaseTab(
     var selectedChip by remember { mutableStateOf("Q1") }
     var sliderVal by remember { mutableFloatStateOf(2500f) }
     var isSaving by remember { mutableStateOf(false) }
+    // The button takes no clicks while loading, so the demo ends it itself.
+    LaunchedEffect(isSaving) {
+        if (isSaving) {
+            delay(1500)
+            isSaving = false
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        contentPadding = tabListPadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
@@ -591,9 +609,9 @@ private fun ComponentsShowcaseTab(
                             onSelect = { selectedChip = it },
                         )
                         M3EConfirmButton(
-                            label = if (isSaving) "Saving..." else "Toggle Loading State",
+                            label = "Show Loading State",
                             loading = isSaving,
-                            onClick = { isSaving = !isSaving },
+                            onClick = { isSaving = true },
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             FilledTonalButton(
@@ -688,7 +706,7 @@ private fun ThemeShowcaseTab(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        contentPadding = tabListPadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {

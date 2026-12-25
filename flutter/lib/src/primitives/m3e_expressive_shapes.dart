@@ -112,10 +112,16 @@ class _M3EExpressiveBadgeState extends State<M3EExpressiveBadge>
   void didUpdateWidget(covariant M3EExpressiveBadge oldWidget) {
     super.didUpdateWidget(oldWidget);
     if ((widget.pulseKey != null && widget.pulseKey != oldWidget.pulseKey) ||
-        widget.shape.runtimeType != oldWidget.shape.runtimeType) {
+        _shapeKind(widget.shape) != _shapeKind(oldWidget.shape)) {
       _triggerSpin(radians: math.pi / 3);
     }
   }
+
+  /// What counts as a change of shape: another Material shape (the cookie
+  /// and the clover are both [MaterialShapeBorder]s), or another kind of
+  /// border.
+  static Object _shapeKind(ShapeBorder shape) =>
+      shape is MaterialShapeBorder ? shape.shape : shape.runtimeType;
 
   @override
   void dispose() {

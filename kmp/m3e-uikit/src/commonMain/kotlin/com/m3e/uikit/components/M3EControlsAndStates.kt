@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -52,6 +53,15 @@ fun M3EConfirmButton(
     val cs = MaterialTheme.colorScheme
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
+    // While loading the button takes no clicks but keeps its colours, as in
+    // the Flutter kit, so the spinner (onPrimary) stays visible on primary.
+    val colors = ButtonDefaults.buttonColors().let {
+        if (loading) {
+            it.copy(disabledContainerColor = it.containerColor, disabledContentColor = it.contentColor)
+        } else {
+            it
+        }
+    }
 
     Button(
         onClick = {
@@ -60,6 +70,7 @@ fun M3EConfirmButton(
         },
         enabled = enabled && !loading,
         shape = CircleShape,
+        colors = colors,
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp),

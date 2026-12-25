@@ -63,7 +63,11 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
     final selectedFg = selectedForegroundColor ?? cs.onPrimary;
     final unselectedFg = unselectedForegroundColor ?? cs.onSurfaceVariant;
     final divColor = dividerColor ?? Colors.transparent;
-    final activeRadius = selectedRadius ?? BorderRadius.circular(999);
+    // A full pill is half the height. Larger radii would be scaled down
+    // with the 6dp inner corners, squaring them, and would not animate.
+    final pill = height / 2;
+    final activeRadius = selectedRadius ?? BorderRadius.circular(pill);
+    final textDirection = Directionality.of(context);
 
     if (items.isEmpty) return const SizedBox.shrink();
 
@@ -95,7 +99,8 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
           normalRadius: _normalRadiusByPosition(
             isFirst: isFirst,
             isLast: isLast,
-          ),
+            pill: pill,
+          ).resolve(textDirection),
           selectedRadius: activeRadius,
           selectedColor: selectedBg,
           unselectedColor: unselectedBg,
@@ -131,28 +136,21 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
     );
   }
 
-  BorderRadius _normalRadiusByPosition({
+  /// Pill corners at the outer ends of the row (its start for the first
+  /// segment, its end for the last, as in the KMP kit), 6dp inside.
+  BorderRadiusDirectional _normalRadiusByPosition({
     required bool isFirst,
     required bool isLast,
+    required double pill,
   }) {
-    if (isFirst && isLast) return BorderRadius.circular(999);
-    if (isFirst) {
-      return const BorderRadius.only(
-        topLeft: Radius.circular(999),
-        bottomLeft: Radius.circular(999),
-        topRight: Radius.circular(6),
-        bottomRight: Radius.circular(6),
-      );
-    }
-    if (isLast) {
-      return const BorderRadius.only(
-        topLeft: Radius.circular(6),
-        bottomLeft: Radius.circular(6),
-        topRight: Radius.circular(999),
-        bottomRight: Radius.circular(999),
-      );
-    }
-    return BorderRadius.circular(6);
+    final start = Radius.circular(isFirst ? pill : 6);
+    final end = Radius.circular(isLast ? pill : 6);
+    return BorderRadiusDirectional.only(
+      topStart: start,
+      bottomStart: start,
+      topEnd: end,
+      bottomEnd: end,
+    );
   }
 }
 
