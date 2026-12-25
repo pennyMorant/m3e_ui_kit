@@ -81,8 +81,16 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
         _exitingIndex = null;
         _controller.value = 1.0;
       } else {
-        _exitingIndex = oldWidget.currentIndex;
-        _direction = widget.currentIndex > oldWidget.currentIndex ? 1 : -1;
+        _exitingIndex = oldWidget.currentIndex.clamp(
+          0,
+          _tabActivationTicks.length - 1,
+        );
+        // Later tabs come in from the end side: the right, or the left in
+        // right-to-left layouts, where the nav bar's later items are.
+        final forward = safeIndex > _exitingIndex! ? 1 : -1;
+        _direction = Directionality.of(context) == TextDirection.rtl
+            ? -forward
+            : forward;
         _controller.animateWith(
           SpringSimulation(
             widget.spring,
@@ -156,7 +164,9 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
     required double exitDx,
     required double exitOpacity,
   }) {
-    final isCurrent = index == widget.currentIndex;
+    // An index out of range shows the nearest tab, as in the KMP kit.
+    final isCurrent =
+        index == widget.currentIndex.clamp(0, widget.children.length - 1);
     final isExiting = index == _exitingIndex && !isCurrent;
     final visible = isCurrent || isExiting;
     final dx = isExiting ? exitDx : (isCurrent && isAnimating ? enterDx : 0.0);

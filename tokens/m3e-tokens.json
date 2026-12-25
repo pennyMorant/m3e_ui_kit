@@ -58,8 +58,7 @@
       "mass": 1.0,
       "stiffness": 340.0,
       "damping": 30.0,
-      "dampingRatio": 0.813,
-      "initialVelocity": 0.4,
+        "initialVelocity": 0.4,
       "visibilityThreshold": 0.0005,
       "exitFadeFactor": 0.45
     },

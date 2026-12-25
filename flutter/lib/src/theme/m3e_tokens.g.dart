@@ -34,9 +34,6 @@ abstract final class M3ETokens {
   /// `motion.tabSpring.damping`
   static const double motionTabSpringDamping = 30.0;
 
-  /// `motion.tabSpring.dampingRatio`
-  static const double motionTabSpringDampingRatio = 0.813;
-
   /// `motion.tabSpring.initialVelocity`
   static const double motionTabSpringInitialVelocity = 0.4;
 

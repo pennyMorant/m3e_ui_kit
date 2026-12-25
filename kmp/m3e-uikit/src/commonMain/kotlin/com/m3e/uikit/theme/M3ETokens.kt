@@ -36,9 +36,6 @@ internal object M3ETokens {
     /** `motion.tabSpring.damping` */
     const val MOTION_TAB_SPRING_DAMPING: Float = 30.0f
 
-    /** `motion.tabSpring.dampingRatio` */
-    const val MOTION_TAB_SPRING_DAMPING_RATIO: Float = 0.813f
-
     /** `motion.tabSpring.initialVelocity` */
     const val MOTION_TAB_SPRING_INITIAL_VELOCITY: Float = 0.4f
 

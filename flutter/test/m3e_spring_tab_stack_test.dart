@@ -1,0 +1,49 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+import 'package:material_ui/material_ui.dart';
+
+Widget _stack(int index, {TextDirection direction = TextDirection.ltr}) {
+  return MaterialApp(
+    home: Directionality(
+      textDirection: direction,
+      child: M3ESpringTabStack(
+        currentIndex: index,
+        children: [for (var i = 0; i < 3; i++) Center(child: Text('Tab $i'))],
+      ),
+    ),
+  );
+}
+
+void main() {
+  for (final (direction, entersFromRight) in [
+    (TextDirection.ltr, true),
+    (TextDirection.rtl, false),
+  ]) {
+    testWidgets('a later tab comes in from the end side (${direction.name})', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_stack(0, direction: direction));
+      final center = tester.getCenter(find.text('Tab 0')).dx;
+
+      await tester.pumpWidget(_stack(1, direction: direction));
+      await tester.pump(const Duration(milliseconds: 16));
+      final entering = tester.getCenter(find.text('Tab 1')).dx;
+      final leaving = tester.getCenter(find.text('Tab 0')).dx;
+
+      // In RTL the nav bar's later items are on the left, so the new tab
+      // slides in from there.
+      expect(entering > center, entersFromRight);
+      expect(leaving < center, entersFromRight);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('Tab 1')).dx, center);
+    });
+  }
+
+  testWidgets('an index out of range shows the nearest tab, as KMP', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_stack(7));
+    expect(find.text('Tab 2'), findsOneWidget);
+    expect(find.text('Tab 0'), findsNothing);
+  });
+}

@@ -22,8 +22,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3ETokens
+import kotlin.math.sqrt
 
 /**
  * Broadcasts an incrementing tick whenever a tab becomes active so child
@@ -41,13 +44,15 @@ val LocalM3ETabActivationTick = compositionLocalOf { 0 }
 val LocalM3ETabActive = compositionLocalOf { true }
 
 /**
- * 1:1 Compose Multiplatform port of Flutter's `_SpringSlideTabStack`.
+ * The spring tab stack the Flutter kit's `M3ESpringTabStack` also is.
  *
  * Physics:
  * - Unbounded spring: stiffness = 340f, damping = 30f (dampingRatio ≈ 0.813f),
  *   initialVelocity = 0.4f, visibilityThreshold = 0.0005f.
  * - Entering tab: `dx = direction * (1f - t) * width` (NO clamp: overshoots ~5-6dp
- *   past 0 and rebounds cleanly), opacity = 1f.
+ *   past 0 and rebounds cleanly), opacity = 1f. `direction` is 1 when a later
+ *   tab comes in (from the right) and -1 for an earlier one, mirrored in
+ *   right-to-left layouts.
  * - Exiting tab: `exitProgress = t.coerceIn(0f, 1f)` (clamped so it never bounces
  *   back into view), `dx = -direction * exitProgress * width`,
  *   `opacity = (1f - exitProgress * 0.45f).coerceIn(0f, 1f)`.
@@ -101,8 +106,7 @@ fun M3ESpringSlideTabStack(
                     targetValue = 1f,
                     initialVelocity = M3ETokens.MOTION_TAB_SPRING_INITIAL_VELOCITY,
                     animationSpec = spring(
-                        // damping 30, stiffness 340, mass 1
-                        dampingRatio = M3ETokens.MOTION_TAB_SPRING_DAMPING_RATIO,
+                        dampingRatio = TabSpringDampingRatio,
                         stiffness = M3ETokens.MOTION_TAB_SPRING_STIFFNESS,
                         visibilityThreshold = M3ETokens.MOTION_TAB_SPRING_VISIBILITY_THRESHOLD,
                     ),
@@ -126,11 +130,16 @@ fun M3ESpringSlideTabStack(
             it != safeCurrentIndex && !reducedMotion && it in 0 until tabCount
         }
         val shownExitingIndex = pendingFrom ?: exitingIndex
-        val shownDirection = when {
+        val forward = when {
             pendingFrom == null -> direction
             safeCurrentIndex > pendingFrom -> 1
             else -> -1
         }
+        // Later tabs come in from the end side: the right, or the left in
+        // right-to-left layouts, where the nav bar's later items are.
+        // translationX is not mirrored, so mirror the direction.
+        val shownDirection =
+            if (LocalLayoutDirection.current == LayoutDirection.Rtl) -forward else forward
         val t = if (pendingFrom != null) 0f else progress.value
         val isAnimating = pendingFrom != null || progress.isRunning
         val enterDx = if (isAnimating) shownDirection * (1f - t) * widthPx else 0f
@@ -203,3 +212,12 @@ fun M3ESpringSlideTabStack(
         }
     }
 }
+
+/**
+ * The tab spring's damping ratio, from the same damping, stiffness and mass
+ * the Flutter kit's SpringDescription takes:
+ * damping / (2·√(stiffness·mass)), about 0.813.
+ */
+private val TabSpringDampingRatio: Float =
+    M3ETokens.MOTION_TAB_SPRING_DAMPING /
+        (2f * sqrt(M3ETokens.MOTION_TAB_SPRING_STIFFNESS * M3ETokens.MOTION_TAB_SPRING_MASS))
