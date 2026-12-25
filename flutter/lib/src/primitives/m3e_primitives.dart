@@ -411,6 +411,11 @@ class _LinearProgressPainter extends CustomPainter {
 /// Set [dimCents] false where the dimmed digits would fall below WCAG AA,
 /// as the KMP kit does for its bar chart's readout (16sp `primary` on the
 /// card).
+///
+/// A value that does not fit its width is scaled down to fit, instead of
+/// having digits cut off: at large text scales an ellipsized amount
+/// (`$1,9…`) reads as a different number. A value that fits keeps the
+/// style's size. The KMP kit does the same with `TextAutoSize`.
 class M3ECurrencyText extends StatelessWidget {
   const M3ECurrencyText({
     super.key,
@@ -445,11 +450,10 @@ class M3ECurrencyText extends StatelessWidget {
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
     final match = dimCents ? _centsPattern.firstMatch(formatted) : null;
-    final Widget content;
+    final Widget text;
     if (match == null) {
-      content = Text(
+      text = Text(
         formatted,
-        key: ValueKey<String>(formatted),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: tabularStyle,
@@ -458,7 +462,7 @@ class M3ECurrencyText extends StatelessWidget {
       final splitIndex = match.start;
       final whole = formatted.substring(0, splitIndex);
       final cents = formatted.substring(splitIndex);
-      content = Text.rich(
+      text = Text.rich(
         TextSpan(
           style: tabularStyle,
           children: [
@@ -471,11 +475,18 @@ class M3ECurrencyText extends StatelessWidget {
             ),
           ],
         ),
-        key: ValueKey<String>(formatted),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
     }
+    // FittedBox lays the text out at its full width and scales it down only
+    // when that is wider than the space it gets.
+    final content = FittedBox(
+      key: ValueKey<String>(formatted),
+      fit: BoxFit.scaleDown,
+      alignment: alignment,
+      child: text,
+    );
 
     if (m3eReducedMotionOf(context)) {
       // The same box as the animated path, so the alignment still applies.

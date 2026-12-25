@@ -9,6 +9,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +21,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3ETokens
 
@@ -39,6 +42,12 @@ internal const val CurrencyCentsAlpha = 0.69f
 internal fun dimmedCentsColor(color: Color): Color = color.copy(alpha = CurrencyCentsAlpha)
 
 /**
+ * How far [M3ECurrencyText] may shrink a value that does not fit: as far as
+ * it must, as the Flutter kit's `FittedBox(fit: BoxFit.scaleDown)` does.
+ */
+private val MinAutoSize = 1.sp
+
+/**
  * Counterpart of the Flutter kit's `M3ECurrencyText`.
  *
  * - Enforces OpenType tabular figures (`tnum`).
@@ -46,6 +55,9 @@ internal fun dimmedCentsColor(color: Color): Color = color.copy(alpha = Currency
  *   `,dd`, any two digits) to 69% alpha. Turn it off where the dimmed
  *   digits would fall below WCAG AA, as in [M3ECapsuleBarChart]'s readout
  *   (16sp `primary` on the card).
+ * - Shrinks a value that does not fit its width, instead of cutting digits
+ *   off: at large font scales an ellipsized amount (`$1,9…`) reads as a
+ *   different number. A value that fits keeps the style's size.
  * - Animates value transitions with a 220ms fade + 12% vertical micro-slide.
  */
 @Composable
@@ -62,6 +74,13 @@ fun M3ECurrencyText(
         color = color,
         fontFeatureSettings = "tnum",
     )
+    // The size the text is drawn at when it fits, as Text resolves it.
+    val fullSize = LocalTextStyle.current.merge(tabularStyle).fontSize
+    val autoSize = if (fullSize.isSp && fullSize > MinAutoSize) {
+        TextAutoSize.StepBased(minFontSize = MinAutoSize, maxFontSize = fullSize)
+    } else {
+        null
+    }
 
     val renderText: @Composable (String) -> Unit = { value ->
         val match = if (dimCents) CentsRegex.find(value) else null
@@ -71,6 +90,7 @@ fun M3ECurrencyText(
                 style = tabularStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = autoSize,
             )
         } else {
             val whole = value.substring(0, match.range.first)
@@ -85,6 +105,7 @@ fun M3ECurrencyText(
                 style = tabularStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                autoSize = autoSize,
             )
         }
     }

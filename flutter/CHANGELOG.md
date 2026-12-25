@@ -45,7 +45,9 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   pills and segments ripple in their label's colour, as `SegmentedButton`.
   A screen reader's long press on a nav bar item shows its tooltip.
   Field hints and the cents `M3ECurrencyText` dims (`dimCents`) pass WCAG
-  AA contrast on the kit's surfaces.
+  AA contrast on the kit's surfaces. At large text scales
+  `M3ECurrencyText` scales a value that does not fit down instead of
+  cutting digits off, as the KMP kit does.
 - **The app's words:** the back button is named by `MaterialLocalizations`
   (`backButtonTooltip`) unless `backSemanticLabel` says otherwise; the FAB
   menu's names (`openSemanticLabel`, `closeSemanticLabel`) and the other

@@ -189,6 +189,58 @@ void main() {
       ),
     );
 
+    Widget sized(String value, {required double width, double scale = 1}) =>
+        MaterialApp(
+          theme: M3ETheme.light(),
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: width,
+                  child: M3ECurrencyText(
+                    formatted: value,
+                    style: const TextStyle(fontSize: 32),
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    // At a large text scale an amount wider than its space is drawn smaller,
+    // whole: an ellipsized one ("1,23…") would read as a different number.
+    // The KMP kit does the same with TextAutoSize.
+    testWidgets('scales a value too wide for its space down, whole', (
+      tester,
+    ) async {
+      await tester.pumpWidget(sized('1,234,567.00', width: 120, scale: 2));
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.byType(RichText).last,
+      );
+      expect(paragraph.didExceedMaxLines, isFalse);
+      // Laid out whole, wider than the space, and drawn scaled into it:
+      // the rect on screen includes the scale.
+      expect(paragraph.size.width, greaterThan(120));
+      expect(
+        tester.getRect(find.byType(RichText).last).width,
+        lessThanOrEqualTo(120),
+      );
+    });
+
+    testWidgets('keeps the style\'s size for a value that fits', (
+      tester,
+    ) async {
+      await tester.pumpWidget(sized('9.00', width: 300));
+      expect(
+        tester.getSize(find.byType(FittedBox).last),
+        tester.getSize(find.byType(RichText).last),
+      );
+    });
+
     testWidgets('keeps its alignment with reduced motion on', (tester) async {
       await tester.pumpWidget(currency('12.00', reduced: true));
       final box = tester.getRect(find.byType(SizedBox).last);

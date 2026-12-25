@@ -42,7 +42,8 @@ style.
   Pills and segments ripple in their label's colour, as `SegmentedButton`
   does. Field placeholders and the cents
   `M3ECurrencyText` dims (`dimCents`) pass WCAG AA contrast on the kit's
-  surfaces.
+  surfaces. At large font scales `M3ECurrencyText` shrinks a value that
+  does not fit (`TextAutoSize`) instead of cutting digits off.
 - **The app's words:** the text the kit shows or speaks on its own is
   English by default, and each piece has a parameter for the app's
   translation (`backContentDescription`, `openContentDescription` /

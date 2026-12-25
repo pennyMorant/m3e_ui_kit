@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,19 +15,28 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.m3e.uikit.primitives.M3ECurrencyText
 import com.m3e.uikit.theme.M3ETheme
 import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -98,5 +109,61 @@ class M3ECurrencyTextUiTest : UiTest() {
         val oldValue = span(long)
         val ink = pixels.inkBetween(newValue.endInclusive + 8f, oldValue.endInclusive)
         assertTrue(ink > 0, "the old value's end is drawn past the new value's size")
+    }
+
+    /**
+     * Shows [value] in a box [width] wide, at [fontScale]. Returns its text
+     * layout, and the size the value takes laid out whole at the style's size.
+     */
+    private fun ComposeUiTest.layoutIn(
+        width: Int,
+        value: String,
+        fontScale: Float,
+    ): Pair<TextLayoutResult, IntSize> {
+        var fullSize = IntSize.Zero
+        setContent {
+            M3ETheme(useDynamicColor = false) {
+                val density = LocalDensity.current.density
+                CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
+                    val measurer = rememberTextMeasurer()
+                    fullSize = measurer.measure(
+                        value,
+                        LocalTextStyle.current.merge(TextStyle(fontSize = 32.sp, fontFeatureSettings = "tnum")),
+                    ).size
+                    Box(Modifier.width(width.dp)) {
+                        M3ECurrencyText(
+                            formatted = value,
+                            style = TextStyle(fontSize = 32.sp),
+                            color = Color.Black,
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNodeWithText(value).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
+        return layouts.single() to fullSize
+    }
+
+    /**
+     * At a large font scale an amount wider than its space is drawn smaller,
+     * whole: an ellipsized one ("1,23…") would read as a different number.
+     */
+    @Test
+    fun aValueTooWideForItsSpaceShrinksInsteadOfLosingDigits() = runComposeUiTest {
+        val (layout, fullSize) = layoutIn(width = 120, value = long, fontScale = 2f)
+        assertFalse(layout.isLineEllipsized(0), "no digits are cut off")
+        assertFalse(layout.hasVisualOverflow, "the value fits its space")
+        assertTrue(fullSize.width > layout.size.width, "too wide at the style's size")
+        assertTrue(layout.size.height < fullSize.height, "drawn smaller than the style's size")
+    }
+
+    /** A value that fits keeps the style's size. */
+    @Test
+    fun aValueThatFitsKeepsItsSize() = runComposeUiTest {
+        val (layout, fullSize) = layoutIn(width = 300, value = short, fontScale = 1f)
+        assertEquals(fullSize, layout.size)
     }
 }
