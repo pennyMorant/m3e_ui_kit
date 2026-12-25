@@ -74,7 +74,7 @@ fun M3ETheme(
             colorScheme = colorScheme,
             motionScheme = MotionScheme.expressive(),
             typography = M3EBaseTypography,
-            shapes = M3ERadius.materialShapes,
+            // Material's own shape scale (Shapes()), as Compose gives it.
             content = content,
         )
     }
