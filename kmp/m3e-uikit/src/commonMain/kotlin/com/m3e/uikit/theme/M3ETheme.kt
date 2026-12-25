@@ -9,6 +9,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.m3e.uikit.color.M3ESchemeVariant
+import com.m3e.uikit.platform.M3ESystemBarsAppearance
 import com.m3e.uikit.platform.rememberNativeDynamicColorScheme
 
 enum class M3EThemeMode {
@@ -28,6 +29,9 @@ enum class M3EThemeMode {
  *
  * It is Material's own `MaterialExpressiveTheme`, so components get the
  * expressive spring [MotionScheme] (`MaterialTheme.motionScheme`).
+ *
+ * On Android it also sets the system bars' icons to suit the theme (dark on
+ * light, light on dark), as the Flutter kit's theme does.
  */
 @Composable
 fun M3ETheme(
@@ -59,6 +63,8 @@ fun M3ETheme(
     }
 
     val typography = remember { M3ETypography.from(M3EBaseTypography) }
+
+    M3ESystemBarsAppearance(isDark = isDark)
 
     CompositionLocalProvider(
         LocalM3EExtendedColors provides extendedColors,

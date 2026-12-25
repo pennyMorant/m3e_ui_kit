@@ -2,8 +2,12 @@ package com.m3e.uikit.platform
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
+import platform.UIKit.UIAccessibilityReduceMotionStatusDidChangeNotification
 import platform.UIKit.UIImpactFeedbackGenerator
 import platform.UIKit.UIImpactFeedbackStyle
 import platform.UIKit.UISelectionFeedbackGenerator
@@ -13,8 +17,28 @@ import kotlin.time.TimeSource
 actual fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme? = null
 
 @Composable
-actual fun rememberReducedMotionEnabled(): Boolean {
-    return remember { UIAccessibilityIsReduceMotionEnabled() }
+internal actual fun M3ESystemBarsAppearance(isDark: Boolean) = Unit
+
+@Composable
+actual fun rememberReducedMotionEnabled(): Boolean = ReduceMotion.enabled.value
+
+/**
+ * The Reduce Motion setting, kept current: one observer of its change
+ * notification for the process, so turning it on while the app runs
+ * reaches composables already on screen.
+ */
+private object ReduceMotion {
+    val enabled = mutableStateOf(UIAccessibilityIsReduceMotionEnabled())
+
+    init {
+        NSNotificationCenter.defaultCenter.addObserverForName(
+            name = UIAccessibilityReduceMotionStatusDidChangeNotification,
+            `object` = null,
+            queue = NSOperationQueue.mainQueue,
+        ) { _ ->
+            enabled.value = UIAccessibilityIsReduceMotionEnabled()
+        }
+    }
 }
 
 @Composable

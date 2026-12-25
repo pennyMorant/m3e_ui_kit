@@ -1,6 +1,12 @@
 package com.m3e.uikit.platform
 
+import android.app.Activity
+import android.content.ContentResolver
 import android.content.Context
+import android.content.ContextWrapper
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.VibratorManager
@@ -10,9 +16,12 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 /**
  * Android minSdk = 33 (Android 13): native Material You dynamic color is
@@ -27,17 +36,60 @@ actual fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme? {
 }
 
 @Composable
+internal actual fun M3ESystemBarsAppearance(isDark: Boolean) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    SideEffect {
+        val window = view.context.findActivity()?.window ?: return@SideEffect
+        WindowCompat.getInsetsController(window, view).apply {
+            isAppearanceLightStatusBars = !isDark
+            isAppearanceLightNavigationBars = !isDark
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+@Composable
 actual fun rememberReducedMotionEnabled(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
-        runCatching {
-            Settings.Global.getFloat(
-                context.contentResolver,
-                Settings.Global.ANIMATOR_DURATION_SCALE,
-                1f,
-            ) == 0f
-        }.getOrDefault(false)
+    remember(context) { AnimatorScale.observe(context) }
+    return AnimatorScale.removed.value
+}
+
+/**
+ * Whether the animator duration scale is 0 ("Remove animations", or the
+ * developer option), kept current: one observer for the process, so a
+ * change while the app runs reaches every composable that asked, as
+ * Flutter's MediaQuery does.
+ */
+private object AnimatorScale {
+    val removed = mutableStateOf(false)
+    private var observing = false
+
+    fun observe(context: Context) {
+        if (observing) return
+        observing = true
+        val resolver = context.applicationContext.contentResolver
+        removed.value = read(resolver)
+        resolver.registerContentObserver(
+            Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
+            false,
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    removed.value = read(resolver)
+                }
+            },
+        )
     }
+
+    private fun read(resolver: ContentResolver): Boolean = runCatching {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }.getOrDefault(false)
 }
 
 @Composable

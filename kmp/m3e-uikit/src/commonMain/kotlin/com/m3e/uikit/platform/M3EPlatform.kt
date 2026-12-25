@@ -12,6 +12,16 @@ import com.m3e.uikit.theme.M3ETokens
 expect fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme?
 
 /**
+ * Makes the system bars' icons readable on the theme: dark icons over a
+ * light theme, light ones over a dark theme, also when the theme's mode is
+ * not the system's (the Flutter kit's theme sets its SystemUiOverlayStyle
+ * the same way). Android only: on iOS the status bar keeps the system's
+ * appearance.
+ */
+@Composable
+internal expect fun M3ESystemBarsAppearance(isDark: Boolean)
+
+/**
  * Returns true when the user has enabled Reduced Motion / disabled animations
  * at the OS accessibility level.
  */
