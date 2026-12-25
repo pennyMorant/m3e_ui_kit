@@ -10,8 +10,10 @@ One Material 3 Expressive design system, implemented twice:
 
 The reference is native Android: the KMP kit on Android is Jetpack Compose
 Material 3 Expressive, and the Flutter kit follows it, colour for colour and
-motion for motion. On iOS the KMP kit follows Apple's native style instead,
-so only Flutter and KMP Android are kept identical.
+motion for motion. Only Flutter and KMP Android are kept identical: iOS is
+to get Apple's native style instead, from a separate SwiftUI kit that is not
+started yet. Until then the KMP kit draws the same Compose UI on iOS as on
+Android, with iOS haptics and Reduce Motion.
 
 Shared design values live in `tokens/m3e-tokens.json`. After changing one, run
 `python3 tools/gen_tokens.py`: it writes the constants both kits read
