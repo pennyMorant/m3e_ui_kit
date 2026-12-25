@@ -1,20 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../platform/m3e_haptics.dart';
-import '../primitives/m3e_primitives.dart';
+import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
 
-/// Full-page load error state with scalloped error badge and retry CTA.
+/// Load error state with a retry button: the KMP kit's `M3EErrorStateCard`,
+/// centred with a 24dp margin so it can stand for a whole page.
+///
+/// The card is laid out as `M3EEmptyStateCard`: on `tintedCardColor` with the
+/// card radius and 24dp of padding, a 52dp `errorContainer` circle with a
+/// 24dp `onErrorContainer` [icon], 14dp, the optional [title], 6dp, the
+/// [message], and 16dp above a tonal pill retry button, which plays no
+/// haptic of its own.
 class M3ELoadErrorState extends StatelessWidget {
   const M3ELoadErrorState({
     super.key,
+    this.title,
     required this.message,
     required this.retryLabel,
     required this.onRetry,
     this.icon = Icons.error_outline_rounded,
   });
 
+  final String? title;
   final String message;
   final String retryLabel;
   final VoidCallback onRetry;
@@ -23,36 +31,58 @@ class M3ELoadErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final typography = context.m3eTypography;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            M3EScallopedBadge(
-              size: 72,
-              color: cs.errorContainer,
-              child: Icon(icon, size: 32, color: cs.onErrorContainer),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.m3eTypography.body.copyWith(
-                color: cs.onSurfaceVariant,
+        child: SizedBox(
+          width: double.infinity,
+          child: Material(
+            color: cs.tintedCardColor,
+            shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: cs.errorContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, size: 24, color: cs.onErrorContainer),
+                  ),
+                  const SizedBox(height: 14),
+                  if (title != null && title!.isNotEmpty) ...[
+                    Text(
+                      title!,
+                      textAlign: TextAlign.center,
+                      style: typography.cardTitle.copyWith(color: cs.onSurface),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: typography.body.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      textStyle: typography.actionLabel,
+                    ),
+                    onPressed: onRetry,
+                    child: Text(retryLabel),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(shape: const StadiumBorder()),
-              onPressed: () {
-                M3EHaptics.lightImpact();
-                onRetry();
-              },
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(retryLabel),
-            ),
-          ],
+          ),
         ),
       ),
     );

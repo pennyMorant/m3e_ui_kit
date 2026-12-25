@@ -1,5 +1,3 @@
-import 'dart:ui' show lerpDouble;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
@@ -7,10 +5,22 @@ import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 
-enum M3ESelectablePillStyle { filled, filledSelectedOutlineRest }
+/// How a [M3ESelectablePillChip] draws its unselected state.
+enum M3ESelectablePillStyle {
+  /// Filled with `insetSurfaceColor`, as the KMP kit's chips.
+  filled,
 
-/// Responsive `Wrap` of M3 Expressive selectable pills that spring-pop and
-/// morph cleanly between squircle (`12dp`) and pill (`20dp`) when selected.
+  /// Transparent with an `outlineVariant` border (Flutter kit only).
+  filledSelectedOutlineRest,
+}
+
+/// Wrapping row of borderless M3 Expressive selectable pills, the
+/// counterpart of the KMP kit's `M3ESelectablePillGroup`.
+///
+/// As there, the row fills the available width and puts 8dp between pills
+/// both ways; tapping an unselected pill plays a selection haptic and calls
+/// [onSelected], and tapping the selected pill again does nothing (unless
+/// [onReselected] is set).
 class M3ESelectablePillWrap<T> extends StatelessWidget {
   const M3ESelectablePillWrap({
     super.key,
@@ -19,18 +29,26 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
     required this.valueBuilder,
     required this.labelBuilder,
     required this.onSelected,
+    this.onReselected,
     this.iconBuilder,
     this.style = M3ESelectablePillStyle.filled,
     this.sideBuilder,
-    this.spacing = 10,
-    this.runSpacing = 10,
+    this.spacing = 8,
+    this.runSpacing = 8,
   });
 
   final List<T> items;
   final Object? selectedValue;
   final Object? Function(T item) valueBuilder;
   final String Function(BuildContext context, T item) labelBuilder;
+
+  /// Called with the tapped pill's item when it was not selected.
   final ValueChanged<T> onSelected;
+
+  /// Called, with no haptic, when the selected pill is tapped again. The KMP
+  /// kit's group has no such hook: a re-tap does nothing there, as here while
+  /// this is null.
+  final ValueChanged<T>? onReselected;
   final IconData? Function(T item)? iconBuilder;
   final M3ESelectablePillStyle style;
   final BorderSide Function(bool selected, ColorScheme colorScheme)?
@@ -40,33 +58,53 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: spacing,
-      runSpacing: runSpacing,
-      children: items.map((item) {
-        final selected = valueBuilder(item) == selectedValue;
-        return M3ESelectablePillChip<T>(
-          item: item,
-          selected: selected,
-          label: labelBuilder(context, item),
-          icon: iconBuilder?.call(item),
-          style: style,
-          sideBuilder: sideBuilder,
-          onSelected: () => onSelected(item),
-        );
-      }).toList(),
+    // The KMP kit's FlowRow fills the width (fillMaxWidth) with its pills at
+    // the start; a Wrap alone would shrink to its pills. Align fills a
+    // bounded width only, as fillMaxWidth does.
+    return Align(
+      alignment: AlignmentDirectional.topStart,
+      heightFactor: 1,
+      child: Wrap(
+        spacing: spacing,
+        runSpacing: runSpacing,
+        children: items.map((item) {
+          final selected = valueBuilder(item) == selectedValue;
+          return M3ESelectablePillChip<T>(
+            item: item,
+            selected: selected,
+            label: labelBuilder(context, item),
+            icon: iconBuilder?.call(item),
+            style: style,
+            sideBuilder: sideBuilder,
+            onSelected: () => onSelected(item),
+            onReselected: onReselected == null
+                ? null
+                : () => onReselected!(item),
+          );
+        }).toList(),
+      ),
     );
   }
 }
 
-/// Single M3 Expressive spring-pop selectable pill chip.
-class M3ESelectablePillChip<T> extends StatefulWidget {
+/// Single borderless M3 Expressive selectable pill, as each chip of the KMP
+/// kit's `M3ESelectablePillGroup`.
+///
+/// A full pill, `secondaryContainer` with `onSecondaryContainer` text when
+/// selected and `insetSurfaceColor` with `onSurfaceVariant` text otherwise,
+/// in the `chipLabel` style with 14dp by 8dp of padding. Its colors animate
+/// over 160ms (at once under reduced motion); it neither scales nor changes
+/// shape. Tapping it when unselected plays a selection haptic and calls
+/// [onSelected]; tapping it when selected does nothing but call
+/// [onReselected], if set. A null [onSelected] disables it.
+class M3ESelectablePillChip<T> extends StatelessWidget {
   const M3ESelectablePillChip({
     super.key,
     required this.item,
     required this.selected,
     required this.label,
     required this.onSelected,
+    this.onReselected,
     this.icon,
     this.style = M3ESelectablePillStyle.filled,
     this.sideBuilder,
@@ -76,13 +114,13 @@ class M3ESelectablePillChip<T> extends StatefulWidget {
     this.unselectedForegroundColor,
   });
 
-  static const double unselectedRadius = 12;
-  static const double selectedRadius = 20;
-
   final T item;
   final bool selected;
   final String label;
   final VoidCallback? onSelected;
+
+  /// Called, with no haptic, when the pill is tapped while [selected].
+  final VoidCallback? onReselected;
   final IconData? icon;
   final M3ESelectablePillStyle style;
   final BorderSide Function(bool selected, ColorScheme colorScheme)?
@@ -92,162 +130,77 @@ class M3ESelectablePillChip<T> extends StatefulWidget {
   final Color? unselectedBackgroundColor;
   final Color? unselectedForegroundColor;
 
-  @override
-  State<M3ESelectablePillChip<T>> createState() =>
-      _M3ESelectablePillChipState<T>();
-}
-
-class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _popController;
-  bool _pressed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _popController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 260),
-      value: 1.0,
-    );
-  }
-
-  @override
-  void didUpdateWidget(covariant M3ESelectablePillChip<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!oldWidget.selected &&
-        widget.selected &&
-        !m3eReducedMotionOf(context)) {
-      _popController.forward(from: 0.0);
-    }
-  }
-
-  @override
-  void dispose() {
-    _popController.dispose();
-    super.dispose();
-  }
+  /// The KMP kit's `tween(160)`, whose easing is Compose's default
+  /// `FastOutSlowInEasing`.
+  static const Duration _colorDuration = Duration(milliseconds: 160);
+  static const Curve _colorCurve = Curves.fastOutSlowIn;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final disableAnimations = m3eReducedMotionOf(context);
-    final enabled = widget.onSelected != null;
+    final enabled = onSelected != null;
     final colors = _resolveColors(cs);
-    final side = widget.sideBuilder?.call(widget.selected, cs) ?? colors.side;
-    final morphDuration = disableAnimations
+    final side = sideBuilder?.call(selected, cs) ?? colors.side;
+    final duration = m3eReducedMotionOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 240);
-    final pressDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 90);
-    final targetBg = widget.selected
-        ? colors.selectedBackground
-        : colors.background;
-    final targetFg = widget.selected
-        ? colors.selectedForeground
-        : colors.foreground;
+        : _colorDuration;
+    final targetBg = selected ? colors.selectedBackground : colors.background;
+    final targetFg = selected ? colors.selectedForeground : colors.foreground;
 
     return Semantics(
-      selected: widget.selected,
+      selected: selected,
       button: true,
       enabled: enabled,
       child: Opacity(
         opacity: enabled ? 1.0 : 0.5,
-        child: AnimatedBuilder(
-          animation: _popController,
-          builder: (context, child) {
-            final popScale = disableAnimations
-                ? 1.0
-                : 0.94 +
-                      0.06 * Curves.easeOutBack.transform(_popController.value);
-            return AnimatedScale(
-              scale: _pressed && enabled ? 0.94 : popScale,
-              duration: pressDuration,
-              curve: M3EEasing.easeOutCubic,
-              child: child,
-            );
-          },
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: widget.selected ? 1.0 : 0.0),
-            duration: morphDuration,
-            curve: M3EEasing.easeOutCubic,
-            builder: (context, t, _) {
-              final radius = BorderRadius.circular(
-                lerpDouble(
-                  M3ESelectablePillChip.unselectedRadius,
-                  M3ESelectablePillChip.selectedRadius,
-                  t,
-                )!,
-              );
-              return TweenAnimationBuilder<Color?>(
-                tween: M3EColorTween(end: targetBg),
-                duration: morphDuration,
-                curve: M3EEasing.easeOutCubic,
-                builder: (context, animatedBg, _) {
-                  final bg = animatedBg ?? targetBg;
-                  return TweenAnimationBuilder<Color?>(
-                    tween: M3EColorTween(end: targetFg),
-                    duration: morphDuration,
-                    curve: M3EEasing.easeOutCubic,
-                    builder: (context, animatedFg, _) {
-                      final fg = animatedFg ?? targetFg;
-                      return Material(
-                        color: bg,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: radius,
-                          side: side,
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: enabled
-                              ? () {
-                                  M3EHaptics.selectionClick();
-                                  widget.onSelected!();
-                                }
-                              : null,
-                          onHighlightChanged: enabled
-                              ? (value) {
-                                  if (_pressed != value) {
-                                    setState(() => _pressed = value);
-                                  }
-                                }
-                              : null,
-                          borderRadius: radius,
-                          splashColor: fg.withValues(alpha: 0.14),
-                          highlightColor: Colors.transparent,
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              widget.icon == null ? 14 : 11,
-                              9,
-                              14,
-                              9,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (widget.icon != null) ...[
-                                  Icon(widget.icon, size: 18, color: fg),
-                                  const SizedBox(width: 7),
-                                ],
-                                Flexible(
-                                  child: Text(
-                                    widget.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: context.m3eTypography.label.copyWith(
-                                      color: fg,
-                                    ),
-                                  ),
-                                ),
-                              ],
+        // Container and content colors animate in Oklab, as Compose's
+        // animateColorAsState.
+        child: TweenAnimationBuilder<Color?>(
+          tween: M3EColorTween(end: targetBg),
+          duration: duration,
+          curve: _colorCurve,
+          builder: (context, animatedBg, _) => TweenAnimationBuilder<Color?>(
+            tween: M3EColorTween(end: targetFg),
+            duration: duration,
+            curve: _colorCurve,
+            builder: (context, animatedFg, _) {
+              final bg = animatedBg ?? targetBg;
+              final fg = animatedFg ?? targetFg;
+              return Material(
+                color: bg,
+                shape: StadiumBorder(side: side),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: enabled ? _onTap : null,
+                  customBorder: const StadiumBorder(),
+                  splashColor: fg.withValues(alpha: 0.14),
+                  highlightColor: Colors.transparent,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      icon == null ? 14 : 11,
+                      8,
+                      14,
+                      8,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[
+                          Icon(icon, size: 18, color: fg),
+                          const SizedBox(width: 7),
+                        ],
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: context.m3eTypography.chipLabel.copyWith(
+                              color: fg,
                             ),
                           ),
                         ),
-                      );
-                    },
-                  );
-                },
+                      ],
+                    ),
+                  ),
+                ),
               );
             },
           ),
@@ -256,32 +209,41 @@ class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
     );
   }
 
+  void _onTap() {
+    if (selected) {
+      onReselected?.call();
+      return;
+    }
+    M3EHaptics.selectionClick();
+    onSelected!();
+  }
+
   _PillColors _resolveColors(ColorScheme cs) {
-    final defaults = switch (widget.style) {
+    final defaults = switch (style) {
       M3ESelectablePillStyle.filled => _PillColors(
         foreground: cs.onSurfaceVariant,
-        selectedForeground: cs.onPrimaryContainer,
+        selectedForeground: cs.onSecondaryContainer,
         background: cs.insetSurfaceColor,
-        selectedBackground: cs.primaryContainer,
+        selectedBackground: cs.secondaryContainer,
         side: BorderSide.none,
       ),
       M3ESelectablePillStyle.filledSelectedOutlineRest => _PillColors(
         foreground: cs.onSurfaceVariant,
-        selectedForeground: cs.onPrimaryContainer,
+        selectedForeground: cs.onSecondaryContainer,
         background: Colors.transparent,
-        selectedBackground: cs.primaryContainer,
+        selectedBackground: cs.secondaryContainer,
         side: BorderSide(
-          color: widget.selected ? Colors.transparent : cs.outlineVariant,
+          color: selected ? Colors.transparent : cs.outlineVariant,
         ),
       ),
     };
     return _PillColors(
-      foreground: widget.unselectedForegroundColor ?? defaults.foreground,
+      foreground: unselectedForegroundColor ?? defaults.foreground,
       selectedForeground:
-          widget.selectedForegroundColor ?? defaults.selectedForeground,
-      background: widget.unselectedBackgroundColor ?? defaults.background,
+          selectedForegroundColor ?? defaults.selectedForeground,
+      background: unselectedBackgroundColor ?? defaults.background,
       selectedBackground:
-          widget.selectedBackgroundColor ?? defaults.selectedBackground,
+          selectedBackgroundColor ?? defaults.selectedBackground,
       side: defaults.side,
     );
   }

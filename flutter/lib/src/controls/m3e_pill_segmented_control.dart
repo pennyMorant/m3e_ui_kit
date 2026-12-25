@@ -19,7 +19,13 @@ class M3EPillSegmentItem<T> {
   final IconData? icon;
 }
 
-/// Connected M3 Expressive pill segmented control.
+/// Connected M3 Expressive pill segmented control, the counterpart of the
+/// KMP kit's `M3EPillSegmentedControl`.
+///
+/// As there, tapping an unselected segment plays a selection haptic and calls
+/// [onChanged], and tapping the selected one does nothing. Segments have 12dp
+/// of horizontal padding, and a [scrollable] control scrolls with the
+/// platform's own physics.
 class M3EPillSegmentedControl<T> extends StatelessWidget {
   const M3EPillSegmentedControl({
     super.key,
@@ -37,7 +43,7 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
     this.equalWidth = true,
     this.scrollable = false,
     this.itemMinWidth,
-    this.itemPadding = const EdgeInsets.symmetric(horizontal: 8),
+    this.itemPadding = const EdgeInsets.symmetric(horizontal: 12),
   });
 
   final T value;
@@ -110,9 +116,8 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
           padding: itemPadding,
           disableAnimations: disableAnimations,
           onTap: () {
-            if (!selected) {
-              M3EHaptics.selectionClick();
-            }
+            if (selected) return;
+            M3EHaptics.selectionClick();
             onChanged(item.value);
           },
         );
@@ -139,7 +144,6 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
       child: scrollable
           ? SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
               child: tabBar,
             )
           : tabBar,

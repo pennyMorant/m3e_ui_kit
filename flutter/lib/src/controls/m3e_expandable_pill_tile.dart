@@ -51,11 +51,11 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
   }
 
   void _select(T item) {
-    if (widget.valueBuilder(item) != widget.selectedValue) {
-      widget.onChanged(item);
-    }
-    setState(() => _expanded = false);
+    widget.onChanged(item);
+    _collapse();
   }
+
+  void _collapse() => setState(() => _expanded = false);
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +126,8 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
               valueBuilder: widget.valueBuilder,
               labelBuilder: widget.labelBuilder,
               onSelected: _select,
+              // Tapping the current option closes the tile too.
+              onReselected: (_) => _collapse(),
             ),
           ),
         ),

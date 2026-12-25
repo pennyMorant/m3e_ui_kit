@@ -1,15 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../platform/m3e_haptics.dart';
-import '../primitives/m3e_primitives.dart';
+import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
 
-/// M3 Expressive empty-state card featuring a scalloped badge and optional CTA.
+/// M3 Expressive empty-state card with an optional action, as the KMP kit's
+/// `M3EEmptyStateCard`.
+///
+/// A full-width card on `tintedCardColor` with the card radius and 24dp of
+/// padding holds, centred: a 52dp `secondaryContainer` circle with a 24dp
+/// [icon], 14dp, the [title], 6dp, the [subtitle], and 16dp above a tonal
+/// pill button for the action, which plays no haptic of its own.
 class M3EEmptyStateCard extends StatelessWidget {
   const M3EEmptyStateCard({
     super.key,
-    required this.icon,
+    this.icon = Icons.inbox_rounded,
     required this.title,
     this.subtitle,
     this.actionLabel,
@@ -23,59 +28,70 @@ class M3EEmptyStateCard extends StatelessWidget {
   final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// The circle's color; `secondaryContainer` when null.
   final Color? badgeColor;
+
+  /// The icon's color; `onSecondaryContainer` when null.
   final Color? badgeIconColor;
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Container(
+    final typography = context.m3eTypography;
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: M3ERadius.cardBorder,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          M3EScallopedBadge(
-            size: 76,
-            color: badgeColor ?? cs.secondaryContainer,
-            child: Icon(
-              icon,
-              size: 34,
-              color: badgeIconColor ?? cs.onSecondaryContainer,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: context.m3eTypography.cardTitle,
-          ),
-          if (subtitle != null && subtitle!.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              subtitle!,
-              textAlign: TextAlign.center,
-              style: context.m3eTypography.body.copyWith(
-                color: cs.onSurfaceVariant,
+      child: Material(
+        color: cs.tintedCardColor,
+        shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: badgeColor ?? cs.secondaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 24,
+                  color: badgeIconColor ?? cs.onSecondaryContainer,
+                ),
               ),
-            ),
-          ],
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 16),
-            FilledButton.tonal(
-              style: FilledButton.styleFrom(shape: const StadiumBorder()),
-              onPressed: () {
-                M3EHaptics.lightImpact();
-                onAction!();
-              },
-              child: Text(actionLabel!),
-            ),
-          ],
-        ],
+              const SizedBox(height: 14),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: typography.cardTitle.copyWith(color: cs.onSurface),
+              ),
+              if (subtitle != null && subtitle!.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  subtitle!,
+                  textAlign: TextAlign.center,
+                  style: typography.body.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ],
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    shape: const StadiumBorder(),
+                    textStyle: typography.actionLabel,
+                  ),
+                  onPressed: onAction,
+                  child: Text(actionLabel!),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

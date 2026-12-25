@@ -1,55 +1,78 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../primitives/m3e_primitives.dart';
+import '../theme/m3e_colors.dart';
 import '../theme/m3e_typography.dart';
 
-/// M3 Expressive segmented card list with optional section header.
-/// Automatically skips empty `SizedBox.shrink()` children so dynamic visibility
-/// keeps top/bottom corner radii intact.
+/// M3 Expressive segmented card list with an optional section header, the
+/// counterpart of the KMP kit's `M3ESegmentedCardList`.
+///
+/// As there, the items stack [gap] apart (3dp) inside one clip of
+/// [outerCornerRadius] (28dp), each full width on [backgroundColor]
+/// (`tintedCardColor` by default): the list's outer corners are round, the
+/// corners between items square, and no divider lines are drawn.
+///
+/// Children that are an empty `SizedBox.shrink()` are skipped, so dynamic
+/// visibility keeps the round corners on the visible ends.
 class M3ESegmentedCardList extends StatelessWidget {
   const M3ESegmentedCardList({
     super.key,
     required this.children,
     this.title,
     this.backgroundColor,
+    this.gap = 3,
+    this.outerCornerRadius = 28,
   });
 
   final List<Widget> children;
   final String? title;
+
+  /// Each item's color; the color scheme's `tintedCardColor` when null.
   final Color? backgroundColor;
+
+  /// Space between two items.
+  final double gap;
+
+  /// Radius of the list's outer corners.
+  final double outerCornerRadius;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final cardColor =
-        backgroundColor ?? theme.cardTheme.color ?? cs.surfaceContainerLow;
+    final cs = Theme.of(context).colorScheme;
+    final segmentColor = backgroundColor ?? cs.tintedCardColor;
     final visibleChildren = children.where(_isVisibleChild).toList();
     if (visibleChildren.isEmpty) return const SizedBox.shrink();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (title != null && title!.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-            child: Text(
-              title!,
-              style: context.m3eTypography.label.copyWith(color: cs.primary),
+    final list = ClipRRect(
+      borderRadius: BorderRadius.circular(outerCornerRadius),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: [
+          // A Surface each in the KMP kit: rectangular, clipped to itself.
+          for (final child in visibleChildren)
+            Material(
+              color: segmentColor,
+              clipBehavior: Clip.hardEdge,
+              child: child,
             ),
-          ),
-        for (var i = 0; i < visibleChildren.length; i++) ...[
-          if (i > 0) const SizedBox(height: M3EShape.gap),
-          Material(
-            color: cardColor,
-            borderRadius: M3EShape.segmentedListRadius(
-              i,
-              visibleChildren.length,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: visibleChildren[i],
-          ),
         ],
+      ),
+    );
+
+    if (title == null || title!.isEmpty) return list;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+          child: Text(
+            title!,
+            style: context.m3eTypography.label.copyWith(color: cs.primary),
+          ),
+        ),
+        list,
       ],
     );
   }
