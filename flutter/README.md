@@ -34,14 +34,22 @@ If parts of your app (or its dependencies) still import
 
 ## Quick Start
 
-Add as a local path dependency (or Git dependency):
+Add it from GitHub:
 
 ```yaml
 dependencies:
   material_ui: ^1.14.0
   m3e_ui_kit:
-    path: ../m3e_ui_kit/flutter
+    git:
+      url: https://github.com/pennyMorant/m3e_ui_kit.git
+      path: flutter   # the package sits in the repository's flutter/ folder
+      ref: main       # or a tag or commit, to pin a version
 ```
+
+`pubspec.lock` records the exact commit; `flutter pub upgrade m3e_ui_kit`
+moves it to the newest one on `ref`. The kit needs Dart 3.14 and Flutter
+3.50 or later; its Android plugin registers itself, as any plugin's does.
+For a local checkout, use `path: ../m3e_ui_kit/flutter` instead of `git:`.
 
 ```dart
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
