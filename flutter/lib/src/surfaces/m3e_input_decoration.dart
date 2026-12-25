@@ -4,9 +4,26 @@ import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
 
-/// Factory helpers for consistent M3 Expressive input decorations.
+/// Factory helpers for the decoration of the KMP kit's `M3EInputField` and
+/// `M3EAmountField`, which are Compose `OutlinedTextField`s: an
+/// `insetSurfaceColor` container with an 18dp radius and no visible border
+/// until focused, then Compose's 2dp border in `primary`; `error` borders
+/// (1dp, 2dp focused) in error, with `supporting` helper and error text 4dp
+/// below the field.
+///
+/// The KMP fields also set the input's text style (`body`, or `amountInput`
+/// for amounts, in `onSurface`) and draw their label above the field; a
+/// decoration can do neither, so give the [TextField] that style yourself.
+/// [standard]'s `labelText` is Flutter's own floating label.
 abstract final class M3EInputDecoration {
-  /// Standard 18dp filled inset field with semantic focus border.
+  /// Compose's OutlinedTextFieldDefaults.FocusedBorderThickness.
+  static const double focusedBorderWidth = 2;
+
+  /// Compose's OutlinedTextFieldDefaults.UnfocusedBorderThickness.
+  static const double unfocusedBorderWidth = 1;
+
+  /// The KMP kit's `M3EInputField`: a `body` placeholder in
+  /// `onSurfaceVariant` at 55%.
   static InputDecoration standard(
     BuildContext context, {
     String? labelText,
@@ -16,62 +33,123 @@ abstract final class M3EInputDecoration {
     String? suffixText,
   }) {
     final cs = Theme.of(context).colorScheme;
-    final accent = accentColor ?? cs.primary;
-    final border = OutlineInputBorder(
-      borderRadius: M3ERadius.tileBorder,
-      borderSide: BorderSide.none,
-    );
-    return InputDecoration(
-      filled: true,
-      fillColor: cs.insetSurfaceColor,
+    return _outlined(
+      context,
+      accentColor: accentColor,
       labelText: labelText,
       hintText: hintText,
-      suffixText: suffixText,
-      prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
-      border: border,
-      enabledBorder: border,
-      focusedBorder: OutlineInputBorder(
-        borderRadius: M3ERadius.tileBorder,
-        borderSide: BorderSide(color: accent, width: 1.5),
+      hintStyle: context.m3eTypography.body.copyWith(
+        color: cs.onSurfaceVariant.withValues(alpha: 0.55),
       ),
+      suffixText: suffixText,
+      // Compose's OutlinedTextField pads its text 16dp all round
+      // (OutlinedTextFieldDefaults.contentPadding()) and centres it in a
+      // line at least 24dp high (MinTextLineHeight); for the KMP field's
+      // 20dp `body` line, 4dp more padding makes the same 56dp field
+      // (OutlinedTextFieldDefaults.MinHeight), in which Flutter centres the
+      // text too. Flutter adds a 4dp input gap on each side of the text in
+      // an outlined field.
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 20),
+      prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
     );
   }
 
-  /// Large-numeral amount input decoration with always-visible prefix icon
-  /// and matched `amountInput` placeholder style.
+  /// The KMP kit's `M3EAmountField`: a `0.00` placeholder in `amountInput`
+  /// (`onSurfaceVariant` at 42%) after an always-shown [currencySymbol] in
+  /// `featuredMetric`. A [prefixIcon], if given, takes the symbol's place.
   static InputDecoration amount(
     BuildContext context, {
     String? labelText,
     String hintText = '0.00',
-    IconData prefixIcon = Icons.attach_money_rounded,
+    String currencySymbol = r'$',
+    IconData? prefixIcon,
     Color? accentColor,
     String? suffixText,
   }) {
     final cs = Theme.of(context).colorScheme;
+    final typography = context.m3eTypography;
     final accent = accentColor ?? cs.primary;
-    final border = OutlineInputBorder(
-      borderRadius: M3ERadius.tileBorder,
-      borderSide: BorderSide.none,
+    return _outlined(
+      context,
+      accentColor: accentColor,
+      labelText: labelText,
+      // Shows the prefix with the field empty and unfocused too, as Compose
+      // does in a field without a label in it (TextFieldImpl affixOpacity).
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      hintText: hintText,
+      hintStyle: typography.amountInput.copyWith(
+        color: cs.onSurfaceVariant.withValues(alpha: 0.42),
+      ),
+      suffixText: suffixText,
+      // 16dp all round, as Compose; the 44dp `amountInput` line needs no
+      // minimum.
+      contentPadding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 12,
+        vertical: 16,
+      ),
+      prefix: prefixIcon == null
+          ? Padding(
+              // Compose's PrefixSuffixTextPadding (2dp) and the KMP
+              // field's own 4dp.
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: Text(
+                currencySymbol,
+                style: typography.featuredMetric.copyWith(color: accent),
+              ),
+            )
+          : null,
+      prefixIcon: prefixIcon == null
+          ? null
+          : Icon(prefixIcon, color: accent, size: 28),
     );
+  }
+
+  static InputDecoration _outlined(
+    BuildContext context, {
+    required Color? accentColor,
+    required String? labelText,
+    required String? hintText,
+    required TextStyle hintStyle,
+    required String? suffixText,
+    required EdgeInsetsGeometry contentPadding,
+    FloatingLabelBehavior? floatingLabelBehavior,
+    Widget? prefix,
+    Widget? prefixIcon,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    final supporting = context.m3eTypography.supporting;
+    OutlineInputBorder border(BorderSide side) => OutlineInputBorder(
+      borderRadius: M3ERadius.tileBorder,
+      borderSide: side,
+    );
+    // The KMP fields' unfocused border is transparent.
+    final hidden = border(BorderSide.none);
     return InputDecoration(
       filled: true,
       fillColor: cs.insetSurfaceColor,
+      // An OutlinedTextField's container does not change on hover.
+      hoverColor: Colors.transparent,
       labelText: labelText,
-      floatingLabelBehavior: labelText == null
-          ? FloatingLabelBehavior.never
-          : FloatingLabelBehavior.always,
+      floatingLabelBehavior: floatingLabelBehavior,
       hintText: hintText,
-      hintStyle: context.m3eTypography.amountInput.copyWith(
-        color: cs.onSurfaceVariant.withValues(alpha: 0.45),
-      ),
+      hintStyle: hintStyle,
       suffixText: suffixText,
-      prefixIcon: Icon(prefixIcon, color: accent, size: 28),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-      border: border,
-      enabledBorder: border,
-      focusedBorder: OutlineInputBorder(
-        borderRadius: M3ERadius.tileBorder,
-        borderSide: BorderSide(color: accent, width: 1.5),
+      prefix: prefix,
+      prefixIcon: prefixIcon,
+      contentPadding: contentPadding,
+      helperStyle: supporting.copyWith(color: cs.onSurfaceVariant),
+      errorStyle: supporting.copyWith(color: cs.error),
+      supportingTextPadding: const EdgeInsetsDirectional.only(top: 4),
+      border: hidden,
+      enabledBorder: hidden,
+      focusedBorder: border(
+        BorderSide(color: accentColor ?? cs.primary, width: focusedBorderWidth),
+      ),
+      errorBorder: border(
+        BorderSide(color: cs.error, width: unfocusedBorderWidth),
+      ),
+      focusedErrorBorder: border(
+        BorderSide(color: cs.error, width: focusedBorderWidth),
       ),
     );
   }

@@ -4,18 +4,26 @@ import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_typography.dart';
 
 enum M3EConfirmButtonState { idle, loading, success }
 
-/// Expressive 4-state confirmation button (disabled / idle / loading / success)
-/// with smooth shape morphing, tabular figures, round-cap spinner, and
-/// path-drawn checkmark animation.
+/// Full-width pill confirm button, as the KMP kit's `M3EConfirmButton`
+/// (Compose's `Button` with `CircleShape`, 52dp high): an `actionLabel` in
+/// `onPrimary` on `primary` that plays a light haptic when pressed. While
+/// [state] is loading it takes no presses but keeps its colours, and shows
+/// a 20dp spinner alone.
+///
+/// Beyond the KMP button, all off by default: a leading [icon], a
+/// [loadingLabel] beside the spinner, [backgroundColor], and a success
+/// state (`tertiary` or [successBackgroundColor], a drawn checkmark beside
+/// [successLabel], a medium haptic and a short pulse).
 class M3EConfirmButton extends StatefulWidget {
   const M3EConfirmButton({
     super.key,
     required this.onPressed,
     required this.label,
-    this.icon = Icons.check_outlined,
+    this.icon,
     this.state = M3EConfirmButtonState.idle,
     this.loadingLabel,
     this.successLabel,
@@ -23,13 +31,15 @@ class M3EConfirmButton extends StatefulWidget {
     this.successBackgroundColor,
   });
 
-  static const double height = 54;
+  static const double height = 52;
   static const double radius = height / 2;
-  static const double pressedRadius = 16;
+
+  /// The loading spinner's diameter.
+  static const double spinnerSize = 20;
 
   final VoidCallback? onPressed;
   final String label;
-  final IconData icon;
+  final IconData? icon;
   final M3EConfirmButtonState state;
   final String? loadingLabel;
   final String? successLabel;
@@ -43,7 +53,10 @@ class M3EConfirmButton extends StatefulWidget {
 class _M3EConfirmButtonState extends State<M3EConfirmButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _successPulseController;
-  bool _pressed = false;
+
+  /// Whether this update goes into or out of success. Only the success state
+  /// animates; the KMP button changes at once.
+  bool _animateChange = false;
 
   @override
   void initState() {
@@ -63,6 +76,10 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
   @override
   void didUpdateWidget(covariant M3EConfirmButton oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _animateChange =
+        oldWidget.state != widget.state &&
+        (oldWidget.state == M3EConfirmButtonState.success ||
+            widget.state == M3EConfirmButtonState.success);
     if (oldWidget.state != M3EConfirmButtonState.success &&
         widget.state == M3EConfirmButtonState.success) {
       M3EHaptics.mediumImpact();
@@ -70,124 +87,90 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
         _successPulseController.forward(from: 0);
       }
     }
-    if (widget.state != M3EConfirmButtonState.idle && _pressed) {
-      _pressed = false;
-    }
   }
 
   bool get _isBusy =>
       widget.state == M3EConfirmButtonState.loading ||
       widget.state == M3EConfirmButtonState.success;
 
+  /// As the KMP button's onClick: the haptic on release, then the callback.
+  void _handlePressed() {
+    M3EHaptics.lightImpact();
+    widget.onPressed?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final disableAnimations = m3eReducedMotionOf(context);
     final enabled = !_isBusy && widget.onPressed != null;
+    final animate = _animateChange && !disableAnimations;
 
     final (targetBg, targetFg) = _resolveColors(cs, enabled: enabled);
-    final targetRadius = _pressed && enabled
-        ? M3EConfirmButton.pressedRadius
-        : M3EConfirmButton.radius;
-    final targetScale = _pressed && enabled ? 0.97 : 1.0;
-
-    final morphDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 140);
-    final colorDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 200);
-    final switchDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 220);
+    final colorDuration = animate
+        ? const Duration(milliseconds: 200)
+        : Duration.zero;
 
     return SizedBox(
       width: double.infinity,
       height: M3EConfirmButton.height,
       child: AnimatedBuilder(
         animation: _successPulseController,
-        builder: (context, child) {
-          final pulse =
-              math.sin(_successPulseController.value * math.pi) * 0.022;
-          return TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: targetScale),
-            duration: morphDuration,
-            curve: _pressed ? M3EEasing.easeOutCubic : Curves.easeOutBack,
-            builder: (context, pressScale, inner) =>
-                Transform.scale(scale: pressScale + pulse, child: inner),
-            child: child,
-          );
-        },
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(end: targetRadius),
-          duration: morphDuration,
+        builder: (context, child) => Transform.scale(
+          scale: 1 + math.sin(_successPulseController.value * math.pi) * 0.022,
+          child: child,
+        ),
+        child: TweenAnimationBuilder<Color?>(
+          tween: M3EColorTween(end: targetBg),
+          duration: colorDuration,
           curve: M3EEasing.easeOutCubic,
-          builder: (context, borderRadius, _) {
+          builder: (context, animatedBg, _) {
+            final bg = animatedBg ?? targetBg;
             return TweenAnimationBuilder<Color?>(
-              tween: M3EColorTween(end: targetBg),
+              tween: M3EColorTween(end: targetFg),
               duration: colorDuration,
               curve: M3EEasing.easeOutCubic,
-              builder: (context, animatedBg, _) {
-                final bg = animatedBg ?? targetBg;
-                return TweenAnimationBuilder<Color?>(
-                  tween: M3EColorTween(end: targetFg),
-                  duration: colorDuration,
-                  curve: M3EEasing.easeOutCubic,
-                  builder: (context, animatedFg, _) {
-                    final fg = animatedFg ?? targetFg;
-                    return Listener(
-                      onPointerDown: enabled
-                          ? (_) {
-                              M3EHaptics.selectionClick();
-                              setState(() => _pressed = true);
-                            }
-                          : null,
-                      onPointerUp: enabled
-                          ? (_) => setState(() => _pressed = false)
-                          : null,
-                      onPointerCancel: enabled
-                          ? (_) => setState(() => _pressed = false)
-                          : null,
-                      child: FilledButton(
-                        onPressed: enabled ? widget.onPressed : null,
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(
-                            M3EConfirmButton.height,
-                          ),
-                          backgroundColor: bg,
-                          foregroundColor: fg,
-                          disabledBackgroundColor: bg,
-                          disabledForegroundColor: fg,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(borderRadius),
-                          ),
-                        ),
-                        child: AnimatedSwitcher(
-                          duration: switchDuration,
-                          reverseDuration: disableAnimations
-                              ? Duration.zero
-                              : const Duration(milliseconds: 140),
-                          switchInCurve: M3EEasing.easeOutCubic,
-                          switchOutCurve: M3EEasing.easeInCubic,
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(
-                                opacity: animation,
-                                child: ScaleTransition(
-                                  scale: Tween<double>(
-                                    begin: 0.94,
-                                    end: 1,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              ),
-                          child: _contentFor(
-                            foregroundColor: fg,
-                            disableAnimations: disableAnimations,
-                          ),
-                        ),
+              builder: (context, animatedFg, _) {
+                final fg = animatedFg ?? targetFg;
+                return FilledButton(
+                  onPressed: enabled ? _handlePressed : null,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(M3EConfirmButton.height),
+                    // Compose's ButtonDefaults.ContentPadding.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 8,
+                    ),
+                    backgroundColor: bg,
+                    foregroundColor: fg,
+                    disabledBackgroundColor: bg,
+                    disabledForegroundColor: fg,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: animate
+                        ? const Duration(milliseconds: 220)
+                        : Duration.zero,
+                    reverseDuration: animate
+                        ? const Duration(milliseconds: 140)
+                        : Duration.zero,
+                    switchInCurve: M3EEasing.easeOutCubic,
+                    switchOutCurve: M3EEasing.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: ScaleTransition(
+                        scale: Tween<double>(
+                          begin: 0.94,
+                          end: 1,
+                        ).animate(animation),
+                        child: child,
                       ),
-                    );
-                  },
+                    ),
+                    child: _contentFor(
+                      foregroundColor: fg,
+                      disableAnimations: disableAnimations,
+                    ),
+                  ),
                 );
               },
             );
@@ -197,6 +180,8 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
     );
   }
 
+  /// Compose's `ButtonDefaults.buttonColors()`, which the KMP button uses;
+  /// while loading it keeps the enabled colours.
   (Color, Color) _resolveColors(ColorScheme cs, {required bool enabled}) {
     if (widget.state == M3EConfirmButtonState.success) {
       final bg = widget.successBackgroundColor ?? cs.tertiary;
@@ -206,9 +191,11 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
       final bg = widget.backgroundColor ?? cs.primary;
       return (bg, _foregroundFor(bg, cs, fallback: cs.onPrimary));
     }
+    // FilledButtonTokens: DisabledContainerColor onSurface at 0.1,
+    // DisabledLabelTextColor onSurfaceVariant at 0.38.
     return (
-      cs.onSurface.withValues(alpha: 0.12),
-      cs.onSurface.withValues(alpha: 0.38),
+      cs.onSurface.withValues(alpha: 0.1),
+      cs.onSurfaceVariant.withValues(alpha: 0.38),
     );
   }
 
@@ -231,19 +218,20 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
     return switch (widget.state) {
       M3EConfirmButtonState.loading => _ButtonContent(
         key: const ValueKey('loading'),
-        leading: SizedBox(
-          width: 18,
-          height: 18,
+        leading: SizedBox.square(
+          dimension: M3EConfirmButton.spinnerSize,
+          // Compose's indeterminate CircularProgressIndicator: a round cap,
+          // no track, the stroke inside the bounds.
           child: CircularProgressIndicator(
             strokeWidth: 2.2,
             strokeCap: StrokeCap.round,
+            strokeAlign: CircularProgressIndicator.strokeAlignInside,
+            backgroundColor: Colors.transparent,
             value: disableAnimations ? 0.72 : null,
-            valueColor: AlwaysStoppedAnimation<Color>(
-              foregroundColor.withValues(alpha: 0.9),
-            ),
+            color: foregroundColor,
           ),
         ),
-        label: widget.loadingLabel ?? widget.label,
+        label: widget.loadingLabel,
         foregroundColor: foregroundColor,
       ),
       M3EConfirmButtonState.success => _ButtonContent(
@@ -257,7 +245,9 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
       ),
       M3EConfirmButtonState.idle => _ButtonContent(
         key: const ValueKey('idle'),
-        leading: Icon(widget.icon, size: 20, color: foregroundColor),
+        leading: widget.icon == null
+            ? null
+            : Icon(widget.icon, size: 18, color: foregroundColor),
         label: widget.label,
         foregroundColor: foregroundColor,
       ),
@@ -265,6 +255,8 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
   }
 }
 
+/// An optional leading widget and an optional `actionLabel` label, 8dp apart
+/// (Compose's ButtonDefaults.IconSpacing).
 class _ButtonContent extends StatelessWidget {
   const _ButtonContent({
     super.key,
@@ -273,30 +265,29 @@ class _ButtonContent extends StatelessWidget {
     required this.foregroundColor,
   });
 
-  final Widget leading;
-  final String label;
+  final Widget? leading;
+  final String? label;
   final Color foregroundColor;
 
   @override
   Widget build(BuildContext context) {
-    final labelStyle = DefaultTextStyle.of(context).style.copyWith(
-      color: foregroundColor,
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final text = label == null
+        ? null
+        : Text(
+            label!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.m3eTypography.actionLabel.copyWith(
+              color: foregroundColor,
+            ),
+          );
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        leading,
-        const SizedBox(width: 9),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: labelStyle,
-          ),
-        ),
+        ?leading,
+        if (leading != null && text != null) const SizedBox(width: 8),
+        if (text != null) Flexible(child: text),
       ],
     );
   }
