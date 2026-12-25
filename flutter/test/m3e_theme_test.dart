@@ -494,7 +494,15 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      app(SizedBox(width: 300, child: Slider(value: 0.5, onChanged: (_) {}))),
+      // In a column, which leaves the slider its own height.
+      app(
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(width: 300, child: Slider(value: 0.5, onChanged: (_) {})),
+          ],
+        ),
+      ),
     );
     bool track(Color color) {
       var found = false;
@@ -520,6 +528,25 @@ void main() {
     // inactive.
     expect(track(cs.primary), isTrue);
     expect(track(cs.secondaryContainer), isTrue);
+
+    // Compose's geometry: a 48dp slider whose track runs from edge to edge.
+    expect(tester.getSize(find.byType(Slider)), const Size(300, 48));
+    var left = double.infinity;
+    var right = double.negativeInfinity;
+    expect(
+      tester.renderObject(find.byType(Slider)),
+      paints..everything((method, args) {
+        if (method == #drawRRect && (args[0] as RRect).height == 16) {
+          final r = args[0] as RRect;
+          if (r.left < left) left = r.left;
+          if (r.right > right) right = r.right;
+        }
+        return true;
+      }),
+    );
+    // In the slider's own coordinates.
+    expect(left, 0);
+    expect(right, 300);
 
     final s = theme.sliderTheme;
     expect(s.overlayColor, Colors.transparent);

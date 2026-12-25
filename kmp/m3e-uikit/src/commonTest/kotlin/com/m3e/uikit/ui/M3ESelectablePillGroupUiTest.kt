@@ -1,5 +1,7 @@
 package com.m3e.uikit.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3ESelectablePillGroup
+import com.m3e.uikit.platform.M3EHapticStyle
 import com.m3e.uikit.theme.M3ETheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -89,4 +92,64 @@ class M3ESelectablePillGroupUiTest : UiTest() {
         onNodeWithText("Food").assertIsSelected().performClick()
         assertEquals(listOf("Food"), picks)
     }
+
+    @Test
+    fun reTappingTheSelectedPillCallsOnReselectWithItsChoiceAndNoHaptic() = runComposeUiTest {
+        // The hook M3EExpandablePillTile closes itself with.
+        val haptics = RecordingM3EHaptics()
+        val reselected = mutableListOf<String>()
+        showKit(haptics) {
+            M3ESelectablePillGroup(
+                items = listOf("Food", "Rent"),
+                selected = "Rent",
+                labelOf = { it },
+                onSelect = {},
+                onReselect = { reselected += it },
+            )
+        }
+        onNodeWithText("Rent").performClick()
+        assertEquals(listOf("Rent"), reselected)
+        assertEquals(emptyList(), haptics.played)
+        onNodeWithText("Food").performClick()
+        assertEquals(listOf(M3EHapticStyle.Selection), haptics.played)
+    }
+
+    @Test
+    fun withoutItsHapticsTheGroupStillSelects() = runComposeUiTest {
+        val haptics = RecordingM3EHaptics()
+        val picks = mutableListOf<String>()
+        showKit(haptics) {
+            M3ESelectablePillGroup(
+                items = listOf("A", "B"),
+                selected = "A",
+                labelOf = { it },
+                onSelect = { picks += it },
+                enableHaptics = false,
+            )
+        }
+        onNodeWithText("B").performClick()
+        assertEquals(listOf("B"), picks)
+        assertEquals(emptyList(), haptics.played)
+    }
+
+    @Test
+    fun eachPillGetsItsChoicesIcon() = runComposeUiTest {
+        // An icon (18dp + 7dp) pushes the label further from the start.
+        showKit {
+            M3ESelectablePillGroup(
+                items = listOf("Plain", "Iconic"),
+                selected = "Plain",
+                labelOf = { it },
+                onSelect = {},
+                iconOf = { if (it == "Iconic") Icons.Rounded.Star else null },
+            )
+        }
+        fun inset(label: String): Float {
+            val pill = onNodeWithText(label).fetchSemanticsNode().boundsInRoot
+            return onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left - pill.left
+        }
+        assertEquals(with(density) { 14.dp.toPx() }, inset("Plain"), 1f)
+        assertEquals(with(density) { 36.dp.toPx() }, inset("Iconic"), 1f)
+    }
 }
+

@@ -33,6 +33,14 @@ come from a separate SwiftUI kit.
   tabs get `LocalM3ETabActive` false, and the kit's continuous animations
   stop there), the segmented control, confirm button and dialog, currency
   text, cards, skeletons and state cards.
+- **The same components as the Flutter kit:** `M3ESelectablePillChip` (one
+  pill of `M3ESelectablePillGroup`, which gains `iconOf`, `onReselect`,
+  `style` and `enableHaptics`), `M3EExpandablePillTile` (on Material's
+  `ListItem`), `M3EAddFab`, `M3EFormCard` and `M3EInlineErrorCard`.
+  `M3EShellNavBarStyle` (`style` on `M3EShellNavBar`, `floatingStyle` on
+  `M3ENavBar`) changes the floating bar's colours and sizes and turns
+  dragging, haptics or the current destination's label off; its defaults
+  are the bar as it was.
 - **Decorative shapes:** the Flutter kit's, drawn the same, each a Compose
   `Shape`: `M3EExpressiveShapes` (ten, among them `MaterialShapes`' cookie
   and clover as `toShape()` draws them, with no opt-in),

@@ -20,7 +20,8 @@ actual fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme? = nul
 internal actual fun M3ESystemBarsAppearance(isDark: Boolean) = Unit
 
 @Composable
-actual fun rememberReducedMotionEnabled(): Boolean = ReduceMotion.enabled.value
+actual fun rememberReducedMotionEnabled(): Boolean =
+    LocalM3EReducedMotionOverride.current ?: ReduceMotion.enabled.value
 
 /**
  * The Reduce Motion setting, kept current: one observer of its change

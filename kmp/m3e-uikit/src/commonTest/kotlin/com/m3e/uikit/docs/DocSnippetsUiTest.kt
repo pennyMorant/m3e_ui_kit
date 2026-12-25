@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -129,6 +130,28 @@ class DocSnippetsUiTest : UiTest() {
     }
 
     @Test
+    fun selectablePillChip() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { SelectablePillChipSnippet() } }
+        onNodeWithText("Month").assertIsSelected()
+        onNodeWithText("Year").performClick()
+        onNodeWithText("Year").assertIsSelected()
+        onNodeWithText("Month").assertIsNotSelected()
+    }
+
+    @Test
+    fun expandablePillTile() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { ExpandablePillTileSnippet() } }
+        onNodeWithText("EUR").assertDoesNotExist()
+        onNodeWithText("Currency").performClick()
+        waitForIdle()
+        onNodeWithText("EUR").performClick()
+        waitForIdle()
+        // Closed again, with the new choice on its badge.
+        onNodeWithText("USD").assertDoesNotExist()
+        onNodeWithText("EUR").assertExists()
+    }
+
+    @Test
     fun segmentedCardList() = runComposeUiTest {
         var opened = 0
         setContent {
@@ -148,8 +171,9 @@ class DocSnippetsUiTest : UiTest() {
     }
 
     @Test
-    fun inputFields() = runComposeUiTest {
-        setContent { M3ETheme(useDynamicColor = false) { InputFieldsSnippet() } }
+    fun form() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { FormSnippet() } }
+        onNodeWithText("New expense").assertExists()
         onNodeWithContentDescription("Amount").performTextInput("12.50")
         onNodeWithContentDescription("Note").performTextInput("Coffee")
         onNodeWithText("12.50").assertExists()
@@ -191,6 +215,21 @@ class DocSnippetsUiTest : UiTest() {
     }
 
     @Test
+    fun navBarStyle() = runComposeUiTest {
+        val destinations = listOf(
+            M3ENavDestination("Home", Icons.Outlined.Home),
+            M3ENavDestination("Stats", Icons.Outlined.BarChart),
+        )
+        setContent { M3ETheme(useDynamicColor = false) { NavBarStyleSnippet(destinations) } }
+        // Icons only: the current destination shows no label, but keeps its name.
+        onNodeWithText("Home").assertDoesNotExist()
+        onNodeWithContentDescription("Home").assertIsSelected()
+        onNodeWithContentDescription("Stats").performClick()
+        waitForIdle()
+        onNodeWithContentDescription("Stats").assertIsSelected()
+    }
+
+    @Test
     fun tabActive() = runComposeUiTest {
         var ticks = 0
         setContent { M3ETheme(useDynamicColor = false) { TabActiveSnippet(refreshClock = { ticks++ }) } }
@@ -208,6 +247,14 @@ class DocSnippetsUiTest : UiTest() {
         waitForIdle()
         onNodeWithText("Expense").performClick()
         assertEquals(1, expenses)
+    }
+
+    @Test
+    fun addFab() = runComposeUiTest {
+        var added = 0
+        setContent { M3ETheme(useDynamicColor = false) { AddFabSnippet(addEntry = { added++ }) } }
+        onNodeWithContentDescription("Add entry").performClick()
+        assertEquals(1, added)
     }
 
     @Test
@@ -273,6 +320,15 @@ class DocSnippetsUiTest : UiTest() {
         onNodeWithText("Add expense").performClick()
         onNodeWithText("Retry").performClick()
         assertEquals(1, added)
+        assertEquals(1, reloaded)
+    }
+
+    @Test
+    fun inlineError() = runComposeUiTest {
+        var reloaded = 0
+        setContent { M3ETheme(useDynamicColor = false) { InlineErrorSnippet(reload = { reloaded++ }) } }
+        onNodeWithText("Couldn't load this week's chart.").assertExists()
+        onNodeWithText("Try again").performClick()
         assertEquals(1, reloaded)
     }
 

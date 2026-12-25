@@ -199,6 +199,10 @@ abstract final class M3ETheme {
         year2023: false,
         // Compose's thumb has no press halo, only the handle's narrowing.
         overlayColor: Colors.transparent,
+        // Compose's geometry: the track from edge to edge, in a 48dp slider
+        // (the 44dp handle, 2dp above and below). Flutter leaves room at
+        // each end for the halo it would draw.
+        padding: EdgeInsets.symmetric(vertical: 2),
         // SliderDefaults.colors(): ticks take the other track's colour, and
         // the disabled thumb is opaque.
         activeTickMarkColor: scheme.secondaryContainer,

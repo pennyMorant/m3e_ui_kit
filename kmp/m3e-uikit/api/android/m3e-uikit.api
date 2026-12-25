@@ -18,6 +18,10 @@ public final class com/m3e/uikit/color/M3ESeedSchemeKt {
 	public static synthetic fun seedColorScheme-ek8zF_U$default (JZLcom/m3e/uikit/color/M3ESchemeVariant;ILjava/lang/Object;)Landroidx/compose/material3/ColorScheme;
 }
 
+public final class com/m3e/uikit/components/M3EAddFabKt {
+	public static final fun M3EAddFab-rd9z8S0 (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;FJJLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/m3e/uikit/components/M3EConfirmDialogKt {
 	public static final fun M3EConfirmDialog (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLandroidx/compose/runtime/Composer;II)V
 }
@@ -26,7 +30,16 @@ public final class com/m3e/uikit/components/M3EControlsAndStatesKt {
 	public static final fun M3EConfirmButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/runtime/Composer;II)V
 	public static final fun M3EEmptyStateCard (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 	public static final fun M3EErrorStateCard (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
-	public static final fun M3ESelectablePillGroup (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public static final fun M3EInlineErrorCard (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun M3ESelectablePillGroup (Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lcom/m3e/uikit/components/M3ESelectablePillStyle;ZLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/m3e/uikit/components/M3EExpandablePillTileKt {
+	public static final fun M3EExpandablePillTile (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/m3e/uikit/components/M3EFormCardKt {
+	public static final fun M3EFormCard-FHprtrg (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/foundation/layout/PaddingValues;JLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/m3e/uikit/components/M3EFormControlsKt {
@@ -66,6 +79,18 @@ public final class com/m3e/uikit/components/M3EPillSegmentedControlKt {
 
 public final class com/m3e/uikit/components/M3ESegmentedCardListKt {
 	public static final fun M3ESegmentedCardList-ypmoAuA (ILandroidx/compose/ui/Modifier;FFJLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/m3e/uikit/components/M3ESelectablePillChipKt {
+	public static final fun M3ESelectablePillChip-E5ter4U (ZLkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/vector/ImageVector;Lcom/m3e/uikit/components/M3ESelectablePillStyle;JJJJLandroidx/compose/foundation/BorderStroke;ZLandroidx/compose/runtime/Composer;III)V
+}
+
+public final class com/m3e/uikit/components/M3ESelectablePillStyle : java/lang/Enum {
+	public static final field Filled Lcom/m3e/uikit/components/M3ESelectablePillStyle;
+	public static final field FilledSelectedOutlineRest Lcom/m3e/uikit/components/M3ESelectablePillStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/m3e/uikit/components/M3ESelectablePillStyle;
+	public static fun values ()[Lcom/m3e/uikit/components/M3ESelectablePillStyle;
 }
 
 public abstract interface class com/m3e/uikit/platform/M3EHapticFeedback {
@@ -258,7 +283,7 @@ public final class com/m3e/uikit/shell/M3EFabAction {
 }
 
 public final class com/m3e/uikit/shell/M3ENavBarKt {
-	public static final fun M3ENavBar (ILjava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/m3e/uikit/shell/M3ENavBarVariant;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun M3ENavBar (ILjava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/m3e/uikit/shell/M3ENavBarVariant;Lkotlin/jvm/functions/Function1;Lcom/m3e/uikit/shell/M3EShellNavBarStyle;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/m3e/uikit/shell/M3ENavBarVariant : java/lang/Enum {
@@ -289,7 +314,53 @@ public final class com/m3e/uikit/shell/M3ENavDestination {
 }
 
 public final class com/m3e/uikit/shell/M3EShellNavBarKt {
-	public static final fun M3EShellNavBar (ILjava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun M3EShellNavBar (ILjava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lcom/m3e/uikit/shell/M3EShellNavBarStyle;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/m3e/uikit/shell/M3EShellNavBarStyle {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (JJJJJLandroidx/compose/ui/text/TextStyle;FFLandroidx/compose/foundation/layout/PaddingValues;FFFFIZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJJJJLandroidx/compose/ui/text/TextStyle;FFLandroidx/compose/foundation/layout/PaddingValues;FFFFIZZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component10-D9Ej5fM ()F
+	public final fun component11-D9Ej5fM ()F
+	public final fun component12-D9Ej5fM ()F
+	public final fun component13 ()F
+	public final fun component14 ()I
+	public final fun component15 ()Z
+	public final fun component16 ()Z
+	public final fun component17 ()Z
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-0d7_KjU ()J
+	public final fun component6 ()Landroidx/compose/ui/text/TextStyle;
+	public final fun component7-D9Ej5fM ()F
+	public final fun component8-D9Ej5fM ()F
+	public final fun component9 ()Landroidx/compose/foundation/layout/PaddingValues;
+	public final fun copy-NXcLAS0 (JJJJJLandroidx/compose/ui/text/TextStyle;FFLandroidx/compose/foundation/layout/PaddingValues;FFFFIZZZ)Lcom/m3e/uikit/shell/M3EShellNavBarStyle;
+	public static synthetic fun copy-NXcLAS0$default (Lcom/m3e/uikit/shell/M3EShellNavBarStyle;JJJJJLandroidx/compose/ui/text/TextStyle;FFLandroidx/compose/foundation/layout/PaddingValues;FFFFIZZZILjava/lang/Object;)Lcom/m3e/uikit/shell/M3EShellNavBarStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainerColor-0d7_KjU ()J
+	public final fun getContentPadding ()Landroidx/compose/foundation/layout/PaddingValues;
+	public final fun getDragScale ()F
+	public final fun getElevation-D9Ej5fM ()F
+	public final fun getEnableDrag ()Z
+	public final fun getEnableHaptics ()Z
+	public final fun getIconSize-D9Ej5fM ()F
+	public final fun getIndicatorColor-0d7_KjU ()J
+	public final fun getItemSpacing-D9Ej5fM ()F
+	public final fun getLabelStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getMaxLabelWidth-D9Ej5fM ()F
+	public final fun getMinHeight-D9Ej5fM ()F
+	public final fun getSelectedContentColor-0d7_KjU ()J
+	public final fun getShadowColor-0d7_KjU ()J
+	public final fun getShowSelectedLabel ()Z
+	public final fun getSnapDurationMillis ()I
+	public final fun getUnselectedContentColor-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/m3e/uikit/shell/M3ESpringSlideTabStackKt {

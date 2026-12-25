@@ -8,6 +8,7 @@ import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_tokens.g.dart';
 import 'm3e_badge_pop.dart';
+import 'm3e_pulse_shimmer.dart';
 
 /// Broadcasts a monotonically increasing tick each time a top-level shell tab
 /// becomes active, as the KMP kit's `LocalM3ETabActivationTick`, so badges
@@ -274,6 +275,8 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
         target,
         _progress.velocity,
         tolerance: _progressTolerance,
+        // Compose sets the target once the spring is within its threshold.
+        snapToEnd: true,
       ),
     );
   }
@@ -651,7 +654,7 @@ class M3EPageSkeleton extends StatelessWidget {
     ];
 
     if (!scrollable) {
-      return _M3EPulseShimmer(
+      return M3EPulseShimmer(
         child: Padding(
           padding: padding,
           child: Column(
@@ -663,7 +666,7 @@ class M3EPageSkeleton extends StatelessWidget {
       );
     }
 
-    return _M3EPulseShimmer(
+    return M3EPulseShimmer(
       child: ListView(
         physics: const NeverScrollableScrollPhysics(),
         padding: padding,
@@ -693,66 +696,5 @@ class _M3EPulseBox extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _M3EPulseShimmer extends StatefulWidget {
-  const _M3EPulseShimmer({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_M3EPulseShimmer> createState() => _M3EPulseShimmerState();
-}
-
-class _M3EPulseShimmerState extends State<_M3EPulseShimmer>
-    with SingleTickerProviderStateMixin {
-  // The KMP kit's pulse: 0.55 to 1 and back over 1200ms each way, on
-  // Compose's FastOutSlowInEasing (Flutter's fastOutSlowIn has the same
-  // control points, 0.4, 0, 0.2, 1).
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-  late final Animation<double> _opacity = Tween<double>(
-    begin: 0.55,
-    end: 1.0,
-  ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn));
-
-  /// The KMP kit's still alpha under reduced motion.
-  static const double _stillOpacity = 0.85;
-
-  bool _still = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // As KMP's rememberPulseAlpha: still under reduced motion, and where
-    // tickers are off, as in a tab of M3ESpringSlideTabStack that is not showing
-    // (KMP: LocalM3ETabActive false). It then asks for no frames, and
-    // starts again from 0.55, as KMP's new transition does.
-    _still =
-        m3eReducedMotionOf(context) || !TickerMode.valuesOf(context).enabled;
-    if (_still) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller
-        ..value = 0
-        ..repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_still) {
-      return Opacity(opacity: _stillOpacity, child: widget.child);
-    }
-    return FadeTransition(opacity: _opacity, child: widget.child);
   }
 }

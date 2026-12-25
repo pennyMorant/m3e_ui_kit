@@ -412,7 +412,7 @@ fun M3ECapsuleBarChart(
                                 .fillMaxWidth()
                                 .height(chartHeight),
                         ) {
-                            val barW = (size.width * 0.62f).coerceAtLeast(10f)
+                            val barW = (size.width * 0.62f).coerceAtLeast(10.dp.toPx())
                             val left = (size.width - barW) / 2f
                             val radius = CornerRadius(barW / 2f, barW / 2f)
 

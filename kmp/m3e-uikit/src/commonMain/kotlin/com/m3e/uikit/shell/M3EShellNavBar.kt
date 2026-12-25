@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -87,9 +88,11 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EHapticsConfig
@@ -145,7 +148,8 @@ data class M3ENavDestination(
  *
  * - Bar: `surfaceContainer` stadium, at least 64.dp tall, 8.dp padding,
  *   6.dp elevation, 0.6.dp `outlineVariant` outline (alpha 0.30 light /
- *   0.22 dark).
+ *   0.22 dark). [style] changes these and the values below that it names;
+ *   its defaults are the bar described here.
  * - Pill: `secondaryContainer`. Tapping a destination, or changing
  *   [currentIndex], moves it with one spring (stiffness 520, damping 32) that
  *   interpolates both position and width toward the target.
@@ -180,6 +184,8 @@ data class M3ENavDestination(
  * @param modifier the [Modifier] for the bar.
  * @param onPreviewIndexChanged called with the destination under the pill
  *   while dragging, and with `null` when the drag ends.
+ * @param style the bar's colours, sizes, label and switches (drag,
+ *   haptics, the current destination's label); see [M3EShellNavBarStyle].
  */
 @Composable
 fun M3EShellNavBar(
@@ -188,11 +194,12 @@ fun M3EShellNavBar(
     onDestinationSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
     onPreviewIndexChanged: ((Int?) -> Unit)? = null,
+    style: M3EShellNavBarStyle = M3EShellNavBarStyle(),
 ) {
     if (destinations.isEmpty()) return
     // A different number of destinations starts over, as in the reference.
     key(destinations.size) {
-        ShellNavBar(currentIndex, destinations, onDestinationSelected, modifier, onPreviewIndexChanged)
+        ShellNavBar(currentIndex, destinations, onDestinationSelected, modifier, onPreviewIndexChanged, style)
     }
 }
 
@@ -314,11 +321,22 @@ private fun ShellNavBar(
     onDestinationSelected: (Int) -> Unit,
     modifier: Modifier,
     onPreviewIndexChanged: ((Int?) -> Unit)?,
+    style: M3EShellNavBarStyle,
 ) {
     val cs = MaterialTheme.colorScheme
     val isDark = !M3EThemeTokens.extendedColors.isLight
     val reducedMotion = rememberReducedMotionEnabled()
     val haptics = rememberM3EHaptics()
+    // Read when a haptic would play: the gesture handler outlives a
+    // composition, and a style may come with the next one.
+    val hapticsOn by rememberUpdatedState(style.enableHaptics)
+    val indicatorColor = style.indicatorColor.takeOrElse { cs.secondaryContainer }
+    val itemColors = NavItemColors(
+        selected = style.selectedContentColor.takeOrElse { cs.onSecondaryContainer },
+        unselected = style.unselectedContentColor.takeOrElse { cs.onSurfaceVariant },
+        fallbackPill = indicatorColor,
+    )
+    val labelStyle = style.labelStyle ?: M3EThemeTokens.typography.segmentLabel
     val density = LocalDensity.current
     val metrics = remember(density) { NavMetrics(density) }
     val scope = rememberCoroutineScope()
@@ -344,6 +362,10 @@ private fun ShellNavBar(
         state.runSnap(scope, currentIndex, 0f, metrics.minTravel, reducedMotion)
     }
 
+    fun selectionHaptic() {
+        if (hapticsOn) haptics.selectionClick()
+    }
+
     fun updateDrag(fingerX: Float, deltaX: Float) {
         val width = ShellNavBarMath.interpolatedWidth(state.slots, fingerX, metrics.fallbackWidth)
         val maxLeft = (state.trackWidth - width).coerceAtLeast(0f)
@@ -352,7 +374,7 @@ private fun ShellNavBar(
         )
         val nearest = ShellNavBarMath.nearestSlot(state.slots, left + width / 2f)
         if (nearest != state.previewIndex) {
-            haptics.selectionClick()
+            selectionHaptic()
             latestOnPreview?.invoke(nearest)
         }
         state.dragLeft = left
@@ -374,7 +396,7 @@ private fun ShellNavBar(
         state.previewIndex = index
         state.snapFromLeft = null
         state.snapFromWidth = null
-        haptics.selectionClick()
+        selectionHaptic()
         updateDrag(fingerX, 0f)
     }
 
@@ -405,9 +427,15 @@ private fun ShellNavBar(
         if (target != index) latestOnSelected(target)
     }
 
+    // Turning the drag off removes its gesture handler: a drag under way
+    // ends there, back on the current destination.
+    LaunchedEffect(style.enableDrag) {
+        if (!style.enableDrag) finishDrag(velocity = 0f, commit = false)
+    }
+
     val highlightedIndex = if (state.isDragging) state.previewIndex ?: currentIndex else currentIndex
     val (targetScaleX, targetScaleY) =
-        if (state.isDragging) ShellNavBarMath.dragScale(state.dragStretch) else 1f to 1f
+        if (state.isDragging) ShellNavBarMath.dragScale(state.dragStretch, style.dragScale) else 1f to 1f
     val pillScaleX by animateFloatAsState(
         targetValue = targetScaleX,
         animationSpec = tween(if (reducedMotion) 0 else 110, easing = NavEaseOutCubic),
@@ -420,49 +448,54 @@ private fun ShellNavBar(
     )
 
     // Flutter's ColorScheme.shadow; Compose has none, and scrim is the same tone (neutral 0).
-    val barShadow = cs.scrim.copy(alpha = if (isDark) 0.45f else 0.20f)
+    val barShadow = style.shadowColor.takeOrElse { cs.scrim.copy(alpha = if (isDark) 0.45f else 0.20f) }
+    val dragGesture = if (!style.enableDrag) {
+        Modifier
+    } else {
+        Modifier.pointerInput(state, metrics, haptics) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                state.pointerDownX = state.toTrackX(down.position.x)
+                val velocityTracker = VelocityTracker()
+                velocityTracker.addPointerInputChange(down)
+                val dragStart = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ ->
+                    change.consume()
+                }
+                if (dragStart == null) {
+                    state.pointerDownX = null
+                    return@awaitEachGesture
+                }
+                velocityTracker.addPointerInputChange(dragStart)
+                state.toTrackX(dragStart.position.x)?.let(::startDrag)
+                val completed = horizontalDrag(dragStart.id) { change ->
+                    velocityTracker.addPointerInputChange(change)
+                    if (state.isDragging) {
+                        state.toTrackX(change.position.x)?.let { updateDrag(it, change.positionChange().x) }
+                    }
+                    change.consume()
+                }
+                state.pointerDownX = null
+                finishDrag(
+                    velocity = if (completed) velocityTracker.calculateVelocity().x else 0f,
+                    commit = completed,
+                )
+            }
+        }
+    }
     Box(
         modifier = modifier
             .onGloballyPositioned { state.barCoords = it }
-            .pointerInput(state, metrics, haptics) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
-                    state.pointerDownX = state.toTrackX(down.position.x)
-                    val velocityTracker = VelocityTracker()
-                    velocityTracker.addPointerInputChange(down)
-                    val dragStart = awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ ->
-                        change.consume()
-                    }
-                    if (dragStart == null) {
-                        state.pointerDownX = null
-                        return@awaitEachGesture
-                    }
-                    velocityTracker.addPointerInputChange(dragStart)
-                    state.toTrackX(dragStart.position.x)?.let(::startDrag)
-                    val completed = horizontalDrag(dragStart.id) { change ->
-                        velocityTracker.addPointerInputChange(change)
-                        if (state.isDragging) {
-                            state.toTrackX(change.position.x)?.let { updateDrag(it, change.positionChange().x) }
-                        }
-                        change.consume()
-                    }
-                    state.pointerDownX = null
-                    finishDrag(
-                        velocity = if (completed) velocityTracker.calculateVelocity().x else 0f,
-                        commit = completed,
-                    )
-                }
-            }
-            .shadow(6.dp, CircleShape, clip = false, ambientColor = barShadow, spotColor = barShadow)
+            .then(dragGesture)
+            .shadow(style.elevation, CircleShape, clip = false, ambientColor = barShadow, spotColor = barShadow)
             .clip(CircleShape)
-            .background(cs.surfaceContainer)
+            .background(style.containerColor.takeOrElse { cs.surfaceContainer })
             .border(0.6.dp, cs.outlineVariant.copy(alpha = if (isDark) 0.22f else 0.30f), CircleShape)
-            .defaultMinSize(minHeight = 64.dp)
-            .padding(8.dp),
+            .defaultMinSize(minHeight = style.minHeight)
+            .padding(style.contentPadding),
     ) {
         Box(modifier = Modifier.onGloballyPositioned { state.trackCoords = it }) {
             if (state.slots.isNotEmpty()) {
-                val indicator = cs.secondaryContainer
+                val indicator = indicatorColor
                 val dragging = state.isDragging
                 val pillShadow = cs.scrim.copy(alpha = if (isDark) 0.34f else 0.14f)
                 val pillOutline = cs.onSecondaryContainer.copy(alpha = if (isDark) 0.14f else 0.08f)
@@ -509,22 +542,26 @@ private fun ShellNavBar(
                     // tab of the group.
                     .selectableGroup(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(style.itemSpacing),
             ) {
                 destinations.forEachIndexed { index, destination ->
                     ShellNavItem(
                         destination = destination,
                         selected = index == currentIndex,
+                        expanded = style.showSelectedLabel && index == currentIndex,
                         highlighted = index == highlightedIndex,
                         showFallbackPill = !state.measured && index == currentIndex,
                         reducedMotion = reducedMotion,
                         dragging = state.isDragging,
+                        style = style,
+                        colors = itemColors,
+                        labelStyle = labelStyle,
                         onPositioned = { coords ->
                             state.setSlot(index, NavSlot(coords.positionInParent().x, coords.size.width.toFloat()))
                         },
                         onClick = {
                             if (index != latestIndex) {
-                                haptics.selectionClick()
+                                selectionHaptic()
                                 latestOnSelected(index)
                             }
                         },
@@ -540,21 +577,27 @@ private fun ShellNavBar(
 private fun ShellNavItem(
     destination: M3ENavDestination,
     selected: Boolean,
+    expanded: Boolean,
     highlighted: Boolean,
     showFallbackPill: Boolean,
     reducedMotion: Boolean,
     dragging: Boolean,
+    style: M3EShellNavBarStyle,
+    colors: NavItemColors,
+    labelStyle: TextStyle,
     onPositioned: (LayoutCoordinates) -> Unit,
     onClick: () -> Unit,
 ) {
     val tooltipState = rememberTooltipState()
     val hapticFeedback = LocalHapticFeedback.current
+    val hapticsOn by rememberUpdatedState(style.enableHaptics)
     // The Flutter kit's bar, a Flutter Tooltip, vibrates as it opens
     // (Feedback.forLongPress: Android's LONG_PRESS, which
-    // HapticFeedbackType.LongPress also is), when the kit's haptics are on.
+    // HapticFeedbackType.LongPress also is), when the kit's haptics and the
+    // bar's are on.
     LaunchedEffect(tooltipState) {
         snapshotFlow { tooltipState.isVisible }.collect { visible ->
-            if (visible && M3EHapticsConfig.enabled) {
+            if (visible && M3EHapticsConfig.enabled && hapticsOn) {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
             }
         }
@@ -603,9 +646,13 @@ private fun ShellNavItem(
             ShellNavItemContent(
                 destination = destination,
                 selected = selected,
+                expanded = expanded,
                 highlighted = highlighted,
                 showFallbackPill = showFallbackPill,
                 reducedMotion = reducedMotion,
+                style = style,
+                colors = colors,
+                labelStyle = labelStyle,
                 onClick = onClick,
             )
         }
@@ -616,21 +663,23 @@ private fun ShellNavItem(
 private fun ShellNavItemContent(
     destination: M3ENavDestination,
     selected: Boolean,
+    expanded: Boolean,
     highlighted: Boolean,
     showFallbackPill: Boolean,
     reducedMotion: Boolean,
+    style: M3EShellNavBarStyle,
+    colors: NavItemColors,
+    labelStyle: TextStyle,
     onClick: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val expanded = selected
     val fg by animateColorAsState(
-        targetValue = if (highlighted) cs.onSecondaryContainer else cs.onSurfaceVariant,
+        targetValue = if (highlighted) colors.selected else colors.unselected,
         animationSpec = tween(if (reducedMotion) 0 else 160, easing = NavEaseOutCubic),
         label = "navItemFg",
     )
     val horizontalPadding by animateDpAsState(
         targetValue = if (expanded) 16.dp else 12.dp,
-        animationSpec = tween(if (reducedMotion) 0 else 220, easing = NavEaseOutCubic),
+        animationSpec = tween(if (reducedMotion) 0 else style.snapDurationMillis, easing = NavEaseOutCubic),
         label = "navItemPadding",
     )
 
@@ -643,7 +692,7 @@ private fun ShellNavItemContent(
                 role = Role.Tab,
                 onClick = onClick,
             )
-            .then(if (showFallbackPill) Modifier.background(cs.secondaryContainer, CircleShape) else Modifier)
+            .then(if (showFallbackPill) Modifier.background(colors.fallbackPill, CircleShape) else Modifier)
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .padding(horizontal = horizontalPadding, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -652,6 +701,7 @@ private fun ShellNavItemContent(
         ShellNavIcon(
             icon = destination.icon,
             selectedIcon = destination.selectedIcon,
+            size = style.iconSize,
             color = fg,
             highlighted = highlighted,
             reducedMotion = reducedMotion,
@@ -662,15 +712,15 @@ private fun ShellNavItemContent(
         // label is revealed as it expands and vanishes at once on collapse.
         Box(
             modifier = Modifier.animateContentSize(
-                animationSpec = tween(if (reducedMotion) 0 else 220, easing = NavEaseOutCubic),
+                animationSpec = tween(if (reducedMotion) 0 else style.snapDurationMillis, easing = NavEaseOutCubic),
                 alignment = Alignment.CenterStart,
             ),
         ) {
             if (expanded) {
                 Text(
                     text = destination.label,
-                    modifier = Modifier.padding(start = 8.dp).widthIn(max = 120.dp),
-                    style = M3EThemeTokens.typography.segmentLabel,
+                    modifier = Modifier.padding(start = 8.dp).widthIn(max = style.maxLabelWidth),
+                    style = labelStyle,
                     color = fg,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -684,6 +734,7 @@ private fun ShellNavItemContent(
 private fun ShellNavIcon(
     icon: ImageVector,
     selectedIcon: ImageVector,
+    size: Dp,
     color: Color,
     highlighted: Boolean,
     reducedMotion: Boolean,
@@ -716,7 +767,7 @@ private fun ShellNavIcon(
 
     Box(
         modifier = Modifier
-            .size(22.dp)
+            .size(size)
             .graphicsLayer {
                 val scale = ShellNavBarMath.iconBounceScale(bounce.value, NavEaseOutCubic::transform)
                 scaleX = scale
@@ -725,14 +776,14 @@ private fun ShellNavIcon(
         contentAlignment = Alignment.Center,
     ) {
         if (icon == selectedIcon) {
-            Icon(icon, contentDescription, tint = color, modifier = Modifier.size(22.dp))
+            Icon(icon, contentDescription, tint = color, modifier = Modifier.size(size))
         } else {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = color,
                 modifier = Modifier
-                    .size(22.dp)
+                    .size(size)
                     .graphicsLayer {
                         alpha = (1f - NavEaseOutCubic.transform(fill.value) * 0.78f).coerceIn(0f, 1f)
                     },
@@ -742,7 +793,7 @@ private fun ShellNavIcon(
                 contentDescription = null,
                 tint = color,
                 modifier = Modifier
-                    .size(22.dp)
+                    .size(size)
                     .graphicsLayer {
                         val t = NavEaseOutCubic.transform(fill.value)
                         alpha = if (t > 0.001f) t.coerceIn(0f, 1f) else 0f
@@ -755,6 +806,10 @@ private fun ShellNavIcon(
         }
     }
 }
+
+/** The resolved colours of [ShellNavItem]: [M3EShellNavBarStyle]'s or the scheme's. */
+@Immutable
+private class NavItemColors(val selected: Color, val unselected: Color, val fallbackPill: Color)
 
 /** A circle at the centre whose radius grows to 0.75 × the longest side. */
 private class RadialFillShape(private val progress: Float) : Shape {

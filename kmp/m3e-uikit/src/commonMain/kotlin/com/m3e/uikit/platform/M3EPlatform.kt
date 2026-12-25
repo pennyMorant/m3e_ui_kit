@@ -42,6 +42,13 @@ internal expect fun M3ESystemBarsAppearance(isDark: Boolean)
 expect fun rememberReducedMotionEnabled(): Boolean
 
 /**
+ * Stands in for the platform's setting in [rememberReducedMotionEnabled], so
+ * the kit's tests can run its components with reduced motion on or off. Not
+ * public: the user turns animations off in the system's settings.
+ */
+internal val LocalM3EReducedMotionOverride = staticCompositionLocalOf<Boolean?> { null }
+
+/**
  * The strength of a haptic played by [M3EHapticFeedback.perform], lightest
  * first. Each maps to a platform effect: on Android a vibration primitive
  * when the vibrator supports it, otherwise a `HapticFeedbackConstants`

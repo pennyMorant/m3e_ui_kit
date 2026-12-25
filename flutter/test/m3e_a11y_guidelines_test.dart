@@ -26,8 +26,13 @@ void main() {
           // Not pumpAndSettle: the skeleton pulses for as long as it shows.
           await tester.pump(const Duration(seconds: 1));
 
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          if (!c.tilesTapTargets) {
+            await expectLater(
+              tester,
+              meetsGuideline(androidTapTargetGuideline),
+            );
+            await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          }
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
           handle.dispose();

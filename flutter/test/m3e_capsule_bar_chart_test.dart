@@ -1,0 +1,691 @@
+// M3ECapsuleBarChart against the KMP kit's (kmp/m3e-uikit/.../primitives/
+// M3EMotionAndBento.kt): the card, readout and bars, where each bar's tap
+// area takes half the 8dp gap on each side
+// (M3EAccessibilityUiTest.aTapBetweenTwoBarsPicksTheNearer), the bars as
+// radio buttons and the readout as a live region
+// (chartBarsAreChoicesAndTheReadoutIsALiveRegion), the selection haptic,
+// the 420ms EaseOutCubic growth and reduced motion, right-to-left, and the
+// faint colours' contrast (M3EFaintColorContrastTest).
+
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+import 'package:material_ui/material_ui.dart';
+
+final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
+ColorScheme get _cs => _theme.colorScheme;
+
+/// The seeds of the KMP kit's golden schemes (seed_scheme_goldens.dart).
+const _goldenSeeds = [
+  Color(0xFF0B6C7E),
+  Color(0xFFFF0000),
+  Color(0xFF4285F4),
+  Color(0xFFFBBC05),
+  Color(0xFF34A853),
+  Color(0xFF9C27B0),
+  Color(0xFF6750A4),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+];
+
+final List<(String, ThemeData)> _goldenThemes = [
+  for (final seed in _goldenSeeds)
+    for (final brightness in Brightness.values)
+      (
+        '${seed.toARGB32().toRadixString(16)} ${brightness.name}',
+        M3ETheme.build(
+          seedColor: seed,
+          useDynamicColor: false,
+          brightness: brightness,
+        ),
+      ),
+];
+
+const _week = [
+  M3EBarDatum(label: 'Mon', value: 10, formattedValue: r'$10.00'),
+  M3EBarDatum(label: 'Tue', value: 20, formattedValue: r'$20.00'),
+];
+
+Widget _app(
+  Widget child, {
+  ThemeData? theme,
+  bool disableAnimations = false,
+  bool reduceMotion = false,
+  TextDirection direction = TextDirection.ltr,
+  double width = 300,
+}) => MaterialApp(
+  theme: theme ?? _theme,
+  themeAnimationDuration: Duration.zero,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+      disableAnimations: disableAnimations,
+      reduceMotion: reduceMotion,
+    ),
+    child: Directionality(textDirection: direction, child: child!),
+  ),
+  home: Scaffold(
+    body: Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(width: width, child: child),
+    ),
+  ),
+);
+
+/// A canvas that keeps the calls made to it.
+class _RecordingCanvas implements Canvas {
+  final List<Invocation> calls = [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    calls.add(invocation);
+    return null;
+  }
+}
+
+Finder get _bars => find.byWidgetPredicate(
+  (widget) =>
+      widget is CustomPaint &&
+      widget.painter.runtimeType.toString() == '_CapsulePainter',
+);
+
+/// The bar at [index], from the start of [_bars]: its canvas, and the
+/// rounded rects it draws (the track, then the bar if any).
+({Rect canvas, List<(RRect, Color)> drawn}) _bar(
+  WidgetTester tester,
+  int index,
+) {
+  final finder = _bars.at(index);
+  final painter = tester.widget<CustomPaint>(finder).painter!;
+  final canvas = _RecordingCanvas();
+  final rect = tester.getRect(finder);
+  painter.paint(canvas, rect.size);
+  return (
+    canvas: rect,
+    drawn: [
+      for (final call in canvas.calls)
+        if (call.memberName == #drawRRect)
+          (
+            call.positionalArguments[0] as RRect,
+            (call.positionalArguments[1] as Paint).color,
+          )
+        else
+          throw StateError('unexpected ${call.memberName}'),
+    ],
+  );
+}
+
+Color _trackColor(ColorScheme cs) =>
+    cs.surfaceContainerHighest.withValues(alpha: 0.55);
+
+/// WCAG 2 contrast ratio between two opaque colours.
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// The contrast of [foreground], drawn with its alpha over [background].
+double _drawnContrast(Color foreground, Color background) =>
+    _contrast(Color.alphaBlend(foreground, background), background);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const pluginChannel = MethodChannel('m3e_ui_kit/haptics');
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  late List<String> events;
+
+  setUp(() {
+    events = [];
+    var now = Duration.zero;
+    M3EHaptics.clock = () => now += const Duration(seconds: 1);
+    M3EHaptics.resetThrottle();
+    messenger.setMockMethodCallHandler(pluginChannel, (call) async {
+      events.add('${call.method} ${call.arguments}');
+      return true;
+    });
+  });
+
+  tearDown(() {
+    M3EHaptics.resetClock();
+    M3EHaptics.resetThrottle();
+    messenger.setMockMethodCallHandler(pluginChannel, null);
+  });
+
+  Widget chart({
+    List<M3EBarDatum> data = _week,
+    int selected = 1,
+    double chartHeight = 132,
+  }) => M3ECapsuleBarChart(
+    data: data,
+    selectedIndex: selected,
+    onSelected: (index) => events.add('select $index'),
+    chartHeight: chartHeight,
+  );
+
+  group('M3EBarDatum, as the KMP data class', () {
+    test('compares by value', () {
+      // Built at run time, so not canonicalised constants.
+      final value = 10.0 + 0;
+      final a = M3EBarDatum(label: 'Mon', value: value, formattedValue: r'$10');
+      const b = M3EBarDatum(label: 'Mon', value: 10, formattedValue: r'$10');
+      expect(a, b);
+      expect(a.hashCode, b.hashCode);
+      expect(
+        a,
+        isNot(
+          const M3EBarDatum(label: 'Tue', value: 10, formattedValue: r'$10'),
+        ),
+      );
+      expect(
+        a.toString(),
+        r'M3EBarDatum(label: Mon, value: 10.0, formattedValue: $10)',
+      );
+    });
+  });
+
+  group('M3ECapsuleBarChart, as the KMP M3ECapsuleBarChart', () {
+    testWidgets('draws nothing without data', (tester) async {
+      await tester.pumpWidget(_app(chart(data: const [])));
+      expect(tester.getSize(find.byType(M3ECapsuleBarChart)).height, 0);
+      expect(
+        find.descendant(
+          of: find.byType(M3ECapsuleBarChart),
+          matching: find.byWidgetPredicate((widget) => true),
+        ),
+        findsOneWidget, // an empty SizedBox
+      );
+    });
+
+    testWidgets('a full-width tintedCardColor card with the 24dp corners', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_app(chart()));
+      expect(tester.getSize(find.byType(M3ECapsuleBarChart)).width, 300);
+      final card = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(M3ECapsuleBarChart),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(card.color, _cs.tintedCardColor);
+      expect(
+        card.shape,
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      );
+      expect(card.clipBehavior, Clip.antiAlias);
+    });
+
+    testWidgets('the readout: the selected bar\'s label and value, 18dp in, '
+        '14dp above the bars', (tester) async {
+      await tester.pumpWidget(_app(chart()));
+      final context = tester.element(find.byType(M3ECapsuleBarChart));
+      final typography = context.m3eTypography;
+      // 'Tue' is both the readout's label and the bar's.
+      final label = tester.widget<Text>(find.text('Tue').first);
+      expect(
+        label.style,
+        typography.supportingLabel.copyWith(color: _cs.onSurfaceVariant),
+      );
+      expect(tester.getTopLeft(find.text('Tue').first).dx, 18);
+      final value = tester.widget<M3ECurrencyText>(
+        find.byType(M3ECurrencyText),
+      );
+      expect(value.formatted, r'$20.00');
+      expect(value.style, typography.compactMetric);
+      expect(value.color, _cs.primary);
+      expect(value.dimCents, isFalse);
+      final valueRect = tester.getRect(find.byType(M3ECurrencyText));
+      expect(valueRect.right, 300 - 18);
+
+      final readoutBottom = math.max(
+        tester.getRect(find.text('Tue').first).bottom,
+        valueRect.bottom,
+      );
+      // The bars' column starts 14dp lower, and the canvas 4dp into it.
+      expect(_bar(tester, 0).canvas.top, readoutBottom + 14 + 4);
+      expect(tester.getTopLeft(find.byType(M3ECapsuleBarChart)).dy, 0);
+      expect(tester.getRect(find.text('Tue').first).top, greaterThan(18 - 1));
+    });
+
+    testWidgets('lays the bars out 8dp apart, equally wide, each a capsule '
+        '62% of its column in a full-height track', (tester) async {
+      await tester.pumpWidget(_app(chart()));
+      // 300 less 18 on each side, less one gap, in two.
+      const column = (300 - 36 - 8) / 2;
+      final mon = _bar(tester, 0);
+      final tue = _bar(tester, 1);
+      expect(mon.canvas.left, 18);
+      expect(mon.canvas.width, column);
+      expect(mon.canvas.height, 132);
+      expect(tue.canvas.left, 18 + column + 8);
+      expect(tue.canvas.right, 300 - 18);
+
+      const barWidth = column * 0.62;
+      const left = (column - barWidth) / 2;
+      const radius = Radius.circular(barWidth / 2);
+      expect(mon.drawn, hasLength(2));
+      expect(
+        mon.drawn[0].$1,
+        RRect.fromLTRBR(left, 0, left + barWidth, 132, radius),
+      );
+      expect(mon.drawn[0].$2, isSameColorAs(_trackColor(_cs)));
+      // Mon: half of Tue's value, 66, but never lower than it is wide.
+      expect(barWidth, greaterThan(66));
+      expect(
+        mon.drawn[1].$1,
+        RRect.fromLTRBR(left, 132 - barWidth, left + barWidth, 132, radius),
+      );
+      expect(
+        mon.drawn[1].$2,
+        isSameColorAs(_cs.primary.withValues(alpha: 0.72)),
+      );
+      // Tue: the largest, full height.
+      expect(
+        tue.drawn.last.$1,
+        RRect.fromLTRBR(left, 0, left + barWidth, 132, radius),
+      );
+      expect(tue.drawn.last.$2, isSameColorAs(_cs.primary));
+
+      // Labels: chipLabel, primary when selected, 6dp under the canvas.
+      final context = tester.element(find.byType(M3ECapsuleBarChart));
+      final chip = context.m3eTypography.chipLabel;
+      expect(
+        tester.widget<Text>(find.text('Mon')).style,
+        chip.copyWith(color: _cs.onSurfaceVariant),
+      );
+      expect(
+        tester.widget<Text>(find.text('Tue').last).style,
+        chip.copyWith(color: _cs.primary),
+      );
+      expect(tester.getTopLeft(find.text('Mon')).dy, mon.canvas.bottom + 6);
+      expect(tester.getCenter(find.text('Mon')).dx, mon.canvas.center.dx);
+      // 4dp under the label, and the card's 18.
+      expect(
+        tester.getBottomLeft(find.byType(M3ECapsuleBarChart)).dy,
+        tester.getBottomLeft(find.text('Mon')).dy + 4 + 18,
+      );
+      // Half height shows in a taller track.
+      await tester.pumpWidget(_app(chart(chartHeight: 300)));
+      expect(_bar(tester, 0).drawn.last.$1.top, 150);
+    });
+
+    testWidgets('a bar is never lower than 8% of the track, nor than it is '
+        'wide', (tester) async {
+      final data = [
+        for (final (i, value) in <double>[1, 50, 0, -5, 100, 100, 100].indexed)
+          M3EBarDatum(label: 'D$i', value: value, formattedValue: '$value'),
+      ];
+      await tester.pumpWidget(_app(chart(data: data, chartHeight: 400)));
+      final bar = _bar(tester, 0);
+      final barWidth = bar.canvas.width * 0.62;
+      // 8% of 400 is 32, more than the bar is wide here.
+      expect(barWidth, lessThan(32));
+      for (final index in [0, 2, 3]) {
+        expect(_bar(tester, index).drawn.last.$1.height, 32);
+      }
+      expect(_bar(tester, 1).drawn.last.$1.height, 200);
+
+      // In a short track the width wins.
+      await tester.pumpWidget(_app(chart(data: data, chartHeight: 60)));
+      await tester.pumpAndSettle();
+      expect(
+        _bar(tester, 0).drawn.last.$1.height,
+        moreOrLessEquals(_bar(tester, 0).canvas.width * 0.62),
+      );
+    });
+
+    testWidgets('tapping a bar plays a selection haptic, then calls '
+        'onSelected; the selected bar does nothing', (tester) async {
+      await tester.pumpWidget(_app(chart()));
+      await tester.tap(find.text('Mon'));
+      await tester.pumpAndSettle();
+      expect(events, ['perform selection', 'select 0']);
+
+      events.clear();
+      await tester.tap(find.text('Tue').last);
+      await tester.pumpAndSettle();
+      expect(events, isEmpty);
+    });
+
+    testWidgets('a tap between two bars picks the nearer', (tester) async {
+      await tester.pumpWidget(_app(chart()));
+      // Halfway between the two bars' centres is the middle of the 8dp gap
+      // between the bars; 2dp toward Mon is still in it, nearer Mon.
+      final mon = tester.getCenter(find.text('Mon'));
+      final tue = tester.getCenter(find.text('Tue').last);
+      final middle = (mon.dx + tue.dx) / 2;
+      expect(middle, 18 + (300 - 36 - 8) / 2 + 4);
+      await tester.tapAt(Offset(middle - 2, mon.dy));
+      await tester.pumpAndSettle();
+      expect(events, ['perform selection', 'select 0']);
+
+      events.clear();
+      await tester.pumpWidget(_app(chart(selected: 0)));
+      await tester.tapAt(Offset(middle + 2, mon.dy));
+      await tester.pumpAndSettle();
+      expect(events, ['perform selection', 'select 1']);
+    });
+
+    testWidgets('the first and last bars take half a gap beyond them, into '
+        'the card\'s padding, and no more', (tester) async {
+      await tester.pumpWidget(_app(chart()));
+      final y = tester.getCenter(find.text('Mon')).dy;
+      await tester.tapAt(Offset(18 - 3, y));
+      await tester.pumpAndSettle();
+      expect(events, ['perform selection', 'select 0']);
+      events.clear();
+      await tester.tapAt(Offset(18 - 5, y));
+      await tester.pumpAndSettle();
+      expect(events, isEmpty);
+    });
+
+    testWidgets('the press ripple: onSurface at 10%, over the bar\'s column '
+        'only, in 12dp corners', (tester) async {
+      await tester.pumpWidget(_app(chart()));
+      final ink = find.descendant(
+        of: find.byType(M3ECapsuleBarChart),
+        matching: find.byWidgetPredicate((widget) => widget is InkResponse),
+      );
+      expect(ink, findsNWidgets(2));
+      final response = tester.widget<InkResponse>(ink.first);
+      expect(response.splashFactory, InkRipple.splashFactory);
+      expect(response.splashColor, _cs.onSurface.withValues(alpha: 0.10));
+      expect(response.hoverColor, _cs.onSurface.withValues(alpha: 0.08));
+      expect(response.focusColor, _cs.onSurface.withValues(alpha: 0.10));
+      expect(response.highlightColor, Colors.transparent);
+      expect(response.borderRadius, BorderRadius.circular(12));
+      expect(response.containedInkWell, isTrue);
+
+      // The whole slot takes taps; the ink stays 4dp in on each side.
+      final slot = tester.getRect(ink.first);
+      expect(slot.left, 18 - 4);
+      expect(slot.width, (300 - 36 - 8) / 2 + 8);
+      final box = tester.renderObject<RenderBox>(ink.first);
+      expect(
+        response.getRectCallback(box)!(),
+        Rect.fromLTWH(4, 0, slot.width - 8, slot.height),
+      );
+
+      // Drawn over the bar, in a Material of its own above the column.
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Mon')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final inkLayer = tester.renderObject(
+        find.ancestor(of: ink.first, matching: find.byType(Material)).first,
+      );
+      expect(
+        inkLayer,
+        paints
+          ..clipRRect(
+            rrect: RRect.fromLTRBR(
+              4,
+              0,
+              slot.width - 4,
+              slot.height,
+              const Radius.circular(12),
+            ),
+          )
+          ..circle(color: _cs.onSurface.withValues(alpha: 0.10)),
+      );
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('clamps the selected index to the data', (tester) async {
+      await tester.pumpWidget(_app(chart(selected: 7)));
+      expect(find.text(r'$20.00'), findsOneWidget);
+      expect(_bar(tester, 1).drawn.last.$2, isSameColorAs(_cs.primary));
+      await tester.pumpWidget(_app(chart(selected: -3)));
+      expect(find.text(r'$10.00'), findsOneWidget);
+      expect(_bar(tester, 0).drawn.last.$2, isSameColorAs(_cs.primary));
+    });
+
+    testWidgets('a bar starts at its height; a change grows it over 420ms '
+        'on EaseOutCubic, repainting only the bars', (tester) async {
+      final neighbour = _Neighbour();
+      Widget page(double mon) => _app(
+        Column(
+          children: [
+            CustomPaint(painter: neighbour, size: const Size(100, 40)),
+            chart(
+              data: [
+                M3EBarDatum(label: 'Mon', value: mon, formattedValue: r'$'),
+                _week[1],
+              ],
+              // Tall enough that half height is more than the bar's width.
+              chartHeight: 300,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(page(10));
+      // No growth on the first frame.
+      expect(_bar(tester, 0).drawn.last.$1.top, 150);
+
+      await tester.pumpWidget(page(20));
+      final before = neighbour.paints;
+      const ease = Cubic(0.33, 1, 0.68, 1);
+      var elapsed = 0;
+      for (final ms in [105, 210, 315]) {
+        await tester.pump(Duration(milliseconds: ms - elapsed));
+        elapsed = ms;
+        final ratio = 0.5 + 0.5 * ease.transform(ms / 420);
+        expect(
+          _bar(tester, 0).drawn.last.$1.top,
+          moreOrLessEquals(300 - 300 * ratio, epsilon: 1e-9),
+          reason: 'at ${ms}ms',
+        );
+      }
+      expect(neighbour.paints - before, 0);
+      await tester.pumpAndSettle();
+      expect(_bar(tester, 0).drawn.last.$1.top, 0);
+    });
+
+    for (final (name, disable, reduce) in [
+      ('Remove animations', true, false),
+      ('iOS Reduce Motion', false, true),
+    ]) {
+      testWidgets('a change jumps under reduced motion ($name)', (
+        tester,
+      ) async {
+        Widget page(double mon) => _app(
+          chart(
+            data: [
+              M3EBarDatum(label: 'Mon', value: mon, formattedValue: r'$'),
+              _week[1],
+            ],
+          ),
+          disableAnimations: disable,
+          reduceMotion: reduce,
+        );
+        await tester.pumpWidget(page(10));
+        await tester.pumpWidget(page(20));
+        expect(tester.binding.transientCallbackCount, 0);
+        expect(_bar(tester, 0).drawn.last.$1.top, 0);
+      });
+    }
+
+    testWidgets('a value that is not a number draws its track and no bar, '
+        'as Compose\'s NaN', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          chart(
+            data: const [
+              M3EBarDatum(label: 'Mon', value: double.nan, formattedValue: '?'),
+              M3EBarDatum(label: 'Tue', value: 20, formattedValue: r'$20'),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      // The largest value is NaN too, so no bar has a height.
+      expect(_bar(tester, 0).drawn, hasLength(1));
+      expect(_bar(tester, 1).drawn, hasLength(1));
+    });
+
+    testWidgets('mirrors in a right-to-left layout', (tester) async {
+      await tester.pumpWidget(_app(chart(), direction: TextDirection.rtl));
+      // The first bar on the right, the readout's label too.
+      expect(_bar(tester, 0).canvas.right, 300 - 18);
+      expect(tester.getCenter(find.text('Mon')).dx, greaterThan(150));
+      expect(tester.getTopRight(find.text('Tue').first).dx, 300 - 18);
+      expect(tester.getTopLeft(find.byType(M3ECurrencyText)).dx, 18);
+      // A tap between the bars still picks the nearer.
+      final mon = tester.getCenter(find.text('Mon'));
+      final tue = tester.getCenter(find.text('Tue').last);
+      await tester.tapAt(Offset((mon.dx + tue.dx) / 2 + 2, mon.dy));
+      await tester.pumpAndSettle();
+      expect(events, ['perform selection', 'select 0']);
+    });
+
+    testWidgets('the bars are radio buttons in a radio group, named by '
+        'their labels; the readout is a live region (Android)', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_app(chart()));
+      for (final (finder, label, checked) in [
+        (find.text('Mon'), 'Mon', false),
+        (find.text('Tue').last, 'Tue', true),
+      ]) {
+        final node = tester.getSemantics(finder);
+        expect(
+          node,
+          isSemantics(
+            label: label,
+            isInMutuallyExclusiveGroup: true,
+            hasCheckedState: true,
+            isChecked: checked,
+            hasSelectedState: false,
+            isButton: false,
+            hasTapAction: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
+        );
+        expect(node.parent!.getSemanticsData().role, SemanticsRole.radioGroup);
+      }
+
+      final readout = tester.getSemantics(
+        find.bySemanticsLabel(r'Tue, $20.00'),
+      );
+      expect(readout, isSemantics(label: r'Tue, $20.00', isLiveRegion: true));
+      // Its texts are not read again.
+      expect(find.bySemanticsLabel(r'$20.00'), findsNothing);
+
+      // A new selection changes what the live region says.
+      await tester.pumpWidget(_app(chart(selected: 0)));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(r'Mon, $10.00')),
+        isSemantics(label: r'Mon, $10.00', isLiveRegion: true),
+      );
+      expect(
+        tester.getSemantics(find.text('Mon').last),
+        isSemantics(
+          label: 'Mon',
+          isInMutuallyExclusiveGroup: true,
+          hasCheckedState: true,
+          isChecked: true,
+          hasTapAction: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('on iOS, also selected, with Radio\'s "not selected" hint', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_app(chart()));
+      for (final (finder, label, checked) in [
+        (find.text('Mon'), 'Mon', false),
+        (find.text('Tue').last, 'Tue', true),
+      ]) {
+        expect(
+          tester.getSemantics(finder),
+          isSemantics(
+            label: label,
+            hint: checked ? '' : 'Not selected',
+            isInMutuallyExclusiveGroup: true,
+            hasCheckedState: true,
+            isChecked: checked,
+            hasSelectedState: true,
+            isSelected: checked,
+            hasTapAction: true,
+            isFocusable: true,
+          ),
+        );
+      }
+      handle.dispose();
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+    testWidgets('the bars keep 3:1 against the track, and 0.72 is the lowest '
+        'unselected alpha that does, across the golden seeds', (tester) async {
+      var lowerFails = false;
+      for (final (name, theme) in _goldenThemes) {
+        await tester.pumpWidget(_app(chart(), theme: theme));
+        final cs = theme.colorScheme;
+        final mon = _bar(tester, 0).drawn;
+        final tue = _bar(tester, 1).drawn;
+        expect(mon[0].$2, isSameColorAs(_trackColor(cs)));
+        final track = Color.alphaBlend(mon[0].$2, cs.tintedCardColor);
+        for (final (selected, bar) in [(false, mon[1].$2), (true, tue[1].$2)]) {
+          final ratio = _drawnContrast(bar, track);
+          expect(
+            ratio,
+            greaterThanOrEqualTo(3),
+            reason: '$name selected=$selected: $ratio',
+          );
+        }
+        lowerFails |=
+            _drawnContrast(cs.primary.withValues(alpha: 0.71), track) < 3;
+      }
+      expect(lowerFails, isTrue);
+    });
+
+    testWidgets('the readout\'s value keeps 4.5:1 on the card, which dimmed '
+        'cents would not everywhere', (tester) async {
+      var dimmedFails = false;
+      for (final (name, theme) in _goldenThemes) {
+        await tester.pumpWidget(_app(chart(), theme: theme));
+        final cs = theme.colorScheme;
+        final value = tester.widget<M3ECurrencyText>(
+          find.byType(M3ECurrencyText),
+        );
+        expect(
+          _contrast(value.color, cs.tintedCardColor),
+          greaterThanOrEqualTo(4.5),
+          reason: name,
+        );
+        // M3ECurrencyText dims cents to 69%.
+        dimmedFails |=
+            _drawnContrast(
+              value.color.withValues(alpha: 0.69),
+              cs.tintedCardColor,
+            ) <
+            4.5;
+      }
+      expect(dimmedFails, isTrue);
+    });
+  });
+}
+
+/// Counts its paints: a stand-in for the page around the chart.
+class _Neighbour extends CustomPainter {
+  int paints = 0;
+
+  @override
+  void paint(Canvas canvas, Size size) => paints++;
+
+  @override
+  bool shouldRepaint(_Neighbour oldDelegate) => false;
+}

@@ -1,20 +1,18 @@
 package com.m3e.uikit.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -25,19 +23,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -45,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EString
 import com.m3e.uikit.platform.m3eString
 import com.m3e.uikit.platform.rememberM3EHaptics
-import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
 
@@ -117,7 +108,8 @@ fun M3EConfirmButton(
 }
 
 /**
- * Wrapping row of borderless M3E selectable pill chips.
+ * Wrapping row of borderless M3E selectable pills, one
+ * [M3ESelectablePillChip] for each of [items].
  *
  * A single choice, as Compose's `SingleChoiceSegmentedButtonRow`: the row
  * is a selectable group and each pill a radio button. Each pill is drawn
@@ -125,18 +117,27 @@ fun M3EConfirmButton(
  * `Surface(onClick)` does, so wrapped rows sit further apart than the
  * drawn `8.dp` gap.
  *
- * The selected pill is `secondaryContainer`, the others the extended
- * `insetSurfaceColor`; the change of colour takes 160ms, or is immediate under
- * reduced motion.
+ * The selected pill is `secondaryContainer`, the others as [style] says
+ * (the extended `insetSurfaceColor` by default); the change of colour takes
+ * 160ms, or is immediate under reduced motion.
  *
- * @param items the choices, in order.
+ * @param items the choices, in order from the start side.
  * @param selected the selected choice, compared with [items] by equality;
  *   when none is equal, no pill is selected.
  * @param labelOf the text of a choice's pill.
  * @param onSelect called with a choice when its pill is tapped and it is not
- *   already [selected], after a selection haptic.
+ *   already [selected], after a selection haptic. The group does not change
+ *   its own selection: pass the new [selected].
  * @param modifier the [Modifier] for the group, which fills the width it is
  *   given.
+ * @param onReselect called, with no haptic, with the [selected] choice when
+ *   its pill is tapped again; such a tap does nothing when `null`.
+ * @param iconOf the icon of a choice's pill, before its label, or `null`
+ *   (or a `null` icon) for none.
+ * @param style how the pills draw their unselected state.
+ * @param enableHaptics whether selecting a pill plays its selection haptic.
+ *   [com.m3e.uikit.platform.M3EHapticsConfig.enabled] turns off every
+ *   haptic of the kit; this, this group's only.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -146,13 +147,11 @@ fun <T> M3ESelectablePillGroup(
     labelOf: (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    onReselect: ((T) -> Unit)? = null,
+    iconOf: ((T) -> ImageVector?)? = null,
+    style: M3ESelectablePillStyle = M3ESelectablePillStyle.Filled,
+    enableHaptics: Boolean = true,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val ext = M3EThemeTokens.extendedColors
-    val typography = M3EThemeTokens.typography
-    val haptics = rememberM3EHaptics()
-    val reducedMotion = rememberReducedMotionEnabled()
-
     FlowRow(
         // SegmentedButton.kt:336: one choice of the group.
         modifier = modifier.fillMaxWidth().selectableGroup(),
@@ -160,45 +159,15 @@ fun <T> M3ESelectablePillGroup(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items.forEach { item ->
-            val isSelected = item == selected
-            val bg by animateColorAsState(
-                targetValue = if (isSelected) cs.secondaryContainer else ext.insetSurfaceColor,
-                animationSpec = tween(if (reducedMotion) 0 else 160),
-                label = "pillChipBg",
+            M3ESelectablePillChip(
+                selected = item == selected,
+                onSelect = { onSelect(item) },
+                label = labelOf(item),
+                onReselect = onReselect?.let { reselect -> { reselect(item) } },
+                icon = iconOf?.invoke(item),
+                style = style,
+                enableHaptics = enableHaptics,
             )
-            val fg by animateColorAsState(
-                targetValue = if (isSelected) cs.onSecondaryContainer else cs.onSurfaceVariant,
-                animationSpec = tween(if (reducedMotion) 0 else 160),
-                label = "pillChipFg",
-            )
-            // The pill's content colour, as a Surface's contentColor (Surface.kt:358),
-            // so its ripple takes the label's colour (Ripple.kt:769-781), as
-            // SegmentedButton's and a selected FilterChip's do.
-            CompositionLocalProvider(LocalContentColor provides fg) {
-                Box(
-                    modifier = Modifier
-                        // Before the clip, in the order of the selectable Surface (Surface.kt:359):
-                        // a 48dp touch target around the drawn pill.
-                        .minimumInteractiveComponentSize()
-                        .clip(CircleShape)
-                        .background(bg)
-                        // A radio button, as SegmentedButton's (SegmentedButton.kt:239).
-                        .selectable(selected = isSelected, role = Role.RadioButton) {
-                            if (!isSelected) {
-                                haptics.selectionClick()
-                                onSelect(item)
-                            }
-                        }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = labelOf(item),
-                        style = typography.chipLabel,
-                        color = fg,
-                    )
-                }
-            }
         }
     }
 }
@@ -351,6 +320,72 @@ fun M3EErrorStateCard(
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
+            FilledTonalButton(
+                onClick = {
+                    haptics.lightImpact()
+                    onRetry()
+                },
+                shape = CircleShape,
+            ) {
+                Text(text = retryLabel, style = typography.actionLabel)
+            }
+        }
+    }
+}
+
+/**
+ * A smaller error card for one section of a page, inline with the rest;
+ * [M3EErrorStateCard] stands for a whole page.
+ *
+ * A full-width card (`errorContainer` at 45% alpha, 24dp corners, 16dp of
+ * padding) with, in a row from the start side: an `error` error icon, 12dp,
+ * [message] in `onSurface` and the `body` style, taking the space left, 8dp,
+ * and a retry button styled as [M3EErrorStateCard]'s: Material's tonal
+ * button (`onSecondaryContainer` on `secondaryContainer`), fully round, with
+ * an `actionLabel` label.
+ *
+ * @param message what went wrong.
+ * @param onRetry called when the retry button is clicked, after a light
+ *   haptic, as the kit's other buttons play.
+ * @param modifier the [Modifier] for the card.
+ * @param retryLabel the retry button's text: "Retry" by default, or in
+ *   Chinese "重试" / "重試" (the device's language picks it; pass the app's
+ *   own translation for others).
+ */
+@Composable
+fun M3EInlineErrorCard(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    retryLabel: String = m3eString(M3EString.Retry),
+) {
+    val cs = MaterialTheme.colorScheme
+    val typography = M3EThemeTokens.typography
+    val haptics = rememberM3EHaptics()
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = M3ERadius.cardShape,
+        color = cs.errorContainer.copy(alpha = 0.45f),
+        contentColor = cs.onSurface,
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.ErrorOutline,
+                contentDescription = null,
+                tint = cs.error,
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = message,
+                modifier = Modifier.weight(1f),
+                style = typography.body,
+                color = cs.onSurface,
+            )
+            Spacer(Modifier.width(8.dp))
             FilledTonalButton(
                 onClick = {
                     haptics.lightImpact()

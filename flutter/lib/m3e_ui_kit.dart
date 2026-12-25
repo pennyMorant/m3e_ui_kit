@@ -13,7 +13,13 @@ export 'src/platform/m3e_haptics.dart';
 // Expressive Primitives
 export 'src/primitives/m3e_expressive_shapes.dart';
 export 'src/primitives/m3e_icon_badge.dart';
+export 'src/primitives/m3e_capsule_bar_chart.dart';
+export 'src/primitives/m3e_pressable_card.dart';
 export 'src/primitives/m3e_primitives.dart';
+export 'src/primitives/m3e_pulse_box.dart';
+export 'src/primitives/m3e_ring_progress.dart';
+export 'src/primitives/m3e_staggered_entrance.dart';
+export 'src/primitives/m3e_stat_bento_card.dart';
 
 // Controls
 export 'src/controls/m3e_add_fab.dart';
@@ -22,6 +28,8 @@ export 'src/controls/m3e_pill_segmented_control.dart';
 export 'src/controls/m3e_segmented_card_list.dart';
 export 'src/controls/m3e_expandable_pill_tile.dart';
 export 'src/controls/m3e_selectable_pill_group.dart';
+export 'src/controls/m3e_setting_rows.dart';
+export 'src/controls/m3e_step_slider_card.dart';
 
 // Navigation
 export 'src/navigation/m3e_shell_nav_bar.dart';
@@ -37,8 +45,14 @@ export 'src/navigation/m3e_spring_slide_tab_stack.dart';
 // Surfaces & Inputs
 export 'src/surfaces/m3e_form_card.dart';
 export 'src/surfaces/m3e_input_decoration.dart';
+export 'src/surfaces/m3e_search_bar.dart';
+
+// Overlays
+export 'src/overlays/m3e_bottom_sheet.dart';
+export 'src/overlays/m3e_floating_snack_bar.dart';
 
 // States & Dialogs
 export 'src/states/m3e_confirm_dialog.dart';
 export 'src/states/m3e_empty_state_card.dart';
+export 'src/states/m3e_app_loading_screen.dart';
 export 'src/states/m3e_error_state_card.dart';

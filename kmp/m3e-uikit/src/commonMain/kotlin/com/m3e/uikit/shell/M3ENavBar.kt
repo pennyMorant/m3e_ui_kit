@@ -40,6 +40,9 @@ enum class M3ENavBarVariant {
  * @param variant which bar to show; [M3ENavBarVariant.Floating] by default.
  * @param onPreviewIndexChanged floating bar only: the destination under the
  *   pill while dragging, and `null` when the drag ends.
+ * @param floatingStyle floating bar only: its look and switches (see
+ *   [M3EShellNavBarStyle]). The standard bar keeps `ShortNavigationBar`'s
+ *   defaults, from the theme's colour scheme and type scale.
  */
 @Composable
 fun M3ENavBar(
@@ -49,6 +52,7 @@ fun M3ENavBar(
     modifier: Modifier = Modifier,
     variant: M3ENavBarVariant = M3ENavBarVariant.Floating,
     onPreviewIndexChanged: ((Int?) -> Unit)? = null,
+    floatingStyle: M3EShellNavBarStyle = M3EShellNavBarStyle(),
 ) {
     when (variant) {
         M3ENavBarVariant.Floating -> M3EShellNavBar(
@@ -57,6 +61,7 @@ fun M3ENavBar(
             onDestinationSelected = onDestinationSelected,
             modifier = modifier,
             onPreviewIndexChanged = onPreviewIndexChanged,
+            style = floatingStyle,
         )
         M3ENavBarVariant.Standard -> ShortNavigationBar(modifier = modifier) {
             destinations.forEachIndexed { index, destination ->

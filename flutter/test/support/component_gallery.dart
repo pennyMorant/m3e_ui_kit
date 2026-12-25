@@ -32,7 +32,13 @@ Widget componentPage(
 /// slot it is made for.
 class ComponentCase {
   /// Creates a case named [name].
-  const ComponentCase(this.name, this.body, {this.appBar, this.bottom});
+  const ComponentCase(
+    this.name,
+    this.body, {
+    this.appBar,
+    this.bottom,
+    this.tilesTapTargets = false,
+  });
 
   /// The test's name for it.
   final String name;
@@ -45,6 +51,12 @@ class ComponentCase {
 
   /// The page's bottom bar, if the component is one.
   final Widget Function(List<String> words)? bottom;
+
+  /// Whether its tap targets meet edge to edge, leaving no room to make
+  /// them larger, as the bars of a week's chart on a phone. The tap target
+  /// size guidelines then do not apply; the KMP kit's accessibility sweep
+  /// passes targets that meet likewise.
+  final bool tilesTapTargets;
 }
 
 /// Labels in English.
@@ -111,6 +123,45 @@ final componentCases = <ComponentCase>[
     ),
   ),
   ComponentCase(
+    'M3ESettingRow, M3EToggleRow',
+    (w) => M3ESegmentedCardList(
+      title: w[2],
+      children: [
+        M3ESettingRow(
+          title: w[0],
+          subtitle: w[3],
+          icon: Icons.palette_outlined,
+          trailingText: w[4],
+          onTap: () {},
+        ),
+        M3EToggleRow(
+          title: w[1],
+          subtitle: w[3],
+          icon: Icons.notifications_outlined,
+          value: true,
+          onChanged: (_) {},
+        ),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'M3EStepSliderCard',
+    (w) => M3EStepSliderCard(
+      title: w[1],
+      subtitle: w[3],
+      value: 3,
+      min: 1,
+      max: 7,
+      divisions: 6,
+      valueFormatter: (v) => '${v.round()} ${w[4]}',
+      onChanged: (_) {},
+    ),
+  ),
+  ComponentCase(
+    'M3ESearchBar',
+    (w) => M3ESearchBar(query: w[1], onChanged: (_) {}),
+  ),
+  ComponentCase(
     'M3EFormCard',
     (w) => M3EFormCard(
       title: w[1],
@@ -155,6 +206,66 @@ final componentCases = <ComponentCase>[
     ),
   ),
   ComponentCase(
+    'M3EStatBentoCard',
+    (w) => M3EStatBentoCard(
+      label: w[1],
+      value: '¥12,345.67',
+      icon: Icons.star,
+      trendLabel: '+12% ${w[4]}',
+    ),
+  ),
+  ComponentCase(
+    'M3EStatBentoCard, pressable',
+    (w) => M3EStatBentoCard(
+      label: w[1],
+      value: '¥12,345.67',
+      icon: Icons.star,
+      onPressed: () {},
+    ),
+  ),
+  ComponentCase(
+    'M3ECapsuleBarChart',
+    (w) => M3ECapsuleBarChart(
+      data: [
+        for (var i = 0; i < 7; i++)
+          M3EBarDatum(
+            label: w[i % 5].characters.take(3).toString(),
+            value: i + 1,
+            formattedValue: '¥${i}00',
+          ),
+      ],
+      selectedIndex: 2,
+      onSelected: (_) {},
+    ),
+    // Seven bars on a 360dp phone are 43dp apart.
+    tilesTapTargets: true,
+  ),
+  ComponentCase(
+    'M3EAnimatedRingProgress',
+    (w) => M3EAnimatedRingProgress(value: 0.62, child: Text(w[4])),
+  ),
+  ComponentCase(
+    'M3EPressableCard',
+    (w) => M3EPressableCard(
+      onPressed: () {},
+      child: Padding(padding: const EdgeInsets.all(16), child: Text(w[1])),
+    ),
+  ),
+  ComponentCase(
+    'M3EFloatingSnackBar',
+    (w) => M3EFloatingSnackBar(
+      message: w[3],
+      icon: Icons.check_circle_outline,
+      actionLabel: w[2],
+      onAction: () {},
+      bottomClearance: 0,
+    ),
+  ),
+  ComponentCase(
+    'M3EAppLoadingScreen',
+    (w) => const SizedBox(height: 480, child: M3EAppLoadingScreen()),
+  ),
+  ComponentCase(
     'M3EPageSkeleton',
     (w) => const M3EPageSkeleton(scrollable: false),
   ),
@@ -187,6 +298,19 @@ final componentCases = <ComponentCase>[
     ),
   ),
   ComponentCase(
+    'M3ENavBar, floating, styled',
+    (w) => const SizedBox(),
+    bottom: (w) => M3ENavBar(
+      currentIndex: 1,
+      destinations: _navDestinations(w),
+      onDestinationSelected: (_) {},
+      floatingStyle: const M3EShellNavBarStyle(
+        showSelectedLabel: false,
+        iconSize: 26,
+      ),
+    ),
+  ),
+  ComponentCase(
     'M3ENavBar, standard',
     (w) => const SizedBox(),
     bottom: (w) => M3ENavBar(
@@ -208,6 +332,13 @@ final componentCases = <ComponentCase>[
             M3EFabAction(label: word, icon: Icons.add, onTap: () {}),
         ],
       ),
+    ),
+  ),
+  ComponentCase(
+    'M3EAddFab',
+    (w) => Align(
+      alignment: AlignmentDirectional.bottomEnd,
+      child: M3EAddFab(onPressed: () {}, tooltip: w[2]),
     ),
   ),
 ];

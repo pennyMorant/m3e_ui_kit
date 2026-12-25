@@ -1,0 +1,120 @@
+// Renders each example of doc_snippets_controls.dart and works it once, so
+// the guide shows code that compiles and does what the text says.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'doc_snippets_controls.dart' as snippets;
+
+Widget _app(Widget body) => MaterialApp(
+  theme: M3ETheme.light(useDynamicColor: false),
+  home: Scaffold(body: body),
+);
+
+Future<void> _show(WidgetTester tester, Widget child) async {
+  await tester.pumpWidget(_app(SingleChildScrollView(child: child)));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(M3EHaptics.resetThrottle);
+
+  testWidgets('step slider card', (tester) async {
+    await _show(tester, const snippets.StepSliderCardDemo());
+    expect(find.text('Monthly budget'), findsOneWidget);
+    expect(find.text(r'$500'), findsOneWidget);
+    final track = tester.getRect(find.byType(Slider));
+    await tester.tapAt(track.centerRight - const Offset(1, 0));
+    await tester.pumpAndSettle();
+    expect(find.text(r'$1000'), findsOneWidget);
+    expect(tester.widget<Slider>(find.byType(Slider)).divisions, 10);
+  });
+
+  testWidgets('setting rows', (tester) async {
+    var opened = 0;
+    await _show(
+      tester,
+      snippets.SettingRowsDemo(openCurrencyPicker: () => opened++),
+    );
+    await tester.tap(find.text('Currency'));
+    expect(opened, 1);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    await tester.tap(find.text('Daily reminder'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(find.byType(M3ESettingRow), findsOneWidget);
+    expect(find.byType(M3EToggleRow), findsOneWidget);
+  });
+
+  testWidgets('search bar', (tester) async {
+    await _show(tester, const snippets.SearchBarDemo());
+    expect(find.text('Search entries'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'coffee');
+    await tester.pump();
+    expect(find.text('Search entries'), findsNothing);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump();
+    expect(find.text('Search entries'), findsOneWidget);
+    expect(find.byType(M3ESearchBar), findsOneWidget);
+  });
+
+  testWidgets('bottom sheet', (tester) async {
+    final sorted = <String>[];
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => snippets.chooseSort(context, sorted.add),
+            child: const Text('Sort'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Sort'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sort by'), findsOneWidget);
+    await tester.tap(find.text('Amount'));
+    await tester.pumpAndSettle();
+    expect(sorted, ['amount']);
+    expect(find.text('Sort by'), findsNothing);
+
+    // Dismissed: nothing to sort by.
+    await tester.tap(find.text('Sort'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(400, 20));
+    await tester.pumpAndSettle();
+    expect(sorted, ['amount']);
+  });
+
+  testWidgets('floating snack bar', (tester) async {
+    var undone = 0;
+    await tester.pumpWidget(
+      _app(snippets.FloatingSnackBarDemo(undo: () => undone++)),
+    );
+    expect(find.text('Entry saved'), findsOneWidget);
+    // At the bottom, 96dp up.
+    final card = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(M3EFloatingSnackBar),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(600 - card.bottom, 96);
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(undone, 1);
+    expect(find.text('Entry saved'), findsNothing);
+  });
+
+  testWidgets('app loading screen', (tester) async {
+    await tester.pumpWidget(_app(snippets.appLoadingSnippet()));
+    // Its loading indicator turns for ever: no settling.
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(M3EAppLoadingScreen), findsOneWidget);
+    expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
+    expect(find.byType(LoadingIndicator), findsOneWidget);
+  });
+}

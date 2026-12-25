@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Home
@@ -61,19 +64,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.color.M3ESchemeVariant
 import com.m3e.uikit.color.seedColorScheme
+import com.m3e.uikit.components.M3EAddFab
 import com.m3e.uikit.components.M3EAmountField
 import com.m3e.uikit.components.M3EBottomSheet
 import com.m3e.uikit.components.M3EConfirmButton
 import com.m3e.uikit.components.M3EConfirmDialog
 import com.m3e.uikit.components.M3EEmptyStateCard
 import com.m3e.uikit.components.M3EErrorStateCard
+import com.m3e.uikit.components.M3EExpandablePillTile
 import com.m3e.uikit.components.M3EFloatingSnackBar
+import com.m3e.uikit.components.M3EFormCard
+import com.m3e.uikit.components.M3EInlineErrorCard
 import com.m3e.uikit.components.M3EInputField
 import com.m3e.uikit.components.M3EPillSegmentItem
 import com.m3e.uikit.components.M3EPillSegmentedControl
 import com.m3e.uikit.components.M3ESearchBar
 import com.m3e.uikit.components.M3ESegmentedCardList
+import com.m3e.uikit.components.M3ESelectablePillChip
 import com.m3e.uikit.components.M3ESelectablePillGroup
+import com.m3e.uikit.components.M3ESelectablePillStyle
 import com.m3e.uikit.components.M3ESettingRow
 import com.m3e.uikit.components.M3EStepSliderCard
 import com.m3e.uikit.components.M3EToggleRow
@@ -104,6 +113,7 @@ import com.m3e.uikit.shell.M3ENavBarVariant
 import com.m3e.uikit.shell.M3ENavDestination
 import com.m3e.uikit.shell.M3ESecondaryAppBar
 import com.m3e.uikit.shell.M3EShellAppBar
+import com.m3e.uikit.shell.M3EShellNavBarStyle
 import com.m3e.uikit.shell.M3ESpringSlideTabStack
 import com.m3e.uikit.theme.M3EBaseTypography
 import com.m3e.uikit.theme.M3EMetricTone
@@ -279,6 +289,40 @@ fun SelectablePillGroupSnippet() {
 }
 
 @Composable
+fun SelectablePillChipSnippet() {
+    // [START selectable_pill_chip]
+    val periods = listOf("Week", "Month", "Year")
+    var period by remember { mutableStateOf("Month") }
+    Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (option in periods) {
+            M3ESelectablePillChip(
+                selected = period == option,
+                onSelect = { period = option },
+                label = option,
+                style = M3ESelectablePillStyle.FilledSelectedOutlineRest,
+            )
+        }
+    }
+    // [END selectable_pill_chip]
+}
+
+@Composable
+fun ExpandablePillTileSnippet() {
+    // [START expandable_pill_tile]
+    var currency by rememberSaveable { mutableStateOf("USD") }
+    M3EExpandablePillTile(
+        icon = Icons.Rounded.Payments,
+        title = "Currency",
+        items = listOf("USD", "EUR", "JPY"),
+        selected = currency,
+        labelOf = { it },
+        selectedBadgeLabel = currency,
+        onSelect = { currency = it },
+    )
+    // [END expandable_pill_tile]
+}
+
+@Composable
 fun SegmentedCardListSnippet(openCurrencyPicker: () -> Unit) {
     // [START segmented_card_list]
     var reminders by remember { mutableStateOf(true) }
@@ -317,17 +361,18 @@ fun StepSliderCardSnippet() {
 }
 
 @Composable
-fun InputFieldsSnippet() {
-    // [START input_fields]
+fun FormSnippet() {
+    // [START form]
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    M3EFormCard(title = "New expense") {
         M3EAmountField(
             value = amount,
             onValueChange = { amount = it },
             label = "Amount",
             currencySymbol = "€",
         )
+        Spacer(Modifier.height(12.dp))
         M3EInputField(
             value = note,
             onValueChange = { note = it },
@@ -335,7 +380,7 @@ fun InputFieldsSnippet() {
             placeholder = "What was it for?",
         )
     }
-    // [END input_fields]
+    // [END form]
 }
 
 @Composable
@@ -398,6 +443,23 @@ fun StandardNavBarSnippet(destinations: List<M3ENavDestination>) {
 }
 
 @Composable
+fun NavBarStyleSnippet(destinations: List<M3ENavDestination>) {
+    // [START nav_bar_style]
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    M3ENavBar(
+        currentIndex = tab,
+        destinations = destinations,
+        onDestinationSelected = { tab = it },
+        floatingStyle = M3EShellNavBarStyle(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            showSelectedLabel = false, // icons only; each keeps its name for screen readers
+            enableDrag = false, // taps only
+        ),
+    )
+    // [END nav_bar_style]
+}
+
+@Composable
 fun TabActiveSnippet(refreshClock: () -> Unit) {
     // [START tab_active]
     val active = LocalM3ETabActive.current // false while this tab is hidden
@@ -435,6 +497,17 @@ fun ExpandableFabSnippet(addExpense: () -> Unit, addIncome: () -> Unit) {
         )
     }
     // [END expandable_fab]
+}
+
+@Composable
+fun AddFabSnippet(addEntry: () -> Unit) {
+    // [START add_fab]
+    Scaffold(
+        floatingActionButton = { M3EAddFab(onClick = addEntry, tooltip = "Add entry") },
+    ) { padding ->
+        Text("Entries", Modifier.padding(padding))
+    }
+    // [END add_fab]
 }
 
 @Composable
@@ -542,6 +615,18 @@ fun ErrorStateSnippet(reload: () -> Unit) {
         onRetry = reload,
     )
     // [END error_state]
+}
+
+@Composable
+fun InlineErrorSnippet(reload: () -> Unit) {
+    // [START inline_error_card]
+    // One section of a page that did load:
+    M3EInlineErrorCard(
+        message = "Couldn't load this week's chart.",
+        onRetry = reload,
+        retryLabel = "Try again",
+    )
+    // [END inline_error_card]
 }
 
 // ----------------------------------------------------------- data display

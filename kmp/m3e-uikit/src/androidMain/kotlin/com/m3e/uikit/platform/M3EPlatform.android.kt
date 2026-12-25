@@ -108,7 +108,7 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 actual fun rememberReducedMotionEnabled(): Boolean {
     val context = LocalContext.current
     remember(context) { AnimatorScale.observe(context) }
-    return AnimatorScale.removed.value
+    return LocalM3EReducedMotionOverride.current ?: AnimatorScale.removed.value
 }
 
 /**

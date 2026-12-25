@@ -68,6 +68,14 @@ class ShellNavBarMathTest {
     }
 
     @Test
+    fun theStylesDragScaleIsThePillsScaleHeldStill() {
+        // M3EShellNavBarStyle.dragScale, 1.02 by default (the line above).
+        assertEquals(1.02f, M3EShellNavBarStyle().dragScale)
+        assertPair(1.2f to 1.2f, ShellNavBarMath.dragScale(0f, base = 1.2f))
+        assertPair(1.25f to 1.14f, ShellNavBarMath.dragScale(1f, base = 1.2f))
+    }
+
+    @Test
     fun fastFlickAdvancesOneDestination() {
         fun target(preview: Int, current: Int, velocity: Float, offset: Float) =
             ShellNavBarMath.releaseTarget(preview, current, 3, velocity, offset, flingVelocity = 450f, minTravel = 8f)

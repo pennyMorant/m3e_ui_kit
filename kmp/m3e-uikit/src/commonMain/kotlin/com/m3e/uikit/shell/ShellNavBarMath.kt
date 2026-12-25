@@ -84,9 +84,12 @@ internal object ShellNavBarMath {
     fun dragStretch(deltaX: Float, fullStretchDelta: Float): Float =
         (abs(deltaX) / fullStretchDelta).coerceIn(0f, 1f)
 
-    /** Pill (scaleX, scaleY) while dragging: wider and flatter the faster it moves. */
-    fun dragScale(stretch: Float): Pair<Float, Float> =
-        (1.02f + stretch * 0.05f) to (1.02f - stretch * 0.06f)
+    /**
+     * Pill (scaleX, scaleY) while dragging: [base] held still, wider and
+     * flatter the faster it moves.
+     */
+    fun dragScale(stretch: Float, base: Float = 1.02f): Pair<Float, Float> =
+        (base + stretch * 0.05f) to (base - stretch * 0.06f)
 
     /**
      * Destination to commit when the drag ends. A fast flick that has moved the

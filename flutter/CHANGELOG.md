@@ -37,6 +37,14 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   visit), the segmented control, selectable pills, confirm button and
   dialog, app bars, input decoration, currency text, card lists, skeletons
   and state widgets. They follow the KMP kit's look and behaviour.
+- **The same components as the KMP kit:** `M3EStatBentoCard` (with
+  `M3EMetricTone`), `M3ECapsuleBarChart` (with `M3EBarDatum`),
+  `M3EAnimatedRingProgress` (drawn as Compose's circular indicator),
+  `M3EStaggeredEntrance`, `M3EPressableCard`, `M3EPulseBox`,
+  `M3ESearchBar`, `M3EStepSliderCard`, `M3ESettingRow`, `M3EToggleRow`,
+  `showM3EBottomSheet`, `M3EFloatingSnackBar` and `M3EAppLoadingScreen`.
+  Each keeps Flutter's idiom (`onPressed`, `onChanged`, `child`, a `show…`
+  function for the sheet, `Slider`'s `divisions` for the step slider).
 - **Accessibility:** every component meets Flutter's guidelines (48dp and
   44pt tap targets, a label on each, text contrast of WCAG AA), in light
   and dark. As Compose's components report it: the floating nav
@@ -54,10 +62,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   cutting digits off, as the KMP kit does.
 - **The app's words:** the back button is named by `MaterialLocalizations`
   (`backButtonTooltip`) unless `backSemanticLabel` says otherwise. The FAB
-  menu's names (`openSemanticLabel`, `closeSemanticLabel`) are in English,
-  or in Chinese (simplified or traditional) when that is the app's
-  language, until the app passes its own; the other text the kit shows on
-  its own has parameters for the app's translation.
+  menu's names (`openSemanticLabel`, `closeSemanticLabel`) and the search
+  bar's placeholder and clear button (`hintText`, `clearSemanticLabel`) are
+  in English, or in Chinese (simplified or traditional) when that is the
+  app's language, until the app passes its own; the other text the kit
+  shows on its own has parameters for the app's translation.
   `M3ECurrencyText` sits at the start side in right-to-left layouts.
 - **Platform:** `M3EHaptics`, played on Android by the plugin as the KMP kit
   plays them (`VibrationEffect.Composition`, 55ms throttle; the plugin's

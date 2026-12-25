@@ -7,11 +7,34 @@ class M3EAddFab extends StatefulWidget
   final bool expanded
   final double size
   final void Function()? onPressed
+class M3EAnimatedRingProgress extends StatefulWidget
+  const M3EAnimatedRingProgress({Key? key, required double value, double size = 158, double strokeWidth = 26, Color? activeColor, Color? trackColor, Widget? child})
+  final Color? activeColor
+  final Color? trackColor
+  final Widget? child
+  final double size
+  final double strokeWidth
+  final double value
+class M3EAppLoadingScreen extends StatelessWidget
+  const M3EAppLoadingScreen({Key? key, IconData icon = Icons.shield_rounded})
+  final IconData icon
+  static const double badgeSize
+class M3EBarDatum
+  const M3EBarDatum({required String label, required double value, required String formattedValue})
+  final String formattedValue
+  final String label
+  final double value
 class M3EBottomWaveFillClipper extends CustomClipper<Path>
   const M3EBottomWaveFillClipper({required double progress, double waveAmplitude = 5.0, double waveCount = 1.5})
   final double progress
   final double waveAmplitude
   final double waveCount
+class M3ECapsuleBarChart extends StatelessWidget
+  const M3ECapsuleBarChart({Key? key, required List<M3EBarDatum> data, required int selectedIndex, required void Function(int) onSelected, double chartHeight = 132})
+  final List<M3EBarDatum> data
+  final double chartHeight
+  final int selectedIndex
+  final void Function(int) onSelected
 extension M3EColorSchemeX on ColorScheme
   Color get accentCardSurface
   Color get heroSurface
@@ -142,6 +165,14 @@ class M3EFabMenuItem extends StatefulWidget
   final Widget icon
   final Widget text
   final void Function() onPressed
+class M3EFloatingSnackBar extends StatelessWidget
+  const M3EFloatingSnackBar({Key? key, required String message, IconData? icon, String? actionLabel, void Function()? onAction, double bottomClearance = 96, void Function()? onDismiss})
+  final IconData? icon
+  final String message
+  final String? actionLabel
+  final double bottomClearance
+  final void Function()? onAction
+  final void Function()? onDismiss
 class M3EFormCard extends StatelessWidget
   const M3EFormCard({Key? key, required Widget child, String? title, Widget? trailing, EdgeInsetsGeometry padding = const EdgeInsets.all(16), Color? backgroundColor})
   final Color? backgroundColor
@@ -192,6 +223,11 @@ abstract final class M3EInputDecoration
   static InputDecoration standard(BuildContext context, {String? labelText, String? hintText, IconData? prefixIcon, Color? accentColor, String? suffixText})
   static const double focusedBorderWidth
   static const double unfocusedBorderWidth
+enum M3EMetricTone
+  static const M3EMetricTone neutral
+  static const M3EMetricTone positive
+  static const M3EMetricTone primary
+  static const M3EMetricTone secondary
 class M3ENavBar extends StatelessWidget
   const M3ENavBar({Key? key, required int currentIndex, required List<M3ENavDestination> destinations, required void Function(int) onDestinationSelected, M3ENavBarVariant variant = M3ENavBarVariant.floating, M3EShellNavBarStyle floatingStyle = const M3EShellNavBarStyle(), void Function(int?)? onPreviewIndexChanged})
   final List<M3ENavDestination> destinations
@@ -254,6 +290,16 @@ class M3EPillSegmentedControl<T> extends StatelessWidget
   final double height
   final double? itemMinWidth
   final void Function(T) onChanged
+class M3EPressableCard extends StatefulWidget
+  const M3EPressableCard({Key? key, required void Function() onPressed, ShapeBorder? shape, Color? color, required Widget child})
+  final Color? color
+  final ShapeBorder? shape
+  final Widget child
+  final void Function() onPressed
+class M3EPulseBox extends StatelessWidget
+  const M3EPulseBox({Key? key, required double height, ShapeBorder? shape})
+  final ShapeBorder? shape
+  final double height
 abstract final class M3ERadius
   static BorderRadius get cardBorder
   static BorderRadius get controlBorder
@@ -277,6 +323,13 @@ class M3EScallopedBadge extends StatelessWidget
   final double size
 class M3EScallopedStampPillBorder extends ShapeBorder
   const M3EScallopedStampPillBorder()
+class M3ESearchBar extends StatefulWidget
+  const M3ESearchBar({Key? key, required String query, required void Function(String) onChanged, String? hintText, String? clearSemanticLabel})
+  final String query
+  final String? clearSemanticLabel
+  final String? hintText
+  final void Function(String) onChanged
+  static const double height
 class M3ESecondaryAppBar extends StatelessWidget implements PreferredSizeWidget
   const M3ESecondaryAppBar({Key? key, required String title, List<Widget>? actions, void Function()? onBack, bool showBackButton = true, String? backSemanticLabel})
   final List<Widget>? actions
@@ -323,6 +376,15 @@ class M3ESelectablePillGroup<T> extends StatelessWidget
 enum M3ESelectablePillStyle
   static const M3ESelectablePillStyle filled
   static const M3ESelectablePillStyle filledSelectedOutlineRest
+class M3ESettingRow extends StatelessWidget
+  const M3ESettingRow({Key? key, required String title, required void Function() onTap, String? subtitle, IconData? icon, Color? iconColor, String? trailingText, bool showChevron = true})
+  final Color? iconColor
+  final IconData? icon
+  final String title
+  final String? subtitle
+  final String? trailingText
+  final bool showChevron
+  final void Function() onTap
 abstract final class M3EShape
   static BorderRadius segmentedListRadius(int index, int count)
   static const BorderRadius bottomConnected
@@ -402,6 +464,30 @@ class M3ESpringSlideTabStack extends StatefulWidget
   final double initialVelocity
   final int currentIndex
   static const SpringDescription defaultSpring
+class M3EStaggeredEntrance extends StatefulWidget
+  const M3EStaggeredEntrance({Key? key, required int index, Duration delayPerItem = const Duration(milliseconds: M3ETokens.motionStaggerDelayMs), required Widget child})
+  final Duration delayPerItem
+  final Widget child
+  final int index
+class M3EStatBentoCard extends StatelessWidget
+  const M3EStatBentoCard({Key? key, required String label, required String value, required IconData icon, M3EMetricTone tone = M3EMetricTone.primary, String? trendLabel, bool isNegativeTrend = false, void Function()? onPressed})
+  final IconData icon
+  final M3EMetricTone tone
+  final String label
+  final String value
+  final String? trendLabel
+  final bool isNegativeTrend
+  final void Function()? onPressed
+class M3EStepSliderCard extends StatefulWidget
+  const M3EStepSliderCard({Key? key, required String title, required double value, required void Function(double) onChanged, double min = 0.0, double max = 1.0, int? divisions, required String Function(double) valueFormatter, String? subtitle})
+  final String Function(double) valueFormatter
+  final String title
+  final String? subtitle
+  final double max
+  final double min
+  final double value
+  final int? divisions
+  final void Function(double) onChanged
 class M3ETabActivationScope extends InheritedWidget
   const M3ETabActivationScope({Key? key, required int activationTick, required Widget child})
   final int activationTick
@@ -439,6 +525,14 @@ abstract final class M3EToggleFabDefaults
   static double Function(double) iconSize([double initialSize = _fabInitialIconSize, double finalSize = _fabFinalIconSize])
   static double Function(double) iconSizeLarge()
   static double Function(double) iconSizeMedium()
+class M3EToggleRow extends StatelessWidget
+  const M3EToggleRow({Key? key, required String title, required bool value, required void Function(bool) onChanged, String? subtitle, IconData? icon, Color? iconColor})
+  final Color? iconColor
+  final IconData? icon
+  final String title
+  final String? subtitle
+  final bool value
+  final void Function(bool) onChanged
 class M3ETypography extends ThemeExtension<M3ETypography>
   const M3ETypography({required TextStyle pageTitle, required TextStyle secondaryPageTitle, required TextStyle amountInput, required TextStyle heroMetric, required TextStyle featuredMetric, required TextStyle supportingMetric, required TextStyle sectionTitle, required TextStyle cardTitle, required TextStyle compactMetric, required TextStyle listTitle, required TextStyle prominentBody, required TextStyle body, required TextStyle supporting, required TextStyle label, required TextStyle supportingLabel, required TextStyle chipLabel, required TextStyle segmentLabel, required TextStyle actionLabel})
   factory M3ETypography.from(TextTheme textTheme)
@@ -470,4 +564,5 @@ class M3EWaveFillClipper extends CustomClipper<Path>
   final double waveCount
 bool m3eReducedMotionOf(BuildContext context)
 ColorScheme seedColorScheme({required Color seedColor, required Brightness brightness, DynamicSchemeVariant variant = DynamicSchemeVariant.expressive})
+Future<T?> showM3EBottomSheet<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder})
 Future<bool> showM3EConfirmDialog(BuildContext context, {required String title, required String message, required String? cancelLabel, required String confirmLabel, bool isDestructive = false, IconData? icon})

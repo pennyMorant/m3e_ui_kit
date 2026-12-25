@@ -24,42 +24,44 @@ The kits look and behave the same where both have a component, under the
 same name. Where the two frameworks differ in idiom, each kit follows its
 own: Compose's `onClick` is Flutter's `onPressed` or `onTap`, a dialog is a
 composable in Compose and a `show…` function in Flutter, and Compose's text
-fields are components where Flutter's are a decoration for `TextField`. Each
-kit also has components the other lacks.
+fields are components where Flutter's are a decoration for `TextField`.
+Where Compose has a Material component that Flutter lacks, the Flutter kit
+has a port of it (`M3EShortNavigationBar`, and `M3EFabMenu` and
+`M3EToggleFab` under the FAB menu), and the KMP kit uses Compose's own.
 
 | Component | Compose (KMP) | Flutter |
 |---|---|---|
 | Confirm button | `M3EConfirmButton` | `M3EConfirmButton` |
 | Pill segmented control | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` |
-| Selectable pills | `M3ESelectablePillGroup` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
-| Expandable choice tile | – | `M3EExpandablePillTile` |
-| Step slider card | `M3EStepSliderCard` | – |
-| Add button | – | `M3EAddFab` |
+| Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
+| Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
+| Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` |
+| Add button | `M3EAddFab` | `M3EAddFab` |
 | Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
-| Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | – (use `ListTile`, `SwitchListTile`) |
+| Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
 | Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputDecoration` on a `TextField` |
-| Form card | – | `M3EFormCard` |
-| Search bar | `M3ESearchBar` | – |
+| Form card | `M3EFormCard` | `M3EFormCard` |
+| Search bar | `M3ESearchBar` | `M3ESearchBar` |
 | Bottom navigation | `M3ENavBar` | `M3ENavBar` |
-| The kit's floating bar | `M3EShellNavBar` | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) |
+| The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) |
 | Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) |
 | Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
 | FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) |
 | App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` |
 | Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` |
-| Bottom sheet | `M3EBottomSheet` | – |
-| Floating snack bar | `M3EFloatingSnackBar` | – |
+| Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` |
+| Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` |
 | Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
-| Error state | `M3EErrorStateCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
-| Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton` |
-| App loading screen | `M3EAppLoadingScreen` | – |
-| Staggered entrance | `M3EStaggeredEntrance` | – |
+| Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
+| Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
+| App loading screen | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` |
+| Staggered entrance | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` |
 | Currency text | `M3ECurrencyText` | `M3ECurrencyText` |
 | Linear progress | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` |
-| Ring progress | `M3EAnimatedRingProgress` | – |
-| Stat card | `M3EStatBentoCard` | – |
-| Bar chart | `M3ECapsuleBarChart` | – |
-| Pressable card | `M3EPressableCard` | – |
+| Ring progress | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` |
+| Stat card | `M3EStatBentoCard` | `M3EStatBentoCard` |
+| Bar chart | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` |
+| Pressable card | `M3EPressableCard` | `M3EPressableCard` |
 | Badges | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge`, `M3EScallopedBadge` |
 | Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others |
 
@@ -147,7 +149,7 @@ Widget build(BuildContext context) {
 ### Selectable pills
 
 A wrapping row of pills for one choice among many, 8dp apart both ways.
-Choosing a pill plays a selection haptic; in Flutter, `enableHaptics: false`
+Choosing a pill plays a selection haptic; `enableHaptics` set to false
 turns it off for one group.
 
 <!-- snippet: kmp/selectable_pill_group -->
@@ -179,15 +181,56 @@ Widget build(BuildContext context) {
 }
 ```
 
-The Flutter group also takes an icon per item (`iconBuilder`), a callback for
-tapping the selected pill again (`onReselected`) and an outlined style for
-unselected pills (`M3ESelectablePillStyle.filledSelectedOutlineRest`).
-`M3ESelectablePillChip` is one pill on its own.
+Both groups also take an icon per item (Compose `iconOf`, Flutter
+`iconBuilder`), a callback for tapping the selected pill again
+(`onReselect`, `onReselected`) and an outlined style for unselected pills
+(`M3ESelectablePillStyle.FilledSelectedOutlineRest`,
+`.filledSelectedOutlineRest`).
 
-### Expandable choice tile (Flutter)
+`M3ESelectablePillChip` is one pill on its own, for a layout of your own.
+Tapping an unselected pill plays a selection haptic and selects it; tapping
+the selected one calls the reselect callback instead, without a haptic. In
+Compose it is a radio button, so put the pills in a
+`Modifier.selectableGroup()`.
+
+<!-- snippet: kmp/selectable_pill_chip -->
+```kotlin
+val periods = listOf("Week", "Month", "Year")
+var period by remember { mutableStateOf("Month") }
+Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    for (option in periods) {
+        M3ESelectablePillChip(
+            selected = period == option,
+            onSelect = { period = option },
+            label = option,
+            style = M3ESelectablePillStyle.FilledSelectedOutlineRest,
+        )
+    }
+}
+```
+
+### Expandable choice tile
 
 A settings tile that shows its current choice as a badge and opens the
-choices inline, as selectable pills, instead of in a sheet.
+choices inline, as selectable pills, instead of in a sheet. Tapping the
+tile or a choice plays a selection haptic; picking a choice, or tapping the
+current one, closes it. It opens at once under reduced motion. In Compose
+the tile is Material's `ListItem`, and screen readers get expand and
+collapse actions on it.
+
+<!-- snippet: kmp/expandable_pill_tile -->
+```kotlin
+var currency by rememberSaveable { mutableStateOf("USD") }
+M3EExpandablePillTile(
+    icon = Icons.Rounded.Payments,
+    title = "Currency",
+    items = listOf("USD", "EUR", "JPY"),
+    selected = currency,
+    labelOf = { it },
+    selectedBadgeLabel = currency,
+    onSelect = { currency = it },
+)
+```
 
 <!-- snippet: flutter/expandable_pill_tile -->
 ```dart
@@ -208,12 +251,14 @@ Widget build(BuildContext context) {
 }
 ```
 
-### Step slider card (KMP)
+### Step slider card
 
-A card with a title, a slider and its value, which counts to a new value
-through the stops between. `steps` is the number of stops between the two
-ends, as in Compose's `Slider`. Reaching another stop plays a haptic tick; a
-continuous slider (`steps = 0`) plays none, as Compose's `Slider`.
+A card with a title, Material's slider and its value, which counts to a new
+value through the stops between. Each kit counts the stops as its own
+`Slider` does: Compose's `steps` is the number of stops between the two
+ends, Flutter's `divisions` the number of intervals (one more than
+`steps`). Reaching another stop plays a haptic tick; a continuous slider
+(`steps = 0`, or no `divisions`) plays none, as Material's slider.
 
 <!-- snippet: kmp/step_slider_card -->
 ```kotlin
@@ -228,11 +273,40 @@ M3EStepSliderCard(
 )
 ```
 
-### Add button (Flutter)
+<!-- snippet: flutter/step_slider_card -->
+```dart
+double budget = 500;
+
+@override
+Widget build(BuildContext context) {
+  return M3EStepSliderCard(
+    title: 'Monthly budget',
+    value: budget,
+    onChanged: (value) => setState(() => budget = value),
+    max: 1000,
+    divisions: 10, // stops at 0, 100, 200 … 1000
+    valueFormatter: (value) => '\$${value.round()}',
+  );
+}
+```
+
+### Add button
 
 A large round `+` FAB without a shadow that plays a light haptic when
 pressed. With `expanded` it turns `primary` and its `+` turns into an `×`,
-with an overshooting pop (at once under reduced motion).
+with an overshooting pop (at once under reduced motion). `tooltip` names it
+for screen readers and shows on a long press. In Compose it takes
+`enabled`, which Material's `FloatingActionButton` lacks; in Flutter a null
+`onPressed` disables it.
+
+<!-- snippet: kmp/add_fab -->
+```kotlin
+Scaffold(
+    floatingActionButton = { M3EAddFab(onClick = addEntry, tooltip = "Add entry") },
+) { padding ->
+    Text("Entries", Modifier.padding(padding))
+}
+```
 
 <!-- snippet: flutter/add_fab -->
 ```dart
@@ -248,9 +322,12 @@ return Scaffold(
 
 Items stacked in one card with a 28dp outer radius and 3dp gaps between
 them instead of dividers. In Compose you give an item count and build each
-item; in Flutter you give the children and an optional section `title`. The
-KMP kit's `M3ESettingRow` (a row that opens something) and `M3EToggleRow`
-(a whole row that is one switch) are made for it.
+item; in Flutter you give the children and an optional section `title`.
+`M3ESettingRow` (a row that opens something, with an optional icon badge,
+a short value and a chevron) and `M3EToggleRow` (a whole row that is one
+switch: one tap target that screen readers hear as a switch named by its
+title) are made for it, and for the bottom sheet. Both play a selection
+haptic.
 
 <!-- snippet: kmp/segmented_card_list -->
 ```kotlin
@@ -272,6 +349,33 @@ M3ESegmentedCardList(itemCount = 2) { index ->
     }
 }
 ```
+
+<!-- snippet: flutter/setting_rows -->
+```dart
+bool reminders = true;
+
+@override
+Widget build(BuildContext context) {
+  return M3ESegmentedCardList(
+    children: [
+      M3ESettingRow(
+        title: 'Currency',
+        onTap: widget.openCurrencyPicker,
+        icon: Icons.payments_rounded,
+        trailingText: 'USD',
+      ),
+      M3EToggleRow(
+        title: 'Daily reminder',
+        value: reminders,
+        onChanged: (value) => setState(() => reminders = value),
+        icon: Icons.notifications_rounded,
+      ),
+    ],
+  );
+}
+```
+
+Any widget can be an item, Material's `ListTile` too:
 
 <!-- snippet: flutter/segmented_card_list -->
 ```dart
@@ -305,19 +409,24 @@ tabular figures) after a currency symbol, and asks for a decimal keyboard.
 In Flutter the same container and borders are an `InputDecoration` for any
 `TextField`; `labelText` is Flutter's own floating label. A decoration
 cannot set the text style, so give the field `body`, or `amountInput` for
-an amount, yourself. `M3EFormCard` groups fields in a card.
+an amount, yourself.
 
-<!-- snippet: kmp/input_fields -->
+`M3EFormCard` groups fields in a `surfaceContainerLow` card with the kit's
+card radius, under an optional title and trailing action. Its content is a
+column: space the fields yourself.
+
+<!-- snippet: kmp/form -->
 ```kotlin
 var amount by remember { mutableStateOf("") }
 var note by remember { mutableStateOf("") }
-Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+M3EFormCard(title = "New expense") {
     M3EAmountField(
         value = amount,
         onValueChange = { amount = it },
         label = "Amount",
         currencySymbol = "€",
     )
+    Spacer(Modifier.height(12.dp))
     M3EInputField(
         value = note,
         onValueChange = { note = it },
@@ -356,11 +465,12 @@ return M3EFormCard(
 );
 ```
 
-### Search bar (KMP)
+### Search bar
 
 A borderless search capsule. The query you pass in is what it shows, so the
-app can reject or trim an edit. The placeholder also names the field for
-assistive tech, and a clear button appears once there is a query.
+app can reject or trim an edit. The placeholder (Compose `placeholder`,
+Flutter `hintText`; by default "Search..." or 搜索, 搜尋) also names the
+field for assistive tech, and a clear button appears once there is a query.
 
 <!-- snippet: kmp/search_bar -->
 ```kotlin
@@ -370,6 +480,20 @@ M3ESearchBar(
     onQueryChange = { query = it },
     placeholder = "Search entries",
 )
+```
+
+<!-- snippet: flutter/search_bar -->
+```dart
+String query = '';
+
+@override
+Widget build(BuildContext context) {
+  return M3ESearchBar(
+    query: query,
+    onChanged: (value) => setState(() => query = value),
+    hintText: 'Search entries',
+  );
+}
 ```
 
 ## Navigation
@@ -509,10 +633,31 @@ Widget build(BuildContext context) {
 
 The floating bar does not report a tap on the current destination; the
 standard bar does, as Compose's does. `onPreviewIndexChanged` reports the
-destination under the pill while it is dragged. In Flutter,
+destination under the pill while it is dragged.
+
 `floatingStyle` (an `M3EShellNavBarStyle`) changes the floating bar's
-colours and sizes and turns dragging or haptics off, and
-`M3EShortNavigationBar` can be used on its own, with Compose's options.
+colours and sizes and turns dragging, haptics or the current destination's
+label off; `M3EShellNavBar` takes the same as `style`. Colours left unset
+follow the theme, and the defaults are the bar as it is. The standard bar
+keeps Material's look.
+
+<!-- snippet: kmp/nav_bar_style -->
+```kotlin
+var tab by rememberSaveable { mutableIntStateOf(0) }
+M3ENavBar(
+    currentIndex = tab,
+    destinations = destinations,
+    onDestinationSelected = { tab = it },
+    floatingStyle = M3EShellNavBarStyle(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        showSelectedLabel = false, // icons only; each keeps its name for screen readers
+        enableDrag = false, // taps only
+    ),
+)
+```
+
+In Flutter, `M3EShortNavigationBar` can be used on its own, with Compose's
+options.
 
 ### Tab stack
 
@@ -710,11 +855,13 @@ Future<void> confirmDelete(BuildContext context, VoidCallback delete) async {
 }
 ```
 
-### Bottom sheet (KMP)
+### Bottom sheet
 
 Material's modal bottom sheet with the kit's look: 28dp top corners, a drag
 handle, a title (and optional subtitle), and padding for the keyboard and
-the navigation bar.
+the navigation bar. It opens fully expanded. In Compose it is a composable
+you show while a flag is set; in Flutter, `showM3EBottomSheet` shows it and
+returns what the sheet is popped with, or null when it is dismissed.
 
 <!-- snippet: kmp/bottom_sheet -->
 ```kotlin
@@ -731,12 +878,41 @@ if (sorting) {
 }
 ```
 
-### Floating snack bar (KMP)
+<!-- snippet: flutter/bottom_sheet -->
+```dart
+Future<void> chooseSort(
+  BuildContext context,
+  ValueChanged<String> sortBy,
+) async {
+  final sort = await showM3EBottomSheet<String>(
+    context,
+    title: 'Sort by',
+    builder: (context) => Column(
+      children: [
+        M3ESettingRow(
+          title: 'Date',
+          onTap: () => Navigator.pop(context, 'date'),
+          showChevron: false,
+        ),
+        M3ESettingRow(
+          title: 'Amount',
+          onTap: () => Navigator.pop(context, 'amount'),
+          showChevron: false,
+        ),
+      ],
+    ),
+  );
+  if (sort != null) sortBy(sort); // null: dismissed
+}
+```
+
+### Floating snack bar
 
 A floating message pill with an optional icon and action. Screen readers
 announce it when it appears. It sits 96dp up by default (`bottomClearance`)
 to clear the floating navigation bar. It does not hide by itself: remove it
-when its time is up, its action runs, or `onDismiss` is called.
+when its time is up, its action runs, or `onDismiss` is called. Place it
+at the bottom of a `Box` (Compose) or `Stack` (Flutter).
 
 <!-- snippet: kmp/floating_snack_bar -->
 ```kotlin
@@ -755,6 +931,34 @@ Box(Modifier.fillMaxSize()) {
             onDismiss = { saved = false },
         )
     }
+}
+```
+
+<!-- snippet: flutter/floating_snack_bar -->
+```dart
+bool saved = true;
+
+@override
+Widget build(BuildContext context) {
+  return Stack(
+    fit: StackFit.expand,
+    children: [
+      if (saved)
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: M3EFloatingSnackBar(
+            message: 'Entry saved',
+            icon: Icons.check_circle_rounded,
+            actionLabel: 'Undo',
+            onAction: () {
+              setState(() => saved = false);
+              widget.undo();
+            },
+            onDismiss: () => setState(() => saved = false),
+          ),
+        ),
+    ],
+  );
 }
 ```
 
@@ -787,9 +991,11 @@ return M3EEmptyStateCard(
 
 ### Error state
 
-A card for content that failed to load, with a retry button. In Flutter,
-`M3EErrorStateCard` stands for a whole page and `M3EInlineErrorCard` for one
-section.
+A card for content that failed to load, with a retry button.
+`M3EErrorStateCard` stands for a whole page, and `M3EInlineErrorCard` for one
+section of a page that did load: a message on a light `errorContainer` wash
+with a tonal retry button. Both retry labels default to the kit's
+translated "Retry".
 
 <!-- snippet: kmp/error_state -->
 ```kotlin
@@ -797,6 +1003,16 @@ M3EErrorStateCard(
     title = "Couldn't load your entries",
     message = "Check your connection and try again.",
     onRetry = reload,
+)
+```
+
+<!-- snippet: kmp/inline_error_card -->
+```kotlin
+// One section of a page that did load:
+M3EInlineErrorCard(
+    message = "Couldn't load this week's chart.",
+    onRetry = reload,
+    retryLabel = "Try again",
 )
 ```
 
@@ -824,9 +1040,10 @@ return Column(
 ### Loading
 
 `M3EPageSkeleton` is a placeholder for a whole page: a hero card, two tiles
-and two list items, pulsing together. In Compose, `M3EPulseBox` is one
-placeholder block of your own size. The pulse stands still under reduced
-motion and in a hidden tab.
+and two list items, pulsing together. `M3EPulseBox` is one placeholder block
+of your own size, for loading layouts of your own; in Flutter its parent
+sets its width. The pulse stands still under reduced motion and in a hidden
+tab.
 
 <!-- snippet: kmp/loading -->
 ```kotlin
@@ -845,19 +1062,33 @@ return loading
     : const Text('Loaded');
 ```
 
-`M3EAppLoadingScreen` (KMP) is a full-screen wait, such as a cold start: the
-app's icon over Material's loading indicator.
+<!-- snippet: flutter/pulse_box -->
+```dart
+// One placeholder block; it takes its width from its parent.
+return const SizedBox(width: double.infinity, child: M3EPulseBox(height: 72));
+```
+
+`M3EAppLoadingScreen` is a full-screen wait, such as a cold start: the app's
+icon in a pulsing square over Material's loading indicator. The pulse stands
+still under reduced motion, and in a hidden tab the indicator gives way to
+an empty space of its size.
 
 <!-- snippet: kmp/app_loading -->
 ```kotlin
 M3EAppLoadingScreen(icon = Icons.Rounded.Wallet)
 ```
 
-### Staggered entrance (KMP)
+<!-- snippet: flutter/app_loading -->
+```dart
+return const M3EAppLoadingScreen(icon: Icons.wallet_rounded);
+```
+
+### Staggered entrance
 
 Lets the items of a list come in one after another: each fades in and
-glides 12dp up, 30ms after the one before. It does nothing under reduced
-motion.
+glides 12dp up, 30ms after the one before (no later than the ninth item).
+It plays once, and does nothing under reduced motion. Items can be read and
+tapped while they fade in.
 
 <!-- snippet: kmp/staggered_entrance -->
 ```kotlin
@@ -869,6 +1100,20 @@ Column {
         }
     }
 }
+```
+
+<!-- snippet: flutter/staggered_entrance -->
+```dart
+const entries = ['Coffee', 'Bus', 'Lunch'];
+return Column(
+  children: [
+    for (final (index, entry) in entries.indexed)
+      M3EStaggeredEntrance(
+        index: index,
+        child: Padding(padding: const EdgeInsets.all(12), child: Text(entry)),
+      ),
+  ],
+);
 ```
 
 ## Figures and charts
@@ -902,8 +1147,11 @@ return M3ECurrencyText(
 
 `M3EGappedLinearProgress` is Compose's Expressive linear indicator: a gap
 between the filled part and the track, round ends and a stop dot. Changes
-animate with Material's spring. `M3EAnimatedRingProgress` (KMP) is a large
-ring with content in the middle.
+animate with Material's spring. `M3EAnimatedRingProgress` is a large ring
+with content in the middle (Compose `centerContent`, Flutter `child`),
+drawn as Compose's circular indicator, with a gap between the filled arc
+and the track. Both spring to each new value, at once under reduced motion,
+and screen readers hear them as progress bars.
 
 <!-- snippet: kmp/progress -->
 ```kotlin
@@ -918,12 +1166,22 @@ M3EAnimatedRingProgress(progress = 0.62f) {
 return const M3EGappedLinearProgress(value: 0.62);
 ```
 
-### Stat card (KMP)
+<!-- snippet: flutter/ring_progress -->
+```dart
+return M3EAnimatedRingProgress(
+  value: 0.62,
+  child: Text('62%', style: context.m3eTypography.featuredMetric),
+);
+```
+
+### Stat card
 
 A tile for one figure: a label, the value, an icon badge in the colour of
 its `tone` (`Primary`, `Positive` in `tertiary`, `Secondary`, or `Neutral`
-in `onSurfaceVariant`, with no accent), and an optional trend pill. It is pressable only when given
-`onClick`.
+in `onSurfaceVariant`, with no accent), and an optional trend pill, red
+with `isNegativeTrend`. Given `onClick` (Flutter: `onPressed`) it presses
+like the pressable card; without it, it is a plain card that screen readers
+read as one group.
 
 <!-- snippet: kmp/stat_bento -->
 ```kotlin
@@ -947,11 +1205,41 @@ Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
 }
 ```
 
-### Bar chart (KMP)
+<!-- snippet: flutter/stat_bento -->
+```dart
+return Row(
+  children: [
+    Expanded(
+      child: M3EStatBentoCard(
+        label: 'Spent',
+        value: r'$820',
+        icon: Icons.shopping_cart_rounded,
+        trendLabel: '+12%',
+        isNegativeTrend: true,
+        onPressed: openSpending,
+      ),
+    ),
+    const SizedBox(width: 12),
+    const Expanded(
+      child: M3EStatBentoCard(
+        label: 'Saved',
+        value: r'$310',
+        icon: Icons.savings_rounded,
+        tone: M3EMetricTone.positive,
+      ),
+    ),
+  ],
+);
+```
 
-Capsule bars that grow in, with a readout of the selected bar above them.
-Tapping a bar selects it and plays a haptic. For assistive tech the bars
-are one choice, like radio buttons, each named by its label.
+### Bar chart
+
+Capsule bars in their tracks, with a readout of the selected bar above
+them. A bar grows or shrinks to a new value over 420ms (at once under
+reduced motion). Tapping a bar selects it and plays a selection haptic; a
+tap between two bars picks the nearer. For assistive tech the bars are one
+choice, like radio buttons, each named by its label, and the readout is a
+live region.
 
 <!-- snippet: kmp/capsule_bar_chart -->
 ```kotlin
@@ -964,9 +1252,30 @@ var day by remember { mutableIntStateOf(week.lastIndex) }
 M3ECapsuleBarChart(data = week, selectedIndex = day, onSelectIndex = { day = it })
 ```
 
-### Pressable card (KMP)
+<!-- snippet: flutter/capsule_bar_chart -->
+```dart
+static const week = [
+  M3EBarDatum(label: 'Mon', value: 32, formattedValue: r'$32'),
+  M3EBarDatum(label: 'Tue', value: 18, formattedValue: r'$18'),
+  M3EBarDatum(label: 'Wed', value: 45, formattedValue: r'$45'),
+];
+int day = week.length - 1;
 
-A card that shrinks slightly while pressed and springs back.
+@override
+Widget build(BuildContext context) {
+  return M3ECapsuleBarChart(
+    data: week,
+    selectedIndex: day,
+    onSelected: (index) => setState(() => day = index),
+  );
+}
+```
+
+### Pressable card
+
+A card that shrinks slightly while pressed and springs back, and plays a
+selection haptic when tapped, without a ripple. Screen readers read its
+content as one tappable item.
 
 <!-- snippet: kmp/pressable_card -->
 ```kotlin
@@ -976,6 +1285,23 @@ M3EPressableCard(onClick = openBudget) {
         Text("$180 left", style = M3EThemeTokens.typography.supporting)
     }
 }
+```
+
+<!-- snippet: flutter/pressable_card -->
+```dart
+return M3EPressableCard(
+  onPressed: openBudget,
+  child: Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Budget', style: context.m3eTypography.cardTitle),
+        Text(r'$180 left', style: context.m3eTypography.supporting),
+      ],
+    ),
+  ),
+);
 ```
 
 ## Badges and shapes
