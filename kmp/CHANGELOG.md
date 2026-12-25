@@ -43,7 +43,10 @@ come from a separate SwiftUI kit.
   `M3EExpressiveBadge`, a badge in any shape that pops as
   `M3EScallopedBadge` does, and also when its shape or its `pulseKey`
   changes.
-- **Accessibility:** each `M3EShellNavBar` item is one tab in a selectable
+- **Accessibility:** every component is checked for what screen readers
+  need: each clickable element has a name, and a 48dp touch area of its
+  own. A tap between two of `M3ECapsuleBarChart`'s bars picks the nearer
+  one (it used to land on nothing). Each `M3EShellNavBar` item is one tab in a selectable
   group, its tooltip a long-press action; pills and `M3ECapsuleBarChart`'s
   bars are radio buttons in a group, the chart's readout a polite live
   region; a toggle row is one switch; fields and search are named by their

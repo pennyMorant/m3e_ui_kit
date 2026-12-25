@@ -37,7 +37,9 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   visit), the segmented control, selectable pills, confirm button and
   dialog, app bars, input decoration, currency text, card lists, skeletons
   and state widgets. They follow the KMP kit's look and behaviour.
-- **Accessibility,** as Compose's components report it: the floating nav
+- **Accessibility:** every component meets Flutter's guidelines (48dp and
+  44pt tap targets, a label on each, text contrast of WCAG AA), in light
+  and dark. As Compose's components report it: the floating nav
   bar's items are tabs in a tab bar; selectable pills are radio buttons in
   a group; the confirm button keeps its name while it loads; the confirm
   dialog's message scrolls when it is long and the dialog is 280 to 560dp

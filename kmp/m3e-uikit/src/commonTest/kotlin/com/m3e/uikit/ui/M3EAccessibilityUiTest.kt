@@ -1,6 +1,7 @@
 package com.m3e.uikit.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
@@ -9,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasNoClickAction
 import androidx.compose.ui.test.hasParent
@@ -34,6 +37,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EConfirmButton
@@ -50,6 +54,7 @@ import com.m3e.uikit.shell.M3ESecondaryAppBar
 import com.m3e.uikit.shell.M3EShellNavBar
 import com.m3e.uikit.theme.M3ETheme
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** What the kit's components tell assistive tech (review round 4). */
 @OptIn(ExperimentalTestApi::class)
@@ -133,6 +138,32 @@ class M3EAccessibilityUiTest : UiTest() {
         onNodeWithText("Tue").assert(role(Role.RadioButton)).assert(inSelectableGroup).assertIsSelected()
         onNode(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Tue, $20.00")))
+    }
+
+    @Test
+    fun aTapBetweenTwoBarsPicksTheNearer() = runComposeUiTest {
+        var selected by mutableStateOf(1)
+        setContent {
+            M3ETheme(useDynamicColor = false) {
+                M3ECapsuleBarChart(
+                    data = listOf(
+                        M3EBarDatum("Mon", 10f, "$10.00"),
+                        M3EBarDatum("Tue", 20f, "$20.00"),
+                    ),
+                    selectedIndex = selected,
+                    onSelectIndex = { selected = it },
+                    modifier = Modifier.width(300.dp).testTag("chart"),
+                )
+            }
+        }
+        // Halfway between the two bars' centres is the middle of the 8dp gap
+        // between the bars; 2dp toward Mon is still in it, nearer Mon.
+        val chart = onNodeWithTag("chart").fetchSemanticsNode().boundsInRoot
+        val mon = onNodeWithText("Mon").fetchSemanticsNode().boundsInRoot.center
+        val tue = onNodeWithText("Tue").fetchSemanticsNode().boundsInRoot.center
+        val x = (mon.x + tue.x) / 2 - with(density) { 2.dp.toPx() }
+        onNodeWithTag("chart").performTouchInput { click(Offset(x - chart.left, mon.y - chart.top)) }
+        assertEquals(0, selected)
     }
 
     @Test

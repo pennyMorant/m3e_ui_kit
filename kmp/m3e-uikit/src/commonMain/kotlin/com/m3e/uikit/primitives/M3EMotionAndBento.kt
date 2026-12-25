@@ -5,8 +5,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,6 +50,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3EExtendedColors
@@ -274,6 +278,9 @@ data class M3EBarDatum(
     val formattedValue: String,
 )
 
+/** The space between two bars of [M3ECapsuleBarChart]. */
+private val BarGap = 8.dp
+
 /**
  * Dependency-free capsule bar chart with animated bar growth, tap-to-select
  * highlight, haptic feedback, and live selected readout header.
@@ -353,9 +360,19 @@ fun M3ECapsuleBarChart(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    // Bars BarGap apart, and a tap anywhere picks the nearest:
+                    // each bar's slot takes half the gap on each side. The row
+                    // is laid out one gap wider and moved half a gap to the
+                    // start, so the bars sit where spacedBy(BarGap) puts them.
+                    .layout { measurable, constraints ->
+                        val gap = BarGap.roundToPx()
+                        val placeable = measurable.measure(constraints.offset(horizontal = gap))
+                        layout(placeable.width - gap, placeable.height) {
+                            placeable.placeRelative(-gap / 2, 0)
+                        }
+                    }
                     // SegmentedButton.kt:336: one choice of the group.
                     .selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
                 data.forEachIndexed { index, item ->
@@ -367,17 +384,26 @@ fun M3ECapsuleBarChart(
                         label = "barRatio$index",
                     )
 
+                    val interactionSource = remember { MutableInteractionSource() }
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(M3ERadius.controlShape)
-                            // A radio button, as SegmentedButton's (SegmentedButton.kt:239).
-                            .selectable(selected = isSelected, role = Role.RadioButton) {
+                            // A radio button, as SegmentedButton's (SegmentedButton.kt:239),
+                            // over the whole slot; its ripple stays on the bar's column.
+                            .selectable(
+                                selected = isSelected,
+                                interactionSource = interactionSource,
+                                indication = null,
+                                role = Role.RadioButton,
+                            ) {
                                 if (!isSelected) {
                                     haptics.selectionClick()
                                     onSelectIndex(index)
                                 }
                             }
+                            .padding(horizontal = BarGap / 2)
+                            .clip(M3ERadius.controlShape)
+                            .indication(interactionSource, LocalIndication.current)
                             .padding(vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
