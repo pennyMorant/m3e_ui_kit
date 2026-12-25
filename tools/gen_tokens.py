@@ -23,12 +23,20 @@ motionTabSpringStiffness, Kotlin MOTION_TAB_SPRING_STIFFNESS). Keys starting
 with "_" are notes and are skipped, and so are other strings and booleans
 (brand.schemeAlgorithm, brand.schemeVariant, brand.dynamicColorDefault: each
 kit has those as its theme's defaults). Sections not in SECTIONS (navbar,
-surfaceTones) are not generated at all. The value decides the type:
+surfaceTones) are not generated at all. The value and its key decide the
+type:
 
     "#RRGGBB"         a colour      Dart Color,  Kotlin Long ARGB
     [x1, y1, x2, y2]  a cubic curve Dart Cubic,  Kotlin CubicBezierEasing
-    whole number      Dart int (double under radiusDp), Kotlin Int
-    other number      Dart double,  Kotlin Float
+    a key ending "Ms" milliseconds  Dart int,    Kotlin Int (whole numbers only)
+    under radiusDp    a radius      Dart double, Kotlin Int (Float if fractional)
+    any other number                Dart double, Kotlin Float (340 as 340.0)
+
+So writing a stiffness as 340 instead of 340.0 does not change its type.
+Anything else fails loudly rather than being dropped: a "#..." string that
+is not #RRGGBB (no alpha, no short form), a list that is not four numbers,
+null, a fractional millisecond count, a missing section, or two paths that
+make the same constant name.
 """
 
 import json
@@ -74,12 +82,20 @@ def is_color(value):
     return isinstance(value, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", value)
 
 
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def is_millis(path):
+    return path[-1].endswith("Ms")
+
+
+class TokenError(Exception):
+    pass
+
+
 def is_cubic(value):
-    return (
-        isinstance(value, list)
-        and len(value) == 4
-        and all(isinstance(v, (int, float)) for v in value)
-    )
+    return isinstance(value, list) and len(value) == 4 and all(is_number(v) for v in value)
 
 
 def kotlin_float(value):
@@ -91,16 +107,44 @@ def dart_double(value):
     return repr(float(value))
 
 
+def check(path, value):
+    """Returns False for a descriptive value to skip; raises on a bad one."""
+    where = ".".join(path)
+    if isinstance(value, bool):
+        return False  # a flag
+    if isinstance(value, str):
+        if value.startswith("#") and not is_color(value):
+            raise TokenError(f"{where}: colour {value!r} is not #RRGGBB")
+        return is_color(value)  # other strings are names and notes
+    if isinstance(value, list):
+        if not is_cubic(value):
+            raise TokenError(f"{where}: a curve is four numbers [x1, y1, x2, y2]")
+        return True
+    if not is_number(value):
+        raise TokenError(f"{where}: {value!r} is no number, colour or curve")
+    if is_millis(path) and value != int(value):
+        raise TokenError(f"{where}: milliseconds must be a whole number")
+    return True
+
+
 def collect():
     data = json.loads(TOKENS.read_text())
     tokens = []
     for section in SECTIONS:
+        if section not in data:
+            raise TokenError(f"section {section!r} is missing")
         for path, value in leaves(data[section], [section]):
-            if isinstance(value, bool) or (
-                isinstance(value, str) and not is_color(value)
-            ):
-                continue  # descriptive values (variant names, notes, flags)
-            tokens.append((path, value))
+            if check(path, value):
+                tokens.append((path, value))
+    for naming in (camel, screaming):
+        seen = {}
+        for path, _ in tokens:
+            name = naming(path)
+            if name in seen:
+                raise TokenError(
+                    f"{'.'.join(seen[name])} and {'.'.join(path)} both make {name}"
+                )
+            seen[name] = path
     return tokens
 
 
@@ -123,8 +167,8 @@ def dart(tokens):
         elif is_cubic(value):
             args = ", ".join(dart_double(v) for v in value)
             lines.append(f"  static const Cubic {name} = Cubic({args});")
-        elif isinstance(value, int) and path[0] != "radiusDp":
-            lines.append(f"  static const int {name} = {value};")
+        elif is_millis(path):
+            lines.append(f"  static const int {name} = {int(value)};")
         else:
             lines.append(f"  static const double {name} = {dart_double(value)};")
     lines.append("}")
@@ -152,8 +196,8 @@ def kotlin(tokens):
         elif is_cubic(value):
             args = ", ".join(kotlin_float(v) for v in value)
             lines.append(f"    val {name} = CubicBezierEasing({args})")
-        elif isinstance(value, int):
-            lines.append(f"    const val {name}: Int = {value}")
+        elif is_millis(path) or (path[0] == "radiusDp" and value == int(value)):
+            lines.append(f"    const val {name}: Int = {int(value)}")
         else:
             lines.append(f"    const val {name}: Float = {kotlin_float(value)}")
     lines.append("}")
@@ -161,7 +205,11 @@ def kotlin(tokens):
 
 
 def main():
-    tokens = collect()
+    try:
+        tokens = collect()
+    except TokenError as error:
+        print(f"tokens/m3e-tokens.json: {error}", file=sys.stderr)
+        sys.exit(2)
     outputs = {DART_OUT: dart(tokens), KOTLIN_OUT: kotlin(tokens)}
     if "--check" in sys.argv[1:]:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text() != text]
