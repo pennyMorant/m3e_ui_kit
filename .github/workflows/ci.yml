@@ -56,16 +56,29 @@ jobs:
         working-directory: flutter
         run: dart run tool/api_dump.dart --check
 
-      - name: Example
+      # One step per command, so a failure names its command where the log
+      # cannot be read.
+      - name: Example, dependencies
         working-directory: flutter/example
-        run: |
-          flutter pub get
-          dart format --output=none --set-exit-if-changed lib test
-          flutter analyze
-          flutter test
-          # A real build: it compiles GeneratedPluginRegistrant against the
-          # plugin's class, which no other step does.
-          flutter build apk --debug
+        run: flutter pub get
+
+      - name: Example, format
+        working-directory: flutter/example
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Example, analyze
+        working-directory: flutter/example
+        run: flutter analyze
+
+      - name: Example, tests
+        working-directory: flutter/example
+        run: flutter test
+
+      # A real build: it compiles GeneratedPluginRegistrant against the
+      # plugin's class, which no other step does.
+      - name: Example, debug APK
+        working-directory: flutter/example
+        run: flutter build apk --debug
 
       - name: Android plugin unit tests
         working-directory: flutter/example/android
