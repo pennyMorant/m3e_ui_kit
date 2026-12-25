@@ -51,9 +51,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3ECurrencyText` scales a value that does not fit down instead of
   cutting digits off, as the KMP kit does.
 - **The app's words:** the back button is named by `MaterialLocalizations`
-  (`backButtonTooltip`) unless `backSemanticLabel` says otherwise; the FAB
-  menu's names (`openSemanticLabel`, `closeSemanticLabel`) and the other
-  text the kit shows on its own have parameters for the app's translation.
+  (`backButtonTooltip`) unless `backSemanticLabel` says otherwise. The FAB
+  menu's names (`openSemanticLabel`, `closeSemanticLabel`) are in English,
+  or in Chinese (simplified or traditional) when that is the app's
+  language, until the app passes its own; the other text the kit shows on
+  its own has parameters for the app's translation.
   `M3ECurrencyText` sits at the start side in right-to-left layouts.
 - **Platform:** `M3EHaptics`, played on Android by the plugin as the KMP kit
   plays them (`VibrationEffect.Composition`, 55ms throttle; the plugin's

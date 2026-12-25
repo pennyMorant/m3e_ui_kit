@@ -55,10 +55,12 @@ class MainActivity : ComponentActivity() {
 ```
 
 `M3ETheme` takes `themeMode`, `useDynamicColor`, `seedColor`,
-`schemeVariant` and `fontFamily`. Text the kit shows or speaks on its own
-(the back button's and the FAB menu's names, "Retry", "Cancel", the search
-and amount placeholders) is English by default; each has a parameter for
-the app's own translation.
+`schemeVariant`, `typography` and `fontFamily`. Text the kit shows or
+speaks on its own (the back button's and the FAB menu's names, "Retry",
+"Cancel", the search placeholder, the clear button's name) is in English,
+or in Chinese, simplified or traditional, when that is the device's
+language; each has a parameter for the app's own translation. The amount
+field's "0.00" is the same in every language.
 
 ## Modules
 

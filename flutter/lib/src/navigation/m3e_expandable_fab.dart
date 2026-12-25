@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
 import 'm3e_fab_menu.dart';
+import '../platform/m3e_strings.dart';
 
 /// The button starts as tall as the floating navigation bar (64dp) so the two
 /// line up.
@@ -74,8 +75,8 @@ class M3EExpandableFab extends StatelessWidget {
     required this.expanded,
     required this.onToggle,
     required this.actions,
-    this.openSemanticLabel = 'Quick actions',
-    this.closeSemanticLabel = 'Close actions',
+    this.openSemanticLabel,
+    this.closeSemanticLabel,
   });
 
   /// Whether the menu is open.
@@ -92,11 +93,17 @@ class M3EExpandableFab extends StatelessWidget {
 
   /// What the button is called to assistive tech while the menu is closed,
   /// as the KMP kit's `openContentDescription`.
-  final String openSemanticLabel;
+  ///
+  /// `null`, the default, is "Quick actions", or in Chinese "快捷操作": the
+  /// app's language picks it. Pass the app's own translation for others.
+  final String? openSemanticLabel;
 
   /// What the button is called to assistive tech while the menu is open, as
   /// the KMP kit's `closeContentDescription`.
-  final String closeSemanticLabel;
+  ///
+  /// `null`, the default, is "Close actions", or in Chinese "关闭操作" /
+  /// "關閉操作", picked as [openSemanticLabel]'s.
+  final String? closeSemanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +115,9 @@ class M3EExpandableFab extends StatelessWidget {
           M3EHaptics.lightImpact();
           onToggle();
         },
-        semanticLabel: expanded ? closeSemanticLabel : openSemanticLabel,
+        semanticLabel: expanded
+            ? closeSemanticLabel ?? M3EString.closeActions.of(context)
+            : openSemanticLabel ?? M3EString.quickActions.of(context),
         containerSize: M3EToggleFabDefaults.containerSize(_fabSize),
         containerCornerRadius: M3EToggleFabDefaults.containerCornerRadius(
           _fabCornerRadius,

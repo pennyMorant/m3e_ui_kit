@@ -56,6 +56,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.M3EString
+import com.m3e.uikit.platform.m3eString
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.theme.M3EThemeTokens
 
@@ -252,17 +254,18 @@ fun M3EFloatingSnackBar(
  *   with `""` when the clear button is clicked (after a selection haptic).
  * @param modifier the [Modifier] for the search bar.
  * @param placeholder the hint shown while the field is empty, and the field's
- *   name (English by default: pass the app's own translation).
- * @param clearContentDescription the clear button's name for assistive tech
- *   (English by default: pass the app's own translation).
+ *   name: "Search..." by default, or in Chinese "搜索" / "搜尋" (the device's
+ *   language picks it; pass the app's own translation for others).
+ * @param clearContentDescription the clear button's name for assistive tech:
+ *   "Clear" by default, or in Chinese "清除".
  */
 @Composable
 fun M3ESearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Search...",
-    clearContentDescription: String = "Clear",
+    placeholder: String = m3eString(M3EString.Search),
+    clearContentDescription: String = m3eString(M3EString.Clear),
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors

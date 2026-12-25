@@ -31,6 +31,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.m3e.uikit.platform.M3EString
+import com.m3e.uikit.platform.m3eString
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
@@ -57,8 +59,9 @@ import com.m3e.uikit.theme.M3EThemeTokens
  *   selection haptic), and when the user dismisses the dialog with the back
  *   gesture or a tap outside it.
  * @param modifier the [Modifier] for the dialog's container.
- * @param cancelLabel the cancel button's text (English by default: pass the
- *   app's own translation), or `null` for no cancel button.
+ * @param cancelLabel the cancel button's text, or `null` for no cancel
+ *   button: "Cancel" by default, or in Chinese "取消" (the device's language
+ *   picks it; pass the app's own translation for others).
  * @param icon an icon in a tonal circle above [title], or `null` for none;
  *   decorative.
  * @param isDestructive whether confirming destroys something: the confirm
@@ -72,7 +75,7 @@ fun M3EConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    cancelLabel: String? = "Cancel",
+    cancelLabel: String? = m3eString(M3EString.Cancel),
     icon: ImageVector? = null,
     isDestructive: Boolean = false,
 ) {

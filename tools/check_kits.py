@@ -22,6 +22,8 @@
   pubspec.yaml registers, the channels and methods both use, and the haptic
   style names Dart sends. A mismatch fails no Dart test: Dart catches the
   MissingPluginException and quietly falls back.
+- The kit's own default labels (`M3EString`): the same entries, in the same
+  order, with the same English and Chinese text in both kits.
 
 Run from anywhere: `python3 tools/check_kits.py`. Exits 0 when the kits
 agree, 2 with a message for each difference otherwise.
@@ -38,6 +40,8 @@ PLUGIN_CLASS = ROOT / "flutter/android/src/main/kotlin/com/m3e/uikit/flutter/M3E
 PUBSPEC = ROOT / "flutter/pubspec.yaml"
 DART_HAPTICS = ROOT / "flutter/lib/src/platform/m3e_haptics.dart"
 DART_COLOR = ROOT / "flutter/lib/src/theme/m3e_dynamic_color.dart"
+KMP_STRINGS = ROOT / "kmp/m3e-uikit/src/commonMain/kotlin/com/m3e/uikit/platform/M3EStrings.kt"
+DART_STRINGS = ROOT / "flutter/lib/src/platform/m3e_strings.dart"
 STYLES = ("selection", "light", "medium", "heavy")
 
 
@@ -106,10 +110,30 @@ def plugin_contract_errors():
     return errors
 
 
+def strings(text, quote):
+    """(entry, english, simplified, traditional) for each M3EString entry."""
+    q = re.escape(quote)
+    lit = rf"{q}((?:[^{q}\\]|\\.)*){q}"
+    return [
+        (name[0].lower() + name[1:], a, b, c)
+        for name, a, b, c in re.findall(rf"^\s*(\w+)\(\s*{lit},\s*{lit},\s*{lit},?\s*\)", text, re.M)
+    ]
+
+
+def string_errors():
+    kmp = strings(KMP_STRINGS.read_text(), '"')
+    dart = strings(DART_STRINGS.read_text(), "'")
+    if not kmp or not dart:
+        return [f"read no M3EString entries (KMP {len(kmp)}, Dart {len(dart)}); has the table's form changed?"]
+    if kmp != dart:
+        return [f"M3EString differs: KMP {kmp}, Dart {dart}"]
+    return []
+
+
 def main():
     kmp = kmp_haptics(KMP.read_text())
     plugin = plugin_haptics(PLUGIN.read_text())
-    errors = plugin_contract_errors()
+    errors = plugin_contract_errors() + string_errors()
     for name, table, path in (("KMP", kmp, KMP), ("plugin", plugin, PLUGIN)):
         if set(table) != set(STYLES):
             errors.append(
@@ -123,7 +147,10 @@ def main():
         for error in errors:
             print(f"check_kits: {error}", file=sys.stderr)
         sys.exit(2)
-    print(f"check_kits: haptics agree ({len(STYLES)} styles); the plugin and Dart agree")
+    print(
+        f"check_kits: haptics agree ({len(STYLES)} styles); the plugin and Dart agree; "
+        f"the default labels agree ({len(strings(DART_STRINGS.read_text(), chr(39)))})"
+    )
 
 
 if __name__ == "__main__":

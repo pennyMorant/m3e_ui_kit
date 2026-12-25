@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.M3EString
+import com.m3e.uikit.platform.m3eString
 import com.m3e.uikit.platform.rememberM3EHaptics
 
 /**
@@ -57,8 +59,7 @@ private val FabCornerRadius = 22.dp
  * without margins of its own.
  *
  * The button is named [openContentDescription] while closed and
- * [closeContentDescription] while open (English by default: pass the app's
- * own translations).
+ * [closeContentDescription] while open.
  *
  * @param expanded whether the menu is open; the button shows a close icon
  *   while it is.
@@ -67,8 +68,11 @@ private val FabCornerRadius = 22.dp
  * @param actions the menu's items, in order, shown above the button while
  *   the menu is open.
  * @param modifier the [Modifier] for the menu, button included.
- * @param openContentDescription the button's name while the menu is closed.
- * @param closeContentDescription the button's name while the menu is open.
+ * @param openContentDescription the button's name while the menu is closed:
+ *   "Quick actions" by default, or in Chinese "快捷操作" (the device's
+ *   language picks it; pass the app's own translation for others).
+ * @param closeContentDescription the button's name while the menu is open:
+ *   "Close actions" by default, or in Chinese "关闭操作" / "關閉操作".
  */
 @Composable
 fun M3EExpandableFab(
@@ -76,8 +80,8 @@ fun M3EExpandableFab(
     onToggle: () -> Unit,
     actions: List<M3EFabAction>,
     modifier: Modifier = Modifier,
-    openContentDescription: String = "Quick actions",
-    closeContentDescription: String = "Close actions",
+    openContentDescription: String = m3eString(M3EString.QuickActions),
+    closeContentDescription: String = m3eString(M3EString.CloseActions),
 ) {
     val haptics = rememberM3EHaptics()
 

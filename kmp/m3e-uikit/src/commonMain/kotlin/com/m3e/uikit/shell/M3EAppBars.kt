@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.M3EString
+import com.m3e.uikit.platform.m3eString
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.theme.M3EThemeTokens
 
@@ -70,7 +72,9 @@ fun M3EShellAppBar(
  *   selection haptic.
  * @param modifier the [Modifier] for the app bar.
  * @param showBackButton whether to show the back button.
- * @param backContentDescription the back button's name for assistive tech.
+ * @param backContentDescription the back button's name for assistive tech:
+ *   "Back" by default, or in Chinese "返回" (the device's language picks it;
+ *   pass the app's own translation for others).
  * @param actions the action buttons at the end of the bar, in a [RowScope],
  *   as `CenterAlignedTopAppBar`'s `actions`.
  */
@@ -81,7 +85,7 @@ fun M3ESecondaryAppBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     showBackButton: Boolean = true,
-    backContentDescription: String = "Back",
+    backContentDescription: String = m3eString(M3EString.Back),
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme

@@ -656,9 +656,11 @@ return Scaffold(
 ```
 
 The back button's name for assistive tech is `backContentDescription` in
-Compose, which says "Back" unless you pass the app's own translation, and
-`backSemanticLabel` in Flutter, which defaults to Material's localized
-back label.
+Compose, which says "Back", or "返回" in Chinese, unless you pass the app's
+own translation, and `backSemanticLabel` in Flutter, which defaults to
+Material's localized back label. The kit's other built-in labels work the
+same way in both kits: English, or Chinese (simplified or traditional) in
+a Chinese locale, until you pass your own.
 
 ## Dialogs, sheets and messages
 

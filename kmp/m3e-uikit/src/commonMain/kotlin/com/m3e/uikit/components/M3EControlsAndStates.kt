@@ -42,6 +42,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.M3EString
+import com.m3e.uikit.platform.m3eString
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3ERadius
@@ -295,8 +297,9 @@ fun M3EEmptyStateCard(
  * @param onRetry called when the retry button is clicked, after a light
  *   haptic, as the kit's other buttons play.
  * @param modifier the [Modifier] for the card.
- * @param retryLabel the retry button's text (English by default: pass the
- *   app's own translation).
+ * @param retryLabel the retry button's text: "Retry" by default, or in
+ *   Chinese "重试" / "重試" (the device's language picks it; pass the app's
+ *   own translation for others).
  */
 @Composable
 fun M3EErrorStateCard(
@@ -304,7 +307,7 @@ fun M3EErrorStateCard(
     message: String,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    retryLabel: String = "Retry",
+    retryLabel: String = m3eString(M3EString.Retry),
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors

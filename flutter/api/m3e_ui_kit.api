@@ -86,10 +86,10 @@ class M3EErrorStateCard extends StatelessWidget
   final String? title
   final void Function() onRetry
 class M3EExpandableFab extends StatelessWidget
-  const M3EExpandableFab({Key? key, required bool expanded, required void Function() onToggle, required List<M3EFabAction> actions, String openSemanticLabel = 'Quick actions', String closeSemanticLabel = 'Close actions'})
+  const M3EExpandableFab({Key? key, required bool expanded, required void Function() onToggle, required List<M3EFabAction> actions, String? openSemanticLabel, String? closeSemanticLabel})
   final List<M3EFabAction> actions
-  final String closeSemanticLabel
-  final String openSemanticLabel
+  final String? closeSemanticLabel
+  final String? openSemanticLabel
   final bool expanded
   final void Function() onToggle
 class M3EExpandablePillTile<T> extends StatefulWidget

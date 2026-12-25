@@ -57,8 +57,9 @@ come from a separate SwiftUI kit.
   `M3ECurrencyText` dims (`dimCents`) pass WCAG AA contrast on the kit's
   surfaces. At large font scales `M3ECurrencyText` shrinks a value that
   does not fit (`TextAutoSize`) instead of cutting digits off.
-- **The app's words:** the text the kit shows or speaks on its own is
-  English by default, and each piece has a parameter for the app's
+- **The app's words:** the text the kit shows or speaks on its own is in
+  English, or in Chinese (simplified or traditional) when that is the
+  device's language, and each piece has a parameter for the app's
   translation (`backContentDescription`, `openContentDescription` /
   `closeContentDescription`, `clearContentDescription`, `placeholder`,
   `retryLabel`, `cancelLabel`). `M3ESearchBar` shows the query the app
