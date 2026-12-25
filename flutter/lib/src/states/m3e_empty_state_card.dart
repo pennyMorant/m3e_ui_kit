@@ -12,6 +12,10 @@ import '../theme/m3e_typography.dart';
 /// [icon], 14dp, the [title], 6dp, the [subtitle], and 16dp above a tonal
 /// pill button for the action, which plays no haptic of its own.
 class M3EEmptyStateCard extends StatelessWidget {
+  /// Creates an empty-state card titled [title].
+  ///
+  /// The action button shows only when both [actionLabel] and [onAction] are
+  /// given.
   const M3EEmptyStateCard({
     super.key,
     this.icon = Icons.inbox_rounded,
@@ -23,10 +27,20 @@ class M3EEmptyStateCard extends StatelessWidget {
     this.badgeIconColor,
   });
 
+  /// The icon in the circle. Defaults to [Icons.inbox_rounded].
   final IconData icon;
+
+  /// The card's title, in the [M3ETypography.cardTitle] style.
   final String title;
+
+  /// A line or more under [title], in the [M3ETypography.body] style; none
+  /// when null or empty.
   final String? subtitle;
+
+  /// The action button's label; no button when null.
   final String? actionLabel;
+
+  /// Called when the action button is pressed; no button when null.
   final VoidCallback? onAction;
 
   /// The circle's color; `secondaryContainer` when null.

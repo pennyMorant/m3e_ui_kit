@@ -156,6 +156,40 @@ val M3EBaseTypography = Typography(
 /**
  * 18 semantic typography roles, as the Flutter kit's `M3ETypography`.
  * All metric / financial roles enable OpenType tabular figures (`tnum`).
+ *
+ * [M3ETheme] builds them with [from] from its base typography and provides
+ * them through [LocalM3ETypography]; read them with
+ * [M3EThemeTokens.typography]. The sizes below are those [from] gives with
+ * [M3EBaseTypography], as font size / line height in sp.
+ *
+ * @property pageTitle top-level page titles ([com.m3e.uikit.shell.M3EShellAppBar]):
+ *   `headlineMedium`, 28/36 bold.
+ * @property secondaryPageTitle secondary screen and dialog titles:
+ *   `titleLarge`, 22/28 semibold.
+ * @property amountInput the amount being typed ([com.m3e.uikit.components.M3EAmountField]):
+ *   `displaySmall`, 36/44 bold, tabular figures.
+ * @property heroMetric the main figure of a hero card: `headlineLarge`,
+ *   32/40 bold, tabular figures.
+ * @property featuredMetric a featured figure: `headlineMedium`, 28/36 bold,
+ *   tabular figures.
+ * @property supportingMetric a tile's figure ([com.m3e.uikit.primitives.M3EStatBentoCard]):
+ *   `headlineSmall` in bold, 24/32, tabular figures.
+ * @property sectionTitle section headers and bottom sheet titles:
+ *   `titleMedium` at 18/24 semibold.
+ * @property cardTitle card titles: `titleMedium`, 16/24 semibold.
+ * @property compactMetric a small figure (slider and chart readouts):
+ *   `titleMedium`, 16/24 semibold, tabular figures.
+ * @property listTitle list row titles: `titleSmall`, 14/20 semibold.
+ * @property prominentBody larger body text: `bodyLarge`, 16/24.
+ * @property body body text: `bodyMedium`, 14/20.
+ * @property supporting supporting text and row subtitles: `bodySmall`, 12/16.
+ * @property label labels: `labelLarge`, 14/20 semibold.
+ * @property supportingLabel field labels and small captions: `labelMedium`,
+ *   12/16 semibold.
+ * @property chipLabel chip and bar labels: `labelSmall`, 11/16 semibold.
+ * @property segmentLabel segmented control and nav bar labels:
+ *   `labelMedium`, 12/16 semibold.
+ * @property actionLabel button labels: `labelLarge`, 14/20 semibold.
  */
 @Immutable
 data class M3ETypography(
@@ -181,6 +215,12 @@ data class M3ETypography(
     companion object {
         private const val TABULAR_FIGURES = "tnum"
 
+        /**
+         * The roles taken from [base]'s styles, as listed on [M3ETypography].
+         *
+         * @param base the Material typography the roles start from;
+         *   [M3EBaseTypography] by default.
+         */
         fun from(base: Typography = M3EBaseTypography): M3ETypography = M3ETypography(
             pageTitle = base.headlineMedium,
             secondaryPageTitle = base.titleLarge,
@@ -211,4 +251,9 @@ data class M3ETypography(
     }
 }
 
+/**
+ * The [M3ETypography] that [M3ETheme] provides; read it through
+ * [M3EThemeTokens.typography]. Outside an [M3ETheme] it holds the roles of
+ * [M3EBaseTypography].
+ */
 val LocalM3ETypography = staticCompositionLocalOf { M3ETypography.from() }

@@ -22,6 +22,13 @@ import com.m3e.uikit.theme.M3EThemeTokens
 /**
  * Primary top-level AppBar; the Flutter kit's counterpart is `M3EShellAppBar`.
  * Seamless `surface` background with left-aligned `pageTitle`.
+ *
+ * Material's `TopAppBar` in its default colours.
+ *
+ * @param title the page title, on one line, ellipsized when too long.
+ * @param modifier the [Modifier] for the app bar.
+ * @param actions the action buttons at the end of the bar, in a [RowScope],
+ *   as `TopAppBar`'s `actions`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +61,18 @@ fun M3EShellAppBar(
  * 40x40 `secondaryContainer` circle inside its 48x48 touch target, named
  * [backContentDescription] (English by default: pass the app's own
  * translation).
+ *
+ * Material's `CenterAlignedTopAppBar` in its default colours.
+ *
+ * @param title the screen title, centred, on one line, ellipsized when too
+ *   long.
+ * @param onBackClick called when the back button is clicked, after a
+ *   selection haptic.
+ * @param modifier the [Modifier] for the app bar.
+ * @param showBackButton whether to show the back button.
+ * @param backContentDescription the back button's name for assistive tech.
+ * @param actions the action buttons at the end of the bar, in a [RowScope],
+ *   as `CenterAlignedTopAppBar`'s `actions`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

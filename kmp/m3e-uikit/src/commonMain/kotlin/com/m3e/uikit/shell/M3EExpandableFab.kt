@@ -23,6 +23,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 
+/**
+ * An item of [M3EExpandableFab]'s menu.
+ *
+ * @property label the item's text, which also names it for assistive tech.
+ * @property icon the item's icon; decorative.
+ * @property onClick called when the item is clicked, after a selection
+ *   haptic. The menu stays open: close it by setting the FAB's `expanded`
+ *   to false.
+ */
 @Immutable
 data class M3EFabAction(
     val label: String,
@@ -50,6 +59,16 @@ private val FabCornerRadius = 22.dp
  * The button is named [openContentDescription] while closed and
  * [closeContentDescription] while open (English by default: pass the app's
  * own translations).
+ *
+ * @param expanded whether the menu is open; the button shows a close icon
+ *   while it is.
+ * @param onToggle called when the button is clicked, after a light-impact
+ *   haptic; flip [expanded] there.
+ * @param actions the menu's items, in order, shown above the button while
+ *   the menu is open.
+ * @param modifier the [Modifier] for the menu, button included.
+ * @param openContentDescription the button's name while the menu is closed.
+ * @param closeContentDescription the button's name while the menu is open.
  */
 @Composable
 fun M3EExpandableFab(

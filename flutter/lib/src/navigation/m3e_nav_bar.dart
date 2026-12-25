@@ -26,6 +26,7 @@ enum M3ENavBarVariant {
 /// - [M3ENavBarVariant.floating] floats over the content. Place it yourself,
 ///   for example at the bottom of a [Stack], inside a [SafeArea].
 class M3ENavBar extends StatelessWidget {
+  /// Creates a bottom navigation bar for [destinations].
   const M3ENavBar({
     super.key,
     required this.currentIndex,
@@ -36,9 +37,21 @@ class M3ENavBar extends StatelessWidget {
     this.onPreviewIndexChanged,
   });
 
+  /// The index of the current destination in [destinations].
   final int currentIndex;
+
+  /// The destinations, from the start side. Both bars show their icons,
+  /// selected icons, labels and tooltips.
   final List<ExpressiveNavBarDestination> destinations;
+
+  /// Called with the index of the destination the user picks.
+  ///
+  /// The floating bar never calls it with [currentIndex]; the standard bar
+  /// calls it for every tap, on the current destination too. Neither changes
+  /// its own selection: rebuild it with the new [currentIndex].
   final ValueChanged<int> onDestinationSelected;
+
+  /// Which bar shows. Defaults to [M3ENavBarVariant.floating].
   final M3ENavBarVariant variant;
 
   /// Look of the floating bar. The standard bar uses Compose's

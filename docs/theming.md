@@ -1,0 +1,358 @@
+# Theming
+
+Both kits are built on Material 3: set the kit's theme at the root of the
+app, and Material's own components and the kit's take their colours, type
+and shapes from it. Each example below is shown for both kits; the Compose
+ones are for the KMP kit (`com.m3e.uikit`), the Dart ones for the Flutter
+kit (`package:m3e_ui_kit`).
+
+- [Set up the theme](#set-up-the-theme)
+- [Colours](#colours)
+- [The kit's extra colour roles](#the-kits-extra-colour-roles)
+- [Type](#type)
+- [Corner radii](#corner-radii)
+- [Motion](#motion)
+- [Haptics](#haptics)
+
+## Set up the theme
+
+**Compose.** Wrap the app in `M3ETheme`. It provides `MaterialTheme` (colour
+scheme and the kit's type scale) and the kit's own tokens, which
+`M3EThemeTokens` reads.
+
+<!-- snippet: kmp/theme_app -->
+```kotlin
+@Composable
+fun MyApp() {
+    M3ETheme {
+        Scaffold(topBar = { M3EShellAppBar(title = "Overview") }) { padding ->
+            Text("Hello", Modifier.padding(padding))
+        }
+    }
+}
+```
+
+**Flutter.** `M3ETheme.light()` and `M3ETheme.dark()` return the
+`ThemeData` for `MaterialApp`. `M3EDynamicColor.load()` reads the system's
+dynamic colours once, before `runApp`; without it the theme generates its
+colours from the seed. Off Android it does nothing.
+
+<!-- snippet: flutter/theme_app -->
+```dart
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await M3EDynamicColor.load(); // the system's dynamic colours; no-op off Android
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: M3ETheme.light(),
+      darkTheme: M3ETheme.dark(),
+      home: const Scaffold(
+        appBar: M3EShellAppBar(title: 'Overview'),
+        body: Text('Hello'),
+      ),
+    );
+  }
+}
+```
+
+## Colours
+
+Both kits pick the colour scheme the same way:
+
+1. **The system's dynamic colours**, on Android: Android 12 and later in the
+   Flutter kit; every Android version the KMP kit supports (it needs
+   Android 13). They are read as Compose's `dynamicLightColorScheme` and
+   `dynamicDarkColorScheme` read them, so a Flutter app and a Compose app on
+   the same phone get the same colours.
+2. **Otherwise, a scheme generated from `seedColor`**: on iOS, on Android
+   with `useDynamicColor` off, and in the Flutter kit on any other platform.
+   Both kits use Google's Material Color Utilities (spec 2025; the KMP kit
+   vendors the Kotlin code, the Flutter kit has a Dart port of it), so one
+   seed gives the same colours in both. The default seed is `0xFF0B6C7E`
+   and the default variant is Expressive.
+
+To choose the mode, the seed or the variant:
+
+<!-- snippet: kmp/theme_options -->
+```kotlin
+M3ETheme(
+    themeMode = M3EThemeMode.Dark, // Light, Dark, or System (the default)
+    useDynamicColor = false, // true (the default): the system's dynamic colours on Android
+    seedColor = Color(0xFF6750A4), // the scheme is generated from this when not dynamic
+    schemeVariant = M3ESchemeVariant.TonalSpot, // Expressive is the default
+) {
+    Text("Themed")
+}
+```
+
+<!-- snippet: flutter/theme_options -->
+```dart
+// Without dynamic colour, the scheme is generated from the seed.
+const seed = Color(0xFF6750A4);
+final app = MaterialApp(
+  themeMode: ThemeMode.dark, // light, dark, or system (the default)
+  theme: M3ETheme.light(
+    seedColor: seed,
+    // The default, true, takes the system's dynamic colours on Android 12+.
+    useDynamicColor: false,
+    // The default is expressive.
+    schemeVariant: DynamicSchemeVariant.tonalSpot,
+  ),
+  darkTheme: M3ETheme.dark(
+    seedColor: seed,
+    useDynamicColor: false,
+    schemeVariant: DynamicSchemeVariant.tonalSpot,
+  ),
+  home: const Text('Themed'),
+);
+```
+
+`fontFamily` sets the font of every text style, the kit's and Material's.
+
+To get a generated scheme without a theme (for a palette preview, say), call
+`seedColorScheme` yourself:
+
+<!-- snippet: kmp/seed_scheme -->
+```kotlin
+val scheme = seedColorScheme(seedColor = Color(0xFF6750A4), isDark = false)
+```
+
+<!-- snippet: flutter/seed_scheme -->
+```dart
+final scheme = seedColorScheme(
+  seedColor: const Color(0xFF6750A4),
+  brightness: Brightness.light,
+);
+```
+
+## The kit's extra colour roles
+
+Next to Material's roles, the kit names a few surfaces of its own. They are
+all derived from the current scheme, so they follow dynamic colour and dark
+mode.
+
+| Role | Use | Light | Dark |
+|---|---|---|---|
+| `scaffoldBg` | page canvas | `surface` | `surface` |
+| `navigationBg` | navigation bars | `surfaceContainer` | `surfaceContainer` |
+| `tintedCardColor` | the kit's cards | `surfaceContainer` | `surfaceContainer` |
+| `insetSurfaceColor` | fields and tiles inside a card | `surfaceContainerHigh` | `surfaceContainerHigh` |
+| `heroSurface` / `onHeroSurface` | the page's main card | `primaryFixed` / `onPrimaryFixed` | `surfaceContainerHigh` / `onSurface` |
+| `accentCardSurface` / `onAccentCardSurface` | a second, accented card | `tertiaryFixed` / `onTertiaryFixed` | `surfaceContainer` / `onSurface` |
+| `subtleOutline` | hairline borders | `outlineVariant` at 45% | `outlineVariant` at 25% |
+| `negativeAccent` / `onNegativeAccent` | deficits and overspending (not errors) | `error` harmonized toward `primary`, as Material Components for Android harmonizes a custom colour | same |
+| `negativeWash` | a tint of `negativeAccent` for backgrounds | 16% | 10% |
+| `negativeTrack` | a progress track for a deficit | 24% | 22% |
+
+In Compose, read them from `M3EThemeTokens.extendedColors`; in Flutter they
+are getters on `ColorScheme` (the `M3EColorSchemeX` extension):
+
+<!-- snippet: kmp/extended_colors -->
+```kotlin
+val colors = M3EThemeTokens.extendedColors
+Surface(
+    color = colors.heroSurface,
+    contentColor = colors.onHeroSurface,
+    shape = M3ERadius.cardShape,
+) {
+    Text("This month", Modifier.padding(16.dp))
+}
+```
+
+<!-- snippet: flutter/extended_colors -->
+```dart
+final colors = Theme.of(context).colorScheme; // the kit's roles extend it
+return Material(
+  color: colors.heroSurface,
+  shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+  child: Padding(
+    padding: const EdgeInsets.all(16),
+    child: Text('This month', style: TextStyle(color: colors.onHeroSurface)),
+  ),
+);
+```
+
+## Type
+
+Material's 15 text styles take the kit's type scale: Material's sizes, some
+weights heavier, and no letter spacing, which suits text that mixes CJK and
+Latin. In Compose it is `M3EBaseTypography`; in Flutter, `M3ETextTheme`.
+
+On top of it the kit names 18 roles (`M3ETypography`). The metric roles use
+tabular figures, so digits line up and do not shift as they change.
+
+| Role | Use | Style |
+|---|---|---|
+| `pageTitle` | top-level page titles | `headlineMedium`, 28/36 bold |
+| `secondaryPageTitle` | secondary screen and dialog titles | `titleLarge`, 22/28 semibold |
+| `amountInput` | the amount being typed | `displaySmall`, 36/44 bold, tabular |
+| `heroMetric` | a hero card's main figure | `headlineLarge`, 32/40 bold, tabular |
+| `featuredMetric` | a featured figure | `headlineMedium`, 28/36 bold, tabular |
+| `supportingMetric` | a tile's figure | `headlineSmall`, 24/32 bold, tabular |
+| `sectionTitle` | section headers, sheet titles | `titleMedium` at 18/24 semibold |
+| `cardTitle` | card titles | `titleMedium`, 16/24 semibold |
+| `compactMetric` | small readouts | `titleMedium`, 16/24 semibold, tabular |
+| `listTitle` | list row titles | `titleSmall`, 14/20 semibold |
+| `prominentBody` | larger body text | `bodyLarge`, 16/24 |
+| `body` | body text | `bodyMedium`, 14/20 |
+| `supporting` | supporting text, subtitles | `bodySmall`, 12/16 |
+| `label` | labels | `labelLarge`, 14/20 semibold |
+| `supportingLabel` | field labels, captions | `labelMedium`, 12/16 semibold |
+| `chipLabel` | chip and bar labels | `labelSmall`, 11/16 semibold |
+| `segmentLabel` | segmented control and nav bar labels | `labelMedium`, 12/16 semibold |
+| `actionLabel` | button labels | `labelLarge`, 14/20 semibold |
+
+Sizes are font size / line height in sp (Compose) or logical pixels
+(Flutter).
+
+<!-- snippet: kmp/typography -->
+```kotlin
+val type = M3EThemeTokens.typography
+Column {
+    Text("Overview", style = type.pageTitle)
+    Text("Groceries", style = type.listTitle)
+    Text("12 entries", style = type.supporting)
+    Text("Material's own styles work too", style = MaterialTheme.typography.bodyMedium)
+}
+```
+
+<!-- snippet: flutter/typography -->
+```dart
+final type = context.m3eTypography;
+return Column(
+  children: [
+    Text('Overview', style: type.pageTitle),
+    Text('Groceries', style: type.listTitle),
+    Text('12 entries', style: type.supporting),
+    Text(
+      "Material's own styles work too",
+      style: Theme.of(context).textTheme.bodyMedium,
+    ),
+  ],
+);
+```
+
+## Corner radii
+
+`M3ERadius` holds the kit's six corner radii: `dialog` 28, `card` 24,
+`tile` 18, `subCard` 16, `control` 12 and `pill` (fully round). In Compose
+each is a `Dp` with a matching `Shape` (`cardShape`, …); in Flutter each is
+a `double` with a matching `BorderRadius` (`cardBorder`, …).
+
+<!-- snippet: kmp/radius -->
+```kotlin
+Card(shape = M3ERadius.cardShape) {
+    Box(
+        Modifier
+            .padding(16.dp)
+            .size(40.dp)
+            .clip(M3ERadius.controlShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+    )
+}
+```
+
+<!-- snippet: flutter/radius -->
+```dart
+return Card(
+  shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+  child: Padding(
+    padding: const EdgeInsets.all(16),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primaryContainer,
+        borderRadius: M3ERadius.controlBorder,
+      ),
+      child: const SizedBox.square(dimension: 40),
+    ),
+  ),
+);
+```
+
+The Flutter kit also has `M3EShape`, the corners of surfaces joined into one
+group (28 outside, 6 where two meet), and `M3EShape.segmentedListRadius` for
+the item at an index.
+
+## Motion
+
+The kit's own animations jump to their end when the system asks for less
+motion: Android's "Remove animations" or iOS's Reduce Motion. Ask the same
+question for your own:
+
+<!-- snippet: kmp/reduced_motion -->
+```kotlin
+val reduceMotion = rememberReducedMotionEnabled()
+val scale by animateFloatAsState(
+    targetValue = if (selected) 1.1f else 1f,
+    animationSpec = if (reduceMotion) snap() else spring(),
+)
+Icon(Icons.Rounded.Star, contentDescription = null, modifier = Modifier.scale(scale))
+```
+
+<!-- snippet: flutter/reduced_motion -->
+```dart
+final reduceMotion = m3eReducedMotionOf(context);
+return AnimatedScale(
+  scale: selected ? 1.1 : 1,
+  duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
+  curve: M3EEasing.easeOutCubic,
+  child: const Icon(Icons.star_rounded),
+);
+```
+
+The Flutter kit also has `M3EEasing` (Compose's easing curves, with their
+exact control points) and `M3EColorTween`, which blends colours in Oklab as
+Compose's `animateColorAsState` does.
+
+## Haptics
+
+The kit plays four haptics: `selection`, `light`, `medium` and `heavy`. On
+Android both kits play the same `VibrationEffect` primitives at the same
+strengths, falling back to `HapticFeedbackConstants` where the vibrator
+lacks them. On iOS the KMP kit uses UIKit's feedback generators, and the
+Flutter kit Flutter's `HapticFeedback`. A haptic closer than 55 ms to the
+last one is dropped, so a fast drag does not buzz (the Flutter kit keeps one
+clock for the app, the KMP kit one per `rememberM3EHaptics()` call).
+
+Play them in your own controls:
+
+<!-- snippet: kmp/haptics -->
+```kotlin
+val haptics = rememberM3EHaptics()
+Button(onClick = {
+    haptics.lightImpact()
+    save()
+}) {
+    Text("Save")
+}
+```
+
+<!-- snippet: flutter/haptics -->
+```dart
+return FilledButton(
+  onPressed: () {
+    M3EHaptics.lightImpact();
+    save();
+  },
+  child: const Text('Save'),
+);
+```
+
+One switch turns all of them off, for a setting in the app:
+
+<!-- snippet: kmp/haptics_setting -->
+```kotlin
+M3EHapticsConfig.enabled = hapticsOn // false silences every haptic the kit plays
+```
+
+<!-- snippet: flutter/haptics_setting -->
+```dart
+M3EHaptics.enabled = hapticsOn; // false silences every haptic the kit plays
+```

@@ -19,6 +19,39 @@ import com.m3e.uikit.color.seedColorScheme
  * Their tones are the scheme's: the system's dynamic colors, or the seed
  * scheme's, whose spec and variant set them (a dark spec-2025 scheme's are
  * not the 6/12/17/22 of the 2021 spec).
+ *
+ * [M3ETheme] builds them with [from] and provides them through
+ * [LocalM3EExtendedColors]; read them with [M3EThemeTokens.extendedColors].
+ *
+ * @property isLight whether these are a light scheme's colours.
+ * @property scaffoldBg the page canvas: `surface`.
+ * @property navigationBg the navigation bars' surface: `surfaceContainer`.
+ * @property tintedCardColor the kit's own cards' surface (state cards,
+ *   [M3ESegmentedCardList][com.m3e.uikit.components.M3ESegmentedCardList],
+ *   bottom sheet, dialog): `surfaceContainer`. Material's `Card` keeps its
+ *   own default.
+ * @property insetSurfaceColor recessed surfaces inside cards (text fields,
+ *   search bar, unselected pills): `surfaceContainerHigh`.
+ * @property heroSurface a large hero card's surface: `primaryFixed` in a
+ *   light scheme, `surfaceContainerHigh` in a dark one.
+ * @property onHeroSurface the content colour on [heroSurface]:
+ *   `onPrimaryFixed` light, `onSurface` dark.
+ * @property accentCardSurface a secondary accent card's surface:
+ *   `tertiaryFixed` light, `surfaceContainer` dark.
+ * @property onAccentCardSurface the content colour on [accentCardSurface]:
+ *   `onTertiaryFixed` light, `onSurface` dark.
+ * @property subtleOutline a hairline for rare bordered elements:
+ *   `outlineVariant` at 45% alpha light, 25% dark.
+ * @property negativeAccent the accent for deficits and other negative,
+ *   non-destructive states (a negative balance, an exceeded budget): the
+ *   scheme's `error` harmonized toward `primary`, at tone 40 light and 80
+ *   dark.
+ * @property onNegativeAccent the content colour on [negativeAccent]: the same
+ *   hue at tone 100 light, 20 dark.
+ * @property negativeWash a soft wash of [negativeAccent] (16% alpha light,
+ *   10% dark) for backgrounds and small warning icon containers.
+ * @property negativeTrack a progress track for [negativeAccent] (24% alpha
+ *   light, 22% dark).
  */
 @Immutable
 data class M3EExtendedColors(
@@ -38,6 +71,13 @@ data class M3EExtendedColors(
     val negativeTrack: Color,
 ) {
     companion object {
+        /**
+         * The extended colours of [scheme], as [M3ETheme] derives them.
+         *
+         * @param scheme the colour scheme the roles are taken from.
+         * @param isLight whether [scheme] is a light scheme; it picks the
+         *   light or dark mapping and alphas.
+         */
         fun from(scheme: ColorScheme, isLight: Boolean): M3EExtendedColors {
             val (negative, onNegative) = negativeAccentRoles(scheme, isLight)
             return M3EExtendedColors(
@@ -61,6 +101,12 @@ data class M3EExtendedColors(
     }
 }
 
+/**
+ * The [M3EExtendedColors] that [M3ETheme] provides; read it through
+ * [M3EThemeTokens.extendedColors]. Outside an [M3ETheme] it holds the colours
+ * of the light scheme generated from [M3EBrandPrimary]
+ * ([M3ESchemeVariant.Expressive]).
+ */
 val LocalM3EExtendedColors = staticCompositionLocalOf {
     M3EExtendedColors.from(
         scheme = seedColorScheme(M3EBrandPrimary, isDark = false),

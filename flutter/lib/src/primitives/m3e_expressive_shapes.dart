@@ -16,12 +16,24 @@ abstract final class M3EExpressiveShapes {
   static final ShapeBorder clover = MaterialShapeBorder(
     shape: MaterialShapes.clover4Leaf,
   );
+
+  /// A hexagon with soft corners ([M3ESoftPolygonBorder]).
   static const ShapeBorder softHexagon = M3ESoftPolygonBorder(sides: 6);
+
+  /// A rectangle with its corners cut 18 logical pixels in: an octagon.
   static final ShapeBorder beveledOctagon = BeveledRectangleBorder(
     borderRadius: BorderRadius.circular(18),
   );
+
+  /// A pill with a scalloped edge, as a stamp's
+  /// ([M3EScallopedStampPillBorder]).
   static const ShapeBorder scallopedStamp = M3EScallopedStampPillBorder();
+
+  /// A ticket with a notch in each side ([M3ETicketNotchBorder]).
   static const ShapeBorder ticketNotch = M3ETicketNotchBorder();
+
+  /// A leaf: 28 logical pixels round at the top-left and bottom-right
+  /// corners, 4 at the other two.
   static const ShapeBorder diagonalLeaf = RoundedRectangleBorder(
     borderRadius: BorderRadius.only(
       topLeft: Radius.circular(28),
@@ -30,9 +42,13 @@ abstract final class M3EExpressiveShapes {
       bottomLeft: Radius.circular(4),
     ),
   );
+
+  /// A rectangle with its corners cut 14 logical pixels in.
   static final ShapeBorder beveledTag = BeveledRectangleBorder(
     borderRadius: BorderRadius.circular(14),
   );
+
+  /// An arch: 28 logical pixels round on top, 6 at the bottom.
   static const ShapeBorder flatBaseArch = RoundedRectangleBorder(
     borderRadius: BorderRadius.only(
       topLeft: Radius.circular(28),
@@ -41,6 +57,8 @@ abstract final class M3EExpressiveShapes {
       bottomRight: Radius.circular(6),
     ),
   );
+
+  /// A [StadiumBorder]: fully round ends.
   static const ShapeBorder stadium = StadiumBorder();
 }
 
@@ -49,6 +67,7 @@ abstract final class M3EExpressiveShapes {
 /// `M3ESpringTabStack` becomes the current one again, when [pulseKey]
 /// changes, and when [shape] becomes another shape.
 class M3EExpressiveBadge extends StatelessWidget {
+  /// Creates a badge in [shape] around [child].
   const M3EExpressiveBadge({
     super.key,
     required this.size,
@@ -58,10 +77,21 @@ class M3EExpressiveBadge extends StatelessWidget {
     this.pulseKey,
   });
 
+  /// The badge's width and height, in logical pixels.
   final double size;
+
+  /// The badge's fill.
   final Color color;
+
+  /// The badge's outline, such as one of [M3EExpressiveShapes]; [child] is
+  /// clipped to it.
   final ShapeBorder shape;
+
+  /// Centred in the badge, inset by 0.16 of [size] on every side.
   final Widget child;
+
+  /// When this changes to another non-null value, the badge plays its pop
+  /// again (Flutter only).
   final Object? pulseKey;
 
   /// What counts as a change of shape: another Material shape (the cookie
@@ -90,15 +120,31 @@ class M3EExpressiveBadge extends StatelessWidget {
   }
 }
 
+/// Clips a fill that grows from the left edge across [progress] of the
+/// width, with a gentle vertical sine wave along its right edge.
+///
+/// It grows from the left in right-to-left layouts too.
 class M3EWaveFillClipper extends CustomClipper<Path> {
+  /// Creates a clipper for a fill at [progress].
   const M3EWaveFillClipper({
     required this.progress,
     this.waveAmplitude = 6.0,
     this.waveCount = 2.0,
   });
 
+  /// How much of the width is filled, from 0 to 1.
+  ///
+  /// A value outside that range is clamped to it, and one that is not finite
+  /// counts as 0. Nothing shows at 0.001 and below, and the whole area at
+  /// 0.999 and above.
   final double progress;
+
+  /// How far the wave swings to each side of the fill's edge, in logical
+  /// pixels; less where the edge is closer than that to the side of the box.
+  /// Defaults to 6.
   final double waveAmplitude;
+
+  /// How many whole waves run down the edge. Defaults to 2.
   final double waveCount;
 
   @override
@@ -136,14 +182,27 @@ class M3EWaveFillClipper extends CustomClipper<Path> {
 /// Clips a bottom-up rising fill container with a gentle horizontal sine wave
 /// along its top surface (ideal for "savings jar" Bento cards).
 class M3EBottomWaveFillClipper extends CustomClipper<Path> {
+  /// Creates a clipper for a fill at [progress].
   const M3EBottomWaveFillClipper({
     required this.progress,
     this.waveAmplitude = 5.0,
     this.waveCount = 1.5,
   });
 
+  /// How much of the height is filled, from 0 to 1.
+  ///
+  /// A value outside that range is clamped to it, and one that is not finite
+  /// counts as 0. Nothing shows at 0.001 and below, and the whole area at
+  /// 0.999 and above.
   final double progress;
+
+  /// How far the wave swings above and below the fill's level, in logical
+  /// pixels; less where the level is closer than that to the top or bottom.
+  /// Defaults to 5.
   final double waveAmplitude;
+
+  /// How many whole waves run across the top, left to right. Defaults to
+  /// 1.5.
   final double waveCount;
 
   @override
@@ -179,7 +238,12 @@ class M3EBottomWaveFillClipper extends CustomClipper<Path> {
 }
 
 /// Vertical perforated tear-line painter for ticket-stub cards.
+///
+/// It is [strokeWidth] wide and as tall as its parent lets it be, so it needs
+/// a parent that bounds its height. The dashes have round ends and stop 6
+/// logical pixels short of the top and the bottom.
 class M3EDashedVerticalLine extends StatelessWidget {
+  /// Creates a dashed vertical line in [color].
   const M3EDashedVerticalLine({
     super.key,
     required this.color,
@@ -188,9 +252,16 @@ class M3EDashedVerticalLine extends StatelessWidget {
     this.strokeWidth = 1.2,
   });
 
+  /// The dashes' color.
   final Color color;
+
+  /// The length of each dash, in logical pixels. Defaults to 4.
   final double dashHeight;
+
+  /// The space from one dash to the next, in logical pixels. Defaults to 4.
   final double dashGap;
+
+  /// The line's thickness, in logical pixels. Defaults to 1.2.
   final double strokeWidth;
 
   @override
@@ -244,9 +315,15 @@ class _DashedLinePainter extends CustomPainter {
   }
 }
 
+/// A regular polygon with softly rounded corners and a vertex at the top,
+/// drawn in a circle 0.96 of its rect's shorter side across, centred in it.
+///
+/// It draws no outline: it shapes fills and clips.
 class M3ESoftPolygonBorder extends ShapeBorder {
+  /// Creates a polygon with [sides] sides.
   const M3ESoftPolygonBorder({this.sides = 6});
 
+  /// How many sides the polygon has. Defaults to 6.
   final int sides;
 
   @override
@@ -309,7 +386,13 @@ class M3ESoftPolygonBorder extends ShapeBorder {
   int get hashCode => Object.hash(runtimeType, sides);
 }
 
+/// A rounded, squarish pill with a scalloped edge, as a postage stamp's.
+///
+/// The scallops swing 4 logical pixels in and out, and there are more of
+/// them the wider the rect: one for about every 9 logical pixels, and at
+/// least 10. It draws no outline: it shapes fills and clips.
 class M3EScallopedStampPillBorder extends ShapeBorder {
+  /// Creates a scalloped stamp shape.
   const M3EScallopedStampPillBorder();
 
   @override
@@ -361,9 +444,17 @@ class M3EScallopedStampPillBorder extends ShapeBorder {
   int get hashCode => runtimeType.hashCode;
 }
 
+/// A rounded rectangle with a half-round notch in the middle of its left and
+/// right sides, as a ticket's.
+///
+/// A notch's radius is 0.14 of the rect's height, from 6 to 10 logical
+/// pixels. It draws no outline: it shapes fills and clips.
 class M3ETicketNotchBorder extends ShapeBorder {
+  /// Creates a ticket shape with [cornerRadius] corners.
   const M3ETicketNotchBorder({this.cornerRadius = 18});
 
+  /// The corners' radius, in logical pixels, at most 0.35 of the rect's
+  /// shorter side. Defaults to 18.
   final double cornerRadius;
 
   @override

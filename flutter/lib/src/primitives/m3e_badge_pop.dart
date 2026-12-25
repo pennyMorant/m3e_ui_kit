@@ -7,8 +7,8 @@ import '../theme/m3e_motion.dart';
 import 'm3e_primitives.dart' show M3ETabActivationScope;
 
 /// The pop the KMP kit's `M3EScallopedBadge` plays (M3EShapes.kt), for the
-/// Flutter kit's badges. Not exported: [M3EScallopedBadge] and
-/// [M3EExpressiveBadge] wrap themselves in it.
+/// Flutter kit's badges. Not exported: `M3EScallopedBadge` and
+/// `M3EExpressiveBadge` wrap themselves in it.
 ///
 /// KMP runs, in a `LaunchedEffect(activationTick)` (so when the badge enters
 /// composition, and whenever the tick of its tab changes), if the tick is
@@ -31,6 +31,7 @@ import 'm3e_primitives.dart' show M3ETabActivationScope;
 /// badge does not pop. [pulseKey] and [shapeKey] are Flutter-only ways to
 /// replay the same pop.
 class M3EBadgePop extends StatefulWidget {
+  /// Creates a pop around [child].
   const M3EBadgePop({
     super.key,
     required this.child,
@@ -38,6 +39,7 @@ class M3EBadgePop extends StatefulWidget {
     this.shapeKey,
   });
 
+  /// The widget that scales and turns, about its centre.
   final Widget child;
 
   /// Replays the pop when it changes to another non-null value.

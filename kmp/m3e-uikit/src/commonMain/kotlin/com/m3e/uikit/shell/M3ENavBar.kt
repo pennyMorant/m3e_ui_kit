@@ -30,6 +30,14 @@ enum class M3ENavBarVariant {
  * - [M3ENavBarVariant.Floating] floats over the content. Place it yourself,
  *   for example at the bottom of a `Box` with `navigationBarsPadding()`.
  *
+ * @param currentIndex the index of the selected destination.
+ * @param destinations the destinations, from start to end.
+ * @param onDestinationSelected called with the index of the destination the
+ *   user picks; pass it back as [currentIndex] to select it. The floating
+ *   bar calls it only for a destination other than [currentIndex], the
+ *   standard bar for any tap.
+ * @param modifier the [Modifier] for the bar.
+ * @param variant which bar to show; [M3ENavBarVariant.Floating] by default.
  * @param onPreviewIndexChanged floating bar only: the destination under the
  *   pill while dragging, and `null` when the drag ends.
  */

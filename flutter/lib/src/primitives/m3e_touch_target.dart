@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// Flutter's own chips and buttons reserve the same box under
 /// [MaterialTapTargetSize.padded] (see [minSizeOf]).
 class M3ETouchTarget extends SingleChildRenderObjectWidget {
+  /// Creates a box of at least [minSize] around [child].
   const M3ETouchTarget({super.key, required this.minSize, super.child});
 
   /// The box to reserve; [Size.zero] reserves none.

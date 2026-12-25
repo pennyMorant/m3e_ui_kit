@@ -31,6 +31,12 @@ import kotlin.math.sqrt
 /**
  * Broadcasts an incrementing tick whenever a tab becomes active so child
  * badges or entrance micro-animations can replay cleanly.
+ *
+ * Inside a tab of [M3ESpringSlideTabStack], the number of times that tab has
+ * been switched to (counted again from 0 when the stack's tab count
+ * changes). It is 0 in the tab shown first until it is switched back to,
+ * and outside a tab stack. [com.m3e.uikit.primitives.M3EScallopedBadge]
+ * pops when it changes.
  */
 val LocalM3ETabActivationTick = compositionLocalOf { 0 }
 
@@ -62,6 +68,18 @@ val LocalM3ETabActive = compositionLocalOf { true }
  *   current tab stays composed, and the others get back their saveable state
  *   (rememberSaveable, scroll positions) when next shown, but not what they
  *   kept in plain `remember`. (The Flutter kit keeps its built tabs whole.)
+ * - Under reduced motion a switch is immediate, without the slide.
+ * - Only the current tab takes touch input; while it slides out, the old one
+ *   takes none.
+ *
+ * @param currentIndex the index of the tab to show, clamped to
+ *   `0 until tabCount`. A change slides the new tab in.
+ * @param tabCount the number of tabs. When 0 or less, nothing is drawn.
+ * @param modifier the [Modifier] for the stack, which fills the size it is
+ *   given and clips the tabs to it.
+ * @param tabContent the content of the tab at the given index, filling the
+ *   stack. It is first called when the tab is first shown, and reads
+ *   [LocalM3ETabActive] and [LocalM3ETabActivationTick] for its tab.
  */
 @Composable
 fun M3ESpringSlideTabStack(

@@ -10,15 +10,24 @@ import '../theme/m3e_motion.dart';
 import '../theme/m3e_tokens.g.dart';
 import '../theme/m3e_typography.dart';
 
+/// One segment of an [M3EPillSegmentedControl].
 class M3EPillSegmentItem<T> {
+  /// Creates a segment for [value].
   const M3EPillSegmentItem({
     required this.value,
     required this.label,
     this.icon,
   });
 
+  /// The value this segment stands for: the control reports it when the
+  /// segment is tapped, and selects the segment when its own value equals
+  /// it.
   final T value;
+
+  /// The segment's text, on one line.
   final String label;
+
+  /// A 14-logical-pixel icon before [label]; none when null.
   final IconData? icon;
 }
 
@@ -37,6 +46,8 @@ class M3EPillSegmentItem<T> {
 /// [MaterialTapTargetSize.padded]: the control then takes 48dp of height,
 /// and a touch in the margin above or below a segment selects it.
 class M3EPillSegmentedControl<T> extends StatelessWidget {
+  /// Creates a segmented control of [items], with the one whose value is
+  /// [value] selected.
   const M3EPillSegmentedControl({
     super.key,
     required this.value,
@@ -56,20 +67,70 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
     this.itemPadding = const EdgeInsets.symmetric(horizontal: 12),
   });
 
+  /// The selected segment's value; no segment is selected when none of
+  /// [items] has it.
   final T value;
+
+  /// The segments, from the start side. With none, the control shows
+  /// nothing.
   final List<M3EPillSegmentItem<T>> items;
+
+  /// Called with a segment's value when the user taps an unselected
+  /// segment.
+  ///
+  /// The control does not change its own selection: rebuild it with the new
+  /// [value].
   final ValueChanged<T> onChanged;
+
+  /// The segments' drawn height, in logical pixels. Defaults to 40.
   final double height;
+
+  /// The space between two segments, in logical pixels. Defaults to 3.
   final double dividerWidth;
+
+  /// The selected segment's corners; a full pill, half of [height], when
+  /// null.
+  ///
+  /// The other segments are round as a pill at the row's two ends, and 6
+  /// logical pixels round where they face another segment. The corners
+  /// morph from one to the other as the selection changes.
   final BorderRadius? selectedRadius;
+
+  /// The selected segment's fill; the scheme's primary when null.
   final Color? selectedColor;
+
+  /// The other segments' fill; the scheme's
+  /// [M3EColorSchemeX.insetSurfaceColor] when null.
   final Color? unselectedColor;
+
+  /// The selected segment's label and icon color; the scheme's onPrimary
+  /// when null.
   final Color? selectedForegroundColor;
+
+  /// The other segments' label and icon color; the scheme's
+  /// onSurfaceVariant when null.
   final Color? unselectedForegroundColor;
+
+  /// The color of the space between segments; transparent when null.
   final Color? dividerColor;
+
+  /// Whether the segments share the control's whole width equally, a label
+  /// that does not fit ending in an ellipsis. Defaults to true.
+  ///
+  /// When false, or when [scrollable], each segment is as wide as its
+  /// content, and at least [itemMinWidth].
   final bool equalWidth;
+
+  /// Whether the row scrolls horizontally, for segments that may not fit.
+  /// Defaults to false.
   final bool scrollable;
+
+  /// The narrowest a segment gets when the segments are not of equal width,
+  /// in logical pixels; no minimum when null.
   final double? itemMinWidth;
+
+  /// The space inside each segment around its content. Defaults to 12
+  /// logical pixels at each side.
   final EdgeInsetsGeometry itemPadding;
 
   @override

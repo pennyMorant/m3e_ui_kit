@@ -59,6 +59,22 @@ private val MinAutoSize = 1.sp
  *   off: at large font scales an ellipsized amount (`$1,9…`) reads as a
  *   different number. A value that fits keeps the style's size.
  * - Animates value transitions with a 220ms fade + 12% vertical micro-slide.
+ *   The new value rises in from 12% of its height below while the old one
+ *   fades out over 180ms. Under reduced motion the new value shows at once.
+ *
+ * The text is one line.
+ *
+ * @param formatted the text to show, already formatted (the kit does not
+ *   format numbers).
+ * @param style the text style; its font size is the size the text has when
+ *   it fits. Its font feature settings are replaced with `tnum`.
+ * @param color the text colour, used instead of [style]'s; dimmed cents are
+ *   drawn in it at 69% alpha.
+ * @param modifier the [Modifier] for the text's box.
+ * @param contentAlignment where the text sits in its box when the box is
+ *   larger than the text.
+ * @param dimCents whether to dim a two-digit fraction at the end of
+ *   [formatted].
  */
 @Composable
 fun M3ECurrencyText(

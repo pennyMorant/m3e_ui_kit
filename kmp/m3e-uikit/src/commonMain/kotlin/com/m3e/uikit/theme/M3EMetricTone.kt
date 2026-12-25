@@ -3,11 +3,18 @@ package com.m3e.uikit.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 
-/** The accent of a [com.m3e.uikit.primitives.M3EStatBentoCard]. */
+/** The accent of a [com.m3e.uikit.primitives.M3EStatBentoCard]: the colour of its icon badge. */
 enum class M3EMetricTone {
+    /** The scheme's `primary`. */
     Primary,
+
+    /** The scheme's `tertiary`, for a good figure. */
     Positive,
+
+    /** The scheme's `secondary`. */
     Secondary,
+
+    /** The scheme's `secondary`, as [Secondary]. */
     Neutral,
 }
 

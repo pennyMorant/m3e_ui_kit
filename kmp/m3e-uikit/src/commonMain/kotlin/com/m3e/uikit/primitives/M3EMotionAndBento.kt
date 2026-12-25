@@ -63,6 +63,17 @@ private val StaggerGlide = 12.dp
 
 /**
  * Tactile M3E pressable card with subtle `0.975f` press compression and spring release.
+ *
+ * The press scale is its only press feedback: it has no ripple. Under
+ * reduced motion it does not scale.
+ *
+ * @param onClick called when the card is clicked, after a selection haptic.
+ * @param modifier the [Modifier] for the card.
+ * @param shape the card's shape, which also clips its content; the kit's
+ *   `cardShape` by default.
+ * @param containerColor the card's colour; the extended `tintedCardColor` by
+ *   default.
+ * @param content the card's content, inside its surface.
  */
 @Composable
 fun M3EPressableCard(
@@ -110,6 +121,22 @@ fun M3EPressableCard(
  *
  * Pressable only when given [onClick]; without it the card is a plain
  * surface that assistive tech does not offer as a button.
+ *
+ * From top to bottom: an [M3EIconBadge] in the [tone]'s colour with the
+ * trend chip at the other end, [label], and [value] in an [M3ECurrencyText].
+ *
+ * @param label the caption above [value].
+ * @param value the figure, already formatted; it dims its cents and shrinks
+ *   to fit, as [M3ECurrencyText] does.
+ * @param icon the badge's icon; decorative.
+ * @param modifier the [Modifier] for the card.
+ * @param tone the badge's colour.
+ * @param trendLabel the trend chip's text, such as "+4%", or `null` (or
+ *   blank) for no chip.
+ * @param isNegativeTrend whether the trend is bad: the chip is then the
+ *   extended `negativeAccent` instead of `tertiary`.
+ * @param onClick called when the card is clicked, as [M3EPressableCard]'s
+ *   `onClick`, or `null` for a card that does not react to clicks.
  */
 @Composable
 fun M3EStatBentoCard(
@@ -185,6 +212,16 @@ fun M3EStatBentoCard(
 /**
  * Staggered entrance wrapper (30ms per index, fade + 12dp upward glide),
  * automatically disabled when OS Reduced Motion is enabled.
+ *
+ * When it enters the composition, [content] stays invisible for [index]
+ * times [delayPerItemMs] (indexes past 8 wait as long as 8), then fades in
+ * over 220ms while it glides up 12dp over 260ms. It plays once; under
+ * reduced motion [content] shows at once.
+ *
+ * @param index the item's position in its list, which sets its delay.
+ * @param modifier the [Modifier] for the wrapper.
+ * @param delayPerItemMs the delay added per index, in milliseconds.
+ * @param content the content that enters, in a box.
  */
 @Composable
 fun M3EStaggeredEntrance(
@@ -219,6 +256,17 @@ fun M3EStaggeredEntrance(
     }
 }
 
+/**
+ * A bar of [M3ECapsuleBarChart].
+ *
+ * @property label the text under the bar, and in the readout while the bar
+ *   is selected; it also names the bar for assistive tech.
+ * @property value the bar's height, relative to the chart's largest value.
+ *   A bar is never drawn lower than 8% of the chart's height, nor lower than
+ *   it is wide.
+ * @property formattedValue the value as shown in the readout while the bar is
+ *   selected.
+ */
 @Immutable
 data class M3EBarDatum(
     val label: String,
@@ -234,6 +282,21 @@ data class M3EBarDatum(
  * `SingleChoiceSegmentedButtonRow`: a selectable group of radio buttons,
  * each named by its label. The readout is a polite live region, announced
  * when the selection changes.
+ *
+ * A full-width card: the selected bar's label and formatted value on top,
+ * then the bars, side by side and equally wide, each in a full-height track.
+ * The selected bar is `primary`, the others `primary` at 72% alpha. A change
+ * of a bar's height animates over 420ms, or is immediate under reduced
+ * motion.
+ *
+ * @param data the bars, from start to end. When empty, nothing is drawn.
+ * @param selectedIndex the index of the selected bar, clamped to [data]'s
+ *   indices.
+ * @param onSelectIndex called with a bar's index when it is tapped and not
+ *   already selected, after a selection haptic.
+ * @param modifier the [Modifier] for the card.
+ * @param chartHeight the height of the bars' tracks; the card is taller,
+ *   with the readout and labels.
  */
 @Composable
 fun M3ECapsuleBarChart(

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// `dynamicDarkColorScheme` read them, so a Flutter app gets the colours a
 /// Compose app gets on the same device.
 ///
-/// Call [load] once before `runApp`; [M3ETheme] then uses the schemes by
+/// Call [load] once before `runApp`; `M3ETheme` then uses the schemes by
 /// default:
 ///
 /// ```dart
@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// ```
 ///
 /// [light] and [dark] stay null below Android 12, on other platforms, and
-/// until [load] completes; [M3ETheme] then falls back to its seed colour.
+/// until [load] completes; `M3ETheme` then falls back to its seed colour.
 abstract final class M3EDynamicColor {
   static const MethodChannel _channel = MethodChannel(
     'm3e_ui_kit/dynamic_color',

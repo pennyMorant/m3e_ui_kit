@@ -66,6 +66,16 @@ private object StillPulseAlpha : State<Float> {
 
 /**
  * Pulsing tonal placeholder block for card-level skeleton loading states.
+ *
+ * A `surfaceContainerHigh` block whose alpha pulses between 55% and 100%,
+ * 1.2 seconds each way. It holds still at 85% under reduced motion, and in a
+ * tab of [M3ESpringSlideTabStack][com.m3e.uikit.shell.M3ESpringSlideTabStack]
+ * that is not showing ([LocalM3ETabActive][com.m3e.uikit.shell.LocalM3ETabActive]).
+ *
+ * @param height the block's height.
+ * @param modifier the [Modifier] for the block; give it a width, for example
+ *   with `fillMaxWidth()`.
+ * @param shape the block's shape; the kit's `tileShape` by default.
  */
 @Composable
 fun M3EPulseBox(
@@ -86,6 +96,11 @@ fun M3EPulseBox(
 /**
  * Full-page M3E pulse skeleton: a hero card, a row of two metric tiles and two
  * list items.
+ *
+ * Built from [M3EPulseBox]es, so it pulses, and holds still, as they do.
+ *
+ * @param modifier the [Modifier] for the skeleton, which fills the size it is
+ *   given.
  */
 @Composable
 fun M3EPageSkeleton(
@@ -134,6 +149,15 @@ fun M3EPageSkeleton(
  * Branded M3 Expressive loading screen for a cold start or any app-wide
  * wait: [icon], the app's own (a shield by default), over Material's
  * `LoadingIndicator`.
+ *
+ * The icon sits in a 68dp `primaryContainer` square with 24dp corners that
+ * pulses as [M3EPulseBox] does. In a tab that is not showing, the pulse
+ * holds still and an empty space of the same size takes the loading
+ * indicator's place.
+ *
+ * @param modifier the [Modifier] for the screen, which fills the size it is
+ *   given with `surface`.
+ * @param icon the icon in the badge; decorative.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

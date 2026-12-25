@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+# Copyright 2026 pennyMorant
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+"""Checks the kits' documentation.
+
+- The KMP kit's API docs. In kmp/m3e-uikit's main source sets (outside the
+  internal color/mcu/), every public declaration has a KDoc, every enum
+  entry too, and every public function or constructor names each of its
+  parameters in an `@param` (a constructor's properties may use
+  `@property` instead). `override` and `actual` declarations take their
+  docs from what they implement; companion objects need none. The Flutter
+  kit needs nothing here: its analysis_options.yaml turns on
+  `public_member_api_docs` and `comment_references`, so `flutter analyze`
+  checks it.
+- The guide's code. In docs/*.md, a code block right after a
+  `<!-- snippet: kmp/NAME -->` or `<!-- snippet: flutter/NAME -->` line is
+  the region `// [START NAME]` to `// [END NAME]` of a snippet file, word for
+  word (less the region's common indent). The snippet files are tests:
+  kmp/m3e-uikit/src/commonTest/kotlin/com/m3e/uikit/docs/ and
+  flutter/test/docs/, so each example compiles and renders in CI. Every
+  region is shown somewhere.
+- Relative links in docs/*.md and the READMEs point at files that exist.
+
+Run from anywhere: `python3 tools/check_docs.py`. Exits 0 when all is
+documented and in step, 2 with a message for each problem otherwise.
+`--fix` first rewrites the guide's code blocks from the snippet files.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KMP_SRC = ROOT / "kmp/m3e-uikit/src"
+KMP_MAIN_SETS = ("commonMain", "androidMain", "iosMain")
+DOCS = ROOT / "docs"
+SNIPPET_DIRS = {
+    "kmp": (ROOT / "kmp/m3e-uikit/src/commonTest/kotlin/com/m3e/uikit/docs", ".kt", "kotlin"),
+    "flutter": (ROOT / "flutter/test/docs", ".dart", "dart"),
+}
+READMES = (ROOT / "README.md", ROOT / "flutter/README.md", ROOT / "kmp/README.md")
+
+# --------------------------------------------------------------------------
+# KDoc
+
+DECL_KEYWORDS = {"fun", "class", "interface", "object", "val", "var", "typealias", "constructor"}
+MODIFIERS = {
+    "public", "private", "internal", "protected", "open", "abstract", "sealed",
+    "data", "enum", "value", "inline", "operator", "override", "suspend",
+    "const", "lateinit", "expect", "actual", "annotation", "companion",
+    "infix", "tailrec", "external", "inner", "fun",
+}
+HIDDEN = {"private", "internal", "protected", "override", "actual"}
+PARAM_MODIFIERS = {"vararg", "noinline", "crossinline", "val", "var", "private",
+                   "internal", "protected", "public", "override", "open"}
+
+
+class Tok:
+    __slots__ = ("kind", "text", "line")
+
+    def __init__(self, kind, text, line):
+        self.kind, self.text, self.line = kind, text, line
+
+    def is_op(self, text):
+        return self.kind == "op" and self.text == text
+
+    def __repr__(self):
+        return f"{self.kind}:{self.text}@{self.line}"
+
+
+def _skip_string(src, i):
+    """Returns the index just past the string literal that starts at i."""
+    n = len(src)
+    if src.startswith('"""', i):
+        j = src.find('"""', i + 3)
+        if j < 0:
+            return n
+        j += 3
+        while j < n and src[j] == '"':
+            j += 1
+        return j
+    j = i + 1
+    while j < n:
+        c = src[j]
+        if c == "\\":
+            j += 2
+            continue
+        if src.startswith("${", j):
+            depth, j = 1, j + 2
+            while j < n and depth:
+                if src[j] == '"':
+                    j = _skip_string(src, j)
+                    continue
+                if src[j] == "{":
+                    depth += 1
+                elif src[j] == "}":
+                    depth -= 1
+                j += 1
+            continue
+        if c == '"':
+            return j + 1
+        if c == "\n":
+            return j
+        j += 1
+    return n
+
+
+def tokenize(src):
+    """Kotlin tokens, enough for finding declarations. KDoc is kept as a
+    token; other comments, strings and numbers are not."""
+    out, i, n, line = [], 0, len(src), 1
+    while i < n:
+        c = src[i]
+        if c == "\n":
+            line += 1
+            i += 1
+        elif c.isspace():
+            i += 1
+        elif src.startswith("/*", i):
+            depth, j = 0, i
+            while j < n:
+                if src.startswith("/*", j):
+                    depth, j = depth + 1, j + 2
+                elif src.startswith("*/", j):
+                    depth, j = depth - 1, j + 2
+                    if depth == 0:
+                        break
+                else:
+                    j += 1
+            text = src[i:j]
+            if text.startswith("/**") and text != "/**/":
+                out.append(Tok("kdoc", text, line))
+            line += text.count("\n")
+            i = j
+        elif src.startswith("//", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+        elif c == '"':
+            j = _skip_string(src, i)
+            line += src.count("\n", i, j)
+            out.append(Tok("str", "", line))
+            i = j
+        elif c == "'":
+            j = i + 2 if src[i + 1] != "\\" else i + 3
+            while j < n and src[j] != "'":
+                j += 1
+            out.append(Tok("str", "", line))
+            i = j + 1
+        elif c == "`":
+            j = src.index("`", i + 1) + 1
+            out.append(Tok("id", src[i + 1:j - 1], line))
+            i = j
+        elif c.isalpha() or c == "_":
+            j = i
+            while j < n and (src[j].isalnum() or src[j] == "_"):
+                j += 1
+            out.append(Tok("id", src[i:j], line))
+            i = j
+        elif c == "@":
+            j = i + 1
+            while j < n and (src[j].isalnum() or src[j] in "_.:"):
+                j += 1
+            out.append(Tok("ann", src[i:j], line))
+            i = j
+        elif c.isdigit():
+            j = i
+            while j < n and (src[j].isalnum() or src[j] in "._"):
+                j += 1
+            i = j
+            out.append(Tok("num", "", line))
+        elif src.startswith("->", i) or src.startswith("::", i):
+            out.append(Tok("op", src[i:i + 2], line))
+            i += 2
+        else:
+            out.append(Tok("op", c, line))
+            i += 1
+    return out
+
+
+def _match_back(toks, j, open_, close):
+    """toks[j] is `close`: returns the index of the matching `open_`."""
+    depth = 0
+    while j >= 0:
+        if toks[j].is_op(close):
+            depth += 1
+        elif toks[j].is_op(open_):
+            depth -= 1
+            if depth == 0:
+                return j
+        j -= 1
+    return -1
+
+
+def _match_forward(toks, j, open_, close):
+    depth = 0
+    while j < len(toks):
+        if toks[j].is_op(open_):
+            depth += 1
+        elif toks[j].is_op(close):
+            depth -= 1
+            if depth == 0:
+                return j
+        j += 1
+    return len(toks) - 1
+
+
+def _header(toks, k):
+    """Walks back from the keyword at k over modifiers and annotations.
+    Returns (modifiers, kdoc text or None)."""
+    mods, j = set(), k - 1
+    while j >= 0:
+        t = toks[j]
+        if t.kind == "id" and t.text in MODIFIERS:
+            mods.add(t.text)
+            j -= 1
+        elif t.kind == "ann":
+            j -= 1
+        elif t.is_op(")"):
+            start = _match_back(toks, j, "(", ")")
+            if start > 0 and toks[start - 1].kind == "ann":
+                j = start - 2
+            else:
+                break
+        else:
+            break
+    kdoc = toks[j].text if j >= 0 and toks[j].kind == "kdoc" else None
+    return mods, kdoc
+
+
+def _params(toks, open_idx):
+    """The parameters of the list that opens at toks[open_idx] `(`: a list of
+    (name, is_property, inline_kdoc)."""
+    close = _match_forward(toks, open_idx, "(", ")")
+    params, seg, depth = [], [], 0
+    for t in toks[open_idx + 1:close]:
+        if t.kind == "op" and t.text in "([{<":
+            depth += 1
+        elif t.kind == "op" and t.text in ")]}>":
+            depth -= 1
+        if depth == 0 and t.is_op(","):
+            params.append(seg)
+            seg = []
+        else:
+            seg.append(t)
+    params.append(seg)
+    out = []
+    for seg in params:
+        if not seg:
+            continue
+        kdoc = None
+        i, is_prop = 0, False
+        while i < len(seg):
+            t = seg[i]
+            if t.kind == "kdoc":
+                kdoc = t.text
+            elif t.kind == "ann":
+                if i + 1 < len(seg) and seg[i + 1].is_op("("):
+                    depth, i = 0, i + 1
+                    while i < len(seg):
+                        if seg[i].is_op("("):
+                            depth += 1
+                        elif seg[i].is_op(")"):
+                            depth -= 1
+                            if depth == 0:
+                                break
+                        i += 1
+            elif t.kind == "id" and t.text in PARAM_MODIFIERS and not (
+                    i + 1 < len(seg) and seg[i + 1].is_op(":")):
+                is_prop = is_prop or t.text in ("val", "var")
+            elif t.kind == "id":
+                out.append((t.text, is_prop, kdoc))
+                break
+            i += 1
+    return out, close
+
+
+def _names_param(kdoc, name, tags):
+    return kdoc is not None and re.search(
+        r"@(?:%s)\s+\[?%s\]?(?![\w])" % ("|".join(tags), re.escape(name)), kdoc) is not None
+
+
+def audit_kotlin(path, rel):
+    toks = tokenize(path.read_text(encoding="utf-8"))
+    problems = []
+    # Scopes: ("file"|"class"|"other", public, is_enum, enum_entries_open)
+    stack = [["file", True, False, False]]
+    paren = 0          # depth of ( and [ within the current scope
+    pending_class = None  # (public, is_enum) of a class header awaiting `{`
+    k = 0
+    while k < len(toks):
+        t = toks[k]
+        scope = stack[-1]
+        if t.kind == "op" and t.text in "([":
+            paren += 1
+        elif t.kind == "op" and t.text in ")]":
+            paren -= 1
+        elif t.is_op("{"):
+            if pending_class is not None and paren == 0:
+                stack.append(["class", pending_class[0], pending_class[1], pending_class[1]])
+                pending_class = None
+                k += 1
+                if stack[-1][2]:
+                    k = _enum_entries(toks, k, stack[-1][1], rel, problems)
+                continue
+            stack.append(["other", False, False, False])
+        elif t.is_op("}"):
+            if len(stack) > 1:
+                stack.pop()
+        elif (t.kind == "id" and t.text in DECL_KEYWORDS and paren == 0
+              and scope[0] in ("file", "class")
+              and not (k > 0 and (toks[k - 1].is_op("::") or toks[k - 1].is_op(".")))):
+            kw = t.text
+            if kw == "fun" and k + 1 < len(toks) and toks[k + 1].text == "interface":
+                k += 1
+                continue
+            if kw == "constructor" and pending_class is not None:
+                k += 1  # a primary constructor; its class's header handles it
+                continue
+            mods, kdoc = _header(toks, k)
+            public = scope[1] and not (mods & HIDDEN)
+            is_class = kw in ("class", "interface", "object")
+            if is_class:
+                pending_class = (public, "enum" in mods)
+            else:
+                pending_class = None
+            exempt = "companion" in mods
+            if public and not exempt:
+                name = _decl_name(toks, k)
+                where = f"{rel}:{t.line}: {kw} {name}"
+                if kdoc is None:
+                    problems.append(f"{where}: no KDoc")
+                if kw in ("fun", "constructor") or kw == "class":
+                    open_idx = _param_list(toks, k, kw)
+                    if open_idx is not None:
+                        params, _ = _params(toks, open_idx)
+                        tags = ("param",) if kw != "class" else ("param", "property")
+                        for pname, is_prop, inline in params:
+                            if inline is None and not _names_param(kdoc, pname, tags):
+                                tag = "@property" if is_prop else "@param"
+                                problems.append(f"{where}: no {tag} {pname}")
+        k += 1
+    return problems
+
+
+def _decl_name(toks, k):
+    j = k + 1
+    if j < len(toks) and toks[j].is_op("<"):
+        j = _match_forward(toks, j, "<", ">") + 1
+    # a receiver: `Type.name`
+    while j + 2 < len(toks) and toks[j].kind == "id" and toks[j + 1].is_op("."):
+        j += 2
+    return toks[j].text if j < len(toks) else "?"
+
+
+def _param_list(toks, k, kw):
+    """The index of the `(` that opens the parameters of the declaration at k,
+    or None. For a class: its primary constructor's, unless private."""
+    j = k + 1
+    if kw == "constructor":
+        return j if j < len(toks) and toks[j].is_op("(") else None
+    if j < len(toks) and toks[j].is_op("<"):
+        j = _match_forward(toks, j, "<", ">") + 1
+    while j + 2 < len(toks) and toks[j].kind == "id" and toks[j + 1].is_op("."):
+        j += 2
+    j += 1  # the name
+    if j < len(toks) and toks[j].is_op("<"):
+        j = _match_forward(toks, j, "<", ">") + 1
+    if kw == "class":
+        start = j
+        while j < len(toks) and (toks[j].kind == "ann" or (
+                toks[j].kind == "id" and toks[j].text in MODIFIERS | {"constructor"})):
+            j += 1
+        hidden = any(toks[x].kind == "id" and toks[x].text in HIDDEN for x in range(start, j))
+        if hidden:
+            return None
+    return j if j < len(toks) and toks[j].is_op("(") else None
+
+
+def _enum_entries(toks, k, public, rel, problems):
+    """Checks the entries of an enum body that starts at k; returns the index
+    of the `;` or `}` that ends them (left for the caller to process)."""
+    expect_entry = True
+    while k < len(toks):
+        t = toks[k]
+        if t.is_op(";") or t.is_op("}"):
+            return k
+        if t.is_op("("):
+            k = _match_forward(toks, k, "(", ")")
+        elif t.is_op("{"):
+            k = _match_forward(toks, k, "{", "}")
+        elif t.is_op(","):
+            expect_entry = True
+        elif t.kind == "id" and expect_entry:
+            expect_entry = False
+            if public:
+                _, kdoc = _header(toks, k)
+                if kdoc is None:
+                    problems.append(f"{rel}:{t.line}: enum entry {t.text}: no KDoc")
+        k += 1
+    return k
+
+
+def check_kdoc():
+    problems = []
+    for name in KMP_MAIN_SETS:
+        for path in sorted((KMP_SRC / name).rglob("*.kt")):
+            rel = path.relative_to(ROOT).as_posix()
+            if "/color/mcu/" in rel:
+                continue
+            problems += audit_kotlin(path, rel)
+    return problems
+
+
+# --------------------------------------------------------------------------
+# Snippets
+
+START = re.compile(r"^\s*// \[START ([\w-]+)\]\s*$")
+END = re.compile(r"^\s*// \[END ([\w-]+)\]\s*$")
+MARKER = re.compile(r"^<!-- snippet: (kmp|flutter)/([\w-]+) -->$")
+
+
+def _dedent(lines):
+    indents = [len(l) - len(l.lstrip()) for l in lines if l.strip()]
+    cut = min(indents) if indents else 0
+    return [l[cut:] if l.strip() else "" for l in lines]
+
+
+def read_regions(problems):
+    regions = {}
+    for kit, (folder, ext, _) in SNIPPET_DIRS.items():
+        for path in sorted(folder.glob(f"*{ext}")):
+            rel = path.relative_to(ROOT).as_posix()
+            open_ = {}
+            for n, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+                if m := START.match(line):
+                    open_[m.group(1)] = (n, [])
+                    continue
+                if m := END.match(line):
+                    name = m.group(1)
+                    if name not in open_:
+                        problems.append(f"{rel}:{n}: [END {name}] without [START {name}]")
+                        continue
+                    start, body = open_.pop(name)
+                    key = (kit, name)
+                    if key in regions:
+                        problems.append(f"{rel}:{start}: region {kit}/{name} is defined twice")
+                    regions[key] = ("\n".join(_dedent(body)).strip("\n"), f"{rel}:{start}")
+                    continue
+                for _, body in open_.values():
+                    if not START.match(line) and not END.match(line):
+                        body.append(line)
+            for name, (start, _) in open_.items():
+                problems.append(f"{rel}:{start}: [START {name}] without [END {name}]")
+    return regions
+
+
+def check_snippets(fix):
+    problems = []
+    regions = read_regions(problems)
+    used = set()
+    for doc in sorted(DOCS.glob("*.md")):
+        rel = doc.relative_to(ROOT).as_posix()
+        lines = doc.read_text(encoding="utf-8").split("\n")
+        out, i, changed = [], 0, False
+        while i < len(lines):
+            line = lines[i]
+            out.append(line)
+            m = MARKER.match(line)
+            i += 1
+            if not m:
+                continue
+            key = (m.group(1), m.group(2))
+            lang = SNIPPET_DIRS[key[0]][2]
+            if i >= len(lines) or lines[i] != f"```{lang}":
+                problems.append(f"{rel}:{i}: snippet {key[0]}/{key[1]}: the next line must be ```{lang}")
+                continue
+            end = i + 1
+            while end < len(lines) and lines[end] != "```":
+                end += 1
+            shown = "\n".join(lines[i + 1:end])
+            used.add(key)
+            if key not in regions:
+                problems.append(f"{rel}:{i}: snippet {key[0]}/{key[1]}: no such region")
+                out += lines[i:end + 1]
+            elif shown != regions[key][0]:
+                if fix:
+                    out += [lines[i]] + regions[key][0].split("\n") + ["```"]
+                    changed = True
+                else:
+                    problems.append(
+                        f"{rel}:{i}: snippet {key[0]}/{key[1]} differs from {regions[key][1]} "
+                        "(python3 tools/check_docs.py --fix copies it over)")
+                    out += lines[i:end + 1]
+            else:
+                out += lines[i:end + 1]
+            i = end + 1
+        if changed:
+            doc.write_text("\n".join(out), encoding="utf-8")
+    for key, (_, where) in sorted(regions.items()):
+        if key not in used:
+            problems.append(f"{where}: region {key[0]}/{key[1]} is shown in no docs/*.md")
+    return problems
+
+
+# --------------------------------------------------------------------------
+# Links
+
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+def check_links():
+    problems = []
+    for doc in sorted(DOCS.glob("*.md")) + [p for p in READMES if p.exists()]:
+        rel = doc.relative_to(ROOT).as_posix()
+        in_code = False
+        for n, line in enumerate(doc.read_text(encoding="utf-8").split("\n"), 1):
+            if line.startswith("```"):
+                in_code = not in_code
+            if in_code:
+                continue
+            for target in LINK.findall(line):
+                if re.match(r"[a-z]+:", target) or target.startswith("#"):
+                    continue
+                path = (doc.parent / target.split("#")[0]).resolve()
+                if not path.exists():
+                    problems.append(f"{rel}:{n}: link to {target}: no such file")
+    return problems
+
+
+def main(argv):
+    fix = "--fix" in argv
+    problems = check_kdoc() + check_snippets(fix) + check_links()
+    for p in problems:
+        print(p)
+    if problems:
+        print(f"{len(problems)} documentation problem(s)", file=sys.stderr)
+        return 2
+    print("docs OK: KMP KDoc complete, guide snippets match their sources, links resolve")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

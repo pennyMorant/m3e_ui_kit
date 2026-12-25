@@ -59,6 +59,8 @@ enum M3ENavigationItemIconPosition {
 /// `NavigationItemColors`.
 @immutable
 class M3ENavigationItemColors {
+  /// Creates a set of item colors; [M3EShortNavigationBarDefaults.itemColors]
+  /// gives the defaults.
   const M3ENavigationItemColors({
     required this.selectedIconColor,
     required this.selectedTextColorTopIconPosition,
@@ -114,6 +116,7 @@ class M3ENavigationItemColors {
         : selectedTextColorStartIconPosition;
   }
 
+  /// A copy of these colors, with the given ones replaced.
   M3ENavigationItemColors copyWith({
     Color? selectedIconColor,
     Color? selectedTextColorTopIconPosition,
@@ -261,6 +264,7 @@ const double _hoverStateLayerOpacity = 0.08;
 /// and pads itself for the bottom and side system insets, so put it in
 /// [Scaffold.bottomNavigationBar].
 class M3EShortNavigationBar extends StatelessWidget {
+  /// Creates a short navigation bar of [children].
   const M3EShortNavigationBar({
     super.key,
     required this.children,
@@ -343,6 +347,7 @@ class M3EShortNavigationBar extends StatelessWidget {
 /// [M3ENavigationItemIconPosition.start] it sits at the start of the label,
 /// both inside the indicator (for medium width screens).
 class M3EShortNavigationBarItem extends StatefulWidget {
+  /// Creates a navigation bar item.
   const M3EShortNavigationBarItem({
     super.key,
     required this.selected,

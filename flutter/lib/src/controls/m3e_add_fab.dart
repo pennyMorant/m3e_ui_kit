@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_motion.dart';
 
-/// Shadowless large circular M3 Expressive `+` FAB with spring pop-out and
-/// haptic feedback.
+/// Shadowless large circular M3 Expressive `+` FAB with an overshooting pop
+/// and haptic feedback.
 ///
 /// To assistive tech it is a button, named by its [tooltip]: as Flutter's
 /// and Compose's FABs, it leaves its name to the caller. Its press ripple is
@@ -13,6 +13,7 @@ import '../theme/m3e_motion.dart';
 /// the pressed state's 10% (`StateTokens.PressedStateLayerOpacity`,
 /// Ripple.kt).
 class M3EAddFab extends StatefulWidget {
+  /// Creates an add FAB.
   const M3EAddFab({
     super.key,
     required this.onPressed,
@@ -22,10 +23,28 @@ class M3EAddFab extends StatefulWidget {
     this.size = 64,
   });
 
+  /// Called when the FAB is tapped, after a light haptic.
+  ///
+  /// When null, the FAB is disabled and drawn at 50% opacity.
   final VoidCallback? onPressed;
+
+  /// Whether what the FAB opens is open. Defaults to false.
+  ///
+  /// Collapsed, the FAB takes the theme's floating action button colors, or
+  /// else primaryContainer with an onPrimaryContainer icon. Expanded, it
+  /// turns primary, with an onPrimary icon turned 45 degrees (a `+` becomes
+  /// an `×`). Changing it animates the colors and the turn, and plays the
+  /// pop, unless the platform asks for reduced motion.
   final bool expanded;
+
+  /// The icon, 28 logical pixels. Defaults to [Icons.add_rounded].
   final IconData icon;
+
+  /// The tooltip a long press shows, which also names the FAB to assistive
+  /// tech; no tooltip and no name when null or empty.
   final String? tooltip;
+
+  /// The FAB's diameter, in logical pixels. Defaults to 64.
   final double size;
 
   @override

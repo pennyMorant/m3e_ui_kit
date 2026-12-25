@@ -6,7 +6,27 @@ import 'package:flutter/services.dart';
 import '../theme/m3e_tokens.g.dart';
 
 /// Strength of a kit haptic, matching the KMP kit's `M3EHapticStyle`.
-enum M3EHapticStyle { selection, light, medium, heavy }
+///
+/// On Android each is a `VibrationEffect.Composition` primitive at a set
+/// scale where the vibrator has it; elsewhere, the matching [HapticFeedback]
+/// call. [M3EHaptics] describes the fallbacks.
+enum M3EHapticStyle {
+  /// A selection change: a low tick at 0.45 on Android, else
+  /// [HapticFeedback.selectionClick].
+  selection,
+
+  /// A light impact: a tick at 0.55 on Android, else
+  /// [HapticFeedback.lightImpact].
+  light,
+
+  /// A medium impact: a click at 0.72 on Android, else
+  /// [HapticFeedback.mediumImpact].
+  medium,
+
+  /// A heavy impact: a thud at 0.85 on Android, else
+  /// [HapticFeedback.heavyImpact].
+  heavy,
+}
 
 /// Single gateway for every haptic the kit plays, matching the KMP kit's
 /// `M3EHapticFeedback` / `M3EHapticsConfig`.
@@ -44,9 +64,16 @@ abstract final class M3EHaptics {
 
   static const MethodChannel _channel = MethodChannel('m3e_ui_kit/haptics');
 
+  /// Plays [M3EHapticStyle.selection]; see [perform].
   static void selectionClick() => perform(M3EHapticStyle.selection);
+
+  /// Plays [M3EHapticStyle.light]; see [perform].
   static void lightImpact() => perform(M3EHapticStyle.light);
+
+  /// Plays [M3EHapticStyle.medium]; see [perform].
   static void mediumImpact() => perform(M3EHapticStyle.medium);
+
+  /// Plays [M3EHapticStyle.heavy]; see [perform].
   static void heavyImpact() => perform(M3EHapticStyle.heavy);
 
   /// Plays [style] unless haptics are disabled or the last one was too recent.

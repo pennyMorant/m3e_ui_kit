@@ -32,6 +32,7 @@ enum M3ESelectablePillStyle {
 /// [M3ESelectablePillChip]), so the rows sit further apart than [runSpacing]
 /// on a touch platform.
 class M3ESelectablePillWrap<T> extends StatelessWidget {
+  /// Creates a wrap with a pill for each of [items].
   const M3ESelectablePillWrap({
     super.key,
     required this.items,
@@ -47,23 +48,48 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
     this.runSpacing = 8,
   });
 
+  /// The items, a pill each, in order from the start side.
   final List<T> items;
+
+  /// The selected item's value: the pill whose item [valueBuilder] maps to a
+  /// value equal to it is selected. With no such item, none is.
   final Object? selectedValue;
+
+  /// The value an item stands for, compared with [selectedValue].
   final Object? Function(T item) valueBuilder;
+
+  /// The text of an item's pill.
   final String Function(BuildContext context, T item) labelBuilder;
 
   /// Called with the tapped pill's item when it was not selected.
+  ///
+  /// The wrap does not change its own selection: rebuild it with the new
+  /// [selectedValue].
   final ValueChanged<T> onSelected;
 
   /// Called, with no haptic, when the selected pill is tapped again. The KMP
   /// kit's group has no such hook: a re-tap does nothing there, as here while
   /// this is null.
   final ValueChanged<T>? onReselected;
+
+  /// The icon of an item's pill, before its label; no icon when this or what
+  /// it returns is null.
   final IconData? Function(T item)? iconBuilder;
+
+  /// How the pills draw their unselected state. Defaults to
+  /// [M3ESelectablePillStyle.filled].
   final M3ESelectablePillStyle style;
+
+  /// Each pill's border, given whether it is selected and the color scheme;
+  /// the [style]'s border when null.
   final BorderSide Function(bool selected, ColorScheme colorScheme)?
   sideBuilder;
+
+  /// The horizontal space between pills, in logical pixels. Defaults to 8.
   final double spacing;
+
+  /// The vertical space between rows of pills, in logical pixels. Defaults
+  /// to 8.
   final double runSpacing;
 
   @override
@@ -131,6 +157,7 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
 /// around its drawn pill under [MaterialTapTargetSize.padded], as
 /// [ChoiceChip] does, and none under [MaterialTapTargetSize.shrinkWrap].
 class M3ESelectablePillChip<T> extends StatelessWidget {
+  /// Creates a pill labelled [label].
   const M3ESelectablePillChip({
     super.key,
     required this.item,
@@ -147,20 +174,51 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
     this.unselectedForegroundColor,
   });
 
+  /// The item the pill stands for. The pill only carries it.
   final T item;
+
+  /// Whether this is the selected pill.
   final bool selected;
+
+  /// The pill's text, in the [M3ETypography.chipLabel] style.
   final String label;
+
+  /// Called when the pill is tapped while not [selected], after a selection
+  /// haptic.
+  ///
+  /// When null, the pill is disabled and drawn at 50% opacity.
   final VoidCallback? onSelected;
 
   /// Called, with no haptic, when the pill is tapped while [selected].
   final VoidCallback? onReselected;
+
+  /// An 18-logical-pixel icon before [label]; none when null.
   final IconData? icon;
+
+  /// How the pill draws its unselected state. Defaults to
+  /// [M3ESelectablePillStyle.filled].
   final M3ESelectablePillStyle style;
+
+  /// The pill's border, given whether it is selected and the color scheme;
+  /// the [style]'s border when null.
   final BorderSide Function(bool selected, ColorScheme colorScheme)?
   sideBuilder;
+
+  /// The fill when [selected]; the scheme's secondaryContainer when null.
   final Color? selectedBackgroundColor;
+
+  /// The label and icon color when [selected]; the scheme's
+  /// onSecondaryContainer when null.
   final Color? selectedForegroundColor;
+
+  /// The fill when not [selected]; when null, the scheme's
+  /// [M3EColorSchemeX.insetSurfaceColor] for
+  /// [M3ESelectablePillStyle.filled], and transparent for
+  /// [M3ESelectablePillStyle.filledSelectedOutlineRest].
   final Color? unselectedBackgroundColor;
+
+  /// The label and icon color when not [selected]; the scheme's
+  /// onSurfaceVariant when null.
   final Color? unselectedForegroundColor;
 
   /// The KMP kit's `tween(160)`, whose easing is Compose's default

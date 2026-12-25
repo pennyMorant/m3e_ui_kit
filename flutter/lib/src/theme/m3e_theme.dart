@@ -15,6 +15,8 @@ import 'm3e_typography.dart';
 /// only where Flutter's own default differs from Compose's; each one names
 /// the Compose source it follows.
 abstract final class M3ETheme {
+  /// The kit's brand seed, `0xFF0B6C7E`: the default `seedColor` of [build],
+  /// [light] and [dark].
   static const Color defaultSeedColor = M3ETokens.brandSeedColor;
 
   /// Builds a complete M3 Expressive light or dark [ThemeData].

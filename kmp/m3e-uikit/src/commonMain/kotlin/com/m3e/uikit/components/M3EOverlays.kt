@@ -64,6 +64,18 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * - `28.dp` top corners, `surfaceContainer` fill
  * - Adaptive scrim: 36% light / 56% dark
  * - Built-in drag handle, title header, and IME/nav-bar safe padding.
+ *
+ * Material's `ModalBottomSheet`. It opens fully expanded (no half-expanded
+ * stop) and shows while it is composed.
+ *
+ * @param title the header, in the `sectionTitle` style.
+ * @param onDismissRequest called when the user dismisses the sheet (a swipe
+ *   down, a tap on the scrim, the back gesture); remove the sheet from
+ *   composition then.
+ * @param modifier the [Modifier] for the sheet.
+ * @param subtitle a line under [title], or `null` (or blank) for none.
+ * @param content the sheet's body, in a [ColumnScope] below the header,
+ *   inset 20dp at the sides and bottom.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -129,6 +141,23 @@ fun M3EBottomSheet(
  * Like the snackbars of Compose's SnackbarHost, it is a polite live region,
  * so screen readers announce the message when it appears, and [onDismiss],
  * when given, is its dismiss accessibility action.
+ *
+ * It shows while it is composed: it neither times out nor animates in or
+ * out, so the app decides when to show and hide it. It is an
+ * `inverseSurface` card with 20dp corners, 16dp in from the sides.
+ *
+ * @param message the text.
+ * @param modifier the [Modifier] for the snackbar.
+ * @param icon an 18dp icon before [message] in `inversePrimary`, or `null`
+ *   for none; decorative.
+ * @param actionLabel the action button's text. The button shows only when
+ *   both [actionLabel] and [onAction] are given.
+ * @param onAction called when the action button is clicked, after a
+ *   selection haptic.
+ * @param bottomClearance the space left below the snackbar, so it clears a
+ *   floating nav bar; 96dp by default.
+ * @param onDismiss the snackbar's dismiss accessibility action, or `null` for
+ *   none. It has no visible dismiss control.
  */
 @Composable
 fun M3EFloatingSnackBar(
@@ -213,6 +242,19 @@ fun M3EFloatingSnackBar(
  * placeholder colour while the field is empty, is also the field's name for
  * assistive tech, which it keeps once a query is typed. The clear button is
  * named [clearContentDescription].
+ *
+ * A single-line field, fully round and 50dp high, as wide as it may be, with
+ * a search icon before it and, while [query] is not empty, a clear button
+ * after it.
+ *
+ * @param query the text the field shows.
+ * @param onQueryChange called with the field's new text on each edit, and
+ *   with `""` when the clear button is clicked (after a selection haptic).
+ * @param modifier the [Modifier] for the search bar.
+ * @param placeholder the hint shown while the field is empty, and the field's
+ *   name (English by default: pass the app's own translation).
+ * @param clearContentDescription the clear button's name for assistive tech
+ *   (English by default: pass the app's own translation).
  */
 @Composable
 fun M3ESearchBar(

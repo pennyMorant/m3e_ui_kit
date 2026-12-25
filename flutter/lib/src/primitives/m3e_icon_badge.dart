@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// A 38dp soft rounded icon badge that inherits the enclosing [IconTheme] so
 /// enabled, disabled, selected, and error colors remain consistent.
 class M3EIconBadge extends StatelessWidget {
+  /// Creates a badge showing [icon].
   const M3EIconBadge(
     this.icon, {
     super.key,
@@ -14,11 +15,22 @@ class M3EIconBadge extends StatelessWidget {
     this.semanticLabel,
   });
 
+  /// The icon, centred in the badge.
   final IconData icon;
+
+  /// The badge's width and height, in logical pixels. Defaults to 38.
   final double size;
+
+  /// The icon's size, in logical pixels. Defaults to 22.
   final double iconSize;
+
+  /// The badge's corner radius, in logical pixels. Defaults to 12.
   final double radius;
+
+  /// The badge's fill; the icon's color at 9% alpha when null.
   final Color? backgroundColor;
+
+  /// The icon's color; the enclosing [IconTheme]'s when null.
   final Color? iconColor;
 
   /// What the icon is called to assistive tech, as the KMP badge's

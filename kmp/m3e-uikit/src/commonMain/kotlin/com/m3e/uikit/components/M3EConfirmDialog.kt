@@ -44,6 +44,25 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * so the title and the buttons stay on screen; the buttons are at least
  * `46.dp` high and each grows to fit a label that wraps. The dialog's
  * pane title, which screen readers announce as it opens, is [title].
+ *
+ * The dialog shows while it is composed: neither button closes it, so hide
+ * it from [onConfirm] and [onDismiss].
+ *
+ * @param title the headline, centred.
+ * @param message the body text, centred under [title].
+ * @param confirmLabel the confirm button's text.
+ * @param onConfirm called when the confirm button is clicked, after a haptic:
+ *   a medium impact when [isDestructive], a light one otherwise.
+ * @param onDismiss called when the cancel button is clicked (after a
+ *   selection haptic), and when the user dismisses the dialog with the back
+ *   gesture or a tap outside it.
+ * @param modifier the [Modifier] for the dialog's container.
+ * @param cancelLabel the cancel button's text (English by default: pass the
+ *   app's own translation), or `null` for no cancel button.
+ * @param icon an icon in a tonal circle above [title], or `null` for none;
+ *   decorative.
+ * @param isDestructive whether confirming destroys something: the confirm
+ *   button is then `error` and the icon's circle `errorContainer`.
  */
 @Composable
 fun M3EConfirmDialog(

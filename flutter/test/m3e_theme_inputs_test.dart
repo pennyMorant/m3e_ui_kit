@@ -16,7 +16,7 @@ const _seed = Color(0xFF4285F4);
 String _hex(Color color) =>
     color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase();
 
-/// The KMP kit's colours for [_seed] with [variant] in [brightness].
+/// The KMP kit's colours for [_seed] with [variant] in brightness [b].
 Map<String, String> _golden(DynamicSchemeVariant variant, Brightness b) =>
     Map.fromIterables(
       seedSchemeRoles,

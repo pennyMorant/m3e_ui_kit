@@ -46,11 +46,14 @@ For a local checkout, use `path: ../m3e_ui_kit/flutter` instead of `git:`.
 
 Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md).
 
+Then see [the guide](docs/README.md): [theming](docs/theming.md) and
+[every component](docs/components.md), with an example in each kit.
+
 ## Verifying
 
 ```bash
-# Shared values and cross-kit checks
-python3 tools/gen_tokens.py --check && python3 tools/check_kits.py
+# Shared values, cross-kit checks, the KMP kit's API docs and the guide
+python3 tools/gen_tokens.py --check && python3 tools/check_kits.py && python3 tools/check_docs.py
 
 # Flutter
 cd flutter && flutter analyze && flutter test

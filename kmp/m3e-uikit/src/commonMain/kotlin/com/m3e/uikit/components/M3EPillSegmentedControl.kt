@@ -42,6 +42,14 @@ import com.m3e.uikit.theme.M3ETokens
 
 private val SegmentEasing = M3ETokens.EASING_EASE_OUT_CUBIC
 
+/**
+ * A segment of [M3EPillSegmentedControl].
+ *
+ * @property value the value the segment stands for; the control selects the
+ *   segment whose value equals its own `value`.
+ * @property label the segment's text, on one line, ellipsized when too long.
+ * @property icon a 14dp icon before [label], or `null` for none; decorative.
+ */
 @Immutable
 data class M3EPillSegmentItem<T>(
     val value: T,
@@ -58,6 +66,29 @@ data class M3EPillSegmentItem<T>(
  * - Each segment is drawn [height] high but takes at least 48dp in the
  *   layout, as Compose's `SegmentedButton` (40dp drawn inside its 48dp
  *   touch target), so the control is 48dp high at the default 40dp.
+ * - Under reduced motion the colours and corners change at once.
+ *
+ * For assistive tech the segments are tabs of one selectable group.
+ *
+ * @param value the selected value; the segment whose [M3EPillSegmentItem.value]
+ *   equals it is selected, and none is when no segment's does.
+ * @param items the segments, in order. When empty, nothing is drawn.
+ * @param onValueChange called with a segment's value when it is tapped and
+ *   not already selected, after a selection haptic.
+ * @param modifier the [Modifier] for the control.
+ * @param height the segments' drawn height; their outer corners are half of
+ *   it.
+ * @param dividerWidth the transparent gap between two segments.
+ * @param equalWidth whether the control fills the width it is given and
+ *   shares it equally among the segments; when false each segment is as wide
+ *   as its content. Not used when [scrollable].
+ * @param scrollable whether the segments, each as wide as its content,
+ *   scroll horizontally when they do not fit.
+ * @param selectedColor the selected segment's container colour.
+ * @param unselectedColor the other segments' container colour.
+ * @param selectedForegroundColor the selected segment's label and icon
+ *   colour.
+ * @param unselectedForegroundColor the other segments' label and icon colour.
  */
 @Composable
 fun <T> M3EPillSegmentedControl(

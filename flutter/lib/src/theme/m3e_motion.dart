@@ -36,6 +36,9 @@ bool m3eReducedMotionOf(BuildContext context) =>
 /// surface roles; the kit's color animations use this one, as the KMP kit's
 /// use Compose's.
 class M3EColorTween extends Tween<Color?> {
+  /// Creates a color tween from [begin] to [end].
+  ///
+  /// When either is null, it interpolates as [Color.lerp] does.
   M3EColorTween({super.begin, super.end});
 
   @override

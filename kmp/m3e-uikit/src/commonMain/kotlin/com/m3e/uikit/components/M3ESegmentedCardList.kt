@@ -17,6 +17,18 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * Counterpart of the Flutter kit's `M3ESegmentedCardList`.
  * Clips a stacked list inside a `28.dp` outer radius with crisp `3.dp` gaps
  * between items (zero horizontal `Divider` lines).
+ *
+ * Only the list's outer corners are round: the items meet the gaps square.
+ *
+ * @param itemCount the number of items. When 0 or less, nothing is drawn.
+ * @param modifier the [Modifier] for the list, which fills the width it is
+ *   given.
+ * @param gap the transparent space between two items.
+ * @param outerCornerRadius the radius of the list's four outer corners.
+ * @param segmentColor each item's surface colour; the extended
+ *   `tintedCardColor` by default.
+ * @param itemContent the content of the item at the given index, drawn in its
+ *   full-width surface.
  */
 @Composable
 fun M3ESegmentedCardList(

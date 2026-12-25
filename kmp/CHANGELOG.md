@@ -58,3 +58,7 @@ come from a separate SwiftUI kit.
 - **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
   come from `tokens/m3e-tokens.json`, shared with the Flutter kit, through a
   generated internal `M3ETokens`.
+- **Docs:** every public declaration has a KDoc, with an `@param` or
+  `@property` for each parameter (`tools/check_docs.py` enforces it). The
+  guide in the repository's `docs/` covers theming and every component,
+  with examples that `commonTest/.../docs/` compiles and renders.

@@ -6,6 +6,10 @@ Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), 
 
 ## Getting started
 
+For theming and every component, with examples, see
+[the guide](../docs/README.md).
+
+
 The kit is not on a public Maven repository yet. Publish it to a folder and
 point your build at it:
 

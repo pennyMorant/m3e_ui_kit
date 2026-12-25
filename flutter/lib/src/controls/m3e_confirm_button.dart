@@ -6,7 +6,19 @@ import '../platform/m3e_haptics.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 
-enum M3EConfirmButtonState { idle, loading, success }
+/// The states of an [M3EConfirmButton].
+enum M3EConfirmButtonState {
+  /// Ready: shows the label, and the icon if there is one, and takes presses.
+  idle,
+
+  /// Working: shows a spinner, with the loading label if there is one, and
+  /// takes no presses.
+  loading,
+
+  /// Done: shows a checkmark beside the success label in the success colors,
+  /// and takes no presses.
+  success,
+}
 
 /// Full-width pill confirm button, as the KMP kit's `M3EConfirmButton`
 /// (Compose's `Button` with `CircleShape`, 52dp high): an `actionLabel` in
@@ -21,6 +33,7 @@ enum M3EConfirmButtonState { idle, loading, success }
 /// state (`tertiary` or [successBackgroundColor], a drawn checkmark beside
 /// [successLabel], a medium haptic and a short pulse).
 class M3EConfirmButton extends StatefulWidget {
+  /// Creates a confirm button labelled [label].
   const M3EConfirmButton({
     super.key,
     required this.onPressed,
@@ -33,19 +46,55 @@ class M3EConfirmButton extends StatefulWidget {
     this.successBackgroundColor,
   });
 
+  /// The button's height, in logical pixels: 52.
   static const double height = 52;
+
+  /// The corner radius of the button's pill shape: half its [height].
   static const double radius = height / 2;
 
   /// The loading spinner's diameter.
   static const double spinnerSize = 20;
 
+  /// Called when the button is pressed while idle, after a light haptic.
+  ///
+  /// When null, the button is disabled, and while idle it takes Compose's
+  /// disabled colors.
   final VoidCallback? onPressed;
+
+  /// The action's name: shown while idle, and in the success state when
+  /// [successLabel] is null. While loading without a [loadingLabel], screen
+  /// readers still read it.
   final String label;
+
+  /// An 18-logical-pixel icon before [label] while idle; none when null.
   final IconData? icon;
+
+  /// Whether the button is idle, loading or done. Defaults to
+  /// [M3EConfirmButtonState.idle].
+  ///
+  /// Going into or out of [M3EConfirmButtonState.success] fades the colors
+  /// and the content over, unless the platform asks for reduced motion;
+  /// other changes show at once. Going into it also plays a medium haptic.
   final M3EConfirmButtonState state;
+
+  /// Text beside the spinner while loading; the spinner shows alone when
+  /// null.
   final String? loadingLabel;
+
+  /// The label in the success state; [label] when null.
   final String? successLabel;
+
+  /// The fill while idle or loading; the scheme's primary when null.
+  ///
+  /// When it is one of the scheme's primary, secondary, tertiary or error
+  /// colors, or their containers, the label takes the matching on-color;
+  /// otherwise onPrimary.
   final Color? backgroundColor;
+
+  /// The fill in the success state; the scheme's tertiary when null.
+  ///
+  /// The label's color follows it as for [backgroundColor], with onTertiary
+  /// for any other color.
   final Color? successBackgroundColor;
 
   @override

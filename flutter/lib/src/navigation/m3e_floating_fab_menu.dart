@@ -10,6 +10,7 @@ const double _fabCornerRadius = 22;
 
 /// A single action of an [M3EFloatingFabMenu].
 class M3EFabMenuAction {
+  /// Creates an action labelled [label].
   const M3EFabMenuAction({
     required this.label,
     required this.icon,
@@ -18,8 +19,15 @@ class M3EFabMenuAction {
     this.foregroundColor,
   });
 
+  /// The item's text.
   final String label;
+
+  /// The item's icon, before [label].
   final IconData icon;
+
+  /// Called, after a selection haptic, when the item is tapped.
+  ///
+  /// The menu stays open unless this closes it.
   final VoidCallback onTap;
 
   /// The item's container color; defaults to primaryContainer.
@@ -60,6 +68,7 @@ class M3EFabMenuAction {
 /// [Scaffold.floatingActionButton] is the wrong slot: it adds another 16dp
 /// margin around the menu.
 class M3EFloatingFabMenu extends StatelessWidget {
+  /// Creates a FAB menu of [actions].
   const M3EFloatingFabMenu({
     super.key,
     required this.expanded,
@@ -69,8 +78,16 @@ class M3EFloatingFabMenu extends StatelessWidget {
     this.closeSemanticLabel = 'Close actions',
   });
 
+  /// Whether the menu is open.
   final bool expanded;
+
+  /// Called, after a light haptic, when the button is tapped.
+  ///
+  /// The menu does not open or close itself: rebuild it with [expanded]
+  /// flipped.
   final VoidCallback onToggle;
+
+  /// The menu's items, top first.
   final List<M3EFabMenuAction> actions;
 
   /// What the button is called to assistive tech while the menu is closed,

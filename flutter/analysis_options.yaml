@@ -3,3 +3,11 @@ analyzer:
     - build/**
     - android/**
 include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Every public member of the kit has a doc comment, and every [name] in
+    # one points at something. The vendored Material Color Utilities opt out
+    # in lib/src/color/mcu/analysis_options.yaml: they are not exported.
+    - public_member_api_docs
+    - comment_references

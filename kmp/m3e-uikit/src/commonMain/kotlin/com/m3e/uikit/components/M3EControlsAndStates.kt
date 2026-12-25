@@ -53,6 +53,17 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * While [loading] it takes no clicks and shows a spinner in place of
  * [label], but keeps [label] as its name: assistive tech hears the label,
  * the button role and that it is disabled.
+ *
+ * Material's filled `Button`, fully round, 52dp high and as wide as it may be.
+ *
+ * @param label the button's text, and its name while [loading].
+ * @param onClick called when the button is clicked, after a light-impact
+ *   haptic.
+ * @param modifier the [Modifier] for the button.
+ * @param enabled whether the button takes clicks; when false it is drawn
+ *   disabled.
+ * @param loading whether to show a spinner instead of [label] and take no
+ *   clicks; the button keeps its enabled colours meanwhile.
  */
 @Composable
 fun M3EConfirmButton(
@@ -111,6 +122,19 @@ fun M3EConfirmButton(
  * at its own size but takes at least 48x48dp in the layout, as Compose's
  * `Surface(onClick)` does, so wrapped rows sit further apart than the
  * drawn `8.dp` gap.
+ *
+ * The selected pill is `secondaryContainer`, the others the extended
+ * `insetSurfaceColor`; the change of colour takes 160ms, or is immediate under
+ * reduced motion.
+ *
+ * @param items the choices, in order.
+ * @param selected the selected choice, compared with [items] by equality;
+ *   when none is equal, no pill is selected.
+ * @param labelOf the text of a choice's pill.
+ * @param onSelect called with a choice when its pill is tapped and it is not
+ *   already [selected], after a selection haptic.
+ * @param modifier the [Modifier] for the group, which fills the width it is
+ *   given.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -179,6 +203,18 @@ fun <T> M3ESelectablePillGroup(
 
 /**
  * Unified M3E empty state card.
+ *
+ * A full-width card (`tintedCardColor`, 24dp corners) with, centred: [icon]
+ * in a 52dp `secondaryContainer` circle, [title], [subtitle], and an optional
+ * tonal action button.
+ *
+ * @param title the headline.
+ * @param subtitle the explanation under [title].
+ * @param modifier the [Modifier] for the card.
+ * @param icon the icon above [title]; decorative.
+ * @param actionLabel the action button's text. The button shows only when
+ *   both [actionLabel] and [onAction] are given.
+ * @param onAction called when the action button is clicked.
  */
 @Composable
 fun M3EEmptyStateCard(
@@ -241,6 +277,17 @@ fun M3EEmptyStateCard(
 
 /**
  * Unified M3E error retry card.
+ *
+ * A full-width card (`tintedCardColor`, 24dp corners) with, centred: an
+ * error icon in a 52dp `errorContainer` circle, [title], [message], and a
+ * tonal retry button.
+ *
+ * @param title the headline.
+ * @param message what went wrong, under [title].
+ * @param onRetry called when the retry button is clicked.
+ * @param modifier the [Modifier] for the card.
+ * @param retryLabel the retry button's text (English by default: pass the
+ *   app's own translation).
  */
 @Composable
 fun M3EErrorStateCard(

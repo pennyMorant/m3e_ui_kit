@@ -14,6 +14,7 @@ import 'floating_navbar_style.dart';
 /// can be dragged continuously across destinations with spring physics,
 /// velocity stretch, icon micro-bounce, and release-to-commit page switching.
 class ExpressiveFloatingNavBar extends StatefulWidget {
+  /// Creates a floating navigation bar.
   const ExpressiveFloatingNavBar({
     super.key,
     required this.currentIndex,
@@ -23,10 +24,27 @@ class ExpressiveFloatingNavBar extends StatefulWidget {
     this.style = const ExpressiveNavBarStyle(),
   });
 
+  /// The index of the current destination in [destinations].
   final int currentIndex;
+
+  /// The destinations, from the start side: left to right, or right to left
+  /// in a right-to-left layout.
   final List<ExpressiveNavBarDestination> destinations;
+
+  /// Called with the index of the destination the user picks, by a tap or
+  /// by releasing (or flicking) the dragged indicator; never with
+  /// [currentIndex].
+  ///
+  /// The bar does not change its own selection: rebuild it with the new
+  /// [currentIndex].
   final ValueChanged<int> onDestinationSelected;
+
+  /// Called while the indicator is dragged, with the index of the
+  /// destination under it each time that changes, and with null when the
+  /// drag ends or is cancelled.
   final ValueChanged<int?>? onPreviewIndexChanged;
+
+  /// The bar's colors, sizes and behaviour.
   final ExpressiveNavBarStyle style;
 
   @override

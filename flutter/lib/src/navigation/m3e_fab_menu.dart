@@ -146,6 +146,10 @@ double _alignHorizontally(
 /// [Scaffold.floatingActionButton]: it adds its own 16dp margin around the
 /// menu.
 class M3EFabMenu extends StatefulWidget {
+  /// Creates a FAB menu of [children] above [button].
+  ///
+  /// [horizontalAlignment] must be [CrossAxisAlignment.start],
+  /// [CrossAxisAlignment.center] or [CrossAxisAlignment.end].
   const M3EFabMenu({
     super.key,
     required this.expanded,
@@ -789,6 +793,7 @@ class _RenderFabMenuItemColumn extends RenderBox
 /// width springs open from the menu's alignment side on the expressive
 /// fast-spatial spring while its opacity follows the fast-effects spring.
 class M3EFabMenuItem extends StatefulWidget {
+  /// Creates a menu item with [icon] and [text].
   const M3EFabMenuItem({
     super.key,
     required this.onPressed,
@@ -1168,6 +1173,7 @@ Color _contentColorFor(BuildContext context, Color background) {
 /// [Icon] that switches from add to close at 0.5, wrapped in
 /// [M3EToggleFabDefaults.animateIcon].
 class M3EToggleFab extends StatefulWidget {
+  /// Creates a toggle FAB whose content [builder] builds.
   const M3EToggleFab({
     super.key,
     required this.checked,

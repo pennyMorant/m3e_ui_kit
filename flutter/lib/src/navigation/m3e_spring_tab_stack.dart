@@ -18,6 +18,7 @@ import '../theme/m3e_tokens.g.dart';
 /// animations. Each switch also raises the new tab's [M3ETabActivationScope]
 /// tick, so badges inside it play their pop.
 class M3ESpringTabStack extends StatefulWidget {
+  /// Creates a tab stack that shows [children] at [currentIndex].
   const M3ESpringTabStack({
     super.key,
     required this.currentIndex,
@@ -35,10 +36,26 @@ class M3ESpringTabStack extends StatefulWidget {
     damping: M3ETokens.motionTabSpringDamping,
   );
 
+  /// The index of the tab to show. An index out of range shows the nearest
+  /// tab.
   final int currentIndex;
+
+  /// The tabs. A later tab slides in from the end side, an earlier one from
+  /// the start side.
+  ///
+  /// Changing how many there are starts the stack over: the current tab
+  /// shows at once, without a slide.
   final List<Widget> children;
+
+  /// The spring that slides the new tab in. Defaults to [defaultSpring].
   final SpringDescription spring;
+
+  /// The slide's starting velocity, in widths of the stack per second.
+  /// Defaults to 0.4.
   final double initialVelocity;
+
+  /// Whether a switch shows the new tab at once, without a slide; when null,
+  /// it does so when the platform asks for reduced motion.
   final bool? disableAnimations;
 
   @override

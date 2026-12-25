@@ -14,9 +14,15 @@ import com.m3e.uikit.color.seedColorScheme
 import com.m3e.uikit.platform.M3ESystemBarsAppearance
 import com.m3e.uikit.platform.rememberNativeDynamicColorScheme
 
+/** Whether [M3ETheme] is light, dark, or follows the system. */
 enum class M3EThemeMode {
+    /** Light or dark as the system is (`isSystemInDarkTheme()`), following its changes. */
     System,
+
+    /** Always light. */
     Light,
+
+    /** Always dark. */
     Dark,
 }
 
@@ -39,6 +45,23 @@ enum class M3EThemeMode {
  *
  * On Android it also sets the system bars' icons to suit the theme (dark on
  * light, light on dark), as the Flutter kit's theme does.
+ *
+ * Inside it, [M3EThemeTokens] gives the kit's extended colours and type roles,
+ * derived from the same scheme and type scale.
+ *
+ * @param themeMode light, dark, or the system's mode ([M3EThemeMode.System],
+ *   the default).
+ * @param useDynamicColor whether to use the system's dynamic colours where
+ *   there are any (Android). When true on Android, [seedColor] and
+ *   [schemeVariant] are not used.
+ * @param seedColor the colour the scheme is generated from when dynamic
+ *   colour is off or not available (iOS). The kit's brand seed,
+ *   [M3EBrandPrimary], by default.
+ * @param schemeVariant how [seedColor] is spread into palettes;
+ *   [M3ESchemeVariant.Expressive] by default.
+ * @param fontFamily the font of every text style, Material's and the kit's,
+ *   or `null` to keep the font Material's styles have.
+ * @param content the app's content, composed inside the theme.
  */
 @Composable
 fun M3ETheme(
@@ -95,15 +118,18 @@ fun M3ETheme(
  * Ergonomic accessor for M3E design tokens inside any Composable.
  */
 object M3EThemeTokens {
+    /** The current [M3EExtendedColors]: [LocalM3EExtendedColors]'s value. */
     val extendedColors: M3EExtendedColors
         @Composable
         @ReadOnlyComposable
         get() = LocalM3EExtendedColors.current
 
+    /** The current [M3ETypography]: [LocalM3ETypography]'s value. */
     val typography: M3ETypography
         @Composable
         @ReadOnlyComposable
         get() = LocalM3ETypography.current
 
+    /** The kit's corner radii, [M3ERadius]: constants, which the theme does not change. */
     val radius: M3ERadius = M3ERadius
 }

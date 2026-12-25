@@ -58,6 +58,29 @@ import kotlin.math.roundToInt
  * [label] is drawn above the field and is the field's name for assistive
  * tech (see [fieldNameSemantics]); [placeholder] is in Compose's own
  * placeholder colour, [fieldPlaceholderColor].
+ *
+ * Material's `OutlinedTextField` in the kit's colours and `tileShape`, as
+ * wide as it may be.
+ *
+ * @param value the text the field shows.
+ * @param onValueChange called with the field's new text on each edit.
+ * @param modifier the [Modifier] for the field and its label and supporting
+ *   text.
+ * @param label the label above the field and the field's name, or `null` (or
+ *   blank) for none. It turns `error` when [isError].
+ * @param placeholder the hint shown while the field is empty, or `null` for
+ *   none.
+ * @param supportingText a line under the field, or `null` (or blank) for
+ *   none. It turns `error` when [isError].
+ * @param isError whether the value is in error: the field is in its error
+ *   state, with an `error` outline, and the label and supporting text turn
+ *   `error`.
+ * @param singleLine whether the field keeps its text on one line.
+ * @param keyboardOptions the software keyboard's options for the field.
+ * @param leadingIcon content at the start of the field, or `null` for none,
+ *   as `OutlinedTextField`'s `leadingIcon`.
+ * @param trailingIcon content at the end of the field, or `null` for none,
+ *   as `OutlinedTextField`'s `trailingIcon`.
  */
 @Composable
 fun M3EInputField(
@@ -135,6 +158,20 @@ fun M3EInputField(
  * and a currency symbol prefix. As [M3EInputField], [label] is drawn above
  * the field and is its name for assistive tech. [placeholder] shows while
  * the field is empty.
+ *
+ * A single-line field with the decimal keyboard. It does not check or
+ * format what is typed: the app does that in [onValueChange].
+ *
+ * @param value the text the field shows.
+ * @param onValueChange called with the field's new text on each edit.
+ * @param modifier the [Modifier] for the field and its label.
+ * @param label the label above the field and the field's name, or `null` (or
+ *   blank) for none. It turns `error` when [isError].
+ * @param currencySymbol the prefix before the amount, in `primary` and the
+ *   `featuredMetric` style.
+ * @param isError whether the amount is in error: the field is in its error
+ *   state, with an `error` outline, and the label turns `error`.
+ * @param placeholder the hint shown while the field is empty.
  */
 @Composable
 fun M3EAmountField(
@@ -222,6 +259,21 @@ internal fun fieldPlaceholderColor(cs: ColorScheme): Color = cs.onSurfaceVariant
 
 /**
  * Standard settings / detail navigation row designed for [M3ESegmentedCardList].
+ *
+ * The whole row is clickable. From start to end: an optional
+ * [M3EIconBadge], [title] over [subtitle], [trailingText], and a chevron.
+ *
+ * @param title the row's title.
+ * @param onClick called when the row is clicked, after a selection haptic.
+ * @param modifier the [Modifier] for the row, which fills the width it is
+ *   given.
+ * @param subtitle a line under [title], or `null` (or blank) for none.
+ * @param icon the icon of a leading [M3EIconBadge], or `null` for none.
+ * @param iconTint the badge's icon colour, and the tint of its container.
+ * @param trailingText a short value before the chevron, in `primary`, or
+ *   `null` (or blank) for none.
+ * @param showChevron whether to show the trailing chevron, which points to
+ *   the end side.
  */
 @Composable
 fun M3ESettingRow(
@@ -281,6 +333,16 @@ fun M3ESettingRow(
  * The whole row is the switch: one focus stop that says the title (and
  * subtitle), the switch role and whether it is on, toggled by a tap
  * anywhere on it.
+ *
+ * @param title the row's title.
+ * @param checked whether the switch is on.
+ * @param onCheckedChange called with the new state when the row is tapped,
+ *   after a selection haptic.
+ * @param modifier the [Modifier] for the row, which fills the width it is
+ *   given.
+ * @param subtitle a line under [title], or `null` (or blank) for none.
+ * @param icon the icon of a leading [M3EIconBadge], or `null` for none.
+ * @param iconTint the badge's icon colour, and the tint of its container.
  */
 @Composable
 fun M3EToggleRow(
@@ -346,6 +408,26 @@ fun M3EToggleRow(
 
 /**
  * Tactile M3E step slider card with animated value readout and per-step haptic ticks.
+ *
+ * A full-width card with [title] and [subtitle] at the start, the readout in
+ * `primary` at the end, and Material's `Slider` below. As the user moves the
+ * slider, a selection haptic plays each time the value reaches another step
+ * (on a continuous slider, `steps = 0`, each time it crosses the middle of
+ * the range). The readout moves to a new value over 160ms, or at once under
+ * reduced motion.
+ *
+ * @param title the card's title.
+ * @param value the slider's value; the slider always shows this one.
+ * @param onValueChange called with the new value while the user drags or
+ *   taps the slider.
+ * @param valueRange the values the slider spans.
+ * @param steps as `Slider`'s: the number of stops between the two ends of
+ *   [valueRange], or 0 for a continuous slider.
+ * @param valueFormatter the readout's text for a value. It is called with
+ *   the animated value, so during the animation it also gets values between
+ *   the old one and the new one.
+ * @param modifier the [Modifier] for the card.
+ * @param subtitle a line under [title], or `null` (or blank) for none.
  */
 @Composable
 fun M3EStepSliderCard(

@@ -21,13 +21,18 @@ const List<Widget> _noActions = [SizedBox.shrink()];
 /// Flat top-level shell AppBar, as the KMP kit's `M3EShellAppBar` (Compose's
 /// `TopAppBar`): `surface`, with a start-aligned `pageTitle` 16dp in.
 class M3EShellAppBar extends StatelessWidget implements PreferredSizeWidget {
+  /// Creates a shell app bar titled [title].
   const M3EShellAppBar({super.key, required this.title, this.actions});
 
   /// The bars' height: Compose's TopAppBar
   /// (AppBarSmallTokens.ContainerHeight), which the KMP kit's bars are.
   static const double height = 64;
 
+  /// The page's title, on one line, in the [M3ETypography.pageTitle] style.
   final String title;
+
+  /// Widgets at the bar's end, such as [IconButton]s; none when null or
+  /// empty.
   final List<Widget>? actions;
 
   @override
@@ -63,6 +68,7 @@ class M3EShellAppBar extends StatelessWidget implements PreferredSizeWidget {
 /// `secondaryContainer` circle in a 48dp touch target.
 class M3ESecondaryAppBar extends StatelessWidget
     implements PreferredSizeWidget {
+  /// Creates a secondary app bar titled [title].
   const M3ESecondaryAppBar({
     super.key,
     required this.title,
@@ -72,12 +78,19 @@ class M3ESecondaryAppBar extends StatelessWidget
     this.backSemanticLabel,
   });
 
+  /// The page's title, centred on one line, in the
+  /// [M3ETypography.secondaryPageTitle] style.
   final String title;
+
+  /// Widgets at the bar's end, such as [IconButton]s; none when null or
+  /// empty.
   final List<Widget>? actions;
 
   /// Called after the back button's selection haptic; pops the route when
   /// null.
   final VoidCallback? onBack;
+
+  /// Whether the bar shows its back button. Defaults to true.
   final bool showBackButton;
 
   /// What the back button is called to assistive tech, as the KMP bar's

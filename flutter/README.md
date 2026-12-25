@@ -86,6 +86,10 @@ The dynamic colours come from the kit's Android plugin code, which copies
 Compose material3's mapping, so a Flutter app and a Compose app on the same
 device get the same colours. `example/` shows them.
 
+For theming and every component, with examples, see
+[the guide](https://github.com/pennyMorant/m3e_ui_kit/blob/main/docs/README.md)
+in the repository.
+
 ## License
 
 Copyright 2026 pennyMorant. Licensed under the [Apache License, Version 2.0](LICENSE).

@@ -36,6 +36,10 @@ jobs:
       - name: The kits play the same haptics; the plugin and Dart agree
         run: python3 tools/check_kits.py
 
+      # The Flutter kit's own docs are checked by `flutter analyze` below.
+      - name: The KMP kit's API is documented; the guide's examples are the tested ones
+        run: python3 tools/check_docs.py
+
       - name: Package
         working-directory: flutter
         run: |

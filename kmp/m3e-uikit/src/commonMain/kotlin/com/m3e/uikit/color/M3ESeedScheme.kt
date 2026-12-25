@@ -87,6 +87,15 @@ internal fun seedDynamicScheme(seed: Color, isDark: Boolean, variant: M3ESchemeV
  * The [ColorScheme] Material Color Utilities generates from [seedColor] with
  * [variant], spec 2025, using Google's own Kotlin implementation (vendored in
  * `mcu/`). The Flutter kit's seed schemes are checked against this one.
+ *
+ * The scheme is at standard contrast, for the phone platform.
+ * [M3ETheme][com.m3e.uikit.theme.M3ETheme] uses it when dynamic colour is off
+ * or not available.
+ *
+ * @param seedColor the colour the palettes are generated from.
+ * @param isDark whether to generate the dark scheme instead of the light one.
+ * @param variant how [seedColor] is spread into palettes;
+ *   [M3ESchemeVariant.Expressive] by default.
  */
 fun seedColorScheme(
     seedColor: Color,

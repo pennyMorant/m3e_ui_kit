@@ -13,6 +13,7 @@ import '../theme/m3e_typography.dart';
 /// [message], and 16dp above a tonal pill retry button, which plays no
 /// haptic of its own.
 class M3ELoadErrorState extends StatelessWidget {
+  /// Creates a load error state with a retry button.
   const M3ELoadErrorState({
     super.key,
     this.title,
@@ -22,10 +23,20 @@ class M3ELoadErrorState extends StatelessWidget {
     this.icon = Icons.error_outline_rounded,
   });
 
+  /// The card's title, in the [M3ETypography.cardTitle] style; none when null
+  /// or empty.
   final String? title;
+
+  /// What went wrong, centred, in the [M3ETypography.body] style.
   final String message;
+
+  /// The retry button's label.
   final String retryLabel;
+
+  /// Called when the retry button is pressed.
   final VoidCallback onRetry;
+
+  /// The icon in the circle. Defaults to [Icons.error_outline_rounded].
   final IconData icon;
 
   @override
@@ -95,6 +106,7 @@ class M3ELoadErrorState extends StatelessWidget {
 /// card's: a tonal pill (`onSecondaryContainer` on `secondaryContainer`,
 /// above 4.5:1) with an `actionLabel` label.
 class M3ELoadErrorCard extends StatelessWidget {
+  /// Creates an inline load error card with a retry button.
   const M3ELoadErrorCard({
     super.key,
     required this.message,
@@ -102,8 +114,13 @@ class M3ELoadErrorCard extends StatelessWidget {
     required this.onRetry,
   });
 
+  /// What went wrong, between the error icon and the retry button.
   final String message;
+
+  /// The retry button's label.
   final String retryLabel;
+
+  /// Called when the retry button is pressed.
   final VoidCallback onRetry;
 
   @override

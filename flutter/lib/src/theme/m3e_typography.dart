@@ -134,8 +134,13 @@ abstract final class M3ETextTheme {
 }
 
 /// Semantic typography roles registered as a [ThemeExtension].
+///
+/// `M3ETheme` registers the roles [M3ETypography.from] derives from its text
+/// theme; read them with [M3ETypographyContextX.m3eTypography]. The roles
+/// that show figures use tabular figures, so digits keep their width.
 @immutable
 class M3ETypography extends ThemeExtension<M3ETypography> {
+  /// Creates a set of roles from the given styles.
   const M3ETypography({
     required this.pageTitle,
     required this.secondaryPageTitle,
@@ -157,6 +162,9 @@ class M3ETypography extends ThemeExtension<M3ETypography> {
     required this.actionLabel,
   });
 
+  /// The kit's roles, each derived from one of [textTheme]'s styles.
+  ///
+  /// A style that [textTheme] lacks comes from [M3ETextTheme.build].
   factory M3ETypography.from(TextTheme textTheme) {
     const tabularFigures = <FontFeature>[FontFeature.tabularFigures()];
     final fallback = M3ETextTheme.build();
@@ -203,23 +211,61 @@ class M3ETypography extends ThemeExtension<M3ETypography> {
     );
   }
 
+  /// Page titles: headlineMedium.
   final TextStyle pageTitle;
+
+  /// Titles of secondary pages and dialogs: titleLarge.
   final TextStyle secondaryPageTitle;
+
+  /// Amounts typed into a field: displaySmall, with tabular figures.
   final TextStyle amountInput;
+
+  /// The largest figures, as on a hero card: headlineLarge, with tabular
+  /// figures.
   final TextStyle heroMetric;
+
+  /// Featured figures: headlineMedium, with tabular figures.
   final TextStyle featuredMetric;
+
+  /// Supporting figures: headlineSmall in bold (w700), with tabular
+  /// figures.
   final TextStyle supportingMetric;
+
+  /// Section titles: titleMedium at 18 logical pixels, on a 24-pixel line,
+  /// in w600.
   final TextStyle sectionTitle;
+
+  /// Card titles: titleMedium.
   final TextStyle cardTitle;
+
+  /// Small figures: titleMedium, with tabular figures.
   final TextStyle compactMetric;
+
+  /// List item titles: titleSmall.
   final TextStyle listTitle;
+
+  /// Body text that stands out: bodyLarge.
   final TextStyle prominentBody;
+
+  /// Body text: bodyMedium.
   final TextStyle body;
+
+  /// Supporting text, such as a field's helper and error text: bodySmall.
   final TextStyle supporting;
+
+  /// Labels: labelLarge.
   final TextStyle label;
+
+  /// Secondary labels: labelMedium.
   final TextStyle supportingLabel;
+
+  /// Chip labels: labelSmall.
   final TextStyle chipLabel;
+
+  /// Segmented control and navigation bar labels: labelMedium.
   final TextStyle segmentLabel;
+
+  /// Button labels: labelLarge.
   final TextStyle actionLabel;
 
   @override
@@ -303,7 +349,10 @@ class M3ETypography extends ThemeExtension<M3ETypography> {
   }
 }
 
+/// Reads the kit's [M3ETypography] from a [BuildContext].
 extension M3ETypographyContextX on BuildContext {
+  /// The theme's [M3ETypography], or, when the theme has none, the roles
+  /// [M3ETypography.from] derives from the theme's text theme.
   M3ETypography get m3eTypography =>
       Theme.of(this).extension<M3ETypography>() ??
       M3ETypography.from(Theme.of(this).textTheme);

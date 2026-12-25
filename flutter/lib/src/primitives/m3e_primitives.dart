@@ -14,14 +14,21 @@ import 'm3e_badge_pop.dart';
 /// inside that tab can play their pop without rebuilding or resetting page
 /// state. 0 until the tab is first switched to.
 class M3ETabActivationScope extends InheritedWidget {
+  /// Creates a scope that gives [activationTick] to [child] and its
+  /// descendants.
   const M3ETabActivationScope({
     super.key,
     required this.activationTick,
     required super.child,
   });
 
+  /// How many times the tab has been switched to; 0 until the first time.
   final int activationTick;
 
+  /// The [activationTick] of the closest enclosing scope, or null outside
+  /// one.
+  ///
+  /// [context] then rebuilds whenever that tick changes.
   static int? maybeTickOf(BuildContext context) {
     return context
         .dependOnInheritedWidgetOfExactType<M3ETabActivationScope>()
@@ -38,10 +45,16 @@ class M3ETabActivationScope extends InheritedWidget {
 /// corners, [inner] where two of them meet, [gap] between them. A Flutter
 /// helper; the KMP kit has none.
 abstract final class M3EShape {
+  /// The radius of the group's own corners, in logical pixels: 28.
   static const double outer = 28;
+
+  /// The radius where two surfaces of the group meet, in logical pixels: 6.
   static const double inner = 6;
+
+  /// The space between two surfaces of the group, in logical pixels: 3.
   static const double gap = 3;
 
+  /// The top surface of a column: [outer] on top, [inner] below.
   static const BorderRadius topConnected = BorderRadius.only(
     topLeft: Radius.circular(outer),
     topRight: Radius.circular(outer),
@@ -49,6 +62,7 @@ abstract final class M3EShape {
     bottomRight: Radius.circular(inner),
   );
 
+  /// The bottom surface of a column: [inner] on top, [outer] below.
   static const BorderRadius bottomConnected = BorderRadius.only(
     topLeft: Radius.circular(inner),
     topRight: Radius.circular(inner),
@@ -56,6 +70,8 @@ abstract final class M3EShape {
     bottomRight: Radius.circular(outer),
   );
 
+  /// The left surface of a group's bottom row: [outer] at its bottom-left
+  /// corner, [inner] at the other three.
   static const BorderRadius bottomLeftConnected = BorderRadius.only(
     topLeft: Radius.circular(inner),
     topRight: Radius.circular(inner),
@@ -63,6 +79,8 @@ abstract final class M3EShape {
     bottomRight: Radius.circular(inner),
   );
 
+  /// The right surface of a group's bottom row: [outer] at its bottom-right
+  /// corner, [inner] at the other three.
   static const BorderRadius bottomRightConnected = BorderRadius.only(
     topLeft: Radius.circular(inner),
     topRight: Radius.circular(inner),
@@ -70,6 +88,7 @@ abstract final class M3EShape {
     bottomRight: Radius.circular(outer),
   );
 
+  /// The left surface of a row: [outer] on the left, [inner] on the right.
   static const BorderRadius leftConnected = BorderRadius.only(
     topLeft: Radius.circular(outer),
     bottomLeft: Radius.circular(outer),
@@ -77,6 +96,7 @@ abstract final class M3EShape {
     bottomRight: Radius.circular(inner),
   );
 
+  /// The right surface of a row: [inner] on the left, [outer] on the right.
   static const BorderRadius rightConnected = BorderRadius.only(
     topLeft: Radius.circular(inner),
     bottomLeft: Radius.circular(inner),
@@ -105,6 +125,7 @@ abstract final class M3EShape {
 /// in becomes the current one again, and when it appears in a tab that has
 /// already been switched to. Under reduced motion it holds still.
 class M3EScallopedBadge extends StatelessWidget {
+  /// Creates a badge around [child], usually an [Icon].
   const M3EScallopedBadge({
     super.key,
     this.size = 44,
@@ -115,6 +136,7 @@ class M3EScallopedBadge extends StatelessWidget {
     this.pulseKey,
   });
 
+  /// The badge's width and height, in logical pixels. Defaults to 44.
   final double size;
 
   /// The badge's fill; the scheme's primaryContainer when null.
@@ -178,6 +200,7 @@ class M3EScallopedBadge extends StatelessWidget {
 /// platform asks for reduced motion. Colors and [gap] default to Compose's:
 /// primary, secondaryContainer and 4.
 class M3EGappedLinearProgress extends StatefulWidget {
+  /// Creates a determinate linear progress indicator at [value].
   const M3EGappedLinearProgress({
     super.key,
     required this.value,
@@ -188,13 +211,23 @@ class M3EGappedLinearProgress extends StatefulWidget {
     this.gap,
   });
 
+  /// The progress, from 0 to 1.
+  ///
+  /// A value outside that range is clamped to it, and a value that is not
+  /// finite shows as 0. Screen readers read it as a percentage.
   final double value;
+
+  /// The active part's color; the scheme's primary when null.
   final Color? activeColor;
+
+  /// The track's color; the scheme's secondaryContainer when null.
   final Color? trackColor;
 
   /// The stop dot at the end of the track; [activeColor] when null, as in
   /// Compose.
   final Color? stopDotColor;
+
+  /// The indicator's thickness, in logical pixels. Defaults to 8.
   final double height;
 
   /// Space between the active part and the track; the indicator's 4 when
@@ -417,6 +450,7 @@ class _LinearProgressPainter extends CustomPainter {
 /// (`$1,9…`) reads as a different number. A value that fits keeps the
 /// style's size. The KMP kit does the same with `TextAutoSize`.
 class M3ECurrencyText extends StatelessWidget {
+  /// Creates a display of [formatted] in [style] and [color].
   const M3ECurrencyText({
     super.key,
     required this.formatted,
@@ -426,8 +460,17 @@ class M3ECurrencyText extends StatelessWidget {
     this.dimCents = true,
   });
 
+  /// The value as shown, already formatted, on one line.
+  ///
+  /// When it changes, the new value fades in as it rises into place and the
+  /// old one fades out, unless the platform asks for reduced motion.
   final String formatted;
+
+  /// The text style. Its color is replaced by [color], and its digits are
+  /// tabular, so they keep their width as the value changes.
   final TextStyle style;
+
+  /// The text's color; dimmed cents take it at 69% alpha.
   final Color color;
 
   /// Where the value sits in the space it is given: at the start side by
@@ -555,6 +598,7 @@ class M3ECurrencyText extends StatelessWidget {
 /// cuts off what does not fit; it never scrolls. Set it to false to place
 /// the skeleton in a scrolling parent, where it takes its content's height.
 class M3EPageSkeleton extends StatelessWidget {
+  /// Creates a page skeleton.
   const M3EPageSkeleton({
     super.key,
     this.showHero = true,
@@ -564,10 +608,21 @@ class M3EPageSkeleton extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
   });
 
+  /// Whether the hero card shows. Defaults to true.
   final bool showHero;
+
+  /// Whether the row of two metric tiles shows. Defaults to true.
   final bool showBento;
+
+  /// How many list items show. Defaults to 2.
   final int listItemCount;
+
+  /// Whether the skeleton fills its parent (true, the default) or takes its
+  /// content's height (false). It never scrolls.
   final bool scrollable;
+
+  /// The space around the parts. Defaults to 16 logical pixels at the sides
+  /// and 12 at the top and bottom.
   final EdgeInsetsGeometry padding;
 
   /// KMP's spacing between the parts.

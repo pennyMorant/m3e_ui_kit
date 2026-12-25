@@ -43,6 +43,15 @@ private fun animatedProgress(progress: Float, label: String): State<Float> {
  * Changes in [progress] animate with
  * [ProgressIndicatorDefaults.ProgressAnimationSpec], or jump when the system
  * asks for reduced motion.
+ *
+ * @param progress the share done, from 0 to 1; values outside are clamped,
+ *   and NaN counts as 0.
+ * @param modifier the [Modifier] for the indicator, which fills the width it
+ *   is given.
+ * @param height the indicator's thickness.
+ * @param gap the space between the active part and the track.
+ * @param activeColor the colour of the part done.
+ * @param trackColor the colour of the part left.
  */
 @Composable
 fun M3EGappedLinearProgress(
@@ -72,6 +81,16 @@ fun M3EGappedLinearProgress(
  * Changes in [progress] animate with
  * [ProgressIndicatorDefaults.ProgressAnimationSpec], or jump when the system
  * asks for reduced motion.
+ *
+ * @param progress the share done, from 0 to 1; values outside are clamped,
+ *   and NaN counts as 0.
+ * @param modifier the [Modifier] for the ring.
+ * @param size the ring's diameter.
+ * @param strokeWidth the ring's thickness.
+ * @param activeColor the colour of the arc done.
+ * @param trackColor the colour of the arc left.
+ * @param centerContent content in the middle of the ring, in a [BoxScope],
+ *   centred.
  */
 @Composable
 fun M3EAnimatedRingProgress(

@@ -123,7 +123,7 @@ class _KeyColor {
   // Cache that maps tone to max chroma to avoid duplicated HCT calculation.
   final Map<int, double> _chromaCache = <int, double>{};
 
-  /// Creates a key color from a [hue] and a [chroma]. The key color is the first tone, starting
+  /// Creates a key color from a `hue` and a `chroma`. The key color is the first tone, starting
   /// from T50, matching the given hue and chroma.
   ///
   /// @return Key color [Hct]

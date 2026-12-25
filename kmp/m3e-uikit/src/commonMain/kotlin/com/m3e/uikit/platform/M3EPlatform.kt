@@ -7,6 +7,12 @@ import com.m3e.uikit.theme.M3ETokens
 /**
  * Returns native OS dynamic [ColorScheme] when supported (Android 13+),
  * or `null` to fall back to the cross-platform Expressive seed scheme.
+ *
+ * On Android (the kit's minSdk is 33) it is always Compose's
+ * `dynamicLightColorScheme` or `dynamicDarkColorScheme`; on iOS it is always
+ * `null`.
+ *
+ * @param isDark whether to return the dark scheme instead of the light one.
  */
 @Composable
 expect fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme?
@@ -25,22 +31,73 @@ internal expect fun M3ESystemBarsAppearance(isDark: Boolean)
 /**
  * Returns true when the user has enabled Reduced Motion / disabled animations
  * at the OS accessibility level.
+ *
+ * On Android it is true when the animator duration scale is 0 ("Remove
+ * animations" in the accessibility settings, or the developer option); on
+ * iOS when Reduce Motion is on. The value is kept current: a change of the
+ * setting while the app runs recomposes the callers.
  */
 @Composable
 expect fun rememberReducedMotionEnabled(): Boolean
 
+/**
+ * The strength of a haptic played by [M3EHapticFeedback.perform], lightest
+ * first. Each maps to a platform effect: on Android a vibration primitive
+ * when the vibrator supports it, otherwise a `HapticFeedbackConstants`
+ * value; on iOS a UIKit feedback generator.
+ */
 enum class M3EHapticStyle {
+    /**
+     * A light tick for a change of selection. Android: `PRIMITIVE_LOW_TICK`
+     * at 0.45 scale, or `CLOCK_TICK`; iOS: `UISelectionFeedbackGenerator`.
+     */
     Selection,
+
+    /**
+     * A light impact. Android: `PRIMITIVE_TICK` at 0.55 scale, or
+     * `TEXT_HANDLE_MOVE`; iOS: a light `UIImpactFeedbackGenerator`.
+     */
     Light,
+
+    /**
+     * A medium impact. Android: `PRIMITIVE_CLICK` at 0.72 scale, or
+     * `CONTEXT_CLICK`; iOS: a medium `UIImpactFeedbackGenerator`.
+     */
     Medium,
+
+    /**
+     * A heavy impact. Android: `PRIMITIVE_THUD` at 0.85 scale, or
+     * `LONG_PRESS`; iOS: a heavy `UIImpactFeedbackGenerator`.
+     */
     Heavy,
 }
 
+/**
+ * Plays the kit's haptics. Get the platform's with [rememberM3EHaptics].
+ *
+ * The kit's implementations play nothing while [M3EHapticsConfig.enabled] is
+ * false, and drop a haptic that comes less than
+ * [M3EHapticsConfig.MIN_INTERVAL_MS] after the last one the same instance
+ * played.
+ */
 interface M3EHapticFeedback {
+    /**
+     * Plays a haptic of [style].
+     *
+     * @param style how strong the haptic is.
+     */
     fun perform(style: M3EHapticStyle)
+
+    /** Plays [M3EHapticStyle.Selection]: a change of selection, a tap on a row or chip. */
     fun selectionClick() = perform(M3EHapticStyle.Selection)
+
+    /** Plays [M3EHapticStyle.Light]: a confirming tap. */
     fun lightImpact() = perform(M3EHapticStyle.Light)
+
+    /** Plays [M3EHapticStyle.Medium]: a weightier action, such as a destructive confirm. */
     fun mediumImpact() = perform(M3EHapticStyle.Medium)
+
+    /** Plays [M3EHapticStyle.Heavy]. */
     fun heavyImpact() = perform(M3EHapticStyle.Heavy)
 }
 
@@ -51,9 +108,28 @@ interface M3EHapticFeedback {
  * throttle is app-wide.
  */
 object M3EHapticsConfig {
+    /**
+     * Whether the kit plays haptics; true by default. Read each time a haptic
+     * would play, so a change takes effect at once. It also turns off the
+     * long-press haptic of [com.m3e.uikit.shell.M3EShellNavBar]'s tooltips.
+     */
     var enabled: Boolean = true
+
+    /**
+     * The shortest time between two haptics of one [M3EHapticFeedback], in
+     * milliseconds: 55. A haptic sooner than that after the last is dropped.
+     */
     const val MIN_INTERVAL_MS: Long = M3ETokens.HAPTICS_MIN_INTERVAL_MS.toLong()
 }
 
+/**
+ * Returns the platform's [M3EHapticFeedback], remembered across
+ * recompositions; the kit's components play their haptics through it.
+ *
+ * On Android it vibrates with a `VibrationEffect` composition primitive when
+ * the device's vibrator supports it, and otherwise through the current
+ * `View`'s `performHapticFeedback`. On iOS it uses UIKit's feedback
+ * generators. See [M3EHapticStyle] for each style's effect.
+ */
 @Composable
 expect fun rememberM3EHaptics(): M3EHapticFeedback

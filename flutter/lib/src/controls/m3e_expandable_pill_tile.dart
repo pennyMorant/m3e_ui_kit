@@ -14,6 +14,7 @@ import 'm3e_selectable_pill_wrap.dart';
 /// Its header tells assistive tech whether the options are expanded or
 /// collapsed, as [PopupMenuButton] and [SubmenuButton] mark theirs.
 class M3EExpandablePillTile<T> extends StatefulWidget {
+  /// Creates a collapsed tile with a pill for each of [items].
   const M3EExpandablePillTile({
     super.key,
     required this.icon,
@@ -28,15 +29,42 @@ class M3EExpandablePillTile<T> extends StatefulWidget {
     this.enableHaptics = true,
   });
 
+  /// The header's leading icon, drawn in an [M3EIconBadge].
   final IconData icon;
+
+  /// The header's title.
   final String title;
+
+  /// A line under [title], ending in an ellipsis when it does not fit; none
+  /// when null.
   final String? subtitle;
+
+  /// The options, a pill each, as [M3ESelectablePillWrap.items].
   final List<T> items;
+
+  /// The selected option's value, as [M3ESelectablePillWrap.selectedValue].
   final Object? selectedValue;
+
+  /// The value an option stands for, compared with [selectedValue].
   final Object? Function(T item) valueBuilder;
+
+  /// The text of an option's pill.
   final String Function(BuildContext context, T item) labelBuilder;
+
+  /// The text of the badge at the end of the header, which shows the
+  /// current selection.
   final String selectedBadgeLabel;
+
+  /// Called with the option the user picks; the tile then collapses.
+  ///
+  /// Tapping the selected option only collapses the tile. The tile does not
+  /// change its own selection: rebuild it with the new [selectedValue] and
+  /// [selectedBadgeLabel].
   final ValueChanged<T> onChanged;
+
+  /// Whether tapping the header plays a selection haptic. Defaults to true.
+  ///
+  /// Picking an option plays the pills' own selection haptic either way.
   final bool enableHaptics;
 
   @override

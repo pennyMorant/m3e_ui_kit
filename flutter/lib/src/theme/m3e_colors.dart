@@ -12,6 +12,7 @@ import '../color/mcu/hct/hct.dart';
 /// - Dark:  canvas (`surface`) < card (`surfaceContainer`)
 ///   < inset (`surfaceContainerHigh`) < track (`surfaceContainerHighest`)
 extension M3EColorSchemeX on ColorScheme {
+  /// Whether this is a light scheme: [brightness] is [Brightness.light].
   bool get isLight => brightness == Brightness.light;
 
   /// The navigation bars' surface.
@@ -20,9 +21,9 @@ extension M3EColorSchemeX on ColorScheme {
   /// Primary page canvas (`Scaffold.backgroundColor` & flat `AppBar`).
   Color get scaffoldBg => surface;
 
-  /// The kit's own cards' surface (`M3EFormCard`, `M3ESegmentedCardList`,
-  /// the state cards). Material's `Card` keeps Compose's default,
-  /// `surfaceContainerLow`.
+  /// The kit's own cards' surface (`M3ESegmentedCardList`, the state cards,
+  /// `M3EConfirmDialog`). Material's `Card` keeps Compose's default,
+  /// `surfaceContainerLow`, as does `M3EFormCard`.
   Color get tintedCardColor => surfaceContainer;
 
   /// Recessed sub-surfaces, input fields, and nested tiles inside cards.

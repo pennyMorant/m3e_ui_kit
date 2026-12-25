@@ -28,6 +28,13 @@ import com.m3e.uikit.shell.LocalM3ETabActivationTick
 
 /**
  * 38x38 tonal icon badge (12dp radius, 9% tint), as the Flutter kit's `M3EIconBadge`.
+ *
+ * @param icon the icon, drawn at 22dp.
+ * @param modifier the [Modifier] for the badge.
+ * @param tint the icon's colour; the container is the same colour at 9%
+ *   alpha.
+ * @param contentDescription the icon's description for assistive tech, or
+ *   `null` when it is decorative.
  */
 @Composable
 fun M3EIconBadge(
@@ -58,6 +65,22 @@ fun M3EIconBadge(
  * Expressive icon badge in one of Material's own [MaterialShapes] (a 12-sided
  * cookie by default) that replays a gentle spring pop whenever its host tab
  * becomes active via [LocalM3ETabActivationTick].
+ *
+ * The pop starts from 86% scale and a 10° counter-clockwise tilt: the badge
+ * springs back to full size first, then turns upright. It plays when the
+ * tick changes, and when the badge appears in a tab whose tick is above 0.
+ * Outside a tab stack, and in the tab shown first, the tick is 0 and the
+ * badge holds still; under reduced motion too.
+ *
+ * @param icon the icon, drawn at 46% of [size].
+ * @param modifier the [Modifier] for the badge.
+ * @param size the badge's width and height.
+ * @param containerColor the shape's fill.
+ * @param contentColor the icon's colour.
+ * @param shape the badge's outline, one of [MaterialShapes] or any other
+ *   [RoundedPolygon].
+ * @param contentDescription the icon's description for assistive tech, or
+ *   `null` when it is decorative.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

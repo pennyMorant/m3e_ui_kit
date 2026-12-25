@@ -97,7 +97,9 @@ def plugin_contract_errors():
             if method not in kotlin_methods:
                 errors.append(f"{path.name} calls '{method}', the plugin answers {sorted(kotlin_methods)}")
     styles = re.search(r"enum M3EHapticStyle \{([^}]*)\}", DART_HAPTICS.read_text())
-    dart_styles = {name.strip() for name in styles[1].split(",") if name.strip()} if styles else set()
+    # The values, without their doc comments.
+    values = re.sub(r"//[^\n]*", "", styles[1]) if styles else ""
+    dart_styles = {name.strip() for name in values.split(",") if name.strip()}
     plugin_styles = set(plugin_haptics(PLUGIN.read_text()))
     if dart_styles != plugin_styles:
         errors.append(f"Dart's M3EHapticStyle is {sorted(dart_styles)}, the plugin plays {sorted(plugin_styles)}")

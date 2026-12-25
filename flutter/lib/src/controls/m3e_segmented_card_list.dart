@@ -14,6 +14,7 @@ import '../theme/m3e_typography.dart';
 /// Children that are an empty `SizedBox.shrink()` are skipped, so dynamic
 /// visibility keeps the round corners on the visible ends.
 class M3ESegmentedCardList extends StatelessWidget {
+  /// Creates a segmented card list of [children].
   const M3ESegmentedCardList({
     super.key,
     required this.children,
@@ -23,7 +24,14 @@ class M3ESegmentedCardList extends StatelessWidget {
     this.outerCornerRadius = 28,
   });
 
+  /// The items, top to bottom.
+  ///
+  /// When every one is an empty `SizedBox.shrink()`, the list and its
+  /// [title] show nothing.
   final List<Widget> children;
+
+  /// A section header above the list, in the [M3ETypography.label] style in
+  /// the scheme's primary; none when null or empty.
   final String? title;
 
   /// Each item's color; the color scheme's `tintedCardColor` when null.

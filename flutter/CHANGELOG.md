@@ -61,3 +61,7 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
 - **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
   come from `tokens/m3e-tokens.json`, shared with the KMP kit, through a
   generated `M3ETokens` that the package does not export.
+- **Docs:** every public member has a dartdoc (`flutter analyze` enforces
+  it with `public_member_api_docs` and `comment_references`). The guide in
+  the repository's `docs/` covers theming and every component, with
+  examples that `test/docs/` compiles and renders.

@@ -117,6 +117,18 @@ private val SNAP_DAMPING_RATIO = 32f / (2f * sqrt(1f * SNAP_STIFFNESS)) // dampi
 /**
  * A destination of [M3EShellNavBar]. A long press on it shows [tooltip], or
  * [label] when there is none, as the Flutter kit's `ExpressiveNavBarDestination`.
+ *
+ * [M3ENavBar] takes the same destinations for both its bars.
+ *
+ * @property label the destination's name: shown beside its icon while it is
+ *   selected, and its name for assistive tech. The standard bar shows it
+ *   under the icon.
+ * @property icon the icon shown while the destination is not selected.
+ * @property selectedIcon the icon shown while it is selected, or, in the
+ *   floating bar, while the pill is dragged over it, where it fills in over
+ *   [icon]. [icon] by default.
+ * @property tooltip the floating bar's long-press tooltip, or `null` to show
+ *   [label]. The standard bar does not use it.
  */
 @Immutable
 data class M3ENavDestination(
@@ -150,7 +162,22 @@ data class M3ENavDestination(
  *   the destination's tooltip (Material's plain tooltip, above it) with the
  *   long-press haptic when the kit's haptics are on, as the Flutter kit's
  *   bar does; a drag closes it.
+ * - Haptics: a selection haptic on a tap on another destination, when a drag
+ *   starts, and each time the pill moves over another destination.
+ * - Under reduced motion the pill, colours, label and icon change at once.
  *
+ * The bar does not change its selection by itself: it reports the user's
+ * choice through [onDestinationSelected], and moves once the app passes the
+ * new [currentIndex].
+ *
+ * @param currentIndex the index of the selected destination, under the pill
+ *   and with its label shown.
+ * @param destinations the destinations, from start to end (mirrored in
+ *   right-to-left layouts). When empty, nothing is drawn; a change in their
+ *   number resets the bar.
+ * @param onDestinationSelected called with the index of a destination other
+ *   than [currentIndex] when the user taps it or releases the pill on it.
+ * @param modifier the [Modifier] for the bar.
  * @param onPreviewIndexChanged called with the destination under the pill
  *   while dragging, and with `null` when the drag ends.
  */

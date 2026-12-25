@@ -1,0 +1,8 @@
+# The vendored Material Color Utilities are not exported (only
+# seedColorScheme, from lib/src/color/m3e_seed_scheme.dart, is), and keep
+# the documentation of the Kotlin code they are ported from.
+include: ../../../../analysis_options.yaml
+
+linter:
+  rules:
+    public_member_api_docs: false
