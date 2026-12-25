@@ -508,7 +508,7 @@ private fun OverviewShowcaseTab(
                     val items = listOf(
                         Triple("Spring Slide Tab Stack", "stiffness=340, damping=30", Icons.Rounded.Bolt),
                         Triple("Floating Capsule NavBar", "0.6dp outline + drag physics", Icons.AutoMirrored.Rounded.ReceiptLong),
-                        Triple("Tabular Currency Text", "tnum + 54% dimmed cents", Icons.Rounded.AutoAwesome),
+                        Triple("Tabular Currency Text", "tnum + cents at 69% alpha", Icons.Rounded.AutoAwesome),
                     )
                     M3ESegmentedCardList(itemCount = items.size) { index ->
                         val (title, sub, icon) = items[index]
