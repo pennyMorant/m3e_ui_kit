@@ -26,9 +26,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +65,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -68,6 +76,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -77,15 +86,16 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.m3e.uikit.platform.M3EHapticsConfig
 import com.m3e.uikit.platform.drawStadiumWithShadow
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3EThemeTokens
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
-import kotlin.math.sqrt
 
 /**
  * The nav bar's easing. This component follows the Flutter kit's
@@ -98,11 +108,16 @@ private val NavEaseOutCubic = CubicBezierEasing(0.215f, 0.61f, 0.355f, 1f)
 private const val SNAP_STIFFNESS = 520f
 private val SNAP_DAMPING_RATIO = 32f / (2f * sqrt(1f * SNAP_STIFFNESS)) // damping / (2·√(mass·stiffness))
 
+/**
+ * A destination of [M3EShellNavBar]. A long press on it shows [tooltip], or
+ * [label] when there is none, as the Flutter kit's `FloatingNavbarDestination`.
+ */
 @Immutable
 data class M3ENavDestination(
     val label: String,
     val icon: ImageVector,
     val selectedIcon: ImageVector = icon,
+    val tooltip: String? = null,
 )
 
 /**
@@ -125,7 +140,10 @@ data class M3ENavDestination(
  *   velocity: a new destination restarts the spring from rest, as the
  *   original bar does.
  * - Items: no ripple, 160 ms colour change, 220 ms label expand, the selected
- *   icon fills in radially and bounces when highlighted.
+ *   icon fills in radially and bounces when highlighted. A long press shows
+ *   the destination's tooltip (Material's plain tooltip, above it) with the
+ *   long-press haptic when the kit's haptics are on, as the ledger app's bar
+ *   does; a drag closes it.
  *
  * @param onPreviewIndexChanged called with the destination under the pill
  *   while dragging, and with `null` when the drag ends.
@@ -463,6 +481,7 @@ private fun ShellNavBar(
                         highlighted = index == highlightedIndex,
                         showFallbackPill = !state.measured && index == currentIndex,
                         reducedMotion = reducedMotion,
+                        dragging = state.isDragging,
                         onPositioned = { coords ->
                             state.setSlot(index, NavSlot(coords.positionInParent().x, coords.size.width.toFloat()))
                         },
@@ -479,6 +498,7 @@ private fun ShellNavBar(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ShellNavItem(
     destination: M3ENavDestination,
@@ -486,7 +506,55 @@ private fun ShellNavItem(
     highlighted: Boolean,
     showFallbackPill: Boolean,
     reducedMotion: Boolean,
+    dragging: Boolean,
     onPositioned: (LayoutCoordinates) -> Unit,
+    onClick: () -> Unit,
+) {
+    val tooltipState = rememberTooltipState()
+    val hapticFeedback = LocalHapticFeedback.current
+    // The ledger bar's Flutter Tooltip vibrates as it opens (Feedback.forLongPress:
+    // Android's LONG_PRESS, which HapticFeedbackType.LongPress also is), when the
+    // kit's haptics are on.
+    LaunchedEffect(tooltipState) {
+        snapshotFlow { tooltipState.isVisible }.collect { visible ->
+            if (visible && M3EHapticsConfig.enabled) {
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
+        }
+    }
+    // A drag owns the gesture: no long press while it lasts, and a tooltip
+    // already open closes (removing the input mid-press would leave it open).
+    LaunchedEffect(dragging) {
+        if (dragging) tooltipState.dismiss()
+    }
+    // The slot is measured on this Box, the track's direct child: TooltipBox
+    // wraps the item in boxes of its own.
+    Box(modifier = Modifier.onGloballyPositioned(onPositioned)) {
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+            tooltip = { PlainTooltip { Text(destination.tooltip ?: destination.label) } },
+            state = tooltipState,
+            enableUserInput = !dragging,
+        ) {
+            ShellNavItemContent(
+                destination = destination,
+                selected = selected,
+                highlighted = highlighted,
+                showFallbackPill = showFallbackPill,
+                reducedMotion = reducedMotion,
+                onClick = onClick,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShellNavItemContent(
+    destination: M3ENavDestination,
+    selected: Boolean,
+    highlighted: Boolean,
+    showFallbackPill: Boolean,
+    reducedMotion: Boolean,
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -504,7 +572,6 @@ private fun ShellNavItem(
 
     Row(
         modifier = Modifier
-            .onGloballyPositioned(onPositioned)
             .semantics { this.selected = selected }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
