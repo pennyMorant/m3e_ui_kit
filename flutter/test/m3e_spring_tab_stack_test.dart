@@ -46,4 +46,44 @@ void main() {
     expect(find.text('Tab 2'), findsOneWidget);
     expect(find.text('Tab 0'), findsNothing);
   });
+  testWidgets('the tab sliding out takes the touches on it, as in KMP', (
+    tester,
+  ) async {
+    var behind = 0;
+    var tab1 = 0;
+    Widget app(int index) => MaterialApp(
+      home: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => behind++,
+            ),
+          ),
+          M3ESpringTabStack(
+            currentIndex: index,
+            children: [
+              const SizedBox.expand(),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => tab1++,
+                child: const SizedBox.expand(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    await tester.pumpWidget(app(0));
+    await tester.pumpWidget(app(1));
+    await tester.pump(const Duration(milliseconds: 40));
+    // Mid-slide: the old tab still covers the left edge, the new one the
+    // right edge.
+    final size = tester.getSize(find.byType(M3ESpringTabStack));
+    await tester.tapAt(Offset(4, size.height / 2));
+    await tester.tapAt(Offset(size.width - 4, size.height / 2));
+    expect(behind, 0);
+    expect(tab1, 1);
+    await tester.pumpAndSettle();
+  });
 }

@@ -195,10 +195,13 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
     return Offstage(
       key: ValueKey('m3e-tab-slot-$index'),
       offstage: !visible,
-      child: IgnorePointer(
-        ignoring: !isCurrent,
-        child: Transform.translate(
-          offset: Offset(dx, 0),
+      child: Transform.translate(
+        offset: Offset(dx, 0),
+        // The tab sliding out takes the touches that land on it and passes
+        // none on, as KMP's consumes them; inside the translation, so only
+        // where it is drawn.
+        child: AbsorbPointer(
+          absorbing: !isCurrent,
           child: Opacity(
             opacity: opacity,
             child: M3ETabActivationScope(

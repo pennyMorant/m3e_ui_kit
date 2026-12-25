@@ -58,7 +58,10 @@ val LocalM3ETabActive = compositionLocalOf { true }
  *   `opacity = (1f - exitProgress * 0.45f).coerceIn(0f, 1f)`.
  * - Lazy keep-alive: tabs mount on first visit and remain composed without losing
  *   scroll position or internal state. Tabs that are not current get
- *   [LocalM3ETabActive] false.
+ *   [LocalM3ETabActive] false. A change of [tabCount] starts over: only the
+ *   current tab stays composed, and the others get back their saveable state
+ *   (rememberSaveable, scroll positions) when next shown, but not what they
+ *   kept in plain `remember`. (The Flutter kit keeps its built tabs whole.)
  */
 @Composable
 fun M3ESpringSlideTabStack(
