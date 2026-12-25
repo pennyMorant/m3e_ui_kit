@@ -131,6 +131,31 @@ ColorScheme seedColorScheme({
   required Brightness brightness,
   DynamicSchemeVariant variant = DynamicSchemeVariant.expressive,
 }) {
+  // Building a scheme takes milliseconds, and an app builds its themes on
+  // every rebuild of its root: keep the last few, as the KMP kit's M3ETheme
+  // `remember`s its scheme.
+  final key = (_srgbArgb(seedColor), brightness, variant);
+  final cached = _schemeCache.remove(key);
+  if (cached != null) return _schemeCache[key] = cached;
+  if (_schemeCache.length >= _schemeCacheSize) {
+    _schemeCache.remove(_schemeCache.keys.first);
+  }
+  return _schemeCache[key] = _buildSeedColorScheme(
+    seedColor,
+    brightness,
+    variant,
+  );
+}
+
+/// The most recently used schemes, least recent first.
+final _schemeCache = <(int, Brightness, DynamicSchemeVariant), ColorScheme>{};
+const _schemeCacheSize = 8;
+
+ColorScheme _buildSeedColorScheme(
+  Color seedColor,
+  Brightness brightness,
+  DynamicSchemeVariant variant,
+) {
   final scheme = seedDynamicScheme(seedColor, brightness, variant);
   final d = MaterialDynamicColors();
   Color role(DynamicColor color) => Color(color.getArgb(scheme));

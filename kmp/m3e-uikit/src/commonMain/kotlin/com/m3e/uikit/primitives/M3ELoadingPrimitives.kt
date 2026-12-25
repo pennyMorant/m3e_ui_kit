@@ -27,7 +27,7 @@ import androidx.compose.material3.LoadingIndicatorDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -39,13 +39,17 @@ import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.shell.LocalM3ETabActive
 import com.m3e.uikit.theme.M3ERadius
 
+/**
+ * The skeleton's pulsing alpha. Read it only where it is drawn (in a
+ * `graphicsLayer` block), so the pulse redraws a layer without recomposing.
+ */
 @Composable
-private fun rememberPulseAlpha(): Float {
+private fun rememberPulseAlpha(): State<Float> {
     val reducedMotion = rememberReducedMotionEnabled()
     // Static under reduced motion, and in a tab that is not showing.
-    if (reducedMotion || !LocalM3ETabActive.current) return 0.85f
+    if (reducedMotion || !LocalM3ETabActive.current) return StillPulseAlpha
     val transition = rememberInfiniteTransition(label = "m3ePulse")
-    val alpha by transition.animateFloat(
+    return transition.animateFloat(
         initialValue = 0.55f,
         targetValue = 1.0f,
         animationSpec = infiniteRepeatable(
@@ -54,7 +58,10 @@ private fun rememberPulseAlpha(): Float {
         ),
         label = "pulseAlpha",
     )
-    return alpha
+}
+
+private object StillPulseAlpha : State<Float> {
+    override val value: Float = 0.85f
 }
 
 /**
@@ -71,7 +78,7 @@ fun M3EPulseBox(
     Box(
         modifier = modifier
             .height(height)
-            .graphicsLayer { this.alpha = alpha }
+            .graphicsLayer { this.alpha = alpha.value }
             .background(color = cs.surfaceContainerHigh, shape = shape),
     )
 }
@@ -148,7 +155,7 @@ fun M3EAppLoadingScreen(
                 Box(
                     modifier = Modifier
                         .size(68.dp)
-                        .graphicsLayer { alpha = pulseAlpha }
+                        .graphicsLayer { alpha = pulseAlpha.value }
                         .background(
                             color = cs.primaryContainer,
                             shape = RoundedCornerShape(24.dp),

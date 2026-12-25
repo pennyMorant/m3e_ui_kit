@@ -143,31 +143,34 @@ fun M3ESpringSlideTabStack(
         // translationX is not mirrored, so mirror the direction.
         val shownDirection =
             if (LocalLayoutDirection.current == LayoutDirection.Rtl) -forward else forward
-        val t = if (pendingFrom != null) 0f else progress.value
-        val isAnimating = pendingFrom != null || progress.isRunning
-        val enterDx = if (isAnimating) shownDirection * (1f - t) * widthPx else 0f
-        val exitProgress = t.coerceIn(0f, 1f)
-        val exitDx = -shownDirection * exitProgress * widthPx
-        val exitOpacity = (1f - exitProgress * M3ETokens.MOTION_TAB_SPRING_EXIT_FADE_FACTOR).coerceIn(0f, 1f)
 
         Layout(
             content = {
                 for (index in 0 until tabCount) {
                     val isCurrent = index == safeCurrentIndex
                     val isExiting = index == shownExitingIndex && !isCurrent
-                    val dx = when {
-                        isExiting -> exitDx
-                        isCurrent && isAnimating -> enterDx
-                        else -> 0f
-                    }
-                    val alpha = if (isExiting) exitOpacity else 1f
 
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            // The switch's progress is read here, in the layer,
+                            // so each frame of it redraws the two tabs' layers
+                            // without recomposing them.
                             .graphicsLayer {
-                                translationX = dx
-                                this.alpha = alpha
+                                val t = if (pendingFrom != null) 0f else progress.value
+                                val isAnimating = pendingFrom != null || progress.isRunning
+                                val exitProgress = t.coerceIn(0f, 1f)
+                                translationX = when {
+                                    isExiting -> -shownDirection * exitProgress * widthPx
+                                    isCurrent && isAnimating -> shownDirection * (1f - t) * widthPx
+                                    else -> 0f
+                                }
+                                alpha = if (isExiting) {
+                                    (1f - exitProgress * M3ETokens.MOTION_TAB_SPRING_EXIT_FADE_FACTOR)
+                                        .coerceIn(0f, 1f)
+                                } else {
+                                    1f
+                                }
                             }
                             .then(
                                 if (!isCurrent) {

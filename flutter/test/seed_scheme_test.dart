@@ -228,4 +228,40 @@ void main() {
       );
     }
   });
+
+  test('a scheme is built once and reused, as the KMP kit remembers it', () {
+    const seed = Color(0xFF123456);
+    ColorScheme dark() =>
+        seedColorScheme(seedColor: seed, brightness: Brightness.dark);
+    final first = dark();
+    expect(identical(dark(), first), isTrue);
+    expect(
+      identical(
+        M3ETheme.build(
+          seedColor: seed,
+          brightness: Brightness.dark,
+          useDynamicColor: false,
+        ).colorScheme,
+        first,
+      ),
+      isTrue,
+    );
+    expect(
+      identical(
+        seedColorScheme(seedColor: seed, brightness: Brightness.light),
+        first,
+      ),
+      isFalse,
+    );
+    // A few are kept: eight others later, it is built again, the same.
+    for (var i = 1; i <= 8; i++) {
+      seedColorScheme(
+        seedColor: Color(0xFF000000 | (i * 0x101010)),
+        brightness: Brightness.light,
+      );
+    }
+    final rebuilt = dark();
+    expect(identical(rebuilt, first), isFalse);
+    expect(rebuilt, first);
+  });
 }
