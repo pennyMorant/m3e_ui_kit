@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
@@ -126,7 +128,8 @@ fun <T> M3ESelectablePillGroup(
                 modifier = Modifier
                     .clip(CircleShape)
                     .background(bg)
-                    .clickable {
+                    // Selected and a button, as the Flutter kit's chips.
+                    .selectable(selected = isSelected, role = Role.Button) {
                         if (!isSelected) {
                             haptics.selectionClick()
                             onSelect(item)

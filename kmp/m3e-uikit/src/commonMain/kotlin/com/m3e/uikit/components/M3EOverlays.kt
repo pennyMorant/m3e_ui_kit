@@ -29,10 +29,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
@@ -115,6 +119,10 @@ fun M3EBottomSheet(
 /**
  * Floating M3E SnackBar / Toast pill that automatically clears the floating
  * bottom `M3EShellNavBar` dock via [bottomClearance].
+ *
+ * Like the snackbars of Compose's SnackbarHost, it is a polite live region,
+ * so screen readers announce the message when it appears, and [onDismiss],
+ * when given, is its dismiss accessibility action.
  */
 @Composable
 fun M3EFloatingSnackBar(
@@ -124,6 +132,7 @@ fun M3EFloatingSnackBar(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
     bottomClearance: Dp = 96.dp,
+    onDismiss: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val typography = M3EThemeTokens.typography
@@ -133,7 +142,16 @@ fun M3EFloatingSnackBar(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .padding(bottom = bottomClearance),
+            .padding(bottom = bottomClearance)
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (onDismiss != null) {
+                    dismiss {
+                        onDismiss()
+                        true
+                    }
+                }
+            },
         shape = RoundedCornerShape(20.dp),
         color = cs.inverseSurface,
         shadowElevation = 4.dp,

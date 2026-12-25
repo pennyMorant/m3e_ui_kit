@@ -4,7 +4,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +48,7 @@ data class M3EPillSegmentItem<T>(
 )
 
 /**
- * 1:1 Compose Multiplatform port of Flutter's `AppPillSegmentedControl`.
+ * Counterpart of the Flutter kit's `M3EPillSegmentedControl`.
  *
  * - Selected segment morphs to a full pill (corners of half [height]).
  * - Unselected segments use outer pill corners and `6.dp` inner corners.
@@ -78,6 +79,8 @@ fun <T> M3EPillSegmentedControl(
         .height(height)
         .then(if (useEqualWidth) Modifier.fillMaxWidth() else Modifier)
         .then(if (scrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+        // As Compose's TabRow: one selected tab of the group.
+        .selectableGroup()
 
     Row(
         modifier = rowModifier,
@@ -168,7 +171,7 @@ private fun SegmentPillItem(
             .fillMaxHeight()
             .clip(shape)
             .background(bgColor)
-            .clickable(role = Role.Tab, onClick = onClick)
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,

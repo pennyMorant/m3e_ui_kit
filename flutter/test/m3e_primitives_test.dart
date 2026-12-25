@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -432,6 +433,53 @@ void main() {
       expect(distance(selected, unselected), greaterThan(0.1));
       expect(distance(midway, selected), greaterThan(0.02));
       expect(distance(midway, unselected), greaterThan(0.02));
+    });
+
+    testWidgets('is a tab bar of tabs, the current one selected', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      for (final scrollable in [false, true]) {
+        await tester.pumpWidget(
+          _app(
+            M3EPillSegmentedControl<int>(
+              value: 1,
+              scrollable: scrollable,
+              items: const [
+                M3EPillSegmentItem(value: 0, label: 'Day'),
+                M3EPillSegmentItem(value: 1, label: 'Week'),
+              ],
+              onChanged: (_) {},
+            ),
+          ),
+        );
+        expect(
+          tester.getSemantics(find.text('Day')),
+          isSemantics(
+            label: 'Day',
+            role: SemanticsRole.tab,
+            isSelected: false,
+            hasSelectedState: true,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(find.text('Week')),
+          isSemantics(
+            label: 'Week',
+            role: SemanticsRole.tab,
+            isSelected: true,
+            hasSelectedState: true,
+            hasTapAction: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(find.text('Day')).parent!.getSemanticsData().role,
+          SemanticsRole.tabBar,
+          reason: 'scrollable: $scrollable',
+        );
+      }
+      handle.dispose();
     });
 
     testWidgets('mirrors the corners in right-to-left layouts', (tester) async {

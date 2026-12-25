@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
@@ -124,15 +125,24 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
       }),
     );
 
+    // A tab bar of tabs, one selected, as the KMP kit's selectable group of
+    // Role.Tab segments; inside the scroll view, whose node is no tab.
+    final tabBar = Semantics(
+      role: SemanticsRole.tabBar,
+      container: true,
+      explicitChildNodes: true,
+      child: row,
+    );
+
     return SizedBox(
       height: height,
       child: scrollable
           ? SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
-              child: row,
+              child: tabBar,
             )
-          : row,
+          : tabBar,
     );
   }
 
@@ -218,27 +228,32 @@ class _SegmentItemWidget extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: context.m3eTypography.segmentLabel.copyWith(color: fg),
             );
-            return Material(
-              color: background,
-              borderRadius: radius ?? effectiveRadius,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onTap,
-                child: Container(
-                  height: double.infinity,
-                  padding: padding,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (icon != null) ...[
-                        Icon(icon, size: 14, color: fg),
-                        const SizedBox(width: 5),
+            return Semantics(
+              role: SemanticsRole.tab,
+              container: true,
+              selected: selected,
+              child: Material(
+                color: background,
+                borderRadius: radius ?? effectiveRadius,
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onTap,
+                  child: Container(
+                    height: double.infinity,
+                    padding: padding,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (icon != null) ...[
+                          Icon(icon, size: 14, color: fg),
+                          const SizedBox(width: 5),
+                        ],
+                        if (boundedWidth)
+                          Flexible(child: labelWidget)
+                        else
+                          labelWidget,
                       ],
-                      if (boundedWidth)
-                        Flexible(child: labelWidget)
-                      else
-                        labelWidget,
-                    ],
+                    ),
                   ),
                 ),
               ),
