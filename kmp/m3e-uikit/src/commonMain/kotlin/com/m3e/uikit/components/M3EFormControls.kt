@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,6 +27,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,6 +37,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
@@ -47,6 +54,10 @@ import kotlin.math.roundToInt
  * Standard M3E recessed input field (`surfaceContainerHigh`, `18.dp` radius,
  * borderless unfocused, a `2.dp` primary outline focused: OutlinedTextField's
  * own focused thickness).
+ *
+ * [label] is drawn above the field and is the field's name for assistive
+ * tech (see [fieldNameSemantics]); [placeholder] is in Compose's own
+ * placeholder colour, [fieldPlaceholderColor].
  */
 @Composable
 fun M3EInputField(
@@ -72,13 +83,17 @@ fun M3EInputField(
                 text = label,
                 style = typography.supportingLabel,
                 color = if (isError) cs.error else cs.onSurfaceVariant,
+                // The field says it, as its name.
+                modifier = Modifier.clearAndSetSemantics {},
             )
             Spacer(Modifier.height(6.dp))
         }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .fieldNameSemantics(label),
             singleLine = singleLine,
             isError = isError,
             textStyle = typography.body.copy(color = cs.onSurface),
@@ -87,7 +102,7 @@ fun M3EInputField(
                     Text(
                         text = it,
                         style = typography.body,
-                        color = cs.onSurfaceVariant.copy(alpha = 0.55f),
+                        color = fieldPlaceholderColor(cs),
                     )
                 }
             },
@@ -117,7 +132,8 @@ fun M3EInputField(
 
 /**
  * Specialized financial amount input using `amountInput` (`tnum` 36sp bold)
- * and a currency symbol prefix.
+ * and a currency symbol prefix. As [M3EInputField], [label] is drawn above
+ * the field and is its name for assistive tech.
  */
 @Composable
 fun M3EAmountField(
@@ -138,13 +154,17 @@ fun M3EAmountField(
                 text = label,
                 style = typography.supportingLabel,
                 color = if (isError) cs.error else cs.onSurfaceVariant,
+                // The field says it, as its name.
+                modifier = Modifier.clearAndSetSemantics {},
             )
             Spacer(Modifier.height(6.dp))
         }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .fieldNameSemantics(label),
             singleLine = true,
             isError = isError,
             textStyle = typography.amountInput.copy(color = cs.onSurface),
@@ -152,7 +172,7 @@ fun M3EAmountField(
                 Text(
                     text = "0.00",
                     style = typography.amountInput,
-                    color = cs.onSurfaceVariant.copy(alpha = 0.42f),
+                    color = fieldPlaceholderColor(cs),
                 )
             },
             prefix = {
@@ -176,6 +196,27 @@ fun M3EAmountField(
         )
     }
 }
+
+/**
+ * Names a text field drawn with its label outside it: the label becomes the
+ * field's content description, as Compose's search bar names its input
+ * field (SearchBar.kt:2201-2202). Compose's TextField instead draws its
+ * label inside the field's decoration box, where BasicTextField's merged
+ * semantics take it in (TextFieldImpl.kt:2219-2220); moving the kit's
+ * label there (TextFieldLabelPosition.Above) would move it by the insets
+ * and gap Compose gives it (TextFieldImpl.kt:613-632). A blank [name]
+ * leaves the field unnamed, as no label does in Compose.
+ */
+internal fun Modifier.fieldNameSemantics(name: String?): Modifier =
+    if (name.isNullOrBlank()) this else semantics { contentDescription = name }
+
+/**
+ * The placeholder colour of the kit's fields: Compose's own for a text field
+ * (OutlinedTextFieldTokens.InputPlaceholderColor, OutlinedTextFieldTokens.kt:165),
+ * `onSurfaceVariant` at full alpha, which keeps WCAG AA's 4.5:1 on the
+ * fields' `insetSurfaceColor`.
+ */
+internal fun fieldPlaceholderColor(cs: ColorScheme): Color = cs.onSurfaceVariant
 
 /**
  * Standard settings / detail navigation row designed for [M3ESegmentedCardList].
@@ -234,6 +275,10 @@ fun M3ESettingRow(
 
 /**
  * Standard M3E toggle row with checkmark-thumb Switch and haptics.
+ *
+ * The whole row is the switch: one focus stop that says the title (and
+ * subtitle), the switch role and whether it is on, toggled by a tap
+ * anywhere on it.
  */
 @Composable
 fun M3EToggleRow(
@@ -252,9 +297,12 @@ fun M3EToggleRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable {
+            // The row toggles as Switch itself does (Switch.kt:137-150): a
+            // toggleable with the switch role, so its texts and the state
+            // merge into one node.
+            .toggleable(value = checked, role = Role.Switch) {
                 haptics.selectionClick()
-                onCheckedChange(!checked)
+                onCheckedChange(it)
             }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -271,12 +319,14 @@ fun M3EToggleRow(
             }
         }
         Spacer(Modifier.width(12.dp))
+        // Passive: "not interactable, unless something else handles its input
+        // events" (Switch.kt:75-76), the row here. A passive Switch drops the
+        // 48dp slot it takes when interactive (Switch.kt:138-139); keep it,
+        // so the row stays as tall as before.
         Switch(
             checked = checked,
-            onCheckedChange = {
-                haptics.selectionClick()
-                onCheckedChange(it)
-            },
+            onCheckedChange = null,
+            modifier = Modifier.minimumInteractiveComponentSize(),
             thumbContent = if (checked) {
                 {
                     Icon(

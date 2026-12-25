@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -27,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -34,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
@@ -43,6 +47,10 @@ import com.m3e.uikit.theme.M3EThemeTokens
 
 /**
  * Full-width M3E pill confirm button with built-in loading state & haptics.
+ *
+ * While [loading] it takes no clicks and shows a spinner in place of
+ * [label], but keeps [label] as its name: assistive tech hears the label,
+ * the button role and that it is disabled.
  */
 @Composable
 fun M3EConfirmButton(
@@ -75,7 +83,11 @@ fun M3EConfirmButton(
         colors = colors,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .height(52.dp)
+            // The spinner replaces the label's Text, which named the button;
+            // name it here instead, on the node that Button itself gives
+            // its role (Button.kt:158).
+            .semantics { if (loading) contentDescription = label },
     ) {
         if (loading) {
             CircularProgressIndicator(
@@ -91,6 +103,12 @@ fun M3EConfirmButton(
 
 /**
  * Wrapping row of borderless M3E selectable pill chips.
+ *
+ * A single choice, as Compose's `SingleChoiceSegmentedButtonRow`: the row
+ * is a selectable group and each pill a radio button. Each pill is drawn
+ * at its own size but takes at least 48x48dp in the layout, as Compose's
+ * `Surface(onClick)` does, so wrapped rows sit further apart than the
+ * drawn `8.dp` gap.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -108,7 +126,8 @@ fun <T> M3ESelectablePillGroup(
     val reducedMotion = rememberReducedMotionEnabled()
 
     FlowRow(
-        modifier = modifier.fillMaxWidth(),
+        // SegmentedButton.kt:336: one choice of the group.
+        modifier = modifier.fillMaxWidth().selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -126,10 +145,13 @@ fun <T> M3ESelectablePillGroup(
             )
             Box(
                 modifier = Modifier
+                    // Before the clip, in the order of the selectable Surface (Surface.kt:359):
+                    // a 48dp touch target around the drawn pill.
+                    .minimumInteractiveComponentSize()
                     .clip(CircleShape)
                     .background(bg)
-                    // Selected and a button, as the Flutter kit's chips.
-                    .selectable(selected = isSelected, role = Role.Button) {
+                    // A radio button, as SegmentedButton's (SegmentedButton.kt:239).
+                    .selectable(selected = isSelected, role = Role.RadioButton) {
                         if (!isSelected) {
                             haptics.selectionClick()
                             onSelect(item)

@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -200,6 +201,10 @@ fun M3EFloatingSnackBar(
 
 /**
  * Borderless M3E floating search capsule using `surfaceContainerHigh`.
+ *
+ * [placeholder], shown in Compose's placeholder colour while the query is
+ * empty, is also the field's name for assistive tech, which it keeps once
+ * a query is typed.
  */
 @Composable
 fun M3ESearchBar(
@@ -251,7 +256,9 @@ fun M3ESearchBar(
                     Text(
                         text = placeholder,
                         style = typography.body,
-                        color = cs.onSurfaceVariant.copy(alpha = 0.72f),
+                        color = fieldPlaceholderColor(cs),
+                        // The field says it, as its name.
+                        modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
                 BasicTextField(
@@ -259,7 +266,10 @@ fun M3ESearchBar(
                     lineLimits = TextFieldLineLimits.SingleLine,
                     textStyle = typography.body.copy(color = cs.onSurface),
                     cursorBrush = SolidColor(cs.primary),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // As Compose's search bar names its field (SearchBar.kt:2201-2202).
+                        .fieldNameSemantics(placeholder),
                 )
             }
             if (query.isNotEmpty()) {

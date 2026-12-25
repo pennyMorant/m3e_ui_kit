@@ -17,7 +17,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +40,11 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
@@ -99,6 +107,9 @@ fun M3EPressableCard(
 /**
  * Bento metric card template combining [M3EPressableCard], [M3EMetricTone],
  * [M3ECurrencyText], and an optional trend pill.
+ *
+ * Pressable only when given [onClick]; without it the card is a plain
+ * surface that assistive tech does not offer as a button.
  */
 @Composable
 fun M3EStatBentoCard(
@@ -109,18 +120,14 @@ fun M3EStatBentoCard(
     tone: M3EMetricTone = M3EMetricTone.Primary,
     trendLabel: String? = null,
     isNegativeTrend: Boolean = false,
-    onClick: () -> Unit = {},
+    onClick: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
     val accent = M3EMetricTileStyle.accent(cs, tone)
 
-    M3EPressableCard(
-        onClick = onClick,
-        modifier = modifier,
-        containerColor = ext.tintedCardColor,
-    ) {
+    val content: @Composable () -> Unit = {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -157,6 +164,21 @@ fun M3EStatBentoCard(
                 color = cs.onSurface,
             )
         }
+    }
+    if (onClick != null) {
+        M3EPressableCard(
+            onClick = onClick,
+            modifier = modifier,
+            containerColor = ext.tintedCardColor,
+            content = content,
+        )
+    } else {
+        Surface(
+            modifier = modifier,
+            shape = M3ERadius.cardShape,
+            color = ext.tintedCardColor,
+            content = content,
+        )
     }
 }
 
@@ -207,6 +229,11 @@ data class M3EBarDatum(
 /**
  * Dependency-free capsule bar chart with animated bar growth, tap-to-select
  * highlight, haptic feedback, and live selected readout header.
+ *
+ * For assistive tech the bars are a single choice, as Compose's
+ * `SingleChoiceSegmentedButtonRow`: a selectable group of radio buttons,
+ * each named by its label. The readout is a polite live region, announced
+ * when the selection changes.
  */
 @Composable
 fun M3ECapsuleBarChart(
@@ -232,25 +259,39 @@ fun M3ECapsuleBarChart(
         color = ext.tintedCardColor,
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
+            val readout = data[safeSelected]
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // A polite live region, as DatePicker's headline
+                    // (DatePicker.kt:745-747): it says the current label and
+                    // value, never the value fading out with the old one.
+                    .clearAndSetSemantics {
+                        liveRegion = LiveRegionMode.Polite
+                        contentDescription = "${readout.label}, ${readout.formattedValue}"
+                    },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = data[safeSelected].label,
+                    text = readout.label,
                     style = typography.supportingLabel,
                     color = cs.onSurfaceVariant,
                 )
+                // 16sp primary on the card leaves no room for dimmed cents.
                 M3ECurrencyText(
-                    formatted = data[safeSelected].formattedValue,
+                    formatted = readout.formattedValue,
                     style = typography.compactMetric,
                     color = cs.primary,
+                    dimCents = false,
                 )
             }
             Spacer(Modifier.height(14.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // SegmentedButton.kt:336: one choice of the group.
+                    .selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
@@ -267,7 +308,8 @@ fun M3ECapsuleBarChart(
                         modifier = Modifier
                             .weight(1f)
                             .clip(M3ERadius.controlShape)
-                            .clickable {
+                            // A radio button, as SegmentedButton's (SegmentedButton.kt:239).
+                            .selectable(selected = isSelected, role = Role.RadioButton) {
                                 if (!isSelected) {
                                     haptics.selectionClick()
                                     onSelectIndex(index)
@@ -287,7 +329,7 @@ fun M3ECapsuleBarChart(
 
                             // Track
                             drawRoundRect(
-                                color = cs.surfaceContainerHighest.copy(alpha = 0.55f),
+                                color = capsuleTrackColor(cs),
                                 topLeft = Offset(left, 0f),
                                 size = Size(barW, size.height),
                                 cornerRadius = radius,
@@ -295,7 +337,7 @@ fun M3ECapsuleBarChart(
                             // Active bar
                             val barH = (size.height * animatedRatio).coerceAtLeast(barW)
                             drawRoundRect(
-                                color = if (isSelected) cs.primary else cs.primary.copy(alpha = 0.32f),
+                                color = capsuleBarColor(cs, isSelected),
                                 topLeft = Offset(left, size.height - barH),
                                 size = Size(barW, barH),
                                 cornerRadius = radius,
@@ -313,6 +355,20 @@ fun M3ECapsuleBarChart(
         }
     }
 }
+
+/** The capsule chart's track, drawn over the card. */
+internal fun capsuleTrackColor(cs: ColorScheme): Color = cs.surfaceContainerHighest.copy(alpha = 0.55f)
+
+/**
+ * The alpha of an unselected capsule bar's `primary`: the lowest that keeps
+ * WCAG's 3:1 for graphics against the track (over the card) across the
+ * golden seeds, light and dark.
+ */
+internal const val CapsuleUnselectedBarAlpha = 0.72f
+
+/** A capsule bar's colour: `primary`, or [CapsuleUnselectedBarAlpha] of it when unselected. */
+internal fun capsuleBarColor(cs: ColorScheme, selected: Boolean): Color =
+    if (selected) cs.primary else cs.primary.copy(alpha = CapsuleUnselectedBarAlpha)
 
 /**
  * The trend chip's container: a wash of its [trend] colour over the tile's

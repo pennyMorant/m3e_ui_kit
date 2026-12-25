@@ -3,18 +3,16 @@ package com.m3e.uikit.shell
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,7 +50,8 @@ fun M3EShellAppBar(
 
 /**
  * Secondary screen AppBar; the Flutter kit's counterpart is `M3ESecondaryAppBar`.
- * Centered title + 40x40 circular `secondaryContainer` back button.
+ * Centered title + Compose's `FilledTonalIconButton` as the back button: a
+ * 40x40 `secondaryContainer` circle inside its 48x48 touch target.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,25 +79,23 @@ fun M3ESecondaryAppBar(
         },
         navigationIcon = {
             if (showBackButton) {
-                Surface(
+                // secondaryContainer / onSecondaryContainer, a circle, 40dp drawn
+                // in a 48dp touch target (IconButton.kt:725, 1189-1200; Surface.kt:225).
+                FilledTonalIconButton(
                     onClick = {
                         haptics.selectionClick()
                         onBackClick()
                     },
-                    shape = CircleShape,
-                    color = cs.secondaryContainer,
-                    modifier = Modifier
-                        .padding(start = 12.dp)
-                        .size(40.dp),
+                    // The circle stays 16dp from the edge: the bar's 4dp inset
+                    // (AppBar.kt:2985, 3610-3611), 8dp here and the touch
+                    // target's 4dp margin.
+                    modifier = Modifier.padding(start = 8.dp),
                 ) {
-                    androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
-                            tint = cs.onSecondaryContainer,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Back",
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
         },

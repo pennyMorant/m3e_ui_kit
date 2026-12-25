@@ -8,9 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -22,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -32,6 +38,12 @@ import com.m3e.uikit.theme.M3EThemeTokens
 /**
  * Counterpart of the Flutter kit's `showM3EConfirmDialog`.
  * Centered tonal icon badge + `28.dp` container + full-pill confirm/cancel actions.
+ *
+ * Laid out as Compose's `AlertDialog`: between `280.dp` and `560.dp` wide,
+ * filling the width the platform gives a dialog; a long [message] scrolls
+ * so the title and the buttons stay on screen; the buttons are at least
+ * `46.dp` high and each grows to fit a label that wraps. The dialog's
+ * pane title, which screen readers announce as it opens, is [title].
  */
 @Composable
 fun M3EConfirmDialog(
@@ -57,7 +69,12 @@ fun M3EConfirmDialog(
             shape = M3ERadius.dialogShape,
             color = ext.tintedCardColor,
             tonalElevation = 0.dp,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                // AlertDialog's width range (AlertDialog.kt:147, 409-412) and
+                // pane title (AlertDialog.kt:148; Compose names it "Dialog").
+                .sizeIn(minWidth = 280.dp, maxWidth = 560.dp)
+                .fillMaxWidth()
+                .semantics { paneTitle = title },
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -87,17 +104,26 @@ fun M3EConfirmDialog(
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(10.dp))
+                // As AlertDialog's text (AlertDialog.kt:358): it takes the height
+                // left once the rest is laid out, and scrolls within it.
                 Text(
                     text = message,
                     style = typography.body,
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
                 )
                 Spacer(Modifier.height(24.dp))
 
+                // Each button is drawn at least 46dp high and grows to fit a
+                // label that wraps, as Compose's Button does; like any Button
+                // it takes 48dp in the layout (Surface.kt:225).
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (cancelLabel != null) {
                         FilledTonalButton(
@@ -108,9 +134,13 @@ fun M3EConfirmDialog(
                             shape = CircleShape,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(46.dp),
+                                .heightIn(min = 46.dp),
                         ) {
-                            Text(text = cancelLabel, style = typography.actionLabel)
+                            Text(
+                                text = cancelLabel,
+                                style = typography.actionLabel,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
 
@@ -130,9 +160,13 @@ fun M3EConfirmDialog(
                         },
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp),
+                            .heightIn(min = 46.dp),
                     ) {
-                        Text(text = confirmLabel, style = typography.actionLabel)
+                        Text(
+                            text = confirmLabel,
+                            style = typography.actionLabel,
+                            textAlign = TextAlign.Center,
+                        )
                     }
                 }
             }

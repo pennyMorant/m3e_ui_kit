@@ -8,7 +8,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -53,6 +53,9 @@ data class M3EPillSegmentItem<T>(
  * - Selected segment morphs to a full pill (corners of half [height]).
  * - Unselected segments use outer pill corners and `6.dp` inner corners.
  * - Separated by `3.dp` transparent gap; animates color & corner radii over `180ms`.
+ * - Each segment is drawn [height] high but takes at least 48dp in the
+ *   layout, as Compose's `SegmentedButton` (40dp drawn inside its 48dp
+ *   touch target), so the control is 48dp high at the default 40dp.
  */
 @Composable
 fun <T> M3EPillSegmentedControl(
@@ -76,7 +79,6 @@ fun <T> M3EPillSegmentedControl(
     val useEqualWidth = if (scrollable) false else equalWidth
 
     val rowModifier = modifier
-        .height(height)
         .then(if (useEqualWidth) Modifier.fillMaxWidth() else Modifier)
         .then(if (scrollable) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
         // As Compose's TabRow: one selected tab of the group.
@@ -98,7 +100,7 @@ fun <T> M3EPillSegmentedControl(
                 icon = item.icon,
                 isFirst = isFirst,
                 isLast = isLast,
-                pillRadius = height / 2,
+                height = height,
                 reducedMotion = reducedMotion,
                 selectedColor = selectedColor,
                 unselectedColor = unselectedColor,
@@ -123,7 +125,7 @@ private fun SegmentPillItem(
     icon: ImageVector?,
     isFirst: Boolean,
     isLast: Boolean,
-    pillRadius: Dp,
+    height: Dp,
     reducedMotion: Boolean,
     selectedColor: Color,
     unselectedColor: Color,
@@ -134,6 +136,7 @@ private fun SegmentPillItem(
 ) {
     val duration = if (reducedMotion) 0 else M3ETokens.MOTION_SEGMENT_MORPH_MS
     val typography = M3EThemeTokens.typography
+    val pillRadius = height / 2
 
     val targetStartRadius = if (selected || isFirst) pillRadius else 6.dp
     val targetEndRadius = if (selected || isLast) pillRadius else 6.dp
@@ -168,7 +171,10 @@ private fun SegmentPillItem(
 
     Row(
         modifier = modifier
-            .fillMaxHeight()
+            // As SegmentedButton, a Surface(selected, onClick) (SegmentedButton.kt:230-239,
+            // Surface.kt:359): the 48dp touch target around the drawn segment.
+            .minimumInteractiveComponentSize()
+            .height(height)
             .clip(shape)
             .background(bgColor)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)

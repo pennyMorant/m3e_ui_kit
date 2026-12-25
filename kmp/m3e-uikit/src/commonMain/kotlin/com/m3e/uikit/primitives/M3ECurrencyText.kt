@@ -27,10 +27,25 @@ private val EaseOutCubic = M3ETokens.EASING_EASE_OUT_CUBIC
 private val EaseInCubic = M3ETokens.EASING_EASE_IN_CUBIC
 
 /**
+ * The alpha of dimmed cents: the lowest that keeps WCAG AA on the kit's
+ * surfaces across the golden seeds, light and dark: 4.5:1 for `onSurface`
+ * cents on `tintedCardColor` (small text) and 3:1 for `onHeroSurface` cents
+ * on `heroSurface` (large text). The Flutter kit's `M3ECurrencyText` uses
+ * the same.
+ */
+internal const val CurrencyCentsAlpha = 0.69f
+
+/** [color] as [M3ECurrencyText] draws the cents in it. */
+internal fun dimmedCentsColor(color: Color): Color = color.copy(alpha = CurrencyCentsAlpha)
+
+/**
  * Counterpart of the Flutter kit's `M3ECurrencyText`.
  *
  * - Enforces OpenType tabular figures (`tnum`).
- * - Automatically dims trailing `.00` / `,00` fractional digits to 54% alpha.
+ * - When [dimCents], dims a two-digit fraction that ends the text (`.dd` or
+ *   `,dd`, any two digits) to 69% alpha. Turn it off where the dimmed
+ *   digits would fall below WCAG AA, as in [M3ECapsuleBarChart]'s readout
+ *   (16sp `primary` on the card).
  * - Animates value transitions with a 220ms fade + 12% vertical micro-slide.
  */
 @Composable
@@ -40,6 +55,7 @@ fun M3ECurrencyText(
     color: Color,
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.CenterStart,
+    dimCents: Boolean = true,
 ) {
     val reducedMotion = rememberReducedMotionEnabled()
     val tabularStyle = style.copy(
@@ -48,7 +64,7 @@ fun M3ECurrencyText(
     )
 
     val renderText: @Composable (String) -> Unit = { value ->
-        val match = CentsRegex.find(value)
+        val match = if (dimCents) CentsRegex.find(value) else null
         if (match == null) {
             Text(
                 text = value,
@@ -62,7 +78,7 @@ fun M3ECurrencyText(
             Text(
                 text = buildAnnotatedString {
                     append(whole)
-                    withStyle(SpanStyle(color = color.copy(alpha = 0.54f))) {
+                    withStyle(SpanStyle(color = dimmedCentsColor(color))) {
                         append(cents)
                     }
                 },
