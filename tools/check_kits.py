@@ -22,8 +22,10 @@
   pubspec.yaml registers, the channels and methods both use, and the haptic
   style names Dart sends. A mismatch fails no Dart test: Dart catches the
   MissingPluginException and quietly falls back.
+- The haptic each style plays on iOS: the KMP kit's iOS side and the
+  SwiftUI kit must use the same UIKit feedback generator.
 - The kit's own default labels (`M3EString`): the same entries, in the same
-  order, with the same English and Chinese text in both kits.
+  order, with the same English and Chinese text in the three kits.
 
 Run from anywhere: `python3 tools/check_kits.py`. Exits 0 when the kits
 agree, 2 with a message for each difference otherwise.
@@ -42,6 +44,9 @@ DART_HAPTICS = ROOT / "flutter/lib/src/platform/m3e_haptics.dart"
 DART_COLOR = ROOT / "flutter/lib/src/theme/m3e_dynamic_color.dart"
 KMP_STRINGS = ROOT / "kmp/m3e-uikit/src/commonMain/kotlin/com/m3e/uikit/platform/M3EStrings.kt"
 DART_STRINGS = ROOT / "flutter/lib/src/platform/m3e_strings.dart"
+KMP_IOS = ROOT / "kmp/m3e-uikit/src/iosMain/kotlin/com/m3e/uikit/platform/M3EPlatform.ios.kt"
+SWIFT_HAPTICS = ROOT / "swift/Sources/M3EUIKit/Platform/M3EHaptics.swift"
+SWIFT_STRINGS = ROOT / "swift/Sources/M3EUIKit/Platform/M3EStrings.swift"
 STYLES = ("selection", "light", "medium", "heavy")
 
 
@@ -120,20 +125,79 @@ def strings(text, quote):
     ]
 
 
+def swift_strings(text):
+    """(entry, english, simplified, traditional) for each Swift M3EString case."""
+    lit = r'"((?:[^"\\]|\\.)*)"'
+    return re.findall(rf"^\s*case \.(\w+):\s*\(\s*{lit},\s*{lit},\s*{lit}\s*\)", text, re.M)
+
+
 def string_errors():
     kmp = strings(KMP_STRINGS.read_text(), '"')
     dart = strings(DART_STRINGS.read_text(), "'")
-    if not kmp or not dart:
-        return [f"read no M3EString entries (KMP {len(kmp)}, Dart {len(dart)}); has the table's form changed?"]
+    swift = swift_strings(SWIFT_STRINGS.read_text())
+    if not kmp or not dart or not swift:
+        return [
+            f"read no M3EString entries (KMP {len(kmp)}, Dart {len(dart)}, Swift {len(swift)}); "
+            "has the table's form changed?"
+        ]
+    errors = []
     if kmp != dart:
-        return [f"M3EString differs: KMP {kmp}, Dart {dart}"]
-    return []
+        errors.append(f"M3EString differs: KMP {kmp}, Dart {dart}")
+    if kmp != swift:
+        errors.append(f"M3EString differs: KMP {kmp}, Swift {swift}")
+    return errors
+
+
+def kmp_ios_haptics(text):
+    """style -> generator ('selection', or an impact's 'light'/'medium'/'heavy')."""
+    generators = {
+        name: ("selection" if kind == "UISelectionFeedbackGenerator" else impact.lower())
+        for name, kind, impact in re.findall(
+            r"val (\w+) = (UISelectionFeedbackGenerator|UIImpactFeedbackGenerator)"
+            r"\((?:UIImpactFeedbackStyle\.UIImpactFeedbackStyle(\w+))?\)",
+            text,
+        )
+    }
+    return {
+        style.lower(): generators.get(generator)
+        for style, generator in re.findall(
+            r"M3EHapticStyle\.(\w+) -> \{\s*(\w+)\.prepare\(\)", text
+        )
+    }
+
+
+def swift_haptics(text):
+    """style -> generator, from M3EHaptics.playOnDevice."""
+    table = {}
+    for style, kind, impact in re.findall(
+        r"case \.(\w+):\s*(UISelectionFeedbackGenerator|UIImpactFeedbackGenerator)"
+        r"\((?:style: \.(\w+))?\)",
+        text,
+    ):
+        table[style] = "selection" if kind == "UISelectionFeedbackGenerator" else impact
+    return table
+
+
+def ios_haptic_errors():
+    kmp = kmp_ios_haptics(KMP_IOS.read_text())
+    swift = swift_haptics(SWIFT_HAPTICS.read_text())
+    errors = []
+    for name, table, path in (("KMP iOS", kmp, KMP_IOS), ("Swift", swift, SWIFT_HAPTICS)):
+        if set(table) != set(STYLES) or None in table.values():
+            errors.append(
+                f"{name}: read {table} from {path.relative_to(ROOT)}, expected a generator for each of "
+                f"{list(STYLES)}; has the code's form changed?"
+            )
+    for style in STYLES:
+        if style in kmp and style in swift and kmp[style] != swift[style]:
+            errors.append(f"iOS haptic '{style}': KMP plays {kmp[style]}, Swift {swift[style]}")
+    return errors
 
 
 def main():
     kmp = kmp_haptics(KMP.read_text())
     plugin = plugin_haptics(PLUGIN.read_text())
-    errors = plugin_contract_errors() + string_errors()
+    errors = plugin_contract_errors() + string_errors() + ios_haptic_errors()
     for name, table, path in (("KMP", kmp, KMP), ("plugin", plugin, PLUGIN)):
         if set(table) != set(STYLES):
             errors.append(
@@ -148,7 +212,7 @@ def main():
             print(f"check_kits: {error}", file=sys.stderr)
         sys.exit(2)
     print(
-        f"check_kits: haptics agree ({len(STYLES)} styles); the plugin and Dart agree; "
+        f"check_kits: haptics agree ({len(STYLES)} styles, Android and iOS); the plugin and Dart agree; "
         f"the default labels agree ({len(strings(DART_STRINGS.read_text(), chr(39)))})"
     )
 

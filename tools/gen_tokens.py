@@ -51,8 +51,9 @@ KOTLIN_OUT = (
     ROOT / "kmp" / "m3e-uikit" / "src" / "commonMain" / "kotlin" / "com" / "m3e"
     / "uikit" / "theme" / "M3ETokens.kt"
 )
+SWIFT_OUT = ROOT / "swift" / "Sources" / "M3EUIKit" / "Theme" / "M3ETokens.g.swift"
 
-# The sections both kits read. "navbar" is left out: the two floating bars
+# The sections the kits read. "navbar" is left out: the two floating bars
 # keep those values in their own code, mirrored by hand.
 SECTIONS = ["brand", "radiusDp", "motion", "haptics", "easing"]
 
@@ -204,13 +205,54 @@ def kotlin(tokens):
     return "\n".join(lines) + "\n"
 
 
+def swift_double(value):
+    return repr(float(value))
+
+
+def swift(tokens):
+    lines = [
+        f"// {HEADER}",
+        "",
+        "import SwiftUI",
+        "",
+        "/// Design tokens shared with the Flutter and KMP kits (`M3ETokens` there).",
+        "/// The SwiftUI kit draws in iOS's own style, so it reads the brand",
+        "/// colour, the radii, the motion moments and the haptic interval, but",
+        "/// not Material's colours or curves for its look.",
+        "enum M3ETokens {",
+    ]
+    for i, (path, value) in enumerate(tokens):
+        name = camel(path)
+        if i:
+            lines.append("")
+        lines.append(f"    /// `{'.'.join(path)}`")
+        if is_color(value):
+            r, g, b = (int(value[k:k + 2], 16) for k in (1, 3, 5))
+            lines.append(
+                f"    static let {name} = Color(.sRGB, red: {r} / 255, green: {g} / 255, blue: {b} / 255)"
+            )
+        elif is_cubic(value):
+            x1, y1, x2, y2 = (swift_double(v) for v in value)
+            lines.append(
+                f"    static let {name} = UnitCurve.bezier("
+                f"startControlPoint: UnitPoint(x: {x1}, y: {y1}), "
+                f"endControlPoint: UnitPoint(x: {x2}, y: {y2}))"
+            )
+        elif is_millis(path):
+            lines.append(f"    static let {name}: Int = {int(value)}")
+        else:
+            lines.append(f"    static let {name}: Double = {swift_double(value)}")
+    lines.append("}")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     try:
         tokens = collect()
     except TokenError as error:
         print(f"tokens/m3e-tokens.json: {error}", file=sys.stderr)
         sys.exit(2)
-    outputs = {DART_OUT: dart(tokens), KOTLIN_OUT: kotlin(tokens)}
+    outputs = {DART_OUT: dart(tokens), KOTLIN_OUT: kotlin(tokens), SWIFT_OUT: swift(tokens)}
     if "--check" in sys.argv[1:]:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text() != text]
         for path in stale:

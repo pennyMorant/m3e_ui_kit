@@ -24,3 +24,8 @@ Pods/
 
 # macOS
 .DS_Store
+
+# Swift package
+.build/
+.swiftpm/
+Package.resolved

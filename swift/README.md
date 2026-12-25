@@ -1,0 +1,106 @@
+# M3EUIKit for SwiftUI
+
+The kit's iOS side, in SwiftUI: the same components as the Flutter and KMP
+kits — the same names, what each is for, its parts and states, its spacing,
+and the moments it plays a haptic or moves — drawn in iOS's own style.
+
+| | Flutter and KMP (Android) | SwiftUI (iOS) |
+|---|---|---|
+| Colour | a Material scheme from the system or the brand seed | iOS's semantic colours; the brand colour is the tint |
+| Text | Material's type scale | Dynamic Type text styles, under the kit's role names |
+| Corners | Material's rounded corners | the same radii, continuous |
+| Surfaces | tonal elevation | grouped backgrounds; Liquid Glass on iOS 26 and later, materials before |
+| Icons | Material Symbols | SF Symbols |
+| Motion | Material's springs | iOS's springs, at the same moments |
+| Haptics | Android's vibration primitives | UIKit's feedback generators, the same four strengths |
+
+## Install
+
+Swift Package Manager, from the repository (the manifest is at its root):
+
+```swift
+.package(url: "https://github.com/pennyMorant/m3e_ui_kit.git", from: "0.1.0")
+```
+
+and `M3EUIKit` as the target's dependency. iOS 18 or later; Xcode 26 or
+later.
+
+```swift
+import M3EUIKit
+
+@main
+struct MyApp: App {
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .m3eTheme() // the brand tint, light or dark as the system is
+        }
+    }
+}
+```
+
+`m3eTheme(themeMode:tint:typography:)` sets the tint and the colour scheme,
+and puts the kit's type roles (`M3ETypography`) and colours
+(`M3EExtendedColors`) in the environment:
+
+```swift
+@Environment(\.m3eTypography) private var type
+@Environment(\.m3eColors) private var colors
+
+Text("1,240.00").font(type.heroMetric).foregroundStyle(colors.onHeroSurface)
+```
+
+## Components on iOS
+
+Each component keeps its name from the other kits. Its parameters follow
+SwiftUI's idiom: a `Binding` for what it changes, an `action` for what it
+does, `@ViewBuilder` content, SF Symbol names for icons.
+
+| Component | On iOS |
+|---|---|
+| `M3EShellNavBar`, `M3ENavBar` | the system tab bar (`TabView`): Liquid Glass, floating, on iOS 26 |
+| `M3ENavigationSuiteScaffold` | a `TabView` that becomes a sidebar on iPad (`.sidebarAdaptable`) |
+| `M3EShellAppBar`, `M3ESecondaryAppBar` | the navigation bar: a large title, or an inline one with a back button |
+| `M3EAddFab`, `M3EExpandableFab` | a round glass button over the content; its actions in a menu |
+| `M3EBottomSheet` | a sheet with detents |
+| `M3EConfirmDialog` | an alert, its confirming action destructive when asked |
+| `M3EFloatingSnackBar` | a glass capsule at the bottom that leaves by itself |
+| `M3ESearchBar` | iOS's search field |
+| `M3EFormCard`, `M3ESegmentedCardList` | inset grouped sections |
+| `M3ESettingRow`, `M3EToggleRow`, `M3EExpandablePillTile` | grouped rows: a value and a chevron, a switch, a disclosure |
+| `M3EInputField`, `M3EAmountField` | text fields in a grouped row; the amount in a large rounded figure |
+| `M3EStepSliderCard` | a slider that stops on its steps |
+| `M3EPillSegmentedControl` | a capsule segmented control |
+| `M3ESelectablePillChip` | a capsule chip, tinted when selected |
+| `M3EConfirmButton` | a prominent button that shows progress while it works |
+| `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInlineErrorCard` | iOS's unavailable-content layout, in a card or a row |
+| `M3EStatBentoCard`, `M3EPressableCard` | cards that press down slightly |
+| `M3ECapsuleBarChart` | a Swift Charts bar chart with capsule bars |
+| `M3EAnimatedRingProgress`, `M3EGappedLinearProgress` | a ring and a bar in the tint |
+| `M3ECurrencyText` | a figure whose digits roll as it changes |
+| `M3EIconBadge` | an SF Symbol on a rounded tinted square, as in Settings |
+| `M3EPageSkeleton`, `M3EPulseBox`, `M3EAppLoadingScreen` | redacted placeholders that pulse |
+| `M3EStaggeredEntrance` | content that fades and rises in, one item after another |
+
+Material's own shapes (the scalloped badge, the soft polygons, the ticket
+notch) belong to Material's look and stay in the other two kits.
+
+## Haptics and labels
+
+`M3EHaptics.shared` plays the kit's haptics (`selection`, `light`,
+`medium`, `heavy`), at most one every 55 milliseconds, and nothing while
+`isEnabled` is false. The few labels the kit supplies itself (Back, Retry,
+Cancel, …) are in English and in simplified or traditional Chinese, as in
+the other kits; `tools/check_kits.py` keeps the three tables, and the iOS
+haptics of this kit and the KMP kit's iOS side, alike.
+
+## Development
+
+```bash
+swift build && swift test             # on the Mac, no simulator
+xcodebuild -scheme M3EUIKit -destination 'generic/platform=iOS Simulator' build
+python3 tools/gen_tokens.py           # Theme/M3ETokens.g.swift, from tokens/m3e-tokens.json
+```
+
+The kit also builds for the Mac so its tests run there; the look it
+draws is iOS's.
