@@ -7,10 +7,15 @@ import 'm3e_primitives.dart';
 
 /// Shared Material 3 Expressive sculptural shapes and organic visual primitives.
 abstract final class M3EExpressiveShapes {
-  static const ShapeBorder scallopedCookie = M3EScallopedCookieBorder(
-    petals: 12,
+  /// Material's 12-sided cookie ([MaterialShapes.cookie12Sided]).
+  static final ShapeBorder scallopedCookie = MaterialShapeBorder(
+    shape: MaterialShapes.cookie12Sided,
   );
-  static const ShapeBorder clover = M3ECloverBorder();
+
+  /// Material's four-leaf clover ([MaterialShapes.clover4Leaf]).
+  static final ShapeBorder clover = MaterialShapeBorder(
+    shape: MaterialShapes.clover4Leaf,
+  );
   static const ShapeBorder softHexagon = M3ESoftPolygonBorder(sides: 6);
   static final ShapeBorder beveledOctagon = BeveledRectangleBorder(
     borderRadius: BorderRadius.circular(18),
@@ -320,86 +325,6 @@ class _DashedLinePainter extends CustomPainter {
         oldDelegate.dashHeight != dashHeight ||
         oldDelegate.dashGap != dashGap;
   }
-}
-
-class M3EScallopedCookieBorder extends ShapeBorder {
-  const M3EScallopedCookieBorder({this.petals = 12});
-
-  final int petals;
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      getOuterPath(rect, textDirection: textDirection);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
-    final center = rect.center;
-    final rBase = rect.shortestSide * 0.435;
-    final amp = rect.shortestSide * 0.062;
-    const steps = 160;
-    final path = Path();
-    for (var i = 0; i <= steps; i++) {
-      final theta = (i / steps) * math.pi * 2;
-      final r = rBase + amp * math.cos(petals * theta);
-      final x = center.dx + r * math.cos(theta);
-      final y = center.dy + r * math.sin(theta);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    path.close();
-    return path;
-  }
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-
-  @override
-  ShapeBorder scale(double t) => this;
-}
-
-class M3ECloverBorder extends ShapeBorder {
-  const M3ECloverBorder();
-
-  @override
-  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      getOuterPath(rect, textDirection: textDirection);
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
-    final center = rect.center;
-    final rBase = rect.shortestSide * 0.405;
-    final amp = rect.shortestSide * 0.092;
-    const steps = 160;
-    final path = Path();
-    for (var i = 0; i <= steps; i++) {
-      final theta = (i / steps) * math.pi * 2;
-      final r = rBase + amp * math.cos(4 * (theta - math.pi / 4));
-      final x = center.dx + r * math.cos(theta);
-      final y = center.dy + r * math.sin(theta);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
-      }
-    }
-    path.close();
-    return path;
-  }
-
-  @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
-
-  @override
-  ShapeBorder scale(double t) => this;
 }
 
 class M3ESoftPolygonBorder extends ShapeBorder {

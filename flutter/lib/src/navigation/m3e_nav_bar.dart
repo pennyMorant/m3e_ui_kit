@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'expressive_floating_navbar.dart';
 import 'floating_navbar_destination.dart';
 import 'floating_navbar_style.dart';
+import 'm3e_short_navigation_bar.dart';
 
 /// Which bottom navigation bar [M3ENavBar] shows.
 enum M3ENavBarVariant {
@@ -10,8 +11,8 @@ enum M3ENavBarVariant {
   /// draggable indicator pill.
   floating,
 
-  /// The official Material component ([NavigationBar]), with its standard
-  /// look and behavior.
+  /// The official Material 3 Expressive bar ([M3EShortNavigationBar], a port
+  /// of Compose's `ShortNavigationBar`), with its standard look and behavior.
   standard,
 }
 
@@ -40,8 +41,9 @@ class M3ENavBar extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
   final M3ENavBarVariant variant;
 
-  /// Look of the floating bar. The standard bar follows the theme's
-  /// [NavigationBarThemeData] instead.
+  /// Look of the floating bar. The standard bar uses Compose's
+  /// `ShortNavigationBar` defaults from the theme's [ColorScheme] and
+  /// [TextTheme] instead.
   final ExpressiveNavBarStyle floatingStyle;
 
   /// Floating bar only: the destination under the pill while dragging, and
@@ -60,15 +62,19 @@ class M3ENavBar extends StatelessWidget {
           style: floatingStyle,
         );
       case M3ENavBarVariant.standard:
-        return NavigationBar(
-          selectedIndex: currentIndex,
-          onDestinationSelected: onDestinationSelected,
-          destinations: [
-            for (final destination in destinations)
-              NavigationDestination(
-                icon: Icon(destination.icon),
-                selectedIcon: Icon(destination.selectedIcon),
-                label: destination.label,
+        return M3EShortNavigationBar(
+          children: [
+            for (final (index, destination) in destinations.indexed)
+              M3EShortNavigationBarItem(
+                selected: index == currentIndex,
+                onTap: () => onDestinationSelected(index),
+                // No semantic label: the item's label names it.
+                icon: Icon(
+                  index == currentIndex
+                      ? destination.selectedIcon
+                      : destination.icon,
+                ),
+                label: Text(destination.label),
                 tooltip: destination.tooltip,
               ),
           ],

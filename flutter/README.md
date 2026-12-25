@@ -24,10 +24,11 @@ If parts of your app (or its dependencies) still import
 
 ## What's Included
 
-- **Theme & Tokens**: `M3ETheme.build/light/dark`, `M3EDynamicColor` (the system's dynamic colours on Android 12+, read the way Jetpack Compose's `dynamicLightColorScheme`/`dynamicDarkColorScheme` read them), `M3EColorSchemeX` (`insetSurfaceColor`, `heroSurface`, `accentCardSurface`), `M3ETypography` (`context.m3eTypography`), `M3ERadius`, `M3EShape`.
-- **Expressive Primitives**: `M3EScallopedBadge`, `M3EGappedLinearProgress`, `M3ECurrencyText`, `M3EPageSkeleton`, `M3EIconBadge`.
+- **Theme & Tokens**: `M3ETheme.build/light/dark`, `M3EDynamicColor` (the system's dynamic colours on Android 12+, read the way Jetpack Compose's `dynamicLightColorScheme`/`dynamicDarkColorScheme` read them), `M3EColorSchemeX` (`insetSurfaceColor`, `heroSurface`, `accentCardSurface`), `M3ETypography` (`context.m3eTypography`), `M3ERadius`, `M3EShape`. Progress indicators take their 2024 (Expressive) look, as Compose draws them.
+- **Expressive Primitives**: `M3EScallopedBadge` (in one of Material's `MaterialShapes`), `M3EGappedLinearProgress` (Material's `LinearProgressIndicator`, with a gap and stop dot), `M3ECurrencyText`, `M3EPageSkeleton`, `M3EIconBadge`.
+- **Haptics**: `M3EHaptics` (selection, light, medium, heavy; 55ms throttle). On Android the plugin plays them as the KMP kit does, as `VibrationEffect.Composition` primitives; the plugin's manifest declares `VIBRATE`.
 - **Controls**: `M3EConfirmButton` (4-state morphing + path-drawn checkmark), `M3EPillSegmentedControl`, `M3ESelectablePillWrap`, `M3ESegmentedCardList`, `M3EAddFab`.
-- **Navigation**: `M3ENavBar` (pick `M3ENavBarVariant.floating` for the kit's own bar or `.standard` for the official Material `NavigationBar`), `ExpressiveFloatingNavBar` (1:1 draggable liquid-pill indicator with release-to-commit switching), `M3EFloatingFabMenu`, `M3EShellAppBar`, `M3ESecondaryAppBar`.
+- **Navigation**: `M3ENavBar` (pick `M3ENavBarVariant.floating` for the kit's own bar or `.standard` for the official Material 3 Expressive bar, `M3EShortNavigationBar`, a port of Compose's `ShortNavigationBar`), `ExpressiveFloatingNavBar` (1:1 draggable liquid-pill indicator with release-to-commit switching), `M3EFloatingFabMenu` (the kit's FAB menu, as the KMP kit's `M3EExpandableFab`; built on `M3EFabMenu`, `M3EFabMenuItem` and `M3EToggleFab`, ports of Compose's `FloatingActionButtonMenu`, `FloatingActionButtonMenuItem` and `ToggleFloatingActionButton`), `M3EShellAppBar`, `M3ESecondaryAppBar`.
 - **Surfaces & States**: `M3EFormCard`, `M3EInputDecoration`, `M3EEmptyStateCard`, `M3ELoadErrorState`, `M3ELoadErrorCard`, `showM3EConfirmDialog`.
 
 ## Quick Start

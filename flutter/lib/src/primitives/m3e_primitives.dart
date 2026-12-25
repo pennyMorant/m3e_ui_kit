@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/m3e_motion.dart';
@@ -99,21 +100,25 @@ abstract final class M3EShape {
   }
 }
 
-/// Scalloped M3 Expressive badge for empty states, lock screens, and heroes.
+/// M3 Expressive badge for empty states, lock screens, and heroes, in one of
+/// Material's own [MaterialShapes] (a 12-sided cookie by default).
 class M3EScallopedBadge extends StatefulWidget {
   const M3EScallopedBadge({
     super.key,
     required this.size,
     required this.color,
     required this.child,
-    this.petals = 12,
+    this.shape,
     this.pulseKey,
   });
 
   final double size;
   final Color color;
   final Widget child;
-  final int petals;
+
+  /// The badge's outline, one of [MaterialShapes];
+  /// [MaterialShapes.cookie12Sided] when null.
+  final RoundedPolygon? shape;
 
   /// When this value changes, the scalloped silhouette performs a subtle
   /// M3 Expressive rotational settle while keeping [child] upright.
@@ -179,6 +184,20 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
     super.dispose();
   }
 
+  Widget _cookie() {
+    return SizedBox.square(
+      dimension: widget.size,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: widget.color,
+          shape: MaterialShapeBorder(
+            shape: widget.shape ?? MaterialShapes.cookie12Sided,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context)) {
@@ -187,13 +206,7 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            CustomPaint(
-              size: Size.square(widget.size),
-              painter: _ScallopedCookiePainter(
-                color: widget.color,
-                petals: widget.petals,
-              ),
-            ),
+            _cookie(),
             Padding(
               padding: EdgeInsets.all(widget.size * 0.16),
               child: widget.child,
@@ -213,16 +226,7 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Transform.rotate(
-                angle: cookieAngle,
-                child: CustomPaint(
-                  size: Size.square(widget.size),
-                  painter: _ScallopedCookiePainter(
-                    color: widget.color,
-                    petals: widget.petals,
-                  ),
-                ),
-              ),
+              Transform.rotate(angle: cookieAngle, child: _cookie()),
               child!,
             ],
           ),
@@ -236,139 +240,102 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
   }
 }
 
-class _ScallopedCookiePainter extends CustomPainter {
-  const _ScallopedCookiePainter({required this.color, required this.petals});
-
-  final Color color;
-  final int petals;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final baseRadius = size.shortestSide * 0.445;
-    final amplitude = size.shortestSide * 0.052;
-    const steps = 144;
-
-    final path = Path();
-    for (var i = 0; i <= steps; i++) {
-      final theta = (i / steps) * math.pi * 2;
-      final r = baseRadius + amplitude * math.cos(petals * theta);
-      final dx = center.dx + r * math.cos(theta);
-      final dy = center.dy + r * math.sin(theta);
-      if (i == 0) {
-        path.moveTo(dx, dy);
-      } else {
-        path.lineTo(dx, dy);
-      }
-    }
-    path.close();
-
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ScallopedCookiePainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.petals != petals;
-  }
-}
-
-/// M3 Expressive gapped linear progress indicator with end-cap stop dot.
-class M3EGappedLinearProgress extends StatelessWidget {
+/// Determinate linear progress: Material's own [LinearProgressIndicator] in
+/// its Expressive form (a gap between the active part and the track, and a
+/// stop dot at the end of the track), drawn [height] thick.
+///
+/// Changes in [value] animate with the spring Compose recommends for progress
+/// (`ProgressIndicatorDefaults.ProgressAnimationSpec`), or jump when the
+/// platform asks for reduced motion. Colors and [gap] default to the
+/// indicator's own.
+class M3EGappedLinearProgress extends StatefulWidget {
   const M3EGappedLinearProgress({
     super.key,
     required this.value,
-    required this.activeColor,
-    required this.trackColor,
+    this.activeColor,
+    this.trackColor,
     this.stopDotColor,
     this.height = 8,
+    this.gap,
   });
 
   final double value;
-  final Color activeColor;
-  final Color trackColor;
+  final Color? activeColor;
+  final Color? trackColor;
   final Color? stopDotColor;
   final double height;
 
+  /// Space between the active part and the track; the indicator's 4 when
+  /// null.
+  final double? gap;
+
+  @override
+  State<M3EGappedLinearProgress> createState() =>
+      _M3EGappedLinearProgressState();
+}
+
+/// Compose's `ProgressIndicatorDefaults.ProgressAnimationSpec`: no bounce,
+/// `Spring.StiffnessVeryLow`, settling within 0.1% of the range.
+final SpringDescription _progressSpring = SpringDescription.withDampingRatio(
+  mass: 1,
+  stiffness: 50,
+  ratio: 1,
+);
+const Tolerance _progressTolerance = Tolerance(distance: 0.001);
+
+class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _progress = AnimationController.unbounded(
+    vsync: this,
+    value: _target(widget.value),
+  );
+
+  static double _target(double value) =>
+      value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+
+  @override
+  void didUpdateWidget(covariant M3EGappedLinearProgress oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final target = _target(widget.value);
+    if (target == _target(oldWidget.value)) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _progress.value = target;
+      return;
+    }
+    _progress.animateWith(
+      SpringSimulation(
+        _progressSpring,
+        _progress.value,
+        target,
+        _progress.velocity,
+        tolerance: _progressTolerance,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final target = value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    return Semantics(
-      value: '${(target * 100).round()}%',
-      child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(end: target),
-        duration: disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 420),
-        curve: M3EEasing.easeOutCubic,
-        builder: (context, progress, _) {
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final totalWidth = constraints.maxWidth;
-              if (!totalWidth.isFinite || totalWidth <= 0) {
-                return SizedBox(height: height);
-              }
-              const gapWidth = 5.0;
-              final dotSize = math.min(height * 0.65, 5.0);
-              final activeWidth = progress > 0
-                  ? math.max(height, totalWidth * progress)
-                  : 0.0;
-              final clampedActive = math.min(activeWidth, totalWidth);
-              final hasRemainingTrack =
-                  totalWidth - clampedActive > gapWidth + 4;
-              final trackLeft = clampedActive > 0
-                  ? clampedActive + gapWidth
-                  : 0.0;
-              final trackWidth = math.max(0.0, totalWidth - trackLeft);
-
-              return SizedBox(
-                height: height,
-                width: totalWidth,
-                child: Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    if (clampedActive > 0)
-                      Container(
-                        width: clampedActive,
-                        height: height,
-                        decoration: BoxDecoration(
-                          color: activeColor,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                    if (hasRemainingTrack)
-                      Positioned(
-                        left: trackLeft,
-                        child: Container(
-                          width: trackWidth,
-                          height: height,
-                          decoration: BoxDecoration(
-                            color: trackColor,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                    if (progress < 0.98)
-                      Positioned(
-                        right: (height - dotSize) / 2,
-                        child: Container(
-                          width: dotSize,
-                          height: dotSize,
-                          decoration: BoxDecoration(
-                            color: stopDotColor ?? activeColor,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            },
-          );
-        },
+    final target = _target(widget.value);
+    return AnimatedBuilder(
+      animation: _progress,
+      builder: (context, _) => LinearProgressIndicator(
+        value: _progress.value.clamp(0.0, 1.0),
+        // The 2024 look is Compose's; the flag is deprecated only because
+        // that look will become the default.
+        // ignore: deprecated_member_use
+        year2023: false,
+        minHeight: widget.height,
+        color: widget.activeColor,
+        backgroundColor: widget.trackColor,
+        stopIndicatorColor: widget.stopDotColor,
+        trackGap: widget.gap,
+        semanticsValue: '${(target * 100).round()}%',
       ),
     );
   }

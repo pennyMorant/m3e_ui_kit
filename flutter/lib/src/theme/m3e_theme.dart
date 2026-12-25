@@ -59,6 +59,11 @@ abstract final class M3ETheme {
       colorScheme: scheme,
       textTheme: textTheme,
       extensions: <ThemeExtension<dynamic>>[typography],
+      // Progress indicators in their 2024 (Expressive) look, which is what
+      // Compose draws. The flag is deprecated only because that look will
+      // become the default.
+      // ignore: deprecated_member_use
+      progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
