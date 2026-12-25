@@ -12,16 +12,20 @@ import android.os.VibrationEffect
 import android.os.VibratorManager
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.Window
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import java.util.WeakHashMap
 
 /**
  * Android minSdk = 33 (Android 13): native Material You dynamic color is
@@ -35,22 +39,61 @@ actual fun rememberNativeDynamicColorScheme(isDark: Boolean): ColorScheme? {
     }
 }
 
+/**
+ * The system bars' appearance each [M3ESystemBarsAppearance] in a window asks
+ * for, oldest first, and what the bars had before the first. The newest
+ * wins. When one leaves, the newest left takes over; when the last leaves,
+ * the bars get back what they had. Themes need not leave in the order they
+ * came: in a crossfade or a navigation transition the incoming screen's
+ * theme arrives before the outgoing one leaves. Touched on the main thread
+ * only.
+ */
+private class BarsRequests(
+    val lightStatusBars: Boolean,
+    val lightNavigationBars: Boolean,
+) {
+    val requests = mutableListOf<BarsRequest>()
+}
+
+private class BarsRequest(var isDark: Boolean)
+
+private val barsRequests = WeakHashMap<Window, BarsRequests>()
+
+private fun Window.applyBars(view: View, lightStatus: Boolean, lightNavigation: Boolean) {
+    val controller = WindowCompat.getInsetsController(this, view)
+    controller.isAppearanceLightStatusBars = lightStatus
+    controller.isAppearanceLightNavigationBars = lightNavigation
+}
+
 @Composable
 internal actual fun M3ESystemBarsAppearance(isDark: Boolean) {
     val view = LocalView.current
     if (view.isInEditMode) return
-    // It puts back what it found when it leaves, so a screen under a nested
-    // M3ETheme of another mode hands the bars back to the theme around it.
-    DisposableEffect(view, isDark) {
-        val window = view.context.findActivity()?.window ?: return@DisposableEffect onDispose {}
+    val window = remember(view) { view.context.findActivity()?.window } ?: return
+    val request = remember(window) { BarsRequest(isDark) }
+    DisposableEffect(window, request) {
         val controller = WindowCompat.getInsetsController(window, view)
-        val lightStatusBars = controller.isAppearanceLightStatusBars
-        val lightNavigationBars = controller.isAppearanceLightNavigationBars
-        controller.isAppearanceLightStatusBars = !isDark
-        controller.isAppearanceLightNavigationBars = !isDark
+        val requests = barsRequests.getOrPut(window) {
+            BarsRequests(controller.isAppearanceLightStatusBars, controller.isAppearanceLightNavigationBars)
+        }
+        requests.requests += request
         onDispose {
-            controller.isAppearanceLightStatusBars = lightStatusBars
-            controller.isAppearanceLightNavigationBars = lightNavigationBars
+            requests.requests -= request
+            val newest = requests.requests.lastOrNull()
+            if (newest != null) {
+                window.applyBars(view, !newest.isDark, !newest.isDark)
+            } else {
+                window.applyBars(view, requests.lightStatusBars, requests.lightNavigationBars)
+                barsRequests.remove(window)
+            }
+        }
+    }
+    // Runs after the effect above has added the request, and again when the
+    // mode changes; only the newest request sets the bars.
+    SideEffect {
+        request.isDark = isDark
+        if (barsRequests[window]?.requests?.lastOrNull() === request) {
+            window.applyBars(view, !isDark, !isDark)
         }
     }
 }

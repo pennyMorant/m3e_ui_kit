@@ -3,6 +3,7 @@ package com.m3e.uikit.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.m3e.uikit.color.GOLDEN_SEEDS
+import com.m3e.uikit.color.seedColorScheme
 import com.m3e.uikit.primitives.trendChipContainer
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,7 +13,7 @@ class M3EThemeTokensTest {
 
     @Test
     fun lightExpressiveSurfaceLadderIsMonotonic() {
-        val scheme = buildExpressiveFallbackColorScheme(M3EBrandPrimary, isDark = false)
+        val scheme = seedColorScheme(M3EBrandPrimary, isDark = false)
         assertTrue(scheme.surface.luminance() > scheme.surfaceContainer.luminance())
         assertTrue(scheme.surfaceContainer.luminance() > scheme.surfaceContainerHigh.luminance())
         assertTrue(scheme.surfaceContainerHigh.luminance() > scheme.surfaceContainerHighest.luminance())
@@ -20,7 +21,7 @@ class M3EThemeTokensTest {
 
     @Test
     fun darkExpressiveSurfaceLadderIsMonotonic() {
-        val scheme = buildExpressiveFallbackColorScheme(M3EBrandPrimary, isDark = true)
+        val scheme = seedColorScheme(M3EBrandPrimary, isDark = true)
         assertTrue(scheme.surface.luminance() < scheme.surfaceContainer.luminance())
         assertTrue(scheme.surfaceContainer.luminance() < scheme.surfaceContainerHigh.luminance())
         assertTrue(scheme.surfaceContainerHigh.luminance() < scheme.surfaceContainerHighest.luminance())
@@ -33,7 +34,7 @@ class M3EThemeTokensTest {
         // WCAG AA for small text: 4.5:1.
         for (seed in GOLDEN_SEEDS) {
             for (isDark in listOf(false, true)) {
-                val scheme = buildExpressiveFallbackColorScheme(Color(seed), isDark)
+                val scheme = seedColorScheme(Color(seed), isDark)
                 val extended = M3EExtendedColors.from(scheme, isLight = !isDark)
                 for (trend in listOf(extended.negativeAccent, scheme.tertiary)) {
                     val ratio = contrastRatio(trend, trendChipContainer(trend, extended))
@@ -48,7 +49,7 @@ class M3EThemeTokensTest {
         // Amounts an app shows in negativeAccent sit on the page or a card.
         for (seed in GOLDEN_SEEDS) {
             for (isDark in listOf(false, true)) {
-                val scheme = buildExpressiveFallbackColorScheme(Color(seed), isDark)
+                val scheme = seedColorScheme(Color(seed), isDark)
                 val extended = M3EExtendedColors.from(scheme, isLight = !isDark)
                 for (background in listOf(scheme.surface, extended.tintedCardColor, scheme.surfaceContainerHigh)) {
                     val ratio = contrastRatio(extended.negativeAccent, background)

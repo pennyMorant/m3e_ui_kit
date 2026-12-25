@@ -9,8 +9,11 @@ style.
 
 - **Theme:** `M3ETheme` is Material's own `MaterialExpressiveTheme`, with the
   expressive `MotionScheme`, and leaves Material's own shape scale and
-  component looks as Compose gives them. On Android it sets the system
-  bars' icons for its theme, and gives them back when it leaves. Colours
+  component colours and sizes as Compose gives them; text takes the kit's
+  type scale (0 letter spacing, for mixed CJK and Latin text), in an
+  optional `fontFamily`. On Android it sets the system bars' icons for the
+  newest theme on screen, and gives them back as themes leave, in any
+  order. Colours
   come from the system's dynamic colour on Android, otherwise from a seed
   through Google's Kotlin Material Color Utilities (spec 2025,
   Expressive), vendored in `color/mcu/`.
@@ -35,9 +38,17 @@ style.
   dialog's message scrolls when it is long, its title is the pane title,
   and the dialog is 280 to 560dp wide; `M3EStatBentoCard` is clickable
   only with an `onClick`. Pills, the segmented control and the back button
-  keep a 48dp touch target. Field placeholders and the cents
+  keep a 48dp touch target, and so does the search bar's clear button.
+  Pills and segments ripple in their label's colour, as `SegmentedButton`
+  does. Field placeholders and the cents
   `M3ECurrencyText` dims (`dimCents`) pass WCAG AA contrast on the kit's
   surfaces.
+- **The app's words:** the text the kit shows or speaks on its own is
+  English by default, and each piece has a parameter for the app's
+  translation (`backContentDescription`, `openContentDescription` /
+  `closeContentDescription`, `clearContentDescription`, `placeholder`,
+  `retryLabel`, `cancelLabel`). `M3ESearchBar` shows the query the app
+  keeps, so an app may reject or trim an edit.
 - **Platform:** native haptics (`VibrationEffect.Composition` on Android,
   `UIFeedbackGenerator` on iOS, 55ms throttle; the manifest declares
   `VIBRATE`) and reduced-motion detection, kept current while the app

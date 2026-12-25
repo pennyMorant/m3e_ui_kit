@@ -25,11 +25,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -143,28 +145,33 @@ fun <T> M3ESelectablePillGroup(
                 animationSpec = tween(if (reducedMotion) 0 else 160),
                 label = "pillChipFg",
             )
-            Box(
-                modifier = Modifier
-                    // Before the clip, in the order of the selectable Surface (Surface.kt:359):
-                    // a 48dp touch target around the drawn pill.
-                    .minimumInteractiveComponentSize()
-                    .clip(CircleShape)
-                    .background(bg)
-                    // A radio button, as SegmentedButton's (SegmentedButton.kt:239).
-                    .selectable(selected = isSelected, role = Role.RadioButton) {
-                        if (!isSelected) {
-                            haptics.selectionClick()
-                            onSelect(item)
+            // The pill's content colour, as a Surface's contentColor (Surface.kt:358),
+            // so its ripple takes the label's colour (Ripple.kt:769-781), as
+            // SegmentedButton's and a selected FilterChip's do.
+            CompositionLocalProvider(LocalContentColor provides fg) {
+                Box(
+                    modifier = Modifier
+                        // Before the clip, in the order of the selectable Surface (Surface.kt:359):
+                        // a 48dp touch target around the drawn pill.
+                        .minimumInteractiveComponentSize()
+                        .clip(CircleShape)
+                        .background(bg)
+                        // A radio button, as SegmentedButton's (SegmentedButton.kt:239).
+                        .selectable(selected = isSelected, role = Role.RadioButton) {
+                            if (!isSelected) {
+                                haptics.selectionClick()
+                                onSelect(item)
+                            }
                         }
-                    }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = labelOf(item),
-                    style = typography.chipLabel,
-                    color = fg,
-                )
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = labelOf(item),
+                        style = typography.chipLabel,
+                        color = fg,
+                    )
+                }
             }
         }
     }
@@ -239,9 +246,9 @@ fun M3EEmptyStateCard(
 fun M3EErrorStateCard(
     title: String,
     message: String,
-    retryLabel: String = "Retry",
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    retryLabel: String = "Retry",
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors

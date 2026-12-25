@@ -63,24 +63,13 @@ data class M3EExtendedColors(
 
 val LocalM3EExtendedColors = staticCompositionLocalOf {
     M3EExtendedColors.from(
-        scheme = buildExpressiveFallbackColorScheme(M3EBrandPrimary, isDark = false),
+        scheme = seedColorScheme(M3EBrandPrimary, isDark = false),
         isLight = true,
     )
 }
 
 /** The brand seed colour, `0xFF0B6C7E`: the Flutter kit's `M3ETheme.defaultSeedColor`. */
 val M3EBrandPrimary = Color(M3ETokens.BRAND_SEED_COLOR)
-
-/**
- * Seed-generated [ColorScheme], used on iOS and when dynamic color is off on
- * Android: [seedColorScheme] with [variant] (Expressive by default). The
- * Flutter kit's `seedColorScheme` gives the same colours.
- */
-fun buildExpressiveFallbackColorScheme(
-    seedColor: Color,
-    isDark: Boolean,
-    variant: M3ESchemeVariant = M3ESchemeVariant.Expressive,
-): ColorScheme = seedColorScheme(seedColor = seedColor, isDark = isDark, variant = variant)
 
 /**
  * The accent and on-accent colours for deficits, the way Material Components

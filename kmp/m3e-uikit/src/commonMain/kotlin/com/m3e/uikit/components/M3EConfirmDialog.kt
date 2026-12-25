@@ -52,6 +52,7 @@ fun M3EConfirmDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     cancelLabel: String? = "Cancel",
     icon: ImageVector? = null,
     isDestructive: Boolean = false,
@@ -69,7 +70,8 @@ fun M3EConfirmDialog(
             shape = M3ERadius.dialogShape,
             color = ext.tintedCardColor,
             tonalElevation = 0.dp,
-            modifier = Modifier
+            // [modifier] first, as BasicAlertDialog applies its own.
+            modifier = modifier
                 // AlertDialog's width range (AlertDialog.kt:147, 409-412) and
                 // pane title (AlertDialog.kt:148; Compose names it "Dialog").
                 .sizeIn(minWidth = 280.dp, maxWidth = 560.dp)

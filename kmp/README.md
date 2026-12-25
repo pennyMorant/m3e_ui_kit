@@ -4,6 +4,58 @@ A Material 3 Expressive UI kit for **Android (minSdk 33 / Android 13+)** and **i
 
 Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), Kotlin 2.5, Android Gradle Plugin 9.5, Gradle 9.9, compileSdk 37.2. iOS targets: `iosArm64`, `iosSimulatorArm64` (Compose Multiplatform no longer publishes `iosX64`).
 
+## Getting started
+
+The kit is not on a public Maven repository yet. Publish it to a folder and
+point your build at it:
+
+```bash
+./gradlew :m3e-uikit:publishAllPublicationsToBuildRepository
+# -> m3e-uikit/build/repo
+```
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        maven(url = "/path/to/m3e_ui_kit/kmp/m3e-uikit/build/repo")
+        google()
+        mavenCentral()
+    }
+}
+
+// build.gradle.kts, in commonMain (or an Android module's dependencies)
+implementation("com.m3e.uikit:m3e-uikit:0.1.0")
+```
+
+Then put your UI in `M3ETheme`. On Android, call `enableEdgeToEdge()` as
+the sample's `MainActivity` does: the theme sets the system bars' icons
+for its light or dark scheme, and expects the app to draw behind them.
+
+```kotlin
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            M3ETheme { // dynamic colour on Android, the brand seed elsewhere
+                Scaffold(topBar = { M3ESecondaryAppBar(title = "Settings", onBackClick = ::finish) }) {
+                    // ...
+                }
+            }
+        }
+    }
+}
+
+// iOS: fun MainViewController() = ComposeUIViewController { M3ETheme { /* ... */ } }
+```
+
+`M3ETheme` takes `themeMode`, `useDynamicColor`, `seedColor`,
+`schemeVariant` and `fontFamily`. Text the kit shows or speaks on its own
+(the back button's and the FAB menu's names, "Retry", "Cancel", the search
+and amount placeholders) is English by default; each has a parameter for
+the app's own translation.
+
 ## Modules
 
 - `:m3e-uikit` — Reusable Compose Multiplatform UI Kit library:
@@ -11,8 +63,8 @@ Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), 
   - `theme/` — `M3ETheme` (Material's own `MaterialExpressiveTheme`, with the expressive `MotionScheme`), `M3ETokens` (internal; generated from `tokens/m3e-tokens.json` by `tools/gen_tokens.py`), `M3EExtendedColors` (4-tier surface ladder, fixed-role hero/accent cards, `negativeAccent` harmonized with primary by Material Color Utilities' `Blend`), `M3ETypography` (18 semantic roles + `tnum`), `M3ERadius`, `M3EMetricTone`
   - `platform/` — `expect`/`actual` bridges for Android 13+ Dynamic Color, 55ms throttled native haptics (`VibrationEffect.Composition` / `UIFeedbackGenerator`; the library's manifest declares the `VIBRATE` permission, so apps get it merged in), and Reduced Motion detection
   - `shell/` — `M3ENavBar` (`M3ENavBarVariant.Floating` for the kit's own bar or `Standard` for the official Material 3 Expressive `ShortNavigationBar`), `M3EShellNavBar` (floating capsule + drag/spring pill + `0.6.dp` outline), `M3ESpringSlideTabStack` (`stiffness=340, damping=30` unbounded spring + lazy keep-alive), `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3EExpandableFab` (Material's `FloatingActionButtonMenu` with a `ToggleFloatingActionButton`)
-  - `primitives/` — `M3ECurrencyText`, `M3EGappedLinearProgress` / `M3EAnimatedRingProgress` (Material's linear and circular progress indicators), `M3EPulseBox`, `M3EPageSkeleton`, `M3EAppLoadingScreen` (with Material's `LoadingIndicator`), `M3EIconBadge`, `M3EScallopedBadge` (in one of Material's `MaterialShapes`)
-  - `components/` — `M3EPillSegmentedControl`, `M3ESegmentedCardList`, `M3EConfirmDialog`, `M3EConfirmButton`, `M3ESelectablePillGroup`, `M3EEmptyStateCard`, `M3EErrorStateCard`
+  - `primitives/` — `M3ECurrencyText`, `M3EGappedLinearProgress` / `M3EAnimatedRingProgress` (Material's linear and circular progress indicators), `M3EPulseBox`, `M3EPageSkeleton`, `M3EAppLoadingScreen` (with Material's `LoadingIndicator`), `M3EIconBadge`, `M3EScallopedBadge` (in one of Material's `MaterialShapes`), `M3EPressableCard`, `M3EStatBentoCard`, `M3EStaggeredEntrance`, `M3ECapsuleBarChart`
+  - `components/` — `M3EPillSegmentedControl`, `M3ESegmentedCardList`, `M3EConfirmDialog`, `M3EConfirmButton`, `M3ESelectablePillGroup`, `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInputField`, `M3EAmountField`, `M3ESettingRow`, `M3EToggleRow`, `M3EStepSliderCard`, `M3EBottomSheet`, `M3EFloatingSnackBar`, `M3ESearchBar`
 - `:sample` — the 3-tab interactive showcase, shared by both apps.
 - `:androidApp` — the showcase's Android app (since AGP 9 an Android app module can't also be a Kotlin Multiplatform module).
 - `iosApp/` — the Swift sources of the showcase's iOS app (`iOSApp.swift`, and `ContentView.swift`, which hosts `MainViewController()` from the `M3ESampleApp` framework `:sample` builds). There is no Xcode project yet: to run it, put these in an iOS App project that builds the framework with `./gradlew :sample:embedAndSignAppleFrameworkForXcode`, and give the app's `Info.plist` the key `CADisableMinimumFrameDurationOnPhone` set to `true` (Compose Multiplatform's `ComposeUIViewController` checks for it and reports an error at launch without it).

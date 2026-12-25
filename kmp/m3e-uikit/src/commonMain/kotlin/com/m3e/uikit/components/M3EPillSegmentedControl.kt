@@ -18,10 +18,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -169,34 +171,38 @@ private fun SegmentPillItem(
         bottomEnd = endRadius,
     )
 
-    Row(
-        modifier = modifier
-            // As SegmentedButton, a Surface(selected, onClick) (SegmentedButton.kt:230-239,
-            // Surface.kt:359): the 48dp touch target around the drawn segment.
-            .minimumInteractiveComponentSize()
-            .height(height)
-            .clip(shape)
-            .background(bgColor)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = fgColor,
-                modifier = Modifier.size(14.dp),
+    // The segment's content colour, as SegmentedButton gives its Surface
+    // (SegmentedButton.kt:244-245), so its ripple takes the label's colour.
+    CompositionLocalProvider(LocalContentColor provides fgColor) {
+        Row(
+            modifier = modifier
+                // As SegmentedButton, a Surface(selected, onClick) (SegmentedButton.kt:230-239,
+                // Surface.kt:359): the 48dp touch target around the drawn segment.
+                .minimumInteractiveComponentSize()
+                .height(height)
+                .clip(shape)
+                .background(bgColor)
+                .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = fgColor,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(5.dp))
+            }
+            Text(
+                text = label,
+                style = typography.segmentLabel,
+                color = fgColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(5.dp))
         }
-        Text(
-            text = label,
-            style = typography.segmentLabel,
-            color = fgColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }

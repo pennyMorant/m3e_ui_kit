@@ -148,8 +148,8 @@ data class M3ENavDestination(
  * - Items: no ripple, 160 ms colour change, 220 ms label expand, the selected
  *   icon fills in radially and bounces when highlighted. A long press shows
  *   the destination's tooltip (Material's plain tooltip, above it) with the
- *   long-press haptic when the kit's haptics are on, as the ledger app's bar
- *   does; a drag closes it.
+ *   long-press haptic when the kit's haptics are on, as the Flutter kit's
+ *   bar does; a drag closes it.
  *
  * @param onPreviewIndexChanged called with the destination under the pill
  *   while dragging, and with `null` when the drag ends.
@@ -522,9 +522,9 @@ private fun ShellNavItem(
 ) {
     val tooltipState = rememberTooltipState()
     val hapticFeedback = LocalHapticFeedback.current
-    // The ledger bar's Flutter Tooltip vibrates as it opens (Feedback.forLongPress:
-    // Android's LONG_PRESS, which HapticFeedbackType.LongPress also is), when the
-    // kit's haptics are on.
+    // The Flutter kit's bar, a Flutter Tooltip, vibrates as it opens
+    // (Feedback.forLongPress: Android's LONG_PRESS, which
+    // HapticFeedbackType.LongPress also is), when the kit's haptics are on.
     LaunchedEffect(tooltipState) {
         snapshotFlow { tooltipState.isVisible }.collect { visible ->
             if (visible && M3EHapticsConfig.enabled) {

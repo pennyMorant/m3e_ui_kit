@@ -51,7 +51,9 @@ fun M3EShellAppBar(
 /**
  * Secondary screen AppBar; the Flutter kit's counterpart is `M3ESecondaryAppBar`.
  * Centered title + Compose's `FilledTonalIconButton` as the back button: a
- * 40x40 `secondaryContainer` circle inside its 48x48 touch target.
+ * 40x40 `secondaryContainer` circle inside its 48x48 touch target, named
+ * [backContentDescription] (English by default: pass the app's own
+ * translation).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,6 +62,7 @@ fun M3ESecondaryAppBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     showBackButton: Boolean = true,
+    backContentDescription: String = "Back",
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
@@ -93,7 +96,7 @@ fun M3ESecondaryAppBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = backContentDescription,
                         modifier = Modifier.size(20.dp),
                     )
                 }

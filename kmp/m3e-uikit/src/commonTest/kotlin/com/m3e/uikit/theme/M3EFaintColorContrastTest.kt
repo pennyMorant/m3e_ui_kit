@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.m3e.uikit.color.GOLDEN_SEEDS
+import com.m3e.uikit.color.seedColorScheme
 import com.m3e.uikit.components.fieldPlaceholderColor
 import com.m3e.uikit.primitives.CapsuleUnselectedBarAlpha
 import com.m3e.uikit.primitives.CurrencyCentsAlpha
@@ -23,7 +24,7 @@ import kotlin.test.assertTrue
 class M3EFaintColorContrastTest {
 
     private class Theme(val seed: Long, val isDark: Boolean) {
-        val scheme: ColorScheme = buildExpressiveFallbackColorScheme(Color(seed), isDark)
+        val scheme: ColorScheme = seedColorScheme(Color(seed), isDark)
         val extended = M3EExtendedColors.from(scheme, isLight = !isDark)
         override fun toString() = "seed ${seed.toString(16)} dark=$isDark"
     }

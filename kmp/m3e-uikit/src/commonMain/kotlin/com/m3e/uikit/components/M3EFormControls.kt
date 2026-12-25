@@ -133,7 +133,8 @@ fun M3EInputField(
 /**
  * Specialized financial amount input using `amountInput` (`tnum` 36sp bold)
  * and a currency symbol prefix. As [M3EInputField], [label] is drawn above
- * the field and is its name for assistive tech.
+ * the field and is its name for assistive tech. [placeholder] shows while
+ * the field is empty.
  */
 @Composable
 fun M3EAmountField(
@@ -143,6 +144,7 @@ fun M3EAmountField(
     label: String? = null,
     currencySymbol: String = "$",
     isError: Boolean = false,
+    placeholder: String = "0.00",
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
@@ -170,7 +172,7 @@ fun M3EAmountField(
             textStyle = typography.amountInput.copy(color = cs.onSurface),
             placeholder = {
                 Text(
-                    text = "0.00",
+                    text = placeholder,
                     style = typography.amountInput,
                     color = fieldPlaceholderColor(cs),
                 )

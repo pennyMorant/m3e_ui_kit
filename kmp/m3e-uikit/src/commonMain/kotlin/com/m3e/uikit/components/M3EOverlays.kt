@@ -33,11 +33,15 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.liveRegion
@@ -202,32 +207,43 @@ fun M3EFloatingSnackBar(
 /**
  * Borderless M3E floating search capsule using `surfaceContainerHigh`.
  *
- * [placeholder], shown in Compose's placeholder colour while the query is
- * empty, is also the field's name for assistive tech, which it keeps once
- * a query is typed.
+ * [query] is the source of truth: each edit goes to [onQueryChange], and
+ * once the app has recomposed, the field shows the query it then has, so an
+ * app may reject or trim an edit. [placeholder], shown in Compose's
+ * placeholder colour while the field is empty, is also the field's name for
+ * assistive tech, which it keeps once a query is typed. The clear button is
+ * named [clearContentDescription].
  */
 @Composable
 fun M3ESearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    placeholder: String = "Search...",
     modifier: Modifier = Modifier,
+    placeholder: String = "Search...",
+    clearContentDescription: String = "Clear",
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
 
-    // The field edits its own TextFieldState; query stays the source of truth.
+    // The field edits its own TextFieldState (the String overload of
+    // BasicTextField is deprecated). Every edit is offered to the app, and
+    // counted; after the recomposition it causes, the field takes the query
+    // the app has then: the edit itself, or what the app made of it.
     val fieldState = rememberTextFieldState(query)
+    var edits by remember { mutableIntStateOf(0) }
     val latestQuery by rememberUpdatedState(query)
     val latestOnQueryChange by rememberUpdatedState(onQueryChange)
-    LaunchedEffect(query) {
+    LaunchedEffect(query, edits) {
         if (fieldState.text.toString() != query) fieldState.setTextAndPlaceCursorAtEnd(query)
     }
     LaunchedEffect(fieldState) {
         snapshotFlow { fieldState.text.toString() }.collect { text ->
-            if (text != latestQuery) latestOnQueryChange(text)
+            if (text != latestQuery) {
+                latestOnQueryChange(text)
+                edits++
+            }
         }
     }
 
@@ -241,7 +257,9 @@ fun M3ESearchBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                // 16dp to the clear button's drawn circle: its 48dp touch
+                // target reaches 10dp past it.
+                .padding(start = 16.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -252,7 +270,8 @@ fun M3ESearchBar(
                 modifier = Modifier.size(20.dp),
             )
             Box(modifier = Modifier.weight(1f)) {
-                if (query.isEmpty()) {
+                // As Compose's search field: while the field is empty.
+                if (fieldState.text.isEmpty()) {
                     Text(
                         text = placeholder,
                         style = typography.body,
@@ -275,10 +294,13 @@ fun M3ESearchBar(
             if (query.isNotEmpty()) {
                 Box(
                     modifier = Modifier
+                        // A 28dp circle in a 48dp touch target, as an
+                        // IconButton's (IconButton.kt:1189-1200).
+                        .minimumInteractiveComponentSize()
                         .size(28.dp)
                         .clip(CircleShape)
                         .background(cs.surfaceContainerHighest)
-                        .clickable {
+                        .clickable(role = Role.Button) {
                             haptics.selectionClick()
                             onQueryChange("")
                         },
@@ -286,7 +308,7 @@ fun M3ESearchBar(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Clear",
+                        contentDescription = clearContentDescription,
                         tint = cs.onSurfaceVariant,
                         modifier = Modifier.size(16.dp),
                     )

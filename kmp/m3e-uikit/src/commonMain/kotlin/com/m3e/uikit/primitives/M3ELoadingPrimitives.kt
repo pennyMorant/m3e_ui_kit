@@ -131,8 +131,9 @@ fun M3EPageSkeleton(
 }
 
 /**
- * Branded M3 Expressive loading screen for cold-start bootstrap & lock gates,
- * with Material's own `LoadingIndicator` under the app icon.
+ * Branded M3 Expressive loading screen for a cold start or any app-wide
+ * wait: [icon], the app's own (a shield by default), over Material's
+ * `LoadingIndicator`.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

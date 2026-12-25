@@ -2,7 +2,6 @@ package com.m3e.uikit.color
 
 import androidx.compose.ui.graphics.toArgb
 import com.m3e.uikit.theme.M3EBrandPrimary
-import com.m3e.uikit.theme.buildExpressiveFallbackColorScheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -42,7 +41,7 @@ class SeedSchemeGoldensTest {
         for (isDark in listOf(true, false)) {
             val row = SEED_SCHEME_GOLDENS.single { it.startsWith("FF0B6C7E expressive ${if (isDark) "dark" else "light"} ") }
             val golden = GOLDEN_ROLES.map { it.first }.zip(row.substringAfterLast(' ').split(',')).toMap()
-            val cs = buildExpressiveFallbackColorScheme(M3EBrandPrimary, isDark)
+            val cs = seedColorScheme(M3EBrandPrimary, isDark)
             val actual = mapOf(
                 "primary" to cs.primary, "onPrimary" to cs.onPrimary, "primaryContainer" to cs.primaryContainer,
                 "onPrimaryContainer" to cs.onPrimaryContainer, "inversePrimary" to cs.inversePrimary,

@@ -46,6 +46,10 @@ private val FabCornerRadius = 22.dp
  * Like `FloatingActionButtonMenu`, it keeps Material's FAB margins (16.dp at
  * the sides and below the button), so put it at the bottom end of the screen
  * without margins of its own.
+ *
+ * The button is named [openContentDescription] while closed and
+ * [closeContentDescription] while open (English by default: pass the app's
+ * own translations).
  */
 @Composable
 fun M3EExpandableFab(
@@ -53,6 +57,8 @@ fun M3EExpandableFab(
     onToggle: () -> Unit,
     actions: List<M3EFabAction>,
     modifier: Modifier = Modifier,
+    openContentDescription: String = "Quick actions",
+    closeContentDescription: String = "Close actions",
 ) {
     val haptics = rememberM3EHaptics()
 
@@ -67,7 +73,7 @@ fun M3EExpandableFab(
                     onToggle()
                 },
                 modifier = Modifier.semantics {
-                    contentDescription = if (expanded) "Close actions" else "Quick actions"
+                    contentDescription = if (expanded) closeContentDescription else openContentDescription
                 },
                 containerSize = ToggleFloatingActionButtonDefaults.containerSize(FabSize),
                 containerCornerRadius =

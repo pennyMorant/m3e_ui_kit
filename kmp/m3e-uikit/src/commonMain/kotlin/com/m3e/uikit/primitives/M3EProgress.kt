@@ -11,7 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,17 +19,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 
-/** [progress] clamped to 0..1 and animated with Material's recommended spring. */
+/**
+ * [progress] clamped to 0..1 and animated with Material's recommended spring.
+ * The indicators read it in their draw phase, through their `progress`
+ * lambda, so the animation redraws them without recomposing.
+ */
 @Composable
-private fun animatedProgress(progress: Float, label: String): Float {
+private fun animatedProgress(progress: Float, label: String): State<Float> {
     val reducedMotion = rememberReducedMotionEnabled()
     val target = if (progress.isNaN()) 0f else progress.coerceIn(0f, 1f)
-    val animated by animateFloatAsState(
+    return animateFloatAsState(
         targetValue = target,
         animationSpec = if (reducedMotion) snap() else ProgressIndicatorDefaults.ProgressAnimationSpec,
         label = label,
     )
-    return animated
 }
 
 /**
@@ -52,7 +55,7 @@ fun M3EGappedLinearProgress(
 ) {
     val animated = animatedProgress(progress, label = "gappedLinearProgress")
     LinearProgressIndicator(
-        progress = { animated },
+        progress = { animated.value },
         modifier = modifier
             .fillMaxWidth()
             .height(height),
@@ -86,7 +89,7 @@ fun M3EAnimatedRingProgress(
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
-            progress = { animated },
+            progress = { animated.value },
             modifier = Modifier.size(size),
             color = activeColor,
             strokeWidth = strokeWidth,

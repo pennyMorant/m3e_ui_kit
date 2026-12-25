@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
  *
  * These are the kit's own components' radii. Material's components keep
  * Material's standard shape scale (`Shapes()`): [M3ETheme] does not
- * replace it, so a Card or a Button looks as it does in any Compose app.
+ * replace it, so a Card or a Button has the shape it has in any Compose app.
  */
 object M3ERadius {
     val dialog: Dp = M3ETokens.RADIUS_DP_DIALOG.dp
