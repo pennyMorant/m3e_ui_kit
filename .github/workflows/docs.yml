@@ -1,0 +1,80 @@
+name: Docs site
+
+# The API reference of both kits, on GitHub Pages: docs/site/index.html,
+# with the Flutter kit's dart doc under flutter/ and the KMP kit's Dokka
+# under kmp/. Built for each release tag, or by hand from the Actions tab.
+#
+# Once, before the first run: in the repository's settings, Pages, set
+# Source to "GitHub Actions".
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    # Dokka reads the iOS source sets too, which resolve only on macOS.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Android SDK platform 37.2 (compileSdk 37, minor 2)
+        run: sdkmanager "platforms;android-37.2"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+
+      - name: KMP kit (Dokka)
+        working-directory: kmp
+        run: ./gradlew :m3e-uikit:dokkaGeneratePublicationHtml
+
+      - name: Flutter kit (dart doc)
+        working-directory: flutter
+        run: |
+          flutter pub get
+          dart doc --output build/api
+
+      - name: Put the site together
+        run: |
+          mkdir -p site
+          cp docs/site/index.html site/
+          cp -R kmp/m3e-uikit/build/dokka/html site/kmp
+          cp -R flutter/build/api site/flutter
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

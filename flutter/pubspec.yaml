@@ -1,7 +1,15 @@
 name: m3e_ui_kit
-description: "A standalone Material 3 Expressive UI kit for Flutter: theme & semantic tokens, typography extension, expressive primitives, fluid draggable floating navbar, confirm button, segmented controls, cards, and state widgets."
+description: "Material 3 Expressive for Flutter, matching Jetpack Compose: theme, dynamic colour, type roles, motion, haptics and expressive components."
 version: 0.1.0
-publish_to: none
+repository: https://github.com/pennyMorant/m3e_ui_kit/tree/main/flutter
+issue_tracker: https://github.com/pennyMorant/m3e_ui_kit/issues
+documentation: https://github.com/pennyMorant/m3e_ui_kit/tree/main/docs
+topics:
+  - material-design
+  - material3
+  - design-system
+  - ui
+  - theme
 
 environment:
   sdk: ^3.14.0

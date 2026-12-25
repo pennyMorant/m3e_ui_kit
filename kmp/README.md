@@ -29,7 +29,7 @@ dependencyResolutionManagement {
 }
 
 // build.gradle.kts, in commonMain (or an Android module's dependencies)
-implementation("com.m3e.uikit:m3e-uikit:0.1.0")
+implementation("io.github.pennymorant:m3e-uikit:0.1.0")
 ```
 
 Then put your UI in `M3ETheme`. On Android, call `enableEdgeToEdge()` as
@@ -94,16 +94,18 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 ## Publishing
 
-`:m3e-uikit` has Maven coordinates `com.m3e.uikit:m3e-uikit:0.1.0` (plus one
+`:m3e-uikit` has Maven coordinates `io.github.pennymorant:m3e-uikit:0.1.0` (plus one
 artifact per target: `-android`, `-iosarm64`, `-iossimulatorarm64`), with an
 Apache-2.0 POM. To see exactly what would be published:
 
 ```bash
 ./gradlew :m3e-uikit:publishAllPublicationsToBuildRepository
-# -> m3e-uikit/build/repo/com/m3e/uikit/...
+# -> m3e-uikit/build/repo/io/github/pennymorant/...
 ```
 
-Nothing is set up to publish to a public repository yet. The build already
-writes sources jars; Maven Central also needs a verified namespace for the
-group id, signed artifacts, javadoc jars, and a project `url` and `scm` in
-the POM (to add once the repository has a public home).
+The group is `io.github.pennymorant`, a namespace Maven Central verifies
+through the GitHub account; the Kotlin packages are `com.m3e.uikit`. Every
+artifact has sources and javadoc jars and a POM with the project's URL,
+licence and SCM. A `v*` tag runs `.github/workflows/release.yml`, which
+signs them and publishes with `publishAndReleaseToMavenCentral`; its header
+lists the secrets it needs.

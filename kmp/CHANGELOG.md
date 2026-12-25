@@ -2,7 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
-First release of `com.m3e.uikit:m3e-uikit`, a Material 3 Expressive UI kit
+First release of `io.github.pennymorant:m3e-uikit`, a Material 3 Expressive UI kit
 for Compose Multiplatform. On Android it is Jetpack Compose Material 3
 Expressive (androidx `material3` 1.5.0). On iOS it draws the same Compose
 UI for now, with iOS haptics and Reduce Motion; Apple's native style is to

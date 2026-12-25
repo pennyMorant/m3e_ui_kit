@@ -14,6 +14,10 @@ kotlin = "2.5.0"
 # Compose UI tests: androidx Compose UI under CMP 1.13.0 is 1.13.0.
 androidx-compose-ui = "1.13.0"
 robolectric = "4.18.1"
+# Publishes to Maven Central through the Central Portal, signed.
+maven-publish = "0.37.0"
+# The API reference (HTML) for the docs site.
+dokka = "2.3.1"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
@@ -37,3 +41,5 @@ androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library",
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+mavenPublish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

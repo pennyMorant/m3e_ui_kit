@@ -6,11 +6,27 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
-    `maven-publish`
+    alias(libs.plugins.mavenPublish)
+    alias(libs.plugins.dokka)
 }
 
-group = "com.m3e.uikit"
+// Maven Central only takes a verified namespace: for a GitHub account,
+// io.github.<name>. The Kotlin packages stay com.m3e.uikit.
+group = "io.github.pennymorant"
 version = "0.1.0"
+
+// `dokkaGeneratePublicationHtml` writes the API reference to
+// build/dokka/html, for the docs site (.github/workflows/docs.yml).
+dokka {
+    moduleName.set("m3e-uikit")
+    dokkaSourceSets.configureEach {
+        sourceLink {
+            localDirectory.set(projectDir.resolve("src"))
+            remoteUrl("https://github.com/pennyMorant/m3e_ui_kit/tree/main/kmp/m3e-uikit/src")
+            remoteLineSuffix.set("#L")
+        }
+    }
+}
 
 kotlin {
     // The public API, Android's and the iOS klibs', is kept in api/; CI
@@ -90,31 +106,50 @@ if (providers.gradleProperty("m3e.updateGoldens").isPresent) {
     }
 }
 
-// Maven coordinates com.m3e.uikit:m3e-uikit (plus one artifact per target).
-// `publishAllPublicationsToBuildRepository` writes them to build/repo for a
-// look before they go anywhere public.
-publishing {
-    publications.withType<MavenPublication>().configureEach {
-        pom {
-            name.set("M3E UI Kit")
-            description.set(
-                "Material 3 Expressive UI kit for Compose Multiplatform: " +
-                    "Jetpack Compose Material 3 Expressive on Android.",
-            )
-            licenses {
-                license {
-                    name.set("Apache-2.0")
-                    url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                }
-            }
-            developers {
-                developer {
-                    id.set("pennyMorant")
-                    name.set("pennyMorant")
-                }
+// Maven coordinates io.github.pennymorant:m3e-uikit (plus one artifact per
+// target). `publishAllPublicationsToBuildRepository` writes them to build/repo
+// for a look before they go anywhere public; the release workflow runs
+// `publishAndReleaseToMavenCentral` with the Central Portal token and the
+// signing key as Gradle properties (see .github/workflows/release.yml).
+mavenPublishing {
+    publishToMavenCentral()
+    // Central needs every file signed. Without a key (a local build, CI)
+    // nothing is signed, and nothing can go to Central either.
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+        signAllPublications()
+    }
+    coordinates(group.toString(), "m3e-uikit", version.toString())
+    pom {
+        name.set("M3E UI Kit")
+        description.set(
+            "Material 3 Expressive UI kit for Compose Multiplatform: " +
+                "Jetpack Compose Material 3 Expressive on Android.",
+        )
+        inceptionYear.set("2026")
+        url.set("https://github.com/pennyMorant/m3e_ui_kit")
+        licenses {
+            license {
+                name.set("Apache-2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("repo")
             }
         }
+        developers {
+            developer {
+                id.set("pennyMorant")
+                name.set("pennyMorant")
+                url.set("https://github.com/pennyMorant")
+            }
+        }
+        scm {
+            url.set("https://github.com/pennyMorant/m3e_ui_kit")
+            connection.set("scm:git:https://github.com/pennyMorant/m3e_ui_kit.git")
+            developerConnection.set("scm:git:ssh://git@github.com/pennyMorant/m3e_ui_kit.git")
+        }
     }
+}
+
+publishing {
     repositories {
         maven {
             name = "build"

@@ -1,0 +1,111 @@
+name: Release
+
+# Pushing a tag vX.Y.Z releases both kits at version X.Y.Z: the Flutter kit
+# to pub.dev, the KMP kit to Maven Central, and a GitHub release with the
+# changelogs. Nothing is published unless CI passes on the tag and the tag
+# matches both kits' versions.
+#
+# Before the first release, once:
+# - pub.dev: publish 0.1.0 by hand (`flutter pub publish` in flutter/), then
+#   on the package's admin page enable "Automated publishing" from GitHub
+#   Actions, repository pennyMorant/m3e_ui_kit, tag pattern v{{version}},
+#   environment pub.dev. Create that environment in this repository's
+#   settings (Environments).
+# - Maven Central: verify the namespace io.github.pennymorant on
+#   central.sonatype.com, make a user token, and a GPG key for signing. Add
+#   them as repository secrets: MAVEN_CENTRAL_USERNAME,
+#   MAVEN_CENTRAL_PASSWORD, SIGNING_KEY (the armored private key),
+#   SIGNING_KEY_PASSWORD.
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  versions:
+    name: The tag is both kits' version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          tag="${GITHUB_REF_NAME#v}"
+          dart=$(sed -n 's/^version: *//p' flutter/pubspec.yaml)
+          kmp=$(sed -n 's/^version = "\(.*\)"/\1/p' kmp/m3e-uikit/build.gradle.kts)
+          echo "tag $tag, Flutter $dart, KMP $kmp"
+          test "$tag" = "$dart" && test "$tag" = "$kmp"
+
+  pub-dev:
+    name: Flutter kit to pub.dev
+    needs: [ci, versions]
+    runs-on: ubuntu-latest
+    environment: pub.dev
+    permissions:
+      # pub.dev's automated publishing signs in with GitHub's OIDC token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      # Sets up the OIDC token that `pub publish` uses.
+      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+      # 0.1.0 is published by hand (pub.dev's automated publishing needs the
+      # package to exist), so a version already there is skipped.
+      - name: Publish, unless pub.dev has this version
+        working-directory: flutter
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if curl -sf "https://pub.dev/api/packages/m3e_ui_kit/versions/$version" > /dev/null; then
+            echo "m3e_ui_kit $version is already on pub.dev"
+          else
+            flutter pub publish --force
+          fi
+
+  maven-central:
+    name: KMP kit to Maven Central
+    needs: [ci, versions]
+    # The iOS klibs build only on macOS.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager "platforms;android-37.2"
+      - uses: gradle/actions/setup-gradle@v5
+      - working-directory: kmp
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew :m3e-uikit:publishAndReleaseToMavenCentral --no-configuration-cache
+
+  github-release:
+    name: GitHub release
+    needs: [pub-dev, maven-central]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # Each changelog's section for this version.
+          section() { awk -v v="$version" '/^## / {on = ($2 == v)} on' "$1"; }
+          {
+            echo "# Flutter kit (pub.dev: m3e_ui_kit $version)"
+            section flutter/CHANGELOG.md | tail -n +2
+            echo
+            echo "# KMP kit (Maven Central: io.github.pennymorant:m3e-uikit:$version)"
+            section kmp/CHANGELOG.md | tail -n +2
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md

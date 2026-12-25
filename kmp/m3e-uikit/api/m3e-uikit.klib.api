@@ -5,7 +5,7 @@
 // - Show manifest properties: true
 // - Show declarations: true
 
-// Library unique name: <com.m3e.uikit:m3e-uikit>
+// Library unique name: <io.github.pennymorant:m3e-uikit>
 final enum class com.m3e.uikit.color/M3ESchemeVariant : kotlin/Enum<com.m3e.uikit.color/M3ESchemeVariant> { // com.m3e.uikit.color/M3ESchemeVariant|null[0]
     enum entry Content // com.m3e.uikit.color/M3ESchemeVariant.Content|null[0]
     enum entry Expressive // com.m3e.uikit.color/M3ESchemeVariant.Expressive|null[0]
