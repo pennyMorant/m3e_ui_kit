@@ -124,13 +124,13 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
           curve: M3EEasing.easeOutCubic,
           builder: (context, borderRadius, _) {
             return TweenAnimationBuilder<Color?>(
-              tween: ColorTween(end: targetBg),
+              tween: M3EColorTween(end: targetBg),
               duration: colorDuration,
               curve: M3EEasing.easeOutCubic,
               builder: (context, animatedBg, _) {
                 final bg = animatedBg ?? targetBg;
                 return TweenAnimationBuilder<Color?>(
-                  tween: ColorTween(end: targetFg),
+                  tween: M3EColorTween(end: targetFg),
                   duration: colorDuration,
                   curve: M3EEasing.easeOutCubic,
                   builder: (context, animatedFg, _) {

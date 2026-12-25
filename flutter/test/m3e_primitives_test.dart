@@ -244,6 +244,56 @@ void main() {
     });
   });
 
+  group('M3EPageSkeleton', () {
+    Widget skeleton({bool reduced = false}) => MaterialApp(
+      theme: M3ETheme.light(),
+      home: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+          child: const Scaffold(body: M3EPageSkeleton()),
+        ),
+      ),
+    );
+
+    testWidgets('pulses as KMP: 0.55 to 1 on FastOutSlowIn', (tester) async {
+      await tester.pumpWidget(skeleton());
+      FadeTransition fade() => tester.widget<FadeTransition>(
+        find
+            .descendant(
+              of: find.byType(M3EPageSkeleton),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      expect(fade().opacity.value, closeTo(0.55, 1e-9));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(
+        fade().opacity.value,
+        closeTo(0.55 + 0.45 * Curves.fastOutSlowIn.transform(0.5), 1e-3),
+      );
+    });
+
+    testWidgets('holds still at 0.85 with reduced motion, asking for no '
+        'frames', (tester) async {
+      // Pulsing first, then the user turns animations off.
+      await tester.pumpWidget(skeleton());
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpWidget(skeleton(reduced: true));
+      final opacity = tester.widget<Opacity>(
+        find
+            .descendant(
+              of: find.byType(M3EPageSkeleton),
+              matching: find.byType(Opacity),
+            )
+            .first,
+      );
+      expect(opacity.opacity, 0.85);
+      // Settles: no ticker left running.
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+  });
+
   group('M3EExpressiveBadge', () {
     Matrix4 rotation(WidgetTester tester) => tester
         .widget<Transform>(
@@ -295,17 +345,38 @@ void main() {
     });
   });
 
+  test('M3EColorTween interpolates in Oklab, as Compose animates colors', () {
+    final tween = M3EColorTween(
+      begin: const Color(0xFF000000),
+      end: const Color(0xFFFFFFFF),
+    );
+    // Oklab lightness 0.5 is sRGB 0x63; an sRGB lerp would give 0x80.
+    expect(tween.lerp(0.5), const Color(0xFF636363));
+    expect(tween.lerp(0), const Color(0xFF000000));
+    expect(tween.lerp(1), const Color(0xFFFFFFFF));
+  });
+
   group('M3EPillSegmentedControl', () {
-    List<BorderRadius> radii(WidgetTester tester) => tester
-        .widgetList<AnimatedContainer>(
-          find.descendant(
-            of: find.byType(M3EPillSegmentedControl<int>),
-            matching: find.byType(AnimatedContainer),
-          ),
-        )
-        .map((c) => (c.decoration! as BoxDecoration).borderRadius!)
-        .cast<BorderRadius>()
-        .toList();
+    // Each segment's Material, the one just above its ink well.
+    List<BorderRadius> radii(WidgetTester tester) => [
+      for (final ink in tester.widgetList<InkWell>(
+        find.descendant(
+          of: find.byType(M3EPillSegmentedControl<int>),
+          matching: find.byType(InkWell),
+        ),
+      ))
+        tester
+                .widget<Material>(
+                  find
+                      .ancestor(
+                        of: find.byWidget(ink),
+                        matching: find.byType(Material),
+                      )
+                      .first,
+                )
+                .borderRadius!
+            as BorderRadius,
+    ];
 
     Widget control(TextDirection direction, {double height = 40}) => _app(
       M3EPillSegmentedControl<int>(
@@ -331,6 +402,36 @@ void main() {
       expect(r[1], BorderRadius.circular(28), reason: 'selected');
       expect(r[2].topLeft, const Radius.circular(6));
       expect(r[2].topRight, const Radius.circular(28));
+    });
+
+    testWidgets('animates the label color too, as KMP', (tester) async {
+      Widget build(int value) => _app(
+        M3EPillSegmentedControl<int>(
+          value: value,
+          items: const [
+            M3EPillSegmentItem(value: 0, label: 'Day'),
+            M3EPillSegmentItem(value: 1, label: 'Week'),
+          ],
+          onChanged: (_) {},
+        ),
+      );
+      Color labelColor() => tester.widget<Text>(find.text('Day')).style!.color!;
+      await tester.pumpWidget(build(0));
+      final selected = labelColor();
+      await tester.pumpWidget(build(1));
+      await tester.pump(const Duration(milliseconds: 60));
+      final midway = labelColor();
+      await tester.pumpAndSettle();
+      final unselected = labelColor();
+      double distance(Color a, Color b) => [
+        (a.r - b.r).abs(),
+        (a.g - b.g).abs(),
+        (a.b - b.b).abs(),
+      ].reduce((x, y) => x > y ? x : y);
+      // A third of the way, well clear of both ends.
+      expect(distance(selected, unselected), greaterThan(0.1));
+      expect(distance(midway, selected), greaterThan(0.02));
+      expect(distance(midway, unselected), greaterThan(0.02));
     });
 
     testWidgets('mirrors the corners in right-to-left layouts', (tester) async {

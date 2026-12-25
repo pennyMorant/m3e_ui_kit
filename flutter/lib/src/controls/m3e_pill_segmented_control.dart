@@ -188,47 +188,62 @@ class _SegmentItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveRadius = selected ? selectedRadius : normalRadius;
-    final labelWidget = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: context.m3eTypography.segmentLabel.copyWith(
-        color: selected ? selectedForegroundColor : unselectedForegroundColor,
-      ),
-    );
+    final duration = disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: M3ETokens.motionSegmentMorphMs);
+    const curve = M3EEasing.easeOutCubic;
+    final targetFg = selected
+        ? selectedForegroundColor
+        : unselectedForegroundColor;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: effectiveRadius,
-        child: AnimatedContainer(
-          duration: disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: M3ETokens.motionSegmentMorphMs),
-          curve: M3EEasing.easeOutCubic,
-          height: double.infinity,
-          padding: padding,
-          decoration: BoxDecoration(
-            color: selected ? selectedColor : unselectedColor,
-            borderRadius: effectiveRadius,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 14,
-                  color: selected
-                      ? selectedForegroundColor
-                      : unselectedForegroundColor,
+    // The KMP kit animates the corners, the container and the content color
+    // together (animateDpAsState, animateColorAsState), the colors in Oklab.
+    return TweenAnimationBuilder<BorderRadius?>(
+      tween: BorderRadiusTween(end: effectiveRadius),
+      duration: duration,
+      curve: curve,
+      builder: (context, radius, _) => TweenAnimationBuilder<Color?>(
+        tween: M3EColorTween(end: selected ? selectedColor : unselectedColor),
+        duration: duration,
+        curve: curve,
+        builder: (context, background, _) => TweenAnimationBuilder<Color?>(
+          tween: M3EColorTween(end: targetFg),
+          duration: duration,
+          curve: curve,
+          builder: (context, foreground, _) {
+            final fg = foreground ?? targetFg;
+            final labelWidget = Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.m3eTypography.segmentLabel.copyWith(color: fg),
+            );
+            return Material(
+              color: background,
+              borderRadius: radius ?? effectiveRadius,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onTap,
+                child: Container(
+                  height: double.infinity,
+                  padding: padding,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon, size: 14, color: fg),
+                        const SizedBox(width: 5),
+                      ],
+                      if (boundedWidth)
+                        Flexible(child: labelWidget)
+                      else
+                        labelWidget,
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 5),
-              ],
-              if (boundedWidth) Flexible(child: labelWidget) else labelWidget,
-            ],
-          ),
+              ),
+            );
+          },
         ),
       ),
     );

@@ -181,13 +181,13 @@ class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
                 )!,
               );
               return TweenAnimationBuilder<Color?>(
-                tween: ColorTween(end: targetBg),
+                tween: M3EColorTween(end: targetBg),
                 duration: morphDuration,
                 curve: M3EEasing.easeOutCubic,
                 builder: (context, animatedBg, _) {
                   final bg = animatedBg ?? targetBg;
                   return TweenAnimationBuilder<Color?>(
-                    tween: ColorTween(end: targetFg),
+                    tween: M3EColorTween(end: targetFg),
                     duration: morphDuration,
                     curve: M3EEasing.easeOutCubic,
                     builder: (context, animatedFg, _) {

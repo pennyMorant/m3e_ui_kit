@@ -764,19 +764,30 @@ class _M3EPulseShimmer extends StatefulWidget {
 
 class _M3EPulseShimmerState extends State<_M3EPulseShimmer>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _opacity;
+  // The KMP kit's pulse: 0.55 to 1 and back over 1200ms each way, on
+  // Compose's FastOutSlowInEasing (Flutter's fastOutSlowIn has the same
+  // control points, 0.4, 0, 0.2, 1).
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+  late final Animation<double> _opacity = Tween<double>(
+    begin: 0.55,
+    end: 1.0,
+  ).animate(CurvedAnimation(parent: _controller, curve: Curves.fastOutSlowIn));
+
+  /// The KMP kit's still alpha under reduced motion.
+  static const double _stillOpacity = 0.85;
 
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
-    _opacity = Tween<double>(begin: 0.55, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
-    );
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Under reduced motion the pulse holds still, and asks for no frames.
+    if (m3eReducedMotionOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override
@@ -788,7 +799,7 @@ class _M3EPulseShimmerState extends State<_M3EPulseShimmer>
   @override
   Widget build(BuildContext context) {
     if (m3eReducedMotionOf(context)) {
-      return widget.child;
+      return Opacity(opacity: _stillOpacity, child: widget.child);
     }
     return FadeTransition(opacity: _opacity, child: widget.child);
   }

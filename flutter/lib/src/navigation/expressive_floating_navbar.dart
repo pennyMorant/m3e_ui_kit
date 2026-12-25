@@ -652,7 +652,7 @@ class _FloatingNavItem extends StatelessWidget {
             highlightColor: Colors.transparent,
             hoverColor: Colors.transparent,
             child: TweenAnimationBuilder<Color?>(
-              tween: ColorTween(end: targetFg),
+              tween: M3EColorTween(end: targetFg),
               duration: colorDuration,
               curve: Curves.easeOutCubic,
               builder: (context, animatedFg, _) {
