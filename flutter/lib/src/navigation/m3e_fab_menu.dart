@@ -30,6 +30,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/m3e_motion.dart';
+
 // FabBaselineTokens, FabMediumTokens, FabLargeTokens, FabMenuBaselineTokens,
 // FabPrimaryContainerTokens and ElevationTokens, as the source file uses them.
 const double _fabInitialSize = 56; // FabBaselineTokens.ContainerHeight
@@ -223,7 +225,7 @@ class _M3EFabMenuState extends State<M3EFabMenu>
     final target = widget.expanded ? _itemCount.toDouble() : 0.0;
     if (target == _staggerTarget) return;
     _staggerTarget = target;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       _stagger.value = target;
     } else {
       // An Animatable<Int> restarts from its Int value, with its velocity.
@@ -852,7 +854,7 @@ class _M3EFabMenuItemState extends State<M3EFabMenuItem>
       _placed = target;
     } else if (target != _target) {
       _target = target;
-      if (MediaQuery.disableAnimationsOf(context)) {
+      if (m3eReducedMotionOf(context)) {
         _width.value = value;
         _alpha.value = value;
       } else {
@@ -1227,7 +1229,7 @@ class _M3EToggleFabState extends State<M3EToggleFab>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.checked == widget.checked) return;
     final target = widget.checked ? 1.0 : 0.0;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       _checkedProgress.value = target;
     } else {
       _animateSpring(_checkedProgress, target, _fastSpatialSpring);

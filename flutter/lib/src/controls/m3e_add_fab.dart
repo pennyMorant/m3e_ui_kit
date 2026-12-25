@@ -43,8 +43,7 @@ class _M3EAddFabState extends State<M3EAddFab>
   @override
   void didUpdateWidget(covariant M3EAddFab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.expanded != widget.expanded &&
-        !MediaQuery.disableAnimationsOf(context)) {
+    if (oldWidget.expanded != widget.expanded && !m3eReducedMotionOf(context)) {
       _popController.forward(from: 0.0);
     }
   }
@@ -64,7 +63,7 @@ class _M3EAddFabState extends State<M3EAddFab>
     final defaultFg =
         Theme.of(context).floatingActionButtonTheme.foregroundColor ??
         cs.onPrimaryContainer;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = m3eReducedMotionOf(context);
     final enabled = widget.onPressed != null;
     final morphDuration = disableAnimations
         ? Duration.zero

@@ -66,7 +66,7 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
     if (oldWidget.state != M3EConfirmButtonState.success &&
         widget.state == M3EConfirmButtonState.success) {
       M3EHaptics.mediumImpact();
-      if (!MediaQuery.disableAnimationsOf(context)) {
+      if (!m3eReducedMotionOf(context)) {
         _successPulseController.forward(from: 0);
       }
     }
@@ -82,7 +82,7 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = m3eReducedMotionOf(context);
     final enabled = !_isBusy && widget.onPressed != null;
 
     final (targetBg, targetFg) = _resolveColors(cs, enabled: enabled);

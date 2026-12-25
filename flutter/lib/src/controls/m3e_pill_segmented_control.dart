@@ -72,7 +72,7 @@ class M3EPillSegmentedControl<T> extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
 
     final useEqualWidth = scrollable ? false : equalWidth;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = m3eReducedMotionOf(context);
 
     final row = Row(
       mainAxisSize: useEqualWidth ? MainAxisSize.max : MainAxisSize.min,

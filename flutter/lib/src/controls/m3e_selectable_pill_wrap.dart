@@ -117,7 +117,7 @@ class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.selected &&
         widget.selected &&
-        !MediaQuery.disableAnimationsOf(context)) {
+        !m3eReducedMotionOf(context)) {
       _popController.forward(from: 0.0);
     }
   }
@@ -131,7 +131,7 @@ class _M3ESelectablePillChipState<T> extends State<M3ESelectablePillChip<T>>
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = m3eReducedMotionOf(context);
     final enabled = widget.onSelected != null;
     final colors = _resolveColors(cs);
     final side = widget.sideBuilder?.call(widget.selected, cs) ?? colors.side;

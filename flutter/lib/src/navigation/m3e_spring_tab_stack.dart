@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../primitives/m3e_primitives.dart';
 import '../theme/m3e_tokens.g.dart';
+import '../theme/m3e_motion.dart';
 
 /// A state-preserving top-level tab viewport that transitions directly between
 /// any two tabs with a full-screen horizontal slide and a restrained Material 3
@@ -75,8 +76,7 @@ class _M3ESpringTabStackState extends State<M3ESpringTabStack>
         _tabActivationTicks.length - 1,
       );
       _tabActivationTicks[safeIndex] += 1;
-      final disable =
-          widget.disableAnimations ?? MediaQuery.disableAnimationsOf(context);
+      final disable = widget.disableAnimations ?? m3eReducedMotionOf(context);
       if (disable) {
         _exitingIndex = null;
         _controller.value = 1.0;

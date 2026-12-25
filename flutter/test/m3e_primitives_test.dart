@@ -90,6 +90,36 @@ void main() {
       );
     });
 
+    testWidgets('jumps with iOS Reduce Motion on, not only Android\'s '
+        'Remove animations', (tester) async {
+      Widget build(double value) => MaterialApp(
+        theme: M3ETheme.light(),
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(reduceMotion: true),
+            child: Center(
+              child: SizedBox(
+                width: 256,
+                child: M3EGappedLinearProgress(value: value),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(build(0));
+      await tester.pumpWidget(build(0.5));
+      expect(
+        m3eReducedMotionOf(tester.element(find.byType(SizedBox).last)),
+        isTrue,
+      );
+      expect(
+        painter(tester),
+        paints
+          ..line()
+          ..line(p1: const Offset(4, 4), p2: const Offset(128, 4)),
+      );
+    });
+
     testWidgets('mirrors in right-to-left layouts', (tester) async {
       await tester.pumpWidget(
         progress(value: 0.5, direction: TextDirection.rtl),

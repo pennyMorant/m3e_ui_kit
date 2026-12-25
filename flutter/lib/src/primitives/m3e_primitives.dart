@@ -148,7 +148,7 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
   }
 
   void _triggerSpin({double radians = math.pi / 2}) {
-    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (m3eReducedMotionOf(context)) return;
     final currentProgress = M3EEasing.easeOutCubic.transform(_controller.value);
     _baseAngle = (_baseAngle + _spinDelta * currentProgress) % (math.pi * 2);
     _spinDelta = radians;
@@ -201,7 +201,7 @@ class _M3EScallopedBadgeState extends State<M3EScallopedBadge>
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       return SizedBox.square(
         dimension: widget.size,
         child: Stack(
@@ -307,7 +307,7 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
     super.didUpdateWidget(oldWidget);
     final target = _target(widget.value);
     if (target == _target(oldWidget.value)) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       _progress.value = target;
       return;
     }
@@ -526,7 +526,7 @@ class M3ECurrencyText extends StatelessWidget {
       );
     }
 
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       // The same box as the animated path, so the alignment still applies.
       return Stack(alignment: alignment, children: [content]);
     }
@@ -787,7 +787,7 @@ class _M3EPulseShimmerState extends State<_M3EPulseShimmer>
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       return widget.child;
     }
     return FadeTransition(opacity: _opacity, child: widget.child);

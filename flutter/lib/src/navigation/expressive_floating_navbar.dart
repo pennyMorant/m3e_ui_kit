@@ -8,6 +8,7 @@ import '../platform/m3e_haptics.dart';
 import '../theme/m3e_typography.dart';
 import 'floating_navbar_destination.dart';
 import 'floating_navbar_style.dart';
+import '../theme/m3e_motion.dart';
 
 /// A Material 3 Expressive floating pill navigation bar whose active indicator
 /// can be dragged continuously across destinations with spring physics,
@@ -119,7 +120,7 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
   }
 
   void _runSnap({required double velocityPxPerSec}) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       _snapController.value = 1;
       return;
     }
@@ -418,7 +419,7 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
     final cs = theme.colorScheme;
     final style = widget.style;
     final isDark = cs.brightness == Brightness.dark;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = m3eReducedMotionOf(context);
     final highlightedIndex = _isDragging
         ? (_previewIndex ?? widget.currentIndex)
         : widget.currentIndex;

@@ -85,7 +85,7 @@ class _M3EExpressiveBadgeState extends State<M3EExpressiveBadge>
   }
 
   void _triggerSpin({double radians = math.pi / 2}) {
-    if (MediaQuery.disableAnimationsOf(context)) return;
+    if (m3eReducedMotionOf(context)) return;
     final currentProgress = M3EEasing.easeOutCubic.transform(_controller.value);
     _baseAngle = (_baseAngle + _spinDelta * currentProgress) % (math.pi * 2);
     _spinDelta = radians;
@@ -136,7 +136,7 @@ class _M3EExpressiveBadgeState extends State<M3EExpressiveBadge>
       child: widget.child,
     );
 
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (m3eReducedMotionOf(context)) {
       return SizedBox.square(
         dimension: widget.size,
         child: Material(

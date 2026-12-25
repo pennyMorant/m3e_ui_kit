@@ -15,3 +15,13 @@ abstract final class M3EEasing {
   /// Compose `EaseInCubic`: `CubicBezierEasing(0.32f, 0f, 0.67f, 0f)`.
   static const Curve easeInCubic = M3ETokens.easingEaseInCubic;
 }
+
+/// Whether the platform asks for reduced motion: Android's "Remove
+/// animations" ([MediaQueryData.disableAnimations]) or iOS's Reduce Motion
+/// ([MediaQueryData.reduceMotion], which does not set the other flag). The
+/// KMP kit's `rememberReducedMotionEnabled()` reads the same two settings.
+///
+/// The kit's animations jump to their end state when this is true.
+bool m3eReducedMotionOf(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context) ||
+    MediaQuery.reduceMotionOf(context);

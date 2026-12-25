@@ -60,7 +60,7 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final disableAnimations = m3eReducedMotionOf(context);
     final duration = disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 240);
