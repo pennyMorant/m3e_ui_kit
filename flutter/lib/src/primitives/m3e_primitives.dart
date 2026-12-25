@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_radius.dart';
 import '../theme/m3e_tokens.g.dart';
 
 /// Shared M3 Expressive connected & segmented shape helpers.
@@ -581,15 +582,25 @@ class M3ECurrencyText extends StatelessWidget {
   }
 }
 
-/// Full-page M3 Expressive skeleton shimmer placeholder.
+/// Full-page M3 Expressive pulse skeleton, as the KMP kit's
+/// `M3EPageSkeleton`: a hero card (148dp), a row of two metric tiles (92dp,
+/// 12dp apart) and two list items (68dp), 14dp apart, in surfaceContainerHigh
+/// with the kit's card and tile corners, pulsing together.
+///
+/// [showHero], [showBento] and [listItemCount] (Flutter only) leave parts out
+/// or change the number of list items.
+///
+/// When [scrollable] (the default) it fills its parent as KMP's does, and
+/// cuts off what does not fit; it never scrolls. Set it to false to place
+/// the skeleton in a scrolling parent, where it takes its content's height.
 class M3EPageSkeleton extends StatelessWidget {
   const M3EPageSkeleton({
     super.key,
     this.showHero = true,
     this.showBento = true,
-    this.listItemCount = 3,
+    this.listItemCount = 2,
     this.scrollable = true,
-    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 32),
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
   });
 
   final bool showHero;
@@ -598,135 +609,28 @@ class M3EPageSkeleton extends StatelessWidget {
   final bool scrollable;
   final EdgeInsetsGeometry padding;
 
+  /// KMP's spacing between the parts.
+  static const double _gap = 14;
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final cardColor = Theme.of(context).cardTheme.color ?? cs.surfaceContainer;
-    final fill = cs.surfaceContainerHighest.withValues(alpha: 0.72);
-
+    final parts = <Widget>[
+      if (showHero) _M3EPulseBox(height: 148, radius: M3ERadius.card),
+      if (showBento)
+        Row(
+          children: [
+            Expanded(child: _M3EPulseBox(height: 92, radius: M3ERadius.card)),
+            const SizedBox(width: 12),
+            Expanded(child: _M3EPulseBox(height: 92, radius: M3ERadius.card)),
+          ],
+        ),
+      for (var i = 0; i < listItemCount; i++)
+        _M3EPulseBox(height: 68, radius: M3ERadius.tile),
+    ];
     final children = <Widget>[
-      if (showHero) ...[
-        Container(
-          height: 152,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: M3EShape.topConnected,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _M3ESkeletonBar(width: 112, height: 22, color: fill),
-              const SizedBox(height: 16),
-              _M3ESkeletonBar(width: 164, height: 34, color: fill),
-              const Spacer(),
-              _M3ESkeletonBar(width: double.infinity, height: 8, color: fill),
-            ],
-          ),
-        ),
-        const SizedBox(height: M3EShape.gap),
-        Container(
-          height: 62,
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: M3EShape.bottomConnected,
-          ),
-          child: Row(
-            children: [
-              _M3ESkeletonBar(width: 30, height: 30, color: fill),
-              const SizedBox(width: 12),
-              _M3ESkeletonBar(width: 132, height: 14, color: fill),
-              const Spacer(),
-              _M3ESkeletonBar(width: 68, height: 14, color: fill),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-      ],
-      if (showBento) ...[
-        SizedBox(
-          height: 144,
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    borderRadius: M3EShape.leftConnected,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _M3ESkeletonBar(width: 84, height: 14, color: fill),
-                      const Spacer(),
-                      _M3ESkeletonBar(width: 96, height: 24, color: fill),
-                      const SizedBox(height: 10),
-                      _M3ESkeletonBar(
-                        width: double.infinity,
-                        height: 6,
-                        color: fill,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: M3EShape.gap),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    borderRadius: M3EShape.rightConnected,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _M3ESkeletonBar(width: 84, height: 14, color: fill),
-                      const Spacer(),
-                      _M3ESkeletonBar(width: 96, height: 24, color: fill),
-                      const SizedBox(height: 10),
-                      _M3ESkeletonBar(
-                        width: double.infinity,
-                        height: 6,
-                        color: fill,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-      ],
-      for (var i = 0; i < listItemCount; i++) ...[
-        if (i > 0) const SizedBox(height: M3EShape.gap),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: M3EShape.segmentedListRadius(i, listItemCount),
-          ),
-          child: Row(
-            children: [
-              _M3ESkeletonBar(width: 38, height: 38, color: fill),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _M3ESkeletonBar(width: 112, height: 14, color: fill),
-                    const SizedBox(height: 7),
-                    _M3ESkeletonBar(width: 152, height: 11, color: fill),
-                  ],
-                ),
-              ),
-              _M3ESkeletonBar(width: 58, height: 14, color: fill),
-            ],
-          ),
-        ),
+      for (var i = 0; i < parts.length; i++) ...[
+        if (i > 0) const SizedBox(height: _gap),
+        parts[i],
       ],
     ];
 
@@ -748,6 +652,29 @@ class M3EPageSkeleton extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         padding: padding,
         children: children,
+      ),
+    );
+  }
+}
+
+/// The KMP kit's `M3EPulseBox`, without its own pulse: the skeleton pulses
+/// all its boxes together, as KMP's boxes (each with a pulse started on the
+/// same frame) do.
+class _M3EPulseBox extends StatelessWidget {
+  const _M3EPulseBox({required this.height, required this.radius});
+
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(radius),
+        ),
       ),
     );
   }
@@ -779,14 +706,23 @@ class _M3EPulseShimmerState extends State<_M3EPulseShimmer>
   /// The KMP kit's still alpha under reduced motion.
   static const double _stillOpacity = 0.85;
 
+  bool _still = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Under reduced motion the pulse holds still, and asks for no frames.
-    if (m3eReducedMotionOf(context)) {
+    // As KMP's rememberPulseAlpha: still under reduced motion, and where
+    // tickers are off, as in a tab of M3ESpringTabStack that is not showing
+    // (KMP: LocalM3ETabActive false). It then asks for no frames, and
+    // starts again from 0.55, as KMP's new transition does.
+    _still =
+        m3eReducedMotionOf(context) || !TickerMode.valuesOf(context).enabled;
+    if (_still) {
       _controller.stop();
     } else if (!_controller.isAnimating) {
-      _controller.repeat(reverse: true);
+      _controller
+        ..value = 0
+        ..repeat(reverse: true);
     }
   }
 
@@ -798,33 +734,9 @@ class _M3EPulseShimmerState extends State<_M3EPulseShimmer>
 
   @override
   Widget build(BuildContext context) {
-    if (m3eReducedMotionOf(context)) {
+    if (_still) {
       return Opacity(opacity: _stillOpacity, child: widget.child);
     }
     return FadeTransition(opacity: _opacity, child: widget.child);
-  }
-}
-
-class _M3ESkeletonBar extends StatelessWidget {
-  const _M3ESkeletonBar({
-    required this.width,
-    required this.height,
-    required this.color,
-  });
-
-  final double width;
-  final double height;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(999),
-      ),
-    );
   }
 }
