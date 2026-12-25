@@ -37,7 +37,7 @@ jobs:
       - name: Android SDK platform 37.2 (compileSdk 37, minor 2)
         run: sdkmanager "platforms;android-37.2"
 
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
 
       - uses: subosito/flutter-action@v2
         with:
