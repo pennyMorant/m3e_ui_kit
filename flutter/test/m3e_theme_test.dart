@@ -66,6 +66,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  test('pages move as each platform\'s own: predictive back, Cupertino', () {
+    final builders = theme.pageTransitionsTheme.builders;
+    // Flutter's defaults, which name every platform.
+    expect(builders, equals(const PageTransitionsTheme().builders));
+    expect(
+      builders[TargetPlatform.android],
+      isA<PredictiveBackPageTransitionsBuilder>(),
+    );
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+      expect(
+        builders[platform].runtimeType.toString(),
+        'CupertinoPageTransitionsBuilder',
+      );
+    }
+  });
+
   test('ripples as Compose does, not with InkSparkle', () {
     expect(theme.splashFactory, InkRipple.splashFactory);
   });

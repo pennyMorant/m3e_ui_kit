@@ -45,7 +45,8 @@ import kotlin.math.roundToInt
 
 /**
  * Standard M3E recessed input field (`surfaceContainerHigh`, `18.dp` radius,
- * borderless unfocused, `1.5.dp primary` focused).
+ * borderless unfocused, a `2.dp` primary outline focused: OutlinedTextField's
+ * own focused thickness).
  */
 @Composable
 fun M3EInputField(

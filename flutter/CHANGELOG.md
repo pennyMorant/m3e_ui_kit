@@ -12,7 +12,12 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   Google's Material Color Utilities (spec 2025, Expressive), tested colour for
   colour against the KMP kit. `M3EColorSchemeX` adds the kit's surface
   ladder, fixed-role hero and accent cards, and a negative accent harmonized
-  with the primary colour. Progress indicators take their Expressive look.
+  with the primary colour. Material's own widgets look as Compose draws
+  them by default: the theme sets Compose's values only where Flutter's
+  default differs (ripple, the Expressive typography, 64dp app bars,
+  buttons, dialogs, sheets, sliders, snackbars, tooltips), and leaves page
+  transitions to each platform. Progress indicators take their Expressive
+  look.
 - **Official Expressive components, ported from Compose:**
   `M3EShortNavigationBar` (`ShortNavigationBar`, the `standard` variant of
   `M3ENavBar`) and `M3EFabMenu`, `M3EFabMenuItem` and `M3EToggleFab`
@@ -21,12 +26,15 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   Compose's progress spring, and `M3EScallopedBadge` takes one of
   `MaterialShapes`.
 - **The kit's own pieces:** the floating nav bar `ExpressiveFloatingNavBar`
-  with its draggable pill, the spring tab stack, the segmented control,
-  confirm button and dialog, currency text, cards, skeletons and state
-  widgets.
+  with its draggable pill, the spring tab stack (tabs built on first
+  visit), the segmented control, selectable pills, confirm button and
+  dialog, app bars, input decoration, currency text, card lists, skeletons
+  and state widgets. They follow the KMP kit's look and behaviour.
 - **Platform:** `M3EHaptics`, played on Android by the plugin as the KMP kit
   plays them (`VibrationEffect.Composition`, 55ms throttle; the plugin's
   manifest declares `VIBRATE`), elsewhere by Flutter's `HapticFeedback`.
+  `m3eReducedMotionOf` honours Android's Remove animations and iOS's Reduce
+  Motion; `M3EColorTween` animates colours in Oklab, as Compose does.
 - **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
   come from `tokens/m3e-tokens.json`, shared with the KMP kit, through a
   generated `M3ETokens` that the package does not export.

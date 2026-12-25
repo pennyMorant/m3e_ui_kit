@@ -86,11 +86,10 @@ abstract final class M3ETheme {
       // become the default.
       // ignore: deprecated_member_use
       progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: <TargetPlatform, PageTransitionsBuilder>{
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-        },
-      ),
+      // Page transitions are Flutter's defaults: predictive back on Android,
+      // as Compose apps have it, and Cupertino's on iOS and macOS, where the
+      // KMP kit follows Apple's own style. (A map naming Android alone sent
+      // iOS to the zoom transition.)
       appBarTheme: AppBarThemeData(
         // A TopAppBar without a scrollBehavior keeps its `surface` when
         // content scrolls under it. Flutter's AppBar would turn

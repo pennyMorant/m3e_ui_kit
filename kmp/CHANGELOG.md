@@ -8,7 +8,9 @@ Expressive (androidx `material3` 1.5.0); on iOS it follows Apple's native
 style.
 
 - **Theme:** `M3ETheme` is Material's own `MaterialExpressiveTheme`, with the
-  expressive `MotionScheme`. Colours come from the system's dynamic colour on
+  expressive `MotionScheme`, and leaves Material's own shape scale and
+  component looks as Compose gives them. On Android it sets the system
+  bars' icons for its theme. Colours come from the system's dynamic colour on
   Android, otherwise from a seed through Google's Kotlin Material Color
   Utilities (spec 2025, Expressive), vendored in `color/mcu/`.
   `M3EExtendedColors` adds the kit's surface ladder, fixed-role hero and
@@ -20,12 +22,13 @@ style.
   are Material's progress indicators; `M3EScallopedBadge` takes one of
   `MaterialShapes`.
 - **The kit's own pieces:** the floating nav bar `M3EShellNavBar` with its
-  draggable pill, `M3ESpringSlideTabStack` (hidden tabs get
+  draggable pill and long-press tooltips, `M3ESpringSlideTabStack` (hidden tabs get
   `LocalM3ETabActive` false, and the kit's continuous animations stop there), the segmented control, confirm
   button and dialog, currency text, cards, skeletons and state cards.
 - **Platform:** native haptics (`VibrationEffect.Composition` on Android,
   `UIFeedbackGenerator` on iOS, 55ms throttle; the manifest declares
-  `VIBRATE`) and reduced-motion detection.
+  `VIBRATE`) and reduced-motion detection, kept current while the app
+  runs.
 - **Tokens:** the kit's values (brand seed, radii, motion, easing, haptics)
   come from `tokens/m3e-tokens.json`, shared with the Flutter kit, through a
   generated internal `M3ETokens`.
