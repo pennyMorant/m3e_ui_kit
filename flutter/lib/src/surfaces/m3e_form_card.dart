@@ -24,8 +24,7 @@ class M3EFormCard extends StatelessWidget {
   /// [trailing] is given.
   final String? title;
 
-  /// A widget after [title] in the header, such as an action: at the
-  /// header's end when there is a title, at its start when there is none.
+  /// A widget at the header's end, after [title], such as an action.
   final Widget? trailing;
 
   /// The space between the card's edge and its content. Defaults to 16
@@ -54,7 +53,9 @@ class M3EFormCard extends StatelessWidget {
                 if (title != null)
                   Expanded(
                     child: Text(title!, style: context.m3eTypography.cardTitle),
-                  ),
+                  )
+                else
+                  const Spacer(),
                 ?trailing,
               ],
             ),

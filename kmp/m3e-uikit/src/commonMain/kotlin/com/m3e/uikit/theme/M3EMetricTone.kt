@@ -14,7 +14,7 @@ enum class M3EMetricTone {
     /** The scheme's `secondary`. */
     Secondary,
 
-    /** The scheme's `secondary`, as [Secondary]. */
+    /** The scheme's `onSurfaceVariant`: no accent, for a figure that is neither good nor bad. */
     Neutral,
 }
 
@@ -22,6 +22,7 @@ internal object M3EMetricTileStyle {
     fun accent(scheme: ColorScheme, tone: M3EMetricTone): Color = when (tone) {
         M3EMetricTone.Primary -> scheme.primary
         M3EMetricTone.Positive -> scheme.tertiary
-        M3EMetricTone.Secondary, M3EMetricTone.Neutral -> scheme.secondary
+        M3EMetricTone.Secondary -> scheme.secondary
+        M3EMetricTone.Neutral -> scheme.onSurfaceVariant
     }
 }

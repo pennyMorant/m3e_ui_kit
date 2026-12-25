@@ -143,7 +143,7 @@ private object AnimatorScale {
 }
 
 @Composable
-actual fun rememberM3EHaptics(): M3EHapticFeedback {
+internal actual fun rememberPlatformM3EHaptics(): M3EHapticFeedback {
     val context = LocalContext.current
     val view = LocalView.current
     return remember(context, view) {

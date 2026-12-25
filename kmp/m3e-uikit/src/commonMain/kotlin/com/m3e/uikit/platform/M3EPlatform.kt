@@ -2,6 +2,7 @@ package com.m3e.uikit.platform
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.m3e.uikit.theme.M3ETokens
 
 /**
@@ -132,4 +133,16 @@ object M3EHapticsConfig {
  * generators. See [M3EHapticStyle] for each style's effect.
  */
 @Composable
-expect fun rememberM3EHaptics(): M3EHapticFeedback
+fun rememberM3EHaptics(): M3EHapticFeedback =
+    LocalM3EHapticsOverride.current ?: rememberPlatformM3EHaptics()
+
+/** The platform's haptics, which [rememberM3EHaptics] returns. */
+@Composable
+internal expect fun rememberPlatformM3EHaptics(): M3EHapticFeedback
+
+/**
+ * Stands in for the platform's haptics in [rememberM3EHaptics], so the kit's
+ * tests can record what its components play. Not public: an app turns the
+ * kit's haptics off with [M3EHapticsConfig.enabled].
+ */
+internal val LocalM3EHapticsOverride = staticCompositionLocalOf<M3EHapticFeedback?> { null }

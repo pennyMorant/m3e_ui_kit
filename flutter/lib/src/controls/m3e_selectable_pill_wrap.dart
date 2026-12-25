@@ -46,6 +46,7 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
     this.sideBuilder,
     this.spacing = 8,
     this.runSpacing = 8,
+    this.enableHaptics = true,
   });
 
   /// The items, a pill each, in order from the start side.
@@ -92,6 +93,12 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
   /// to 8.
   final double runSpacing;
 
+  /// Whether selecting a pill plays a selection haptic. Defaults to true.
+  ///
+  /// [M3EHaptics.enabled] turns off every kit haptic; this turns off this
+  /// wrap's only.
+  final bool enableHaptics;
+
   @override
   Widget build(BuildContext context) {
     // The KMP kit's FlowRow fills the width (fillMaxWidth) with its pills at
@@ -112,6 +119,7 @@ class M3ESelectablePillWrap<T> extends StatelessWidget {
             icon: iconBuilder?.call(item),
             style: style,
             sideBuilder: sideBuilder,
+            enableHaptics: enableHaptics,
             onSelected: () => onSelected(item),
             onReselected: onReselected == null
                 ? null
@@ -172,6 +180,7 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
     this.selectedForegroundColor,
     this.unselectedBackgroundColor,
     this.unselectedForegroundColor,
+    this.enableHaptics = true,
   });
 
   /// The item the pill stands for. The pill only carries it.
@@ -220,6 +229,9 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
   /// The label and icon color when not [selected]; the scheme's
   /// onSurfaceVariant when null.
   final Color? unselectedForegroundColor;
+
+  /// Whether selecting the pill plays a selection haptic. Defaults to true.
+  final bool enableHaptics;
 
   /// The KMP kit's `tween(160)`, whose easing is Compose's default
   /// `FastOutSlowInEasing`.
@@ -322,7 +334,7 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
       onReselected?.call();
       return;
     }
-    M3EHaptics.selectionClick();
+    if (enableHaptics) M3EHaptics.selectionClick();
     onSelected!();
   }
 

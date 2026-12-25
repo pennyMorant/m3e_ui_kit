@@ -65,3 +65,13 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   it with `public_member_api_docs` and `comment_references`). The guide in
   the repository's `docs/` covers theming and every component, with
   examples that `test/docs/` compiles and renders.
+- **Fixed while documenting:** `M3EDashedVerticalLine` is 0 high in an
+  unbounded height (it froze painting an endless line) and repaints for a
+  new `strokeWidth`. `M3EWaveFillClipper` takes a `textDirection` and grows
+  from the right in right-to-left. `M3EAddFab` blends its colours in Oklab.
+  `M3EFormCard` puts `trailing` at the end without a title.
+  `M3EExpandablePillTile.enableHaptics` silences its options too, through a
+  new `enableHaptics` on `M3ESelectablePillWrap` and `M3ESelectablePillChip`.
+  `ExpressiveNavBarStyle.dragScale` is the scale applied, now 1.02 (it was
+  1.03, applied less 0.01: the same look). The empty and error states'
+  buttons play a light haptic, as the kit's other buttons do.

@@ -500,7 +500,7 @@ void main() {
       expect(badgeRect.center.dx, cardRect.center.dx);
     }
 
-    testWidgets('M3EEmptyStateCard: circle, gaps, colors, no haptic', (
+    testWidgets('M3EEmptyStateCard: circle, gaps, colors, a light haptic', (
       tester,
     ) async {
       var actions = 0;
@@ -531,7 +531,7 @@ void main() {
       await tester.tap(find.text('Add'));
       await tester.pump();
       expect(actions, 1);
-      expect(haptics, isEmpty);
+      expect(haptics, ['perform light']);
     });
 
     testWidgets('M3ELoadErrorState is the KMP M3EErrorStateCard', (
@@ -562,7 +562,7 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pump();
       expect(retries, 1);
-      expect(haptics, isEmpty);
+      expect(haptics, ['perform light']);
     });
   });
 }

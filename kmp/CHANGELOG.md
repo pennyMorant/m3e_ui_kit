@@ -62,3 +62,9 @@ come from a separate SwiftUI kit.
   `@property` for each parameter (`tools/check_docs.py` enforces it). The
   guide in the repository's `docs/` covers theming and every component,
   with examples that `commonTest/.../docs/` compiles and renders.
+- **Fixed while documenting:** `M3EMetricTone.Neutral` is
+  `onSurfaceVariant`, no longer `secondary` as `Secondary`.
+  `M3EStepSliderCard` plays a haptic for each stop reached, none on a
+  continuous slider (it ticked at the middle), and its readout shows the
+  stops only, so it agrees with the thumb. `M3EEmptyStateCard`'s action and
+  `M3EErrorStateCard`'s retry play a light haptic.

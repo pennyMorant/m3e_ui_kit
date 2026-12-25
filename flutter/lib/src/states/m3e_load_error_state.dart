@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
@@ -33,7 +34,8 @@ class M3ELoadErrorState extends StatelessWidget {
   /// The retry button's label.
   final String retryLabel;
 
-  /// Called when the retry button is pressed.
+  /// Called when the retry button is pressed, after a light haptic, as the
+  /// kit's other buttons play.
   final VoidCallback onRetry;
 
   /// The icon in the circle. Defaults to [Icons.error_outline_rounded].
@@ -87,7 +89,10 @@ class M3ELoadErrorState extends StatelessWidget {
                       shape: const StadiumBorder(),
                       textStyle: typography.actionLabel,
                     ),
-                    onPressed: onRetry,
+                    onPressed: () {
+                      M3EHaptics.lightImpact();
+                      onRetry();
+                    },
                     child: Text(retryLabel),
                   ),
                 ],
@@ -120,7 +125,8 @@ class M3ELoadErrorCard extends StatelessWidget {
   /// The retry button's label.
   final String retryLabel;
 
-  /// Called when the retry button is pressed.
+  /// Called when the retry button is pressed, after a light haptic, as the
+  /// kit's other buttons play.
   final VoidCallback onRetry;
 
   @override
@@ -148,7 +154,10 @@ class M3ELoadErrorCard extends StatelessWidget {
               shape: const StadiumBorder(),
               textStyle: context.m3eTypography.actionLabel,
             ),
-            onPressed: onRetry,
+            onPressed: () {
+              M3EHaptics.lightImpact();
+              onRetry();
+            },
             child: Text(retryLabel),
           ),
         ],

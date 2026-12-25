@@ -62,9 +62,8 @@ class M3EExpandablePillTile<T> extends StatefulWidget {
   /// [selectedBadgeLabel].
   final ValueChanged<T> onChanged;
 
-  /// Whether tapping the header plays a selection haptic. Defaults to true.
-  ///
-  /// Picking an option plays the pills' own selection haptic either way.
+  /// Whether the tile plays its selection haptics, when the header is
+  /// tapped and when an option is picked. Defaults to true.
   final bool enableHaptics;
 
   @override
@@ -107,6 +106,7 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>> {
         onSelected: _select,
         // Tapping the current option closes the tile too.
         onReselected: (_) => _collapse(),
+        enableHaptics: widget.enableHaptics,
       ),
     );
 

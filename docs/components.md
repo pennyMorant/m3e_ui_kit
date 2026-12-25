@@ -143,7 +143,8 @@ Widget build(BuildContext context) {
 ### Selectable pills
 
 A wrapping row of pills for one choice among many, 8dp apart both ways.
-Choosing a pill plays a selection haptic.
+Choosing a pill plays a selection haptic; in Flutter, `enableHaptics: false`
+turns it off for one wrap.
 
 <!-- snippet: kmp/selectable_pill_group -->
 ```kotlin
@@ -205,9 +206,10 @@ Widget build(BuildContext context) {
 
 ### Step slider card (KMP)
 
-A card with a title, a slider and its value, which animates as it changes.
-Each step plays a haptic tick. `steps` is the number of stops between the
-two ends, as in Compose's `Slider`.
+A card with a title, a slider and its value, which counts to a new value
+through the stops between. `steps` is the number of stops between the two
+ends, as in Compose's `Slider`. Reaching another stop plays a haptic tick; a
+continuous slider (`steps = 0`) plays none, as Compose's `Slider`.
 
 <!-- snippet: kmp/step_slider_card -->
 ```kotlin
@@ -754,7 +756,8 @@ Box(Modifier.fillMaxSize()) {
 
 ### Empty state
 
-A card for a list with nothing in it yet, with an optional action.
+A card for a list with nothing in it yet, with an optional action. Its
+action button, like the error state's retry button, plays a light haptic.
 
 <!-- snippet: kmp/empty_state -->
 ```kotlin
@@ -912,7 +915,8 @@ return const M3EGappedLinearProgress(value: 0.62);
 ### Stat card (KMP)
 
 A tile for one figure: a label, the value, an icon badge in the colour of
-its `tone`, and an optional trend pill. It is pressable only when given
+its `tone` (`Primary`, `Positive` in `tertiary`, `Secondary`, or `Neutral`
+in `onSurfaceVariant`, with no accent), and an optional trend pill. It is pressable only when given
 `onClick`.
 
 <!-- snippet: kmp/stat_bento -->
@@ -1009,7 +1013,9 @@ no KMP counterpart yet: `M3EExpressiveShapes` (a set of `ShapeBorder`s),
 `M3EExpressiveBadge` (a badge in any of them), `M3ESoftPolygonBorder`,
 `M3EScallopedStampPillBorder`, `M3ETicketNotchBorder`,
 `M3EWaveFillClipper`, `M3EBottomWaveFillClipper` and
-`M3EDashedVerticalLine`.
+`M3EDashedVerticalLine`. A clipper cannot read the layout direction: give
+`M3EWaveFillClipper` `textDirection: Directionality.of(context)` for its fill
+to grow from the right in right-to-left layouts.
 
 <!-- snippet: flutter/expressive_shapes -->
 ```dart

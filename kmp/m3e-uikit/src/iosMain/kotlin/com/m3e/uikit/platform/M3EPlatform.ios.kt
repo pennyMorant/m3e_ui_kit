@@ -42,7 +42,7 @@ private object ReduceMotion {
 }
 
 @Composable
-actual fun rememberM3EHaptics(): M3EHapticFeedback {
+internal actual fun rememberPlatformM3EHaptics(): M3EHapticFeedback {
     return remember { IosM3EHapticFeedback() }
 }
 

@@ -214,7 +214,8 @@ fun <T> M3ESelectablePillGroup(
  * @param icon the icon above [title]; decorative.
  * @param actionLabel the action button's text. The button shows only when
  *   both [actionLabel] and [onAction] are given.
- * @param onAction called when the action button is clicked.
+ * @param onAction called when the action button is clicked, after a light
+ *   haptic, as the kit's other buttons play.
  */
 @Composable
 fun M3EEmptyStateCard(
@@ -228,6 +229,7 @@ fun M3EEmptyStateCard(
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
+    val haptics = rememberM3EHaptics()
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -267,7 +269,13 @@ fun M3EEmptyStateCard(
             )
             if (actionLabel != null && onAction != null) {
                 Spacer(Modifier.height(16.dp))
-                FilledTonalButton(onClick = onAction, shape = CircleShape) {
+                FilledTonalButton(
+                    onClick = {
+                        haptics.lightImpact()
+                        onAction()
+                    },
+                    shape = CircleShape,
+                ) {
                     Text(text = actionLabel, style = typography.actionLabel)
                 }
             }
@@ -284,7 +292,8 @@ fun M3EEmptyStateCard(
  *
  * @param title the headline.
  * @param message what went wrong, under [title].
- * @param onRetry called when the retry button is clicked.
+ * @param onRetry called when the retry button is clicked, after a light
+ *   haptic, as the kit's other buttons play.
  * @param modifier the [Modifier] for the card.
  * @param retryLabel the retry button's text (English by default: pass the
  *   app's own translation).
@@ -300,6 +309,7 @@ fun M3EErrorStateCard(
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
+    val haptics = rememberM3EHaptics()
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -338,7 +348,13 @@ fun M3EErrorStateCard(
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
-            FilledTonalButton(onClick = onRetry, shape = CircleShape) {
+            FilledTonalButton(
+                onClick = {
+                    haptics.lightImpact()
+                    onRetry()
+                },
+                shape = CircleShape,
+            ) {
                 Text(text = retryLabel, style = typography.actionLabel)
             }
         }

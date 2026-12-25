@@ -29,8 +29,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -410,11 +410,11 @@ fun M3EToggleRow(
  * Tactile M3E step slider card with animated value readout and per-step haptic ticks.
  *
  * A full-width card with [title] and [subtitle] at the start, the readout in
- * `primary` at the end, and Material's `Slider` below. As the user moves the
- * slider, a selection haptic plays each time the value reaches another step
- * (on a continuous slider, `steps = 0`, each time it crosses the middle of
- * the range). The readout moves to a new value over 160ms, or at once under
- * reduced motion.
+ * `primary` at the end, and Material's `Slider` below. As the user moves a
+ * stepped slider, a selection haptic plays each time the value reaches
+ * another step; a continuous one (`steps = 0`) plays none, as Material's
+ * `Slider` does. The readout counts to a new value over 160ms (through the
+ * stops between, on a stepped slider), or jumps there under reduced motion.
  *
  * @param title the card's title.
  * @param value the slider's value; the slider always shows this one.
@@ -423,9 +423,9 @@ fun M3EToggleRow(
  * @param valueRange the values the slider spans.
  * @param steps as `Slider`'s: the number of stops between the two ends of
  *   [valueRange], or 0 for a continuous slider.
- * @param valueFormatter the readout's text for a value. It is called with
- *   the animated value, so during the animation it also gets values between
- *   the old one and the new one.
+ * @param valueFormatter the readout's text for a value. It only gets values
+ *   the slider can take: while the readout counts to a new value, the steps
+ *   between (on a continuous slider, any value between).
  * @param modifier the [Modifier] for the card.
  * @param subtitle a line under [title], or `null` (or blank) for none.
  */
@@ -451,7 +451,10 @@ fun M3EStepSliderCard(
         animationSpec = tween(if (reducedMotion) 0 else 160),
         label = "sliderReadout",
     )
-    var lastBucket by remember { mutableIntStateOf(-1) }
+    // The value the last haptic was for: the caller's, until the user moves
+    // the slider to another stop. Not state: nothing reads it to draw.
+    val ticker = remember { StepTicker(value) }
+    SideEffect { ticker.value = value }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -471,7 +474,7 @@ fun M3EStepSliderCard(
                     }
                 }
                 Text(
-                    text = valueFormatter(animatedReadout),
+                    text = valueFormatter(StepSliderMath.snap(animatedReadout, valueRange, steps)),
                     style = typography.compactMetric,
                     color = cs.primary,
                 )
@@ -484,16 +487,33 @@ fun M3EStepSliderCard(
             Slider(
                 state = sliderState,
                 onValueChange = { next ->
-                    val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
-                    val bucketCount = (steps + 1).coerceAtLeast(1)
-                    val bucket = (((next - valueRange.start) / span) * bucketCount).roundToInt()
-                    if (bucket != lastBucket) {
-                        lastBucket = bucket
+                    // A stepped Slider only reports values on its stops.
+                    if (steps > 0 && next != ticker.value) {
+                        ticker.value = next
                         haptics.selectionClick()
                     }
                     onValueChange(next)
                 },
             )
         }
+    }
+}
+
+/** The value [M3EStepSliderCard] last played a haptic for. */
+private class StepTicker(var value: Float)
+
+/** The steps of [M3EStepSliderCard]'s slider. */
+internal object StepSliderMath {
+    /**
+     * [value] moved to the nearest of the slider's stops: the two ends of
+     * [range] and the [steps] between. On a continuous slider (`steps = 0`),
+     * [value] as it is.
+     */
+    fun snap(value: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Float {
+        val span = range.endInclusive - range.start
+        if (steps <= 0 || span <= 0f) return value
+        val fraction = ((value - range.start) / span).coerceIn(0f, 1f)
+        val stop = (fraction * (steps + 1)).roundToInt()
+        return range.start + span * stop / (steps + 1)
     }
 }

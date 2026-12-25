@@ -447,10 +447,10 @@ class _ExpressiveFloatingNavBarState extends State<ExpressiveFloatingNavBar>
     final shadowColor =
         style.shadowColor ?? cs.shadow.withValues(alpha: isDark ? 0.45 : 0.20);
     final targetScaleX = _isDragging
-        ? (style.dragScale - 0.01) + _dragStretch * 0.05
+        ? style.dragScale + _dragStretch * 0.05
         : 1.0;
     final targetScaleY = _isDragging
-        ? (style.dragScale - 0.01) - _dragStretch * 0.06
+        ? style.dragScale - _dragStretch * 0.06
         : 1.0;
 
     return Listener(

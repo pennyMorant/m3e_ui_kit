@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
@@ -40,7 +41,8 @@ class M3EEmptyStateCard extends StatelessWidget {
   /// The action button's label; no button when null.
   final String? actionLabel;
 
-  /// Called when the action button is pressed; no button when null.
+  /// Called when the action button is pressed, after a light haptic, as the
+  /// kit's other buttons play; no button when null.
   final VoidCallback? onAction;
 
   /// The circle's color; `secondaryContainer` when null.
@@ -99,7 +101,10 @@ class M3EEmptyStateCard extends StatelessWidget {
                     shape: const StadiumBorder(),
                     textStyle: typography.actionLabel,
                   ),
-                  onPressed: onAction,
+                  onPressed: () {
+                    M3EHaptics.lightImpact();
+                    onAction!();
+                  },
                   child: Text(actionLabel!),
                 ),
               ],

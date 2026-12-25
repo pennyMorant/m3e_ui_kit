@@ -40,10 +40,8 @@ class M3EIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedIconColor =
-        iconColor ??
-        IconTheme.of(context).color ??
-        Theme.of(context).colorScheme.onSurfaceVariant;
+    // IconTheme.of always has a colour (it falls back to IconThemeData's).
+    final resolvedIconColor = iconColor ?? IconTheme.of(context).color!;
     final bg = backgroundColor ?? resolvedIconColor.withValues(alpha: 0.09);
     final glyph = Icon(
       icon,

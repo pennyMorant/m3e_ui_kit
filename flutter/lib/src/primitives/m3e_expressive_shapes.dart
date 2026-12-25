@@ -120,16 +120,19 @@ class M3EExpressiveBadge extends StatelessWidget {
   }
 }
 
-/// Clips a fill that grows from the left edge across [progress] of the
-/// width, with a gentle vertical sine wave along its right edge.
+/// Clips a fill that grows from the start edge across [progress] of the
+/// width, with a gentle vertical sine wave along its leading edge.
 ///
-/// It grows from the left in right-to-left layouts too.
+/// A clipper cannot read the ambient [Directionality]: pass
+/// `Directionality.of(context)` as [textDirection] for the fill to grow from
+/// the right in right-to-left layouts.
 class M3EWaveFillClipper extends CustomClipper<Path> {
   /// Creates a clipper for a fill at [progress].
   const M3EWaveFillClipper({
     required this.progress,
     this.waveAmplitude = 6.0,
     this.waveCount = 2.0,
+    this.textDirection = TextDirection.ltr,
   });
 
   /// How much of the width is filled, from 0 to 1.
@@ -147,6 +150,10 @@ class M3EWaveFillClipper extends CustomClipper<Path> {
   /// How many whole waves run down the edge. Defaults to 2.
   final double waveCount;
 
+  /// Which side the fill grows from: the left for [TextDirection.ltr] (the
+  /// default), the right for [TextDirection.rtl].
+  final TextDirection textDirection;
+
   @override
   Path getClip(Size size) {
     final p = progress.isFinite ? progress.clamp(0.0, 1.0) : 0.0;
@@ -155,18 +162,21 @@ class M3EWaveFillClipper extends CustomClipper<Path> {
       return Path()..addRect(Offset.zero & size);
     }
 
+    // Built from the left, then mirrored for right-to-left.
+    final rtl = textDirection == TextDirection.rtl;
+    double dx(double x) => rtl ? size.width - x : x;
     final baseX = size.width * p;
     final amp = math.min(waveAmplitude, math.min(baseX, size.width - baseX));
     const steps = 40;
-    final path = Path()..moveTo(0, 0);
-    path.lineTo(baseX, 0);
+    final path = Path()..moveTo(dx(0), 0);
+    path.lineTo(dx(baseX), 0);
     for (var i = 0; i <= steps; i++) {
       final t = i / steps;
       final y = t * size.height;
       final x = baseX + amp * math.sin(t * math.pi * 2 * waveCount);
-      path.lineTo(x.clamp(0.0, size.width), y);
+      path.lineTo(dx(x.clamp(0.0, size.width)), y);
     }
-    path.lineTo(0, size.height);
+    path.lineTo(dx(0), size.height);
     path.close();
     return path;
   }
@@ -175,7 +185,8 @@ class M3EWaveFillClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant M3EWaveFillClipper oldClipper) {
     return oldClipper.progress != progress ||
         oldClipper.waveAmplitude != waveAmplitude ||
-        oldClipper.waveCount != waveCount;
+        oldClipper.waveCount != waveCount ||
+        oldClipper.textDirection != textDirection;
   }
 }
 
@@ -239,9 +250,10 @@ class M3EBottomWaveFillClipper extends CustomClipper<Path> {
 
 /// Vertical perforated tear-line painter for ticket-stub cards.
 ///
-/// It is [strokeWidth] wide and as tall as its parent lets it be, so it needs
-/// a parent that bounds its height. The dashes have round ends and stop 6
-/// logical pixels short of the top and the bottom.
+/// It is [strokeWidth] wide and as tall as its parent lets it be. Where the
+/// parent leaves its height unbounded (in a [Column], say) it is 0 high and
+/// draws nothing, as a [VerticalDivider] does. The dashes have round ends and
+/// stop 6 logical pixels short of the top and the bottom.
 class M3EDashedVerticalLine extends StatelessWidget {
   /// Creates a dashed vertical line in [color].
   const M3EDashedVerticalLine({
@@ -250,7 +262,8 @@ class M3EDashedVerticalLine extends StatelessWidget {
     this.dashHeight = 4,
     this.dashGap = 4,
     this.strokeWidth = 1.2,
-  });
+  }) : assert(dashHeight > 0),
+       assert(dashGap >= 0);
 
   /// The dashes' color.
   final Color color;
@@ -266,13 +279,17 @@ class M3EDashedVerticalLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size(strokeWidth, double.infinity),
-      painter: _DashedLinePainter(
-        color: color,
-        dashHeight: dashHeight,
-        dashGap: dashGap,
-        strokeWidth: strokeWidth,
+    // LimitedBox: 0 high where the height is unbounded, as Container is.
+    return LimitedBox(
+      maxHeight: 0,
+      child: CustomPaint(
+        size: Size(strokeWidth, double.infinity),
+        painter: _DashedLinePainter(
+          color: color,
+          dashHeight: dashHeight,
+          dashGap: dashGap,
+          strokeWidth: strokeWidth,
+        ),
       ),
     );
   }
@@ -293,6 +310,8 @@ class _DashedLinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // Dashes down an endless line would never end.
+    if (!size.height.isFinite) return;
     final paint = Paint()
       ..color = color
       ..strokeWidth = strokeWidth
@@ -311,7 +330,8 @@ class _DashedLinePainter extends CustomPainter {
   bool shouldRepaint(covariant _DashedLinePainter oldDelegate) {
     return oldDelegate.color != color ||
         oldDelegate.dashHeight != dashHeight ||
-        oldDelegate.dashGap != dashGap;
+        oldDelegate.dashGap != dashGap ||
+        oldDelegate.strokeWidth != strokeWidth;
   }
 }
 

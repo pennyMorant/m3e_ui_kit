@@ -122,8 +122,9 @@ class _M3EAddFabState extends State<M3EAddFab>
           duration: morphDuration,
           curve: M3EEasing.easeOutCubic,
           builder: (context, t, _) {
-            final bg = Color.lerp(defaultBg, cs.primary, t)!;
-            final fg = Color.lerp(defaultFg, cs.onPrimary, t)!;
+            // In Oklab, as the kit's other colour animations (and Compose's).
+            final bg = M3EColorTween.lerpOklab(defaultBg, cs.primary, t);
+            final fg = M3EColorTween.lerpOklab(defaultFg, cs.onPrimary, t);
             return Material(
               color: bg,
               elevation: 0,

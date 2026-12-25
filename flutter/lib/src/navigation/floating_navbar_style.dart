@@ -16,7 +16,7 @@ class ExpressiveNavBarStyle {
     this.itemSpacing = 4,
     this.iconSize = 22,
     this.maxLabelWidth = 120,
-    this.dragScale = 1.03,
+    this.dragScale = 1.02,
     this.snapDuration = const Duration(milliseconds: 220),
     this.enableDrag = true,
     this.enableHaptics = true,
@@ -69,10 +69,9 @@ class ExpressiveNavBarStyle {
   /// longer label ends in an ellipsis. Defaults to 120.
   final double maxLabelWidth;
 
-  /// How much the indicator grows while it is dragged.
-  ///
-  /// The dragged indicator is scaled to 0.01 less than this, and stretches
-  /// wider and flatter the faster it moves. Defaults to 1.03.
+  /// How much the indicator grows while it is dragged: the scale it has
+  /// while held still. It stretches wider and flatter the faster it moves.
+  /// Defaults to 1.02, the KMP kit's `M3EShellNavBar`'s.
   final double dragScale;
 
   /// How long a destination's label and padding take to expand or collapse.
