@@ -120,8 +120,10 @@ jobs:
   kmp-ios:
     name: KMP kit, iOS
     # iOS targets build and test only on macOS; so do the publications and
-    # the API check, which cover every target.
-    runs-on: macos-latest
+    # the API check, which cover every target. macos-26, as the SwiftUI
+    # kit's: runners for macos-latest were short, and its jobs
+    # were cancelled unrun.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 
