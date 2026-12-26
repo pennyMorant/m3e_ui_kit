@@ -6,7 +6,8 @@ First release of `io.github.pennymorant:m3e-uikit`, a Material 3 Expressive UI k
 for Compose Multiplatform. On Android it is Jetpack Compose Material 3
 Expressive (androidx `material3` 1.5.0). On iOS it draws the same Compose
 UI for now, with iOS haptics and Reduce Motion; Apple's native style is to
-come from a separate SwiftUI kit.
+come from a separate SwiftUI kit. It needs Android 13 (API 33) or later and
+iOS 18 or later; the sample iOS app targets iOS 18.
 
 - **Theme:** `M3ETheme` is Material's own `MaterialExpressiveTheme`, with the
   expressive `MotionScheme`, and leaves Material's own shape scale and

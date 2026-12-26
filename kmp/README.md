@@ -1,6 +1,6 @@
 # M3E UI Kit (Kotlin Multiplatform / Compose Multiplatform)
 
-A Material 3 Expressive UI kit for **Android (minSdk 33 / Android 13+)** and **iOS**. On Android it is Jetpack Compose Material 3 Expressive, and it is the reference the Flutter kit follows.
+A Material 3 Expressive UI kit for **Android (minSdk 33 / Android 13+)** and **iOS (18+)**. On Android it is Jetpack Compose Material 3 Expressive, and it is the reference the Flutter kit follows.
 
 Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), Kotlin 2.5, Android Gradle Plugin 9.5, Gradle 9.9, compileSdk 37.2. iOS targets: `iosArm64`, `iosSimulatorArm64` (Compose Multiplatform no longer publishes `iosX64`).
 
