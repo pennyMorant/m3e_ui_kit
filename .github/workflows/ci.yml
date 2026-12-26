@@ -16,7 +16,7 @@ jobs:
     name: Flutter kit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v6
         with:
@@ -89,7 +89,7 @@ jobs:
     # iOS targets build and test only on macOS.
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v6
         with:
@@ -136,7 +136,7 @@ jobs:
     # The kit needs iOS 26 and macOS 26: its tests run on the Mac.
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # The kit uses iOS 26's Liquid Glass behind availability checks, so
       # it needs the iOS 26 SDK or later: the runner's newest Xcode.
