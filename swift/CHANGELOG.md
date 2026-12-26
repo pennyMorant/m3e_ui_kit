@@ -25,9 +25,9 @@ SwiftUI, in iOS's own style.
   selectable pills and `M3EExpandablePillTile`.
 - **Display:** `M3ECurrencyText` (digits that roll), `M3EStatBentoCard`,
   `M3EPressableCard`, `M3ECapsuleBarChart` (its bars in Swift Charts, its
-  labels by the other kits' rule), the ring and
-  linear progress, the skeleton, pulse box and loading screen,
-  `M3EStaggeredEntrance`, `M3EIconBadge` and `M3EDashedVerticalLine`.
+  labels by the other kits' rule), the ring and linear progress, the
+  skeleton, pulse box and loading screen, `M3EStaggeredEntrance`,
+  `M3EIconBadge` and `M3EDashedVerticalLine`.
   Material's own shapes stay in the other kits.
 - **Haptics and labels:** `M3EHaptics` plays the four strengths with
   UIKit's feedback generators, at the other kits' moments; the kit's few
@@ -36,3 +36,7 @@ SwiftUI, in iOS's own style.
 - **Accessibility:** VoiceOver labels, values and traits as the other kits'
   semantics; Dynamic Type throughout, restacking rows at accessibility
   sizes; Reduce Motion jumps instead of animating.
+- **Guide:** `docs/` shows a SwiftUI example beside the Flutter and KMP
+  ones, for theming and for each component the kit has. Each is a test in
+  `swift/Tests/M3EUIKitTests/Docs/` that `swift test` renders, and
+  `tools/check_docs.py` keeps the guide word for word in step with it.

@@ -52,6 +52,24 @@ struct DisplayAccessibilityTests {
         #expect(cards[2].value == "36")
     }
 
+    @Test("A stat card takes a label and a trend made at run time, read as they are")
+    func statCardStrings() throws {
+        // A label from the app's data, and a trend formatted from a number:
+        // read verbatim, not looked up as localization keys.
+        let category = "Groceries %@"
+        let change = 0.04.formatted(.percent.sign(strategy: .always()).locale(Locale(identifier: "en_US")))
+        let host = AccessibilityHost(VStack {
+            M3EStatBentoCard(category, amount: 86, currencyCode: "USD", systemImage: "cart", trend: change)
+            M3EStatBentoCard(category, value: "12", systemImage: "list.bullet", trend: change, action: {})
+        }.frame(width: 360))
+        let cards = host.elements
+        try #require(cards.count == 2)
+        #expect(cards[0].label == "Groceries %@")
+        #expect(cards[0].value == "$86.00, +4%")
+        #expect(cards[1].label == "Groceries %@")
+        #expect(cards[1].value == "12, +4%")
+    }
+
     @Test("A swipe on the chart's readout keeps its label and reads the new bar's name and amount as its value")
     func readoutAdjusts() throws {
         let host = AccessibilityHost(SelectableChart(data: Self.week, selection: 0))

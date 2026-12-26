@@ -1,13 +1,15 @@
 # Components
 
-Every component of both kits, with an example in each kit that has it. Set
-up the theme first ([Theming](theming.md)): the components read their
-colours, type and haptics from it.
+Every component of the three kits, with an example in each kit that has
+it. Set up the theme first ([Theming](theming.md)): the components read
+their colours, type and haptics from it.
 
-The examples use Material's rounded icons. In Compose they come from
-`androidx.compose.material:material-icons-extended`, which the kit uses
-inside but does not pass on: declare it yourself to use them. The Flutter
-examples that keep state show the body of a `State` class.
+The Compose and Flutter examples use Material's rounded icons. In Compose
+they come from `androidx.compose.material:material-icons-extended`, which
+the kit uses inside but does not pass on: declare it yourself to use them.
+The SwiftUI examples use SF Symbols. The Flutter examples that keep state
+show the body of a `State` class, and the SwiftUI ones the members of a
+`View`.
 
 - [Kits compared](#kits-compared)
 - [Buttons and choices](#buttons-and-choices)
@@ -20,11 +22,12 @@ examples that keep state show the body of a `State` class.
 
 ## Kits compared
 
-The kits look and behave the same where both have a component, under the
-same name. Where the two frameworks differ in idiom, each kit follows its
-own: Compose's `onClick` is Flutter's `onPressed` or `onTap`, a dialog is a
-composable in Compose and a `show…` function in Flutter, and Compose's text
-fields are components where Flutter's are a decoration for `TextField`.
+The Flutter and KMP kits look and behave the same where both have a
+component, under the same name. Where the two frameworks differ in idiom,
+each kit follows its own: Compose's `onClick` is Flutter's `onPressed` or
+`onTap`, a dialog is a composable in Compose and a `show…` function in
+Flutter, and Compose's text fields are components where Flutter's are a
+decoration for `TextField`.
 Where Compose has a Material component that Flutter lacks, the Flutter kit
 has a port of it, from Compose's source, and the KMP kit uses Compose's
 own: the toggle buttons, button groups and split button, the floating
@@ -34,54 +37,64 @@ progress indicators, and `M3EFabMenu` and `M3EToggleFab` under the FAB
 menu. The ports take Compose's names with the kit's `M3E`
 prefix, and the KMP examples below use Compose's components themselves.
 
-| Component | Compose (KMP) | Flutter |
-|---|---|---|
-| Confirm button | `M3EConfirmButton` | `M3EConfirmButton` |
-| Pill segmented control | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` |
-| Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
-| Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
-| Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` |
-| Add button | `M3EAddFab` | `M3EAddFab` |
-| Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) |
-| Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` |
-| Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` |
-| Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
-| Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
-| Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputDecoration` on a `TextField` |
-| Form card | `M3EFormCard` | `M3EFormCard` |
-| Search bar | `M3ESearchBar` | `M3ESearchBar` |
-| Bottom navigation | `M3ENavBar` | `M3ENavBar` |
-| The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) |
-| Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) |
-| Navigation for any window | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` |
-| Wide navigation rail | Compose's `WideNavigationRail`, `ModalWideNavigationRail` | `M3EWideNavigationRail`, `M3EModalWideNavigationRail` |
-| Floating toolbar | Compose's `HorizontalFloatingToolbar`, `VerticalFloatingToolbar` | `M3EHorizontalFloatingToolbar`, `M3EVerticalFloatingToolbar` |
-| Drag handle | Compose's `VerticalDragHandle` | `M3EVerticalDragHandle` |
-| Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
-| FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) |
-| App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` |
-| Material's app bars | Compose's `TopAppBar`, `MediumFlexibleTopAppBar`, `LargeFlexibleTopAppBar` | `M3ETopAppBar`, `M3EMediumFlexibleTopAppBar`, `M3ELargeFlexibleTopAppBar` |
-| App bar actions | Compose's `AppBarRow`, `AppBarColumn` | `M3EAppBarRow`, `M3EAppBarColumn` |
-| Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` |
-| Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` |
-| Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` |
-| Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
-| Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
-| Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
-| App loading screen | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` |
-| Staggered entrance | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` |
-| Currency text | `M3ECurrencyText` | `M3ECurrencyText` |
-| Linear progress | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` |
-| Ring progress | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` |
-| Wavy progress | Compose's `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator` | `M3ELinearWavyProgressIndicator`, `M3ECircularWavyProgressIndicator` |
-| Stat card | `M3EStatBentoCard` | `M3EStatBentoCard` |
-| Bar chart | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` |
-| Pressable card | `M3EPressableCard` | `M3EPressableCard` |
-| Badges | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge`, `M3EScallopedBadge` |
-| Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others |
+The SwiftUI kit (iOS 26 and later) has the same components under the same
+names, with the same parts, states and moments, drawn in iOS's own style:
+system controls, Liquid Glass and SF Symbols. Where iOS has its own answer,
+the component is that: the bottom navigation is the system tab bar, the
+confirm dialog an alert. Its parameters follow SwiftUI's idiom: a `Binding`
+for what a component changes, an `action` for what it does, and a modifier,
+as SwiftUI's alerts, sheets and navigation bars are, for the confirm
+dialog, the bottom sheet, the snack bar and the app bars. It has none of
+the Material ports, nor Material's shapes.
+
+| Component | Compose (KMP) | Flutter | SwiftUI |
+|---|---|---|---|
+| Confirm button | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` |
+| Pill segmented control | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` |
+| Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
+| Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
+| Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` |
+| Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
+| Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — |
+| Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — |
+| Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — |
+| Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
+| Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
+| Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputDecoration` on a `TextField` | `M3EInputField`, `M3EAmountField` |
+| Form card | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` |
+| Search bar | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` |
+| Bottom navigation | `M3ENavBar` | `M3ENavBar` | `M3ENavBar` (the system tab bar) |
+| The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (the system tab bar) |
+| Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) | — |
+| Navigation for any window | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` (a tab bar that becomes a sidebar on iPad) |
+| Wide navigation rail | Compose's `WideNavigationRail`, `ModalWideNavigationRail` | `M3EWideNavigationRail`, `M3EModalWideNavigationRail` | — |
+| Floating toolbar | Compose's `HorizontalFloatingToolbar`, `VerticalFloatingToolbar` | `M3EHorizontalFloatingToolbar`, `M3EVerticalFloatingToolbar` | — |
+| Drag handle | Compose's `VerticalDragHandle` | `M3EVerticalDragHandle` | — |
+| Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
+| FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) | `M3EExpandableFab` (its actions in a menu) |
+| App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` | `m3eShellAppBar`, `m3eSecondaryAppBar` (the navigation bar) |
+| Material's app bars | Compose's `TopAppBar`, `MediumFlexibleTopAppBar`, `LargeFlexibleTopAppBar` | `M3ETopAppBar`, `M3EMediumFlexibleTopAppBar`, `M3ELargeFlexibleTopAppBar` | — |
+| App bar actions | Compose's `AppBarRow`, `AppBarColumn` | `M3EAppBarRow`, `M3EAppBarColumn` | — |
+| Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` | `m3eConfirmDialog` (an alert) |
+| Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` | `m3eBottomSheet` |
+| Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` | `m3eFloatingSnackBar` |
+| Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
+| Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
+| Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
+| App loading screen | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` |
+| Staggered entrance | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` |
+| Currency text | `M3ECurrencyText` | `M3ECurrencyText` | `M3ECurrencyText` |
+| Linear progress | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` |
+| Ring progress | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` |
+| Wavy progress | Compose's `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator` | `M3ELinearWavyProgressIndicator`, `M3ECircularWavyProgressIndicator` | — |
+| Stat card | `M3EStatBentoCard` | `M3EStatBentoCard` | `M3EStatBentoCard` |
+| Bar chart | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` |
+| Pressable card | `M3EPressableCard` | `M3EPressableCard` | `M3EPressableCard` |
+| Badges | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge` |
+| Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EDashedVerticalLine` only |
 
 Each component's own documentation (KDoc in the KMP kit, dartdoc in the
-Flutter kit) describes every parameter.
+Flutter kit, doc comments in the SwiftUI kit) describes every parameter.
 
 ## Buttons and choices
 
@@ -115,6 +128,22 @@ Widget build(BuildContext context) {
     // Start the work here; set saving back to false when it ends.
     onPressed: () => setState(() => saving = true),
   );
+}
+```
+
+In SwiftUI it is iOS's prominent capsule in the tint, in Liquid Glass, at
+iOS's large control size, which is about as high as the other kits' 52
+points at the standard text size; its title grows with Dynamic Type.
+Disable it with `.disabled(_:)`, as any button.
+
+<!-- snippet: swift/confirm_button -->
+```swift
+@State private var isSaving = false
+
+var body: some View {
+    M3EConfirmButton("Save", isLoading: isSaving) {
+        isSaving = true // start the work; set it back to false when it ends
+    }
 }
 ```
 
@@ -161,6 +190,24 @@ Widget build(BuildContext context) {
 }
 ```
 
+In SwiftUI the selected segment is one capsule in the tint that slides to
+the segment tapped, over a capsule track, where the other kits draw each
+segment as its own pill; to VoiceOver the control is a tab bar. A title is
+never cut short: segments that do not fit side by side scroll sideways.
+
+<!-- snippet: swift/pill_segmented_control -->
+```swift
+@State private var period = "Month"
+
+var body: some View {
+    M3EPillSegmentedControl(selection: $period, items: [
+        M3EPillSegmentItem("Week", value: "Week"),
+        M3EPillSegmentItem("Month", value: "Month"),
+        M3EPillSegmentItem("Year", value: "Year"),
+    ])
+}
+```
+
 ### Selectable pills
 
 A wrapping row of pills for one choice among many, 8dp apart both ways.
@@ -196,17 +243,30 @@ Widget build(BuildContext context) {
 }
 ```
 
-Both groups also take an icon per item (Compose `iconOf`, Flutter
-`iconBuilder`), a callback for tapping the selected pill again
-(`onReselect`, `onReselected`) and an outlined style for unselected pills
-(`M3ESelectablePillStyle.FilledSelectedOutlineRest`,
-`.filledSelectedOutlineRest`).
+<!-- snippet: swift/selectable_pill_group -->
+```swift
+private let categories = ["Food", "Transport", "Rent", "Fun"]
+@State private var category = "Food"
+
+var body: some View {
+    M3ESelectablePillGroup(categories, selection: $category) { Text($0) }
+}
+```
+
+The groups also take an icon per item (Compose `iconOf`, Flutter
+`iconBuilder`, SwiftUI `systemImage`), a callback for tapping the selected
+pill again (`onReselect`, `onReselected`, `onReselect`) and an outlined
+style for unselected pills
+(`M3ESelectablePillStyle.FilledSelectedOutlineRest`;
+`.filledSelectedOutlineRest` in Flutter and SwiftUI).
 
 `M3ESelectablePillChip` is one pill on its own, for a layout of your own.
 Tapping an unselected pill plays a selection haptic and selects it; tapping
 the selected one calls the reselect callback instead, without a haptic. In
 Compose it is a radio button, so put the pills in a
-`Modifier.selectableGroup()`.
+`Modifier.selectableGroup()`. In SwiftUI a selected pill is tinted, as iOS's
+tinted buttons are, and to VoiceOver it is a button that says whether it is
+selected, as iOS has no radio button.
 
 <!-- snippet: kmp/selectable_pill_chip -->
 ```kotlin
@@ -220,6 +280,26 @@ Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.d
             label = option,
             style = M3ESelectablePillStyle.FilledSelectedOutlineRest,
         )
+    }
+}
+```
+
+<!-- snippet: swift/selectable_pill_chip -->
+```swift
+private let periods = ["Week", "Month", "Year"]
+@State private var period = "Month"
+
+var body: some View {
+    HStack(spacing: 8) {
+        ForEach(periods, id: \.self) { option in
+            M3ESelectablePillChip(
+                option,
+                isSelected: period == option,
+                style: .filledSelectedOutlineRest
+            ) {
+                period = option
+            }
+        }
     }
 }
 ```
@@ -263,6 +343,26 @@ Widget build(BuildContext context) {
     selectedBadgeLabel: currency,
     onChanged: (item) => setState(() => currency = item),
   );
+}
+```
+
+In SwiftUI it is a grouped row, as in Settings, with an `M3EIconBadge`; its
+chevron turns down as it opens, as `DisclosureGroup`'s does, and VoiceOver
+reads it as one. It has no background of its own: put it in a card or a
+grouped section.
+
+<!-- snippet: swift/expandable_pill_tile -->
+```swift
+@State private var currency = "USD"
+
+var body: some View {
+    M3EExpandablePillTile(
+        "Currency",
+        systemImage: "dollarsign.circle.fill",
+        items: ["USD", "EUR", "JPY"],
+        selection: $currency,
+        selectedBadgeLabel: Text(currency)
+    ) { Text($0) }
 }
 ```
 
@@ -310,6 +410,24 @@ Widget build(BuildContext context) {
 }
 ```
 
+SwiftUI's `step` is the distance between two stops, as SwiftUI's `Slider`
+takes it (no `step`: a continuous slider), and the value's digits roll to a
+new value instead of counting through the stops between.
+
+<!-- snippet: swift/step_slider_card -->
+```swift
+@State private var budget = 500.0
+
+var body: some View {
+    M3EStepSliderCard(
+        "Monthly budget",
+        value: $budget,
+        in: 0...1000,
+        step: 100 // stops at 0, 100, 200 … 1000
+    ) { "$\(Int($0))" }
+}
+```
+
 ### Add button
 
 A large round `+` FAB without a shadow that plays a light haptic when
@@ -334,6 +452,22 @@ return Scaffold(
   floatingActionButton: M3EAddFab(onPressed: addEntry, tooltip: 'Add entry'),
   body: const Center(child: Text('Entries')),
 );
+```
+
+In SwiftUI it is a round Liquid Glass button in the tint, 64 points
+across, put over the content with an `overlay`; `isExpanded` turns its `+`
+into an `×`. Its title names it for VoiceOver, and the large content viewer
+shows the title on a long press at accessibility text sizes; disable it
+with `.disabled(true)`.
+
+<!-- snippet: swift/add_fab -->
+```swift
+Text("Entries")
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .overlay(alignment: .bottomTrailing) {
+        M3EAddFab("Add entry", action: addEntry)
+            .padding()
+    }
 ```
 
 ### Toggle buttons
@@ -775,6 +909,26 @@ Widget build(BuildContext context) {
 }
 ```
 
+In SwiftUI the rows are iOS's inset grouped rows, parted by hairline
+separators instead of gaps, and any view can be one. The kit's rows also
+fit a `List` or `Form` section of SwiftUI's own. `M3EToggleRow` toggles on
+its switch, as in Settings, and VoiceOver hears the whole row as the
+switch.
+
+<!-- snippet: swift/segmented_card_list -->
+```swift
+@State private var reminders = true
+
+var body: some View {
+    M3ESegmentedCardList {
+        M3ESettingRow("Currency", value: Text("USD"), systemImage: "dollarsign.circle.fill") {
+            openCurrencyPicker()
+        }
+        M3EToggleRow("Daily reminder", systemImage: "bell.fill", isOn: $reminders)
+    }
+}
+```
+
 Any widget can be an item, Material's `ListTile` too:
 
 <!-- snippet: flutter/segmented_card_list -->
@@ -811,18 +965,28 @@ In Flutter the same container and borders are an `InputDecoration` for any
 cannot set the text style, so give the field `body`, or `amountInput` for
 an amount, yourself.
 
+In SwiftUI they are components, drawn as iOS's text fields in a grouped
+row: no surface or outline, the label above in the secondary colour, and a
+red mark at the end in error. `M3EAmountField` opens the decimal keyboard;
+set another field's keyboard with SwiftUI's own modifiers
+(`keyboardType(_:)`).
+
 The amount's placeholder (in Flutter, `M3EInputDecoration.amount`'s
-`hintText`) is by default a zero with two decimals as the locale writes
-numbers: "0.00" in English, "0,00" in German, so it shows the separator the
-decimal keyboard offers. Compose takes the composition's locale on Android
-and the region format on iOS, Flutter the app's locale.
-`M3EAmountFieldDefaults.placeholder()` and
-`M3EInputDecoration.defaultAmountHint(context)` give the same zero for a
-field of your own.
+`hintText`; in SwiftUI, `M3EAmountField`'s `prompt`) is by default a zero
+with two decimals as the locale writes numbers: "0.00" in English, "0,00"
+in German, so it shows the separator the decimal keyboard offers. Compose
+takes the composition's locale on Android and the region format on iOS,
+Flutter the app's locale, SwiftUI the environment's.
+`M3EAmountFieldDefaults.placeholder()`,
+`M3EInputDecoration.defaultAmountHint(context)` and
+`M3EAmountField.defaultPrompt(in: locale)` give the same zero for a field
+of your own.
 
 `M3EFormCard` groups fields in a `surfaceContainerLow` card with the kit's
 card radius, under an optional title and trailing action. Its content is a
-column: space the fields yourself.
+column: space the fields yourself. In SwiftUI it is an inset grouped
+section: its views are rows, parted by separators, with the title over the
+card and an optional footer under it.
 
 <!-- snippet: kmp/form -->
 ```kotlin
@@ -874,12 +1038,26 @@ return M3EFormCard(
 );
 ```
 
+<!-- snippet: swift/form -->
+```swift
+@State private var amount = ""
+@State private var note = ""
+
+var body: some View {
+    M3EFormCard("New expense") {
+        M3EAmountField("Amount", text: $amount, currencySymbol: "€")
+        M3EInputField("Note", text: $note, prompt: Text("What was it for?"))
+    }
+}
+```
+
 ### Search bar
 
 A borderless search capsule. The query you pass in is what it shows, so the
 app can reject or trim an edit. The placeholder (Compose `placeholder`,
-Flutter `hintText`; by default "Search..." or 搜索, 搜尋) also names the
-field for assistive tech, and a clear button appears once there is a query.
+Flutter `hintText`, SwiftUI `prompt`; by default "Search..." or 搜索, 搜尋)
+also names the field for assistive tech, and a clear button appears once
+there is a query.
 
 <!-- snippet: kmp/search_bar -->
 ```kotlin
@@ -902,6 +1080,19 @@ Widget build(BuildContext context) {
     onChanged: (value) => setState(() => query = value),
     hintText: 'Search entries',
   );
+}
+```
+
+In SwiftUI it is iOS's search field, a Liquid Glass capsule, for a field
+in the page's content; for one in the navigation bar, use SwiftUI's
+`.searchable`.
+
+<!-- snippet: swift/search_bar -->
+```swift
+@State private var query = ""
+
+var body: some View {
+    M3ESearchBar(text: $query, prompt: Text("Search entries"))
 }
 ```
 
@@ -1003,6 +1194,29 @@ Widget build(BuildContext context) {
 }
 ```
 
+In SwiftUI both bars are the system tab bar (`TabView`), floating in
+Liquid Glass: iOS has one tab bar, so `variant` does not change the look.
+`M3ENavBar` holds the pages too, as `TabView` does, and keeps each page's
+state while another tab is shown. A destination's icon is an SF Symbol,
+whose filled variant the tab bar draws by itself where it has one.
+
+<!-- snippet: swift/nav_bar -->
+```swift
+private let destinations = [
+    M3ENavDestination("Home", systemImage: "house"),
+    M3ENavDestination("Stats", systemImage: "chart.bar"),
+    M3ENavDestination("Settings", systemImage: "gearshape"),
+]
+@State private var tab = 0
+
+var body: some View {
+    // The system tab bar, floating in Liquid Glass over the pages.
+    M3ENavBar(selection: $tab, destinations: destinations) { index in
+        destinations[index].label // the page of the destination at index
+    }
+}
+```
+
 The standard bar:
 
 <!-- snippet: kmp/nav_bar_standard -->
@@ -1048,7 +1262,10 @@ destination under the pill while it is dragged.
 colours and sizes and turns dragging, haptics or the current destination's
 label off; `M3EShellNavBar` takes the same as `style`. Colours left unset
 follow the theme, and the defaults are the bar as it is. The standard bar
-keeps Material's look.
+keeps Material's look. The SwiftUI kit has neither the style nor
+`onPreviewIndexChanged`: the system tab bar takes the theme's tint for its
+selection and nothing else, and does not report the tab under a drag
+before it is released.
 
 <!-- snippet: kmp/nav_bar_style -->
 ```kotlin
@@ -1110,6 +1327,23 @@ Widget build(BuildContext context) {
       child: Text(destinations[tab].label),
     ),
   );
+}
+```
+
+In SwiftUI it is a `TabView` in the `.sidebarAdaptable` style: the tab bar
+on iPhone and in a narrow iPad window, and in a wide iPad window a tab bar
+at the top that the reader can turn into a sidebar. iOS picks the
+navigation from the window, so there is no type or variant to pass.
+
+<!-- snippet: swift/navigation_suite -->
+```swift
+@State private var tab = 0
+
+var body: some View {
+    // The tab bar on iPhone; on iPad, a tab bar that turns into a sidebar.
+    M3ENavigationSuiteScaffold(selection: $tab, destinations: destinations) { index in
+        destinations[index].label
+    }
 }
 ```
 
@@ -1480,10 +1714,16 @@ Shows one tab at a time and slides between them with a spring, straight
 from one tab to another, however far apart. A tab is built the first time
 it is shown and then kept, with its state and scroll position.
 
+In SwiftUI the system tab bar (`M3ENavBar` and the others) holds its own
+pages and switches them at once, as iOS's tab bars do; the tab stack is for
+pages switched by a control of the app's, such as a segmented control. The
+tab bar's pages read the same values as the stack's, below.
+
 Hidden tabs stay built, so their continuous animations would keep running.
 The kit stops its own there. In Flutter a hidden tab is under
 `TickerMode(enabled: false)`, which stops your `AnimationController`s too;
-in Compose, read `LocalM3ETabActive` to pause your own work:
+in Compose, read `LocalM3ETabActive` to pause your own work, and in SwiftUI
+`m3eTabActive` from the environment:
 
 <!-- snippet: kmp/tab_active -->
 ```kotlin
@@ -1496,9 +1736,27 @@ LaunchedEffect(active) {
 }
 ```
 
+<!-- snippet: swift/tab_active -->
+```swift
+@Environment(\.m3eTabActive) private var isActive // false while this tab is hidden
+@State private var now = Date.now
+
+var body: some View {
+    Text(now.formatted(date: .omitted, time: .standard))
+        .task(id: isActive) {
+            // Restarts as the tab is shown or hidden; ticks only while shown.
+            while isActive, !Task.isCancelled {
+                now = .now
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+}
+```
+
 Each time a tab becomes current again, a counter goes up
 (`LocalM3ETabActivationTick` in Compose, `M3ETabActivationScope` in
-Flutter): the kit's badges replay their pop on it.
+Flutter, `m3eTabActivationTick` in SwiftUI): the Flutter and KMP kits'
+badges replay their pop on it.
 
 ### FAB menu
 
@@ -1565,6 +1823,23 @@ Widget build(BuildContext context) {
     ),
   );
 }
+```
+
+In SwiftUI its actions open in a menu that grows out of the button, as
+iOS's buttons with several actions do. The menu keeps its own open state,
+so there is nothing to bind, and picking an action closes it.
+
+<!-- snippet: swift/expandable_fab -->
+```swift
+Text("Entries")
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .overlay(alignment: .bottomTrailing) {
+        // Its actions open in a menu; it keeps its own 16-point margins.
+        M3EExpandableFab(actions: [
+            M3EFabAction("Expense", systemImage: "cart", action: addExpense),
+            M3EFabAction("Income", systemImage: "banknote", action: addIncome),
+        ])
+    }
 ```
 
 The Flutter kit's menu is built from ports of Compose's
@@ -1830,12 +2105,29 @@ return Scaffold(
 );
 ```
 
+In SwiftUI they are modifiers on a page of a `NavigationStack`, for its
+navigation bar. `m3eShellAppBar` gives it a large title that shrinks into
+the bar as the page scrolls; `m3eSecondaryAppBar` an inline title and the
+system's back button, which goes back by itself and lets the page be
+swiped away from the leading edge. Pass `onBack` for the kit's own back
+chevron instead, for a page that must confirm before it is left.
+
+<!-- snippet: swift/app_bars -->
+```swift
+// A page pushed onto a NavigationStack: the system's back button goes back.
+Text("12 entries")
+    .m3eSecondaryAppBar("Groceries") {
+        Button("Edit", systemImage: "pencil", action: edit)
+    }
+```
+
 The back button's name for assistive tech is `backContentDescription` in
 Compose, which says "Back", or "返回" in Chinese, unless you pass the app's
-own translation, and `backSemanticLabel` in Flutter, which defaults to
-Material's localized back label. The kit's other built-in labels work the
-same way in both kits: English, or Chinese (simplified or traditional) in
-a Chinese locale, until you pass your own.
+own translation, `backSemanticLabel` in Flutter, which defaults to
+Material's localized back label, and `backLabel` in SwiftUI, for the kit's
+own chevron, which says "Back" or "返回". The kit's other built-in labels
+work the same way in the three kits: English, or Chinese (simplified or
+traditional) in a Chinese locale, until you pass your own.
 
 ### Material's app bars
 
@@ -2172,6 +2464,12 @@ In Compose it is a composable you show while a flag is set, and both
 callbacks must clear it. In Flutter it is a function that shows the dialog
 and returns whether the user confirmed.
 
+In SwiftUI it is a modifier that shows iOS's own alert while a binding is
+true; either button closes it by itself. An alert has no icon, so there is
+none. For a single button pass `showsCancelButton: false`, except in a
+destructive alert: an alert does not close on a tap outside it, so a
+destructive one always keeps its cancel button.
+
 <!-- snippet: kmp/confirm_dialog -->
 ```kotlin
 var asking by remember { mutableStateOf(false) }
@@ -2208,13 +2506,35 @@ Future<void> confirmDelete(BuildContext context, VoidCallback delete) async {
 }
 ```
 
+<!-- snippet: swift/confirm_dialog -->
+```swift
+@State private var isAsking = false
+
+var body: some View {
+    Button("Delete entry") { isAsking = true }
+        .m3eConfirmDialog(
+            "Delete this entry?",
+            isPresented: $isAsking,
+            confirmTitle: "Delete",
+            isDestructive: true
+        ) {
+            delete()
+        } message: {
+            Text("It cannot be restored.")
+        }
+}
+```
+
 ### Bottom sheet
 
 Material's modal bottom sheet with the kit's look: 28dp top corners, a drag
 handle, a title (and optional subtitle), and padding for the keyboard and
 the navigation bar. It opens fully expanded. In Compose it is a composable
 you show while a flag is set; in Flutter, `showM3EBottomSheet` shows it and
-returns what the sheet is popped with, or null when it is dismissed.
+returns what the sheet is popped with, or null when it is dismissed. In
+SwiftUI, `m3eBottomSheet` is a modifier that presents it while a binding
+is true: it opens to its content's height, with no half-way stop, and
+closes with a swipe down or a tap outside.
 
 <!-- snippet: kmp/bottom_sheet -->
 ```kotlin
@@ -2256,6 +2576,21 @@ Future<void> chooseSort(
     ),
   );
   if (sort != null) sortBy(sort); // null: dismissed
+}
+```
+
+<!-- snippet: swift/bottom_sheet -->
+```swift
+@State private var isSorting = false
+
+var body: some View {
+    Button("Sort") { isSorting = true }
+        .m3eBottomSheet("Sort by", isPresented: $isSorting) {
+            M3ESegmentedCardList {
+                M3ESettingRow("Date", showsChevron: false) { isSorting = false }
+                M3ESettingRow("Amount", showsChevron: false) { isSorting = false }
+            }
+        }
 }
 ```
 
@@ -2318,6 +2653,31 @@ Widget build(BuildContext context) {
 }
 ```
 
+In SwiftUI it is a modifier: a Liquid Glass capsule over the bottom of the
+view it is on, above the bottom safe area. It leaves by itself after
+`duration` (4 seconds by default, or nil to stay), though while VoiceOver
+runs one with an action stays until it is closed. Put it on a tab's
+content, inside the tab bar: the safe area then takes in the bar, so it
+floats above it, 16 points up (`bottomClearance`).
+
+<!-- snippet: swift/floating_snack_bar -->
+```swift
+@State private var isSaved = true
+
+var body: some View {
+    Text("Entries")
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Leaves by itself after 4 seconds, or as Undo is tapped.
+        .m3eFloatingSnackBar(
+            isPresented: $isSaved,
+            message: "Entry saved",
+            systemImage: "checkmark.circle.fill",
+            actionLabel: Text("Undo"),
+            action: undo
+        )
+}
+```
+
 ## Empty, error and loading states
 
 ### Empty state
@@ -2343,6 +2703,20 @@ return M3EEmptyStateCard(
   actionLabel: 'Add expense',
   onAction: addEntry,
 );
+```
+
+In SwiftUI it takes the layout of iOS's `ContentUnavailableView`, in a card
+washed with the tint: a large SF Symbol in the tint (a tray by default),
+the title, the description and the action, centred.
+
+<!-- snippet: swift/empty_state -->
+```swift
+M3EEmptyStateCard(
+    "No entries yet",
+    description: Text("Add your first expense to see it here."),
+    actionTitle: "Add expense",
+    action: addEntry
+)
 ```
 
 ### Error state
@@ -2393,6 +2767,28 @@ return Column(
 );
 ```
 
+In SwiftUI both show a warning symbol in iOS's red, and the inline card is
+washed with iOS's red (`negativeWash`).
+
+<!-- snippet: swift/error_state -->
+```swift
+M3EErrorStateCard(
+    "Couldn't load your entries",
+    description: Text("Check your connection and try again."),
+    retryAction: reload
+)
+```
+
+<!-- snippet: swift/inline_error_card -->
+```swift
+// One section of a page that did load:
+M3EInlineErrorCard(
+    "Couldn't load this week's chart.",
+    retryTitle: "Try again",
+    retryAction: reload
+)
+```
+
 ### Loading
 
 `M3EPageSkeleton` is a placeholder for a whole page: a hero card, two tiles
@@ -2424,6 +2820,16 @@ return loading
 return const SizedBox(width: double.infinity, child: M3EPulseBox(height: 72));
 ```
 
+<!-- snippet: swift/loading -->
+```swift
+if isLoading {
+    M3EPageSkeleton() // a whole page's placeholder
+} else {
+    Text("Loaded")
+}
+M3EPulseBox(height: 72) // one placeholder block, as wide as it is given
+```
+
 `M3EAppLoadingScreen` is a full-screen wait, such as a cold start: the app's
 icon in a pulsing square over Material's loading indicator. The pulse stands
 still under reduced motion, and in a hidden tab the indicator gives way to
@@ -2437,6 +2843,13 @@ M3EAppLoadingScreen(icon = Icons.Rounded.Wallet)
 <!-- snippet: flutter/app_loading -->
 ```dart
 return const M3EAppLoadingScreen(icon: Icons.wallet_rounded);
+```
+
+In SwiftUI the indicator is iOS's large activity indicator.
+
+<!-- snippet: swift/app_loading -->
+```swift
+M3EAppLoadingScreen(systemImage: "wallet.bifold.fill")
 ```
 
 ### Staggered entrance
@@ -2472,6 +2885,18 @@ return Column(
 );
 ```
 
+<!-- snippet: swift/staggered_entrance -->
+```swift
+let entries = ["Coffee", "Bus", "Lunch"]
+VStack(alignment: .leading) {
+    ForEach(Array(entries.enumerated()), id: \.offset) { index, entry in
+        M3EStaggeredEntrance(index: index) {
+            Text(entry).padding(12)
+        }
+    }
+}
+```
+
 ## Figures and charts
 
 ### Currency text
@@ -2479,7 +2904,7 @@ return Column(
 Draws an amount the app has formatted. A two-digit fraction at the very end
 (`.56`, `,00`) is dimmed, digits are tabular, and an amount too wide for its
 space shrinks to fit rather than losing digits. Pass `dimCents = false`
-where the dimmed digits would be too faint.
+(SwiftUI `dimsCents: false`) where the dimmed digits would be too faint.
 
 <!-- snippet: kmp/currency_text -->
 ```kotlin
@@ -2499,15 +2924,32 @@ return M3ECurrencyText(
 );
 ```
 
+In SwiftUI it can also format the amount itself, from a currency code, in
+the environment's locale. It takes its font and colour from the
+environment, as `Text` does, and its digits roll when it changes.
+
+<!-- snippet: swift/currency_text -->
+```swift
+@Environment(\.m3eTypography) private var type
+
+var body: some View {
+    VStack(alignment: .leading) {
+        M3ECurrencyText(formatted: "$1,234.56") // the app formats; the kit draws it
+        M3ECurrencyText(1234.56, currencyCode: "USD") // or the kit formats it
+    }
+    .font(type.heroMetric)
+}
+```
+
 ### Progress
 
 `M3EGappedLinearProgress` is Compose's Expressive linear indicator: a gap
 between the filled part and the track, round ends and a stop dot. Changes
 animate with Material's spring. `M3EAnimatedRingProgress` is a large ring
-with content in the middle (Compose `centerContent`, Flutter `child`),
-drawn as Compose's circular indicator, with a gap between the filled arc
-and the track. Both spring to each new value, at once under reduced motion,
-and screen readers hear them as progress bars.
+with content in the middle (Compose `centerContent`, Flutter `child`,
+SwiftUI `center`), drawn as Compose's circular indicator, with a gap
+between the filled arc and the track. Both spring to each new value, at
+once under reduced motion, and screen readers hear them as progress bars.
 
 <!-- snippet: kmp/progress -->
 ```kotlin
@@ -2528,6 +2970,25 @@ return M3EAnimatedRingProgress(
   value: 0.62,
   child: Text('62%', style: context.m3eTypography.featuredMetric),
 );
+```
+
+In SwiftUI they are drawn as iOS draws a progress bar and ring: in the
+tint, over a track of the tint at 20%, without the gap or the stop dot.
+Change their colour with `.tint(_:)`, and name the bar for VoiceOver with
+`.accessibilityLabel(_:)`.
+
+<!-- snippet: swift/progress -->
+```swift
+@Environment(\.m3eTypography) private var type
+
+var body: some View {
+    VStack(spacing: 24) {
+        M3EGappedLinearProgress(value: 0.62)
+        M3EAnimatedRingProgress(value: 0.62) {
+            Text(0.62, format: .percent).font(type.featuredMetric)
+        }
+    }
+}
 ```
 
 ### Wavy progress
@@ -2607,10 +3068,10 @@ return synced == null
 A tile for one figure: a label, the value, an icon badge in the colour of
 its `tone` (`Primary`, `Positive` in `tertiary`, `Secondary`, or `Neutral`
 in `onSurfaceVariant`, with no accent), and an optional trend pill, red
-with `isNegativeTrend`. Given `onClick` (Flutter: `onPressed`) it presses
-like the pressable card; without it, it is a plain card that screen readers
-read as one group. Either way they read the label, the value, then the
-trend, though the trend is drawn above them.
+with `isNegativeTrend`. Given `onClick` (Flutter: `onPressed`, SwiftUI:
+`action`) it presses like the pressable card; without it, it is a plain
+card that screen readers read as one group. Either way they read the
+label, the value, then the trend, though the trend is drawn above them.
 
 <!-- snippet: kmp/stat_bento -->
 ```kotlin
@@ -2661,6 +3122,26 @@ return Row(
 );
 ```
 
+In SwiftUI the tones are the tint, iOS's green, indigo and the secondary
+label colour, and the badge is a white SF Symbol on a square, as in
+Settings. The card also takes an `amount` and a `currencyCode`, and
+formats the amount itself.
+
+<!-- snippet: swift/stat_bento -->
+```swift
+HStack(spacing: 12) {
+    M3EStatBentoCard(
+        "Spent",
+        value: "$820",
+        systemImage: "cart.fill",
+        trend: "+12%",
+        isNegativeTrend: true,
+        action: openSpending
+    )
+    M3EStatBentoCard("Saved", value: "$310", systemImage: "banknote.fill", tone: .positive)
+}
+```
+
 ### Bar chart
 
 Capsule bars in their tracks, with a readout of the selected bar above
@@ -2703,6 +3184,24 @@ Widget build(BuildContext context) {
 }
 ```
 
+In SwiftUI the bars are drawn with Swift Charts. VoiceOver reads each bar
+as Swift Charts does and offers the chart's audio graph, and the readout is
+adjustable: a swipe up or down selects the next or the previous bar.
+
+<!-- snippet: swift/capsule_bar_chart -->
+```swift
+private let week = [
+    M3EBarDatum(label: "Mon", value: 32, formattedValue: "$32"),
+    M3EBarDatum(label: "Tue", value: 18, formattedValue: "$18"),
+    M3EBarDatum(label: "Wed", value: 45, formattedValue: "$45"),
+]
+@State private var day = 2 // the last
+
+var body: some View {
+    M3ECapsuleBarChart(week, selection: $day)
+}
+```
+
 ### Pressable card
 
 A card that shrinks slightly while pressed and springs back, and plays a
@@ -2734,6 +3233,22 @@ return M3EPressableCard(
     ),
   ),
 );
+```
+
+<!-- snippet: swift/pressable_card -->
+```swift
+@Environment(\.m3eTypography) private var type
+
+var body: some View {
+    M3EPressableCard(action: openBudget) {
+        VStack(alignment: .leading) {
+            Text("Budget").font(type.cardTitle)
+            Text("$180 left").font(type.supporting)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
 ```
 
 ## Badges and shapes
@@ -2772,13 +3287,25 @@ return Row(
 In Compose, `MaterialShapes` needs `ExperimentalMaterial3ExpressiveApi`, as
 above.
 
-Both kits also have decorative shapes from the app the Flutter kit came
-from, drawn the same in each: `M3EExpressiveShapes` (a set of ten: a cookie
-and a clover from `MaterialShapes`, a soft hexagon, a scalloped stamp, a
-ticket, a leaf, an arch, two with cut corners and a stadium),
-`M3EExpressiveBadge` (a badge in any shape, with `M3EScallopedBadge`'s
-pop, which it also plays when its shape or its `pulseKey` changes),
-`M3ESoftPolygonBorder`, `M3EScallopedStampPillBorder`,
+The SwiftUI kit has `M3EIconBadge` only, drawn as iOS's Settings draws
+its icons: a white SF Symbol on a square in the tint. The scalloped badge
+belongs to Material's look and stays in the other two kits.
+
+<!-- snippet: swift/badges -->
+```swift
+HStack(spacing: 12) {
+    M3EIconBadge(systemImage: "fork.knife")
+    M3EIconBadge(systemImage: "star.fill", tint: .orange)
+}
+```
+
+The Flutter and KMP kits also have decorative shapes from the app the
+Flutter kit came from, drawn the same in each: `M3EExpressiveShapes` (a
+set of ten: a cookie and a clover from `MaterialShapes`, a soft hexagon, a
+scalloped stamp, a ticket, a leaf, an arch, two with cut corners and a
+stadium), `M3EExpressiveBadge` (a badge in any shape, with
+`M3EScallopedBadge`'s pop, which it also plays when its shape or its
+`pulseKey` changes), `M3ESoftPolygonBorder`, `M3EScallopedStampPillBorder`,
 `M3ETicketNotchBorder`, `M3EWaveFillClipper` and `M3EBottomWaveFillClipper`
 (fills that grow with a wavy edge), and `M3EDashedVerticalLine` (a
 ticket's tear line). In Compose each of the shapes and clippers is a
@@ -2787,7 +3314,7 @@ needs no opt-in; in Flutter they are `ShapeBorder`s and `CustomClipper`s.
 `M3EWaveFillClipper`'s fill grows from the right in right-to-left layouts:
 in Compose on its own, as a shape is drawn for the layout direction; in
 Flutter give it `textDirection: Directionality.of(context)`, as a clipper
-cannot read it.
+cannot read it. Of these, the SwiftUI kit has only `M3EDashedVerticalLine`.
 
 <!-- snippet: kmp/expressive_shapes -->
 ```kotlin

@@ -1,10 +1,13 @@
 # Theming
 
-Both kits are built on Material 3: set the kit's theme at the root of the
-app, and Material's own components and the kit's take their colours, type
-and shapes from it. Each example below is shown for both kits; the Compose
-ones are for the KMP kit (`com.m3e.uikit`), the Dart ones for the Flutter
-kit (`package:m3e_ui_kit`).
+The Flutter and KMP kits are built on Material 3: set the kit's theme at
+the root of the app, and Material's own components and the kit's take their
+colours, type and shapes from it. The SwiftUI kit is in iOS's own style: its
+theme sets the app's tint and colour scheme, and its components take iOS's
+semantic colours and Dynamic Type text styles. Each example below is shown
+for each kit that has it; the Compose ones are for the KMP kit
+(`com.m3e.uikit`), the Dart ones for the Flutter kit (`package:m3e_ui_kit`),
+the Swift ones for the SwiftUI kit (`import M3EUIKit`).
 
 - [Set up the theme](#set-up-the-theme)
 - [Colours](#colours)
@@ -62,9 +65,28 @@ class MyApp extends StatelessWidget {
 }
 ```
 
+**SwiftUI.** Apply `m3eTheme()` once, at the root of the app: on the view
+in its `WindowGroup`, or in the root view, as here. It makes the brand
+colour the app's tint, as an iOS app's accent colour is used, sets the
+colour scheme, and puts the kit's type roles (`M3ETypography`) and colours
+(`M3EExtendedColors`) in the environment.
+
+<!-- snippet: swift/theme_app -->
+```swift
+struct ContentView: View {
+    var body: some View {
+        NavigationStack {
+            Text("Hello")
+                .m3eShellAppBar("Overview")
+        }
+        .m3eTheme() // the brand tint, light or dark as the system is
+    }
+}
+```
+
 ## Colours
 
-Both kits pick the colour scheme the same way:
+The Flutter and KMP kits pick the colour scheme the same way:
 
 1. **The system's dynamic colours**, on Android: Android 12 and later in the
    Flutter kit; every Android version the KMP kit supports (it needs
@@ -78,7 +100,13 @@ Both kits pick the colour scheme the same way:
    seed gives the same colours in both. The default seed is `0xFF0B6C7E`
    and the default variant is Expressive.
 
-To choose the mode, the seed or the variant:
+The SwiftUI kit builds no colour scheme: it keeps iOS's semantic colours
+(grouped backgrounds, labels, separators, system red) and takes the brand
+colour as the tint. The default tint is the same seed, `#0B6C7E`, and
+`#4796A9` in dark mode, as iOS's own tints lighten in the dark.
+
+To choose the mode, the seed or the variant (in SwiftUI, the mode and the
+tint):
 
 <!-- snippet: kmp/theme_options -->
 ```kotlin
@@ -112,6 +140,21 @@ final app = MaterialApp(
   ),
   home: const Text('Themed'),
 );
+```
+
+<!-- snippet: swift/theme_options -->
+```swift
+// A tint of your own should adapt to dark mode too, as an asset
+// catalog colour with a dark appearance does.
+let purple = M3ETheme.adaptive(
+    light: Color(red: 0.40, green: 0.31, blue: 0.64),
+    dark: Color(red: 0.82, green: 0.74, blue: 1)
+)
+Text("Themed")
+    .m3eTheme(
+        themeMode: .dark, // .light, .dark, or .system (the default)
+        tint: purple // the kit's brand colour by default
+    )
 ```
 
 `fontFamily` sets the font of every text style, the kit's and Material's.
@@ -177,6 +220,24 @@ return Material(
     child: Text('This month', style: TextStyle(color: colors.onHeroSurface)),
   ),
 );
+```
+
+In SwiftUI they are in the environment, `@Environment(\.m3eColors)`: the
+same roles in iOS's colours and the theme's tint, each adapting to light and
+dark by itself. `scaffoldBg` is the grouped background, `heroSurface` the
+tint (with white on it), `negativeAccent` iOS's red; `cardColor` is a card
+on the page, and `accent(_:)` the colour of a figure's tone.
+
+<!-- snippet: swift/extended_colors -->
+```swift
+@Environment(\.m3eColors) private var colors
+
+var body: some View {
+    Text("This month")
+        .padding(16)
+        .foregroundStyle(colors.onHeroSurface)
+        .background(colors.heroSurface, in: M3ERadius.cardShape)
+}
 ```
 
 ## Type
@@ -263,12 +324,36 @@ return Column(
 );
 ```
 
+The SwiftUI kit has the same 18 roles (`M3ETypography`), each in one of
+iOS's Dynamic Type text styles rather than at the sizes above, so text
+follows the reader's text size, as all iOS text does; its figures are in the
+rounded design with monospaced digits. Read them from the environment,
+`@Environment(\.m3eTypography)`; `m3eTheme(typography:)` sets another font
+for any role.
+
+<!-- snippet: swift/typography -->
+```swift
+@Environment(\.m3eTypography) private var type
+
+var body: some View {
+    VStack(alignment: .leading) {
+        Text("Overview").font(type.pageTitle)
+        Text("Groceries").font(type.listTitle)
+        Text("12 entries").font(type.supporting)
+        Text("iOS's own styles work too").font(.body)
+    }
+}
+```
+
 ## Corner radii
 
 `M3ERadius` holds the kit's six corner radii: `dialog` 28, `card` 24,
 `tile` 18, `subCard` 16, `control` 12 and `pill` (fully round). In Compose
 each is a `Dp` with a matching `Shape` (`cardShape`, …); in Flutter each is
-a `double` with a matching `BorderRadius` (`cardBorder`, …).
+a `double` with a matching `BorderRadius` (`cardBorder`, …). In SwiftUI
+there is no `pill` (SwiftUI's `Capsule` is one); the others are `CGFloat`s,
+and the card, tile, sub-card and control radii have a matching
+`RoundedRectangle` with iOS's continuous corners (`cardShape`, …).
 
 <!-- snippet: kmp/radius -->
 ```kotlin
@@ -298,6 +383,15 @@ return Card(
     ),
   ),
 );
+```
+
+<!-- snippet: swift/radius -->
+```swift
+M3ERadius.controlShape
+    .fill(.tint)
+    .frame(width: 40, height: 40)
+    .padding(16)
+    .background(.fill.tertiary, in: M3ERadius.cardShape)
 ```
 
 The Flutter kit also has `M3EShape`, the corners of surfaces joined into one
@@ -331,6 +425,17 @@ return AnimatedScale(
 );
 ```
 
+<!-- snippet: swift/reduced_motion -->
+```swift
+@Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+var body: some View {
+    Image(systemName: "star.fill")
+        .scaleEffect(isSelected ? 1.1 : 1)
+        .animation(reduceMotion ? nil : .spring, value: isSelected)
+}
+```
+
 The Flutter kit also has `M3EEasing` (Compose's easing curves, with their
 exact control points) and `M3EColorTween`, which blends colours in Oklab as
 Compose's `animateColorAsState` does.
@@ -340,10 +445,11 @@ Compose's `animateColorAsState` does.
 The kit plays four haptics: `selection`, `light`, `medium` and `heavy`. On
 Android both kits play the same `VibrationEffect` primitives at the same
 strengths, falling back to `HapticFeedbackConstants` where the vibrator
-lacks them. On iOS the KMP kit uses UIKit's feedback generators, and the
-Flutter kit Flutter's `HapticFeedback`. A haptic closer than 55 ms to the
-last one is dropped, so a fast drag does not buzz (the Flutter kit keeps one
-clock for the app, the KMP kit one per `rememberM3EHaptics()` call).
+lacks them. On iOS the KMP kit and the SwiftUI kit use UIKit's feedback
+generators, and the Flutter kit Flutter's `HapticFeedback`. A haptic closer
+than 55 ms to the last one is dropped, so a fast drag does not buzz (the
+Flutter kit and the SwiftUI kit keep one clock for the app, the KMP kit one
+per `rememberM3EHaptics()` call).
 
 Play them in your own controls:
 
@@ -369,6 +475,14 @@ return FilledButton(
 );
 ```
 
+<!-- snippet: swift/haptics -->
+```swift
+Button("Save") {
+    M3EHaptics.shared.lightImpact()
+    save()
+}
+```
+
 One switch turns all of them off, for a setting in the app:
 
 <!-- snippet: kmp/haptics_setting -->
@@ -379,4 +493,9 @@ M3EHapticsConfig.enabled = hapticsOn // false silences every haptic the kit play
 <!-- snippet: flutter/haptics_setting -->
 ```dart
 M3EHaptics.enabled = hapticsOn; // false silences every haptic the kit plays
+```
+
+<!-- snippet: swift/haptics_setting -->
+```swift
+M3EHaptics.shared.isEnabled = hapticsOn // false silences every haptic the kit plays
 ```

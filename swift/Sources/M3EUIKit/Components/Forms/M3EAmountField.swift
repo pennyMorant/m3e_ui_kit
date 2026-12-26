@@ -110,8 +110,14 @@ public struct M3EAmountField: View {
     }
 
     /// The prompt by default: a zero with two decimals, as `locale` writes
-    /// it ("0.00" in English, "0,00" in German).
-    nonisolated static func defaultPrompt(in locale: Locale) -> String {
+    /// it ("0.00" in English, "0,00" in German). For a field of the app's
+    /// own that should show the same zero, with the environment's `locale`;
+    /// the other kits' `M3EAmountFieldDefaults.placeholder()` (KMP) and
+    /// `M3EInputDecoration.defaultAmountHint` (Flutter).
+    ///
+    /// - Parameter locale: the locale whose decimal separator and digits
+    ///   the zero is written in.
+    public nonisolated static func defaultPrompt(in locale: Locale) -> String {
         0.0.formatted(.number.precision(.fractionLength(2)).locale(locale))
     }
 

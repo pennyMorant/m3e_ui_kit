@@ -1,32 +1,38 @@
 # M3E UI Kit guide
 
-How to use the two kits: the Flutter kit (`flutter/`) and the Kotlin
-Multiplatform kit (`kmp/`). For how to add a kit to an app, see the
-[Flutter README](../flutter/README.md) or the [KMP README](../kmp/README.md).
+How to use the three kits: the Flutter kit (`flutter/`), the Kotlin
+Multiplatform kit (`kmp/`) and the SwiftUI kit (`swift/`, iOS 26 and
+later). For how to add a kit to an app, see the
+[Flutter README](../flutter/README.md), the [KMP README](../kmp/README.md)
+or the [SwiftUI README](../swift/README.md).
 
 - [Theming](theming.md): setting up the theme, colours (dynamic and from a
   seed), the kit's extra colour roles, type, corner radii, motion and
   haptics.
-- [Components](components.md): every component of both kits, with an example
-  in each, and a table of which kit has what under which name.
+- [Components](components.md): every component of the three kits, with an
+  example in each, and a table of which kit has what under which name.
 
 ## API reference
 
-Every public declaration of both kits has a doc comment, and every
-parameter of the KMP kit's functions an `@param`: read them in your IDE, or
-generate HTML with `dart doc` in `flutter/`. CI checks that none is missing:
-`flutter analyze` (the Flutter kit's `analysis_options.yaml` turns on
-`public_member_api_docs` and `comment_references`) and
-`python3 tools/check_docs.py` (the KMP kit).
+Every public declaration of the three kits has a doc comment, and every
+parameter of the KMP kit's functions an `@param`: read them in your IDE
+(for the SwiftUI kit, in Xcode's Quick Help), or generate HTML with
+`dart doc` in `flutter/` and, for the SwiftUI kit, with DocC (Xcode's
+Product > Build Documentation). CI checks that none is missing in the
+Flutter and KMP kits: `flutter analyze` (the Flutter kit's
+`analysis_options.yaml` turns on `public_member_api_docs` and
+`comment_references`) and `python3 tools/check_docs.py` (the KMP kit).
 
 ## The examples are tests
 
-Each example in these pages is copied from a test that compiles it, renders
-it and works it once:
+Each example in these pages is copied from a test that compiles it and
+renders it, and in the KMP and Flutter kits works it once:
 `kmp/m3e-uikit/src/commonTest/kotlin/com/m3e/uikit/docs/DocSnippets.kt`
-(rendered by `DocSnippetsUiTest`, on Android and the iOS simulator) and
+(rendered by `DocSnippetsUiTest`, on Android and the iOS simulator),
 `flutter/test/docs/doc_snippets.dart` (rendered by
-`doc_snippets_test.dart`). To change an example, edit it there, between its
-`// [START name]` and `// [END name]`, then run
+`doc_snippets_test.dart`) and
+`swift/Tests/M3EUIKitTests/Docs/DocSnippets.swift` (rendered by
+`DocSnippetsTests`, on the Mac, with `swift test`). To change an example,
+edit it there, between its `// [START name]` and `// [END name]`, then run
 `python3 tools/check_docs.py --fix` to copy it into the page. CI fails when
 a page and its source differ.

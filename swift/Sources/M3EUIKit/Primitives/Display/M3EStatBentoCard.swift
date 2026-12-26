@@ -28,11 +28,11 @@ import SwiftUI
 /// figure and the trend ("Income, $4,820.00, +4%"), though the trend chip is
 /// drawn above them.
 public struct M3EStatBentoCard: View {
-    private let label: LocalizedStringKey
+    private let label: Text
     private let value: M3ECurrencyText
     private let systemImage: String
     private let tone: M3EMetricTone
-    private let trend: LocalizedStringKey?
+    private let trend: String?
     private let isNegativeTrend: Bool
     private let action: (() -> Void)?
 
@@ -49,7 +49,8 @@ public struct M3EStatBentoCard: View {
     ///   - currencyCode: the ISO 4217 code of its currency, such as `"USD"`.
     ///   - systemImage: the badge's SF Symbol; decorative.
     ///   - tone: the badge's accent; the tint by default.
-    ///   - trend: the trend chip's text, such as "+4%", or nil for no chip.
+    ///   - trend: the trend chip's text, such as "+4%", shown as it is (a
+    ///     formatted figure, not a localization key), or nil for no chip.
     ///   - isNegativeTrend: whether the trend is bad: the chip is then red
     ///     instead of green.
     ///   - action: what a tap does, after a selection haptic, or nil for a
@@ -60,12 +61,49 @@ public struct M3EStatBentoCard: View {
         currencyCode: String,
         systemImage: String,
         tone: M3EMetricTone = .primary,
-        trend: LocalizedStringKey? = nil,
+        trend: String? = nil,
         isNegativeTrend: Bool = false,
         action: (() -> Void)? = nil
     ) {
         self.init(
-            label,
+            Text(label),
+            figure: M3ECurrencyText(amount, currencyCode: currencyCode),
+            systemImage: systemImage,
+            tone: tone,
+            trend: trend,
+            isNegativeTrend: isNegativeTrend,
+            action: action
+        )
+    }
+
+    /// A card for an amount of money, its label a string of the app's
+    /// own, such as a category's name, shown as it is.
+    ///
+    /// - Parameters:
+    ///   - label: the caption above the figure.
+    ///   - amount: the amount.
+    ///   - currencyCode: the ISO 4217 code of its currency, such as `"USD"`.
+    ///   - systemImage: the badge's SF Symbol; decorative.
+    ///   - tone: the badge's accent; the tint by default.
+    ///   - trend: the trend chip's text, such as "+4%", shown as it is, or
+    ///     nil for no chip.
+    ///   - isNegativeTrend: whether the trend is bad: the chip is then red
+    ///     instead of green.
+    ///   - action: what a tap does, after a selection haptic, or nil for a
+    ///     card that does not react to taps.
+    @_disfavoredOverload
+    public init<S: StringProtocol>(
+        _ label: S,
+        amount: Decimal,
+        currencyCode: String,
+        systemImage: String,
+        tone: M3EMetricTone = .primary,
+        trend: String? = nil,
+        isNegativeTrend: Bool = false,
+        action: (() -> Void)? = nil
+    ) {
+        self.init(
+            Text(label),
             figure: M3ECurrencyText(amount, currencyCode: currencyCode),
             systemImage: systemImage,
             tone: tone,
@@ -84,7 +122,8 @@ public struct M3EStatBentoCard: View {
     ///     two-digit fraction that ends it is dimmed.
     ///   - systemImage: the badge's SF Symbol; decorative.
     ///   - tone: the badge's accent; the tint by default.
-    ///   - trend: the trend chip's text, such as "+4%", or nil for no chip.
+    ///   - trend: the trend chip's text, such as "+4%", shown as it is (a
+    ///     formatted figure, not a localization key), or nil for no chip.
     ///   - isNegativeTrend: whether the trend is bad: the chip is then red
     ///     instead of green.
     ///   - action: what a tap does, after a selection haptic, or nil for a
@@ -94,12 +133,48 @@ public struct M3EStatBentoCard: View {
         value: String,
         systemImage: String,
         tone: M3EMetricTone = .primary,
-        trend: LocalizedStringKey? = nil,
+        trend: String? = nil,
         isNegativeTrend: Bool = false,
         action: (() -> Void)? = nil
     ) {
         self.init(
-            label,
+            Text(label),
+            figure: M3ECurrencyText(formatted: value),
+            systemImage: systemImage,
+            tone: tone,
+            trend: trend,
+            isNegativeTrend: isNegativeTrend,
+            action: action
+        )
+    }
+
+    /// A card for a figure already formatted, its label a string of the
+    /// app's own, shown as it is.
+    ///
+    /// - Parameters:
+    ///   - label: the caption above the figure.
+    ///   - value: the figure's text, such as `"$1,240.50"` or `"12"`; a
+    ///     two-digit fraction that ends it is dimmed.
+    ///   - systemImage: the badge's SF Symbol; decorative.
+    ///   - tone: the badge's accent; the tint by default.
+    ///   - trend: the trend chip's text, such as "+4%", shown as it is, or
+    ///     nil for no chip.
+    ///   - isNegativeTrend: whether the trend is bad: the chip is then red
+    ///     instead of green.
+    ///   - action: what a tap does, after a selection haptic, or nil for a
+    ///     card that does not react to taps.
+    @_disfavoredOverload
+    public init<S: StringProtocol>(
+        _ label: S,
+        value: String,
+        systemImage: String,
+        tone: M3EMetricTone = .primary,
+        trend: String? = nil,
+        isNegativeTrend: Bool = false,
+        action: (() -> Void)? = nil
+    ) {
+        self.init(
+            Text(label),
             figure: M3ECurrencyText(formatted: value),
             systemImage: systemImage,
             tone: tone,
@@ -110,11 +185,11 @@ public struct M3EStatBentoCard: View {
     }
 
     private init(
-        _ label: LocalizedStringKey,
+        _ label: Text,
         figure: M3ECurrencyText,
         systemImage: String,
         tone: M3EMetricTone,
-        trend: LocalizedStringKey?,
+        trend: String?,
         isNegativeTrend: Bool,
         action: (() -> Void)?
     ) {
@@ -130,13 +205,13 @@ public struct M3EStatBentoCard: View {
     public var body: some View {
         if let action {
             M3EPressableCard(action: action) { card }
-                .accessibilityLabel(Text(label))
+                .accessibilityLabel(label)
                 .accessibilityValue(spokenValue)
         } else {
             card
                 .background(colors.tintedCardColor, in: M3ERadius.cardShape)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(label))
+                .accessibilityLabel(label)
                 .accessibilityValue(spokenValue)
         }
     }
@@ -148,7 +223,7 @@ public struct M3EStatBentoCard: View {
     private var spokenValue: Text {
         let figure = value.string(in: locale)
         guard let trend else { return Text(verbatim: figure) }
-        return Text("\(Text(verbatim: figure)), \(Text(trend))")
+        return Text("\(Text(verbatim: figure)), \(Text(verbatim: trend))")
     }
 
     private var card: some View {
@@ -164,7 +239,7 @@ public struct M3EStatBentoCard: View {
                     trendChip
                 }
             }
-            Text(label)
+            label
                 .font(type.supportingLabel)
                 .foregroundStyle(.secondary)
                 .padding(.top, 14)
@@ -185,7 +260,7 @@ public struct M3EStatBentoCard: View {
     private var trendChip: some View {
         if let trend {
             let color = DisplayTrend.color(isNegative: isNegativeTrend, colors: colors)
-            Text(trend)
+            Text(verbatim: trend)
                 .font(type.chipLabel)
                 .foregroundStyle(DisplayTrend.textColor(isNegative: isNegativeTrend, colors: colors, colorScheme: colorScheme))
                 .padding(.horizontal, 8)

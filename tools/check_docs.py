@@ -24,12 +24,13 @@
   `public_member_api_docs` and `comment_references`, so `flutter analyze`
   checks it.
 - The guide's code. In docs/*.md, a code block right after a
-  `<!-- snippet: kmp/NAME -->` or `<!-- snippet: flutter/NAME -->` line is
-  the region `// [START NAME]` to `// [END NAME]` of a snippet file, word for
-  word (less the region's common indent). The snippet files are tests:
-  kmp/m3e-uikit/src/commonTest/kotlin/com/m3e/uikit/docs/ and
-  flutter/test/docs/, so each example compiles and renders in CI. Every
-  region is shown somewhere.
+  `<!-- snippet: kmp/NAME -->`, `<!-- snippet: flutter/NAME -->` or
+  `<!-- snippet: swift/NAME -->` line is the region `// [START NAME]` to
+  `// [END NAME]` of a snippet file, word for word (less the region's
+  common indent). The snippet files are tests:
+  kmp/m3e-uikit/src/commonTest/kotlin/com/m3e/uikit/docs/,
+  flutter/test/docs/ and swift/Tests/M3EUIKitTests/Docs/, so each example
+  compiles and renders in CI. Every region is shown somewhere.
 - Relative links in docs/*.md and the READMEs point at files that exist.
 
 Run from anywhere: `python3 tools/check_docs.py`. Exits 0 when all is
@@ -48,6 +49,7 @@ DOCS = ROOT / "docs"
 SNIPPET_DIRS = {
     "kmp": (ROOT / "kmp/m3e-uikit/src/commonTest/kotlin/com/m3e/uikit/docs", ".kt", "kotlin"),
     "flutter": (ROOT / "flutter/test/docs", ".dart", "dart"),
+    "swift": (ROOT / "swift/Tests/M3EUIKitTests/Docs", ".swift", "swift"),
 }
 READMES = (ROOT / "README.md", ROOT / "flutter/README.md", ROOT / "kmp/README.md")
 
@@ -427,7 +429,7 @@ def check_kdoc():
 
 START = re.compile(r"^\s*// \[START ([\w-]+)\]\s*$")
 END = re.compile(r"^\s*// \[END ([\w-]+)\]\s*$")
-MARKER = re.compile(r"^<!-- snippet: (kmp|flutter)/([\w-]+) -->$")
+MARKER = re.compile(r"^<!-- snippet: (%s)/([\w-]+) -->$" % "|".join(SNIPPET_DIRS))
 
 
 def _dedent(lines):
