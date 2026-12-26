@@ -572,6 +572,62 @@ void main() {
     expect(theme.switchTheme.thumbIcon, isNull);
   });
 
+  group('a disabled switch, as SwitchDefaults.colors()', () {
+    // Compose's disabled colours: its tokens laid over `surface`.
+    Color over(Color c) => Color.alphaBlend(c, cs.surface);
+    const on = {WidgetState.disabled, WidgetState.selected};
+    const off = {WidgetState.disabled};
+    final sw = theme.switchTheme;
+
+    test('is opaque, its tokens over surface', () {
+      expect(sw.thumbColor!.resolve(on), isSameColorAs(cs.surface));
+      expect(
+        sw.thumbColor!.resolve(off),
+        isSameColorAs(over(cs.onSurface.withValues(alpha: 0.38))),
+      );
+      expect(
+        sw.trackColor!.resolve(on),
+        isSameColorAs(over(cs.onSurface.withValues(alpha: 0.12))),
+      );
+      expect(
+        sw.trackColor!.resolve(off),
+        isSameColorAs(over(cs.surfaceContainerHighest.withValues(alpha: 0.12))),
+      );
+      expect(
+        sw.trackOutlineColor!.resolve(off),
+        isSameColorAs(over(cs.onSurface.withValues(alpha: 0.12))),
+      );
+    });
+
+    test('keeps Flutter\'s colours when enabled, and no selected outline', () {
+      for (final states in [
+        <WidgetState>{},
+        {WidgetState.selected},
+        {WidgetState.hovered, WidgetState.selected},
+      ]) {
+        expect(sw.thumbColor!.resolve(states), isNull);
+        expect(sw.trackColor!.resolve(states), isNull);
+        expect(sw.trackOutlineColor!.resolve(states), isNull);
+      }
+      expect(sw.trackOutlineColor!.resolve(on), isNull);
+    });
+
+    testWidgets('is drawn in them on a tinted card', (tester) async {
+      await tester.pumpWidget(
+        app(
+          Material(
+            color: cs.tertiaryContainer,
+            child: const Center(child: Switch(value: true, onChanged: null)),
+          ),
+        ),
+      );
+      expect(
+        find.byType(Switch),
+        paints..rrect(color: over(cs.onSurface.withValues(alpha: 0.12))),
+      );
+    });
+  });
+
   testWidgets('buttons are Compose\'s buttons', (tester) async {
     await tester.pumpWidget(
       app(

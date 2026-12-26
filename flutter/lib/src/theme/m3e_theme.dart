@@ -237,6 +237,28 @@ abstract final class M3ETheme {
           scheme.surface,
         ),
       ),
+      // SwitchDefaults.colors(): a disabled switch's colours are opaque, its
+      // translucent tokens laid over `surface`, so on a tinted card it is
+      // as grey as on the page. Flutter's are translucent and take the
+      // card's tint. The icon is drawn on the opaque thumb, as Compose's.
+      switchTheme: SwitchThemeData(
+        thumbColor: _disabledOverSurface(
+          scheme,
+          selected: scheme.surface,
+          unselected: scheme.onSurface.withValues(alpha: 0.38),
+        ),
+        trackColor: _disabledOverSurface(
+          scheme,
+          selected: scheme.onSurface.withValues(alpha: 0.12),
+          unselected: scheme.surfaceContainerHighest.withValues(alpha: 0.12),
+        ),
+        // A selected switch has no outline (Flutter's default too).
+        trackOutlineColor: _disabledOverSurface(
+          scheme,
+          selected: null,
+          unselected: scheme.onSurface.withValues(alpha: 0.12),
+        ),
+      ),
       // ListItem pads 16dp on both sides (ListItemStartPadding/EndPadding);
       // Flutter's tile pads 24 at the end.
       listTileTheme: const ListTileThemeData(
@@ -385,4 +407,17 @@ abstract final class M3ETheme {
     fontFamily: fontFamily,
     motionScheme: motionScheme,
   );
+
+  /// A switch's colour when disabled: [selected] or [unselected] laid over
+  /// `surface`, as SwitchDefaults.colors() composes its disabled colours;
+  /// null otherwise (and for a null colour), to keep Flutter's own.
+  static WidgetStateProperty<Color?> _disabledOverSurface(
+    ColorScheme scheme, {
+    required Color? selected,
+    required Color unselected,
+  }) => WidgetStateProperty.resolveWith((states) {
+    if (!states.contains(WidgetState.disabled)) return null;
+    final color = states.contains(WidgetState.selected) ? selected : unselected;
+    return color == null ? null : Color.alphaBlend(color, scheme.surface);
+  });
 }

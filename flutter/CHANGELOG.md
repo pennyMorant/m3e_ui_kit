@@ -15,8 +15,8 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   with the primary colour. Material's own widgets take Compose's colours,
   shapes and sizes by default: the theme sets Compose's values only where
   Flutter's default differs (ripple, 64dp app bars, buttons, dialogs,
-  sheets, sliders, snackbars, tooltips, the date picker's outlined text
-  input), and leaves page transitions to each platform. Their text keeps
+  sheets, sliders, disabled switches, snackbars, tooltips, the date
+  picker's outlined text input), and leaves page transitions to each platform. Their text keeps
   Flutter's Material 3 Expressive type scale (Compose's `Typography()`)
   unless `textTheme` is given, such as the kit's own `M3ETextTheme` (0
   letter spacing, for mixed CJK and Latin text), which the kit's type roles
@@ -156,7 +156,10 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   disabled, as Material's `SwitchListTile`. They take no tap or focus, play
   no haptic, and say they are disabled. Their texts, chevron and badge are
   in Compose's disabled list item colour (onSurface at 38%), and the switch
-  is in its disabled colours. `M3ESearchBar` has `enabled`.
+  is in Compose's disabled colours. `M3ETheme` gives every disabled
+  `Switch` those colours, which are opaque (its tokens over `surface`), so
+  a disabled switch on a tinted card is as grey as Compose's; Flutter's
+  translucent ones took the card's tint. `M3ESearchBar` has `enabled`.
   `M3EInputDecoration` dims its hint, helper text, currency symbol and
   icons in a disabled `TextField`, and keeps its container with no border.
 - **Performance:** what animates on every frame repaints only itself, as
