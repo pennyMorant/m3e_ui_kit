@@ -100,7 +100,13 @@ haptics of this kit and the KMP kit's iOS side, alike.
 swift build && swift test             # on the Mac, no simulator
 xcodebuild -scheme M3EUIKit -destination 'generic/platform=iOS Simulator' build
 python3 tools/gen_tokens.py           # Theme/M3ETokens.g.swift, from tokens/m3e-tokens.json
+tools/swift_gallery.sh build          # the gallery app, for the iOS Simulator
+tools/swift_gallery.sh shoot UDID OUT # its pages on a booted simulator: light, dark, large text
 ```
 
 The kit also builds for the Mac so its tests run there; the look it
-draws is iOS's.
+draws is iOS's. Glass, separators, sheets and text sizes are worth a look
+on a simulator: [`Gallery/`](Gallery/) is a small app of the kit's
+components, page by page, built against the kit's public API alone. Give
+`shoot` a simulator of your own: it changes that simulator's appearance
+and text size as it goes, and sets them back after.

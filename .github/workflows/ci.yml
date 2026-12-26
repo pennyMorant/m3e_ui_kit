@@ -151,3 +151,8 @@ jobs:
         run: >
           xcodebuild -scheme M3EUIKit -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO build
+
+      # The gallery app uses the kit's public API only: building it keeps
+      # its pages, and that API, from drifting apart.
+      - name: Build the gallery
+        run: tools/swift_gallery.sh build

@@ -149,6 +149,9 @@ public struct M3ESettingRow: View {
             }
         }
         .modifier(FormsRowInsets(isActive: inGroupedCard, verticalInset: FormsRowMetrics.settingVerticalInset))
+        // A list draws its button rows' labels in the tint; a setting row's
+        // text keeps the label colours, as in iOS's Settings.
+        .foregroundStyle(Color.primary)
         .contentShape(Rectangle())
     }
 }

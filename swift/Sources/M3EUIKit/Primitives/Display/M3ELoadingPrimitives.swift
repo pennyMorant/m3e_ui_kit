@@ -62,7 +62,9 @@ public struct M3EPageSkeleton: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        // From the top, whatever its height: at large text sizes the blocks
+        // run past the bottom rather than push the top under the status bar.
+        .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
     }
 }
 

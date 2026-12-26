@@ -68,6 +68,7 @@ cd kmp && ./gradlew :m3e-uikit:allTests :androidApp:assembleDebug :m3e-uikit:com
 # SwiftUI (from the root, where Package.swift is)
 swift build && swift test
 xcodebuild -scheme M3EUIKit -destination 'generic/platform=iOS Simulator' build
+tools/swift_gallery.sh build
 ```
 
 ## License

@@ -125,7 +125,11 @@ extension View {
     /// Shows the kit's floating snack bar over the bottom of this view while
     /// `isPresented` is true: the other kits' `M3EFloatingSnackBar`, on iOS
     /// a Liquid Glass capsule (a material one before iOS 26) above the
-    /// bottom safe area, and so above the tab bar.
+    /// bottom safe area.
+    ///
+    /// Put it on a tab's content, inside ``M3EShellNavBar``: there the
+    /// bottom safe area takes in the tab bar, so the snack bar floats above
+    /// it. On the shell itself it would sit over the tab bar.
     ///
     /// - It holds an optional SF Symbol in the tint, the message, and an
     ///   optional action button in the tint; at accessibility text sizes the

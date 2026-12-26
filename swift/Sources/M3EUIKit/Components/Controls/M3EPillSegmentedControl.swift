@@ -51,8 +51,10 @@ public struct M3EPillSegmentItem<Value: Equatable> {
 /// other kits draw each segment as its own filled pill, 3 points apart,
 /// whose corners round fully when selected; here the 3 points are the
 /// track's inset and the gap between segments. Each segment is at least 40
-/// points high, growing with Dynamic Type; at accessibility text sizes a
-/// title may wrap rather than be cut short.
+/// points high, growing with Dynamic Type. A title stays on one line and
+/// is never cut short: when the titles do not fit side by side, as at
+/// accessibility text sizes, the segments scroll sideways, each as wide as
+/// its title.
 ///
 /// Tapping a segment not yet selected plays a selection tick and sets
 /// `selection`; tapping the selected one does nothing. To VoiceOver the
@@ -73,7 +75,6 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
 
     @Namespace private var namespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.m3eTypography) private var type
     @ScaledMetric(relativeTo: .subheadline) private var segmentHeight: CGFloat = 40
 
@@ -110,7 +111,14 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
                 track(fillsWidth: false)
             }
         } else {
-            track(fillsWidth: equalWidth)
+            // Rather than break a word or cut a title short, the segments
+            // scroll when their titles do not fit side by side.
+            ViewThatFits(in: .horizontal) {
+                track(fillsWidth: equalWidth)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    track(fillsWidth: false, selectionID: "selection-scrolling")
+                }
+            }
         }
     }
 
@@ -118,10 +126,12 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
         items.firstIndex { $0.value == selection }
     }
 
-    private func track(fillsWidth: Bool) -> some View {
+    /// The segments on their track. `selectionID` names the sliding
+    /// capsule, one name for each track drawn at once.
+    private func track(fillsWidth: Bool, selectionID: String = "selection") -> some View {
         HStack(spacing: Self.gap) {
             ForEach(items.indices, id: \.self) { index in
-                segment(items[index], fillsWidth: fillsWidth)
+                segment(items[index], fillsWidth: fillsWidth, selectionID: selectionID)
             }
         }
         .padding(Self.gap)
@@ -132,7 +142,7 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
         .accessibilityAddTraits(.isTabBar)
     }
 
-    private func segment(_ item: M3EPillSegmentItem<Value>, fillsWidth: Bool) -> some View {
+    private func segment(_ item: M3EPillSegmentItem<Value>, fillsWidth: Bool, selectionID: String) -> some View {
         let isSelected = item.value == selection
         return Button {
             ControlsInteraction.segmentTap(item.value, selection: &selection, haptics: .shared)
@@ -144,8 +154,10 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
                         .accessibilityHidden(true)
                 }
                 item.title
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
-                    .multilineTextAlignment(.center)
+                    .lineLimit(1)
+                    // Where the titles fit side by side but one's share of
+                    // the width falls short, it shrinks a little.
+                    .minimumScaleFactor(0.8)
             }
             .font(type.segmentLabel)
             .foregroundStyle(isSelected ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
@@ -156,7 +168,7 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
                 if isSelected {
                     Capsule()
                         .fill(.tint)
-                        .matchedGeometryEffect(id: "selection", in: namespace)
+                        .matchedGeometryEffect(id: selectionID, in: namespace)
                 }
             }
             .contentShape(Capsule())

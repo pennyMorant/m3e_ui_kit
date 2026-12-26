@@ -139,8 +139,13 @@ public struct M3ECapsuleBarChart: View {
             AxisMarks { value in
                 AxisValueLabel(centered: true) {
                     if let id = value.as(String.self), let index = Int(id), data.indices.contains(index) {
+                        // The labels share the chart's width: they stop
+                        // growing at the largest standard text size, where
+                        // they still fit side by side. The readout above
+                        // grows on, and VoiceOver reads every bar.
                         Text(verbatim: data[index].label)
                             .font(type.chipLabel)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .foregroundStyle(index == selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
                     }
                 }
