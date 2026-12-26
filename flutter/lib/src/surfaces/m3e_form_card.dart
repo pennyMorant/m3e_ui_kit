@@ -4,6 +4,10 @@ import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
 
 /// Standard M3 Expressive 24dp form container card (`surfaceContainerLow`).
+///
+/// A [Material], as the KMP kit's card is a `Card`: the rows inside it draw
+/// their ripple and hover and focus layers on it, and it clips them to its
+/// corners. Its title is a heading for assistive tech.
 class M3EFormCard extends StatelessWidget {
   /// Creates a form card around [child].
   const M3EFormCard({
@@ -37,32 +41,43 @@ class M3EFormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        color: backgroundColor ?? cs.surfaceContainerLow,
-        borderRadius: M3ERadius.cardBorder,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (title != null || trailing != null) ...[
-            Row(
-              children: [
-                if (title != null)
-                  Expanded(
-                    child: Text(title!, style: context.m3eTypography.cardTitle),
-                  )
-                else
-                  const Spacer(),
-                ?trailing,
-              ],
-            ),
-            const SizedBox(height: 12),
+    // A Material, as the KMP card is a Card: the ink of the rows inside it
+    // (a ripple, a hover or focus layer) is drawn on it.
+    return Material(
+      color: backgroundColor ?? cs.surfaceContainerLow,
+      shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: padding,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (title != null || trailing != null) ...[
+              Row(
+                children: [
+                  if (title != null)
+                    Expanded(
+                      // A heading, so that headings lead from one form section
+                      // to the next, as in the KMP card.
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title!,
+                          style: context.m3eTypography.cardTitle,
+                        ),
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  ?trailing,
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            child,
           ],
-          child,
-        ],
+        ),
       ),
     );
   }

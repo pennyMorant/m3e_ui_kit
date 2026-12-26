@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
@@ -64,7 +66,11 @@ fun M3EFormCard(
                     if (title != null) {
                         Text(
                             text = title,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                // A heading, so that TalkBack's headings
+                                // lead from one form section to the next.
+                                .semantics { heading() },
                             style = typography.cardTitle,
                         )
                     } else {

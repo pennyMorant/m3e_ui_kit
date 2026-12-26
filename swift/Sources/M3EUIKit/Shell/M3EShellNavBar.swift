@@ -72,8 +72,9 @@ public struct M3ENavDestination: Equatable, Sendable {
 /// preview callback has no counterpart either: the system bar does not
 /// report the tab under a drag before it is released.
 ///
-/// - A selection haptic plays when the reader picks another tab, as in the
-///   other kits; a change the app makes through `selection` plays none.
+/// - A selection haptic plays when the reader picks another tab, as the
+///   other kits' floating bar plays one; a change the app makes through
+///   `selection` plays none.
 /// - Each page reads ``SwiftUICore/EnvironmentValues/m3eTabActive`` (true
 ///   while its tab is shown) and
 ///   ``SwiftUICore/EnvironmentValues/m3eTabActivationTick``, as a page of
@@ -104,8 +105,14 @@ public struct M3EShellNavBar<Content: View>: View {
         self.content = content
     }
 
-    public var body: some View {
-        ShellTabView(selection: $selection, destinations: destinations, adaptsToSidebar: false, content: content)
+    public var body: some View { tabView }
+
+    /// The tab view the bar is.
+    var tabView: ShellTabView<Content> {
+        ShellTabView(
+            selection: $selection, destinations: destinations, adaptsToSidebar: false,
+            playsSelectionHaptic: true, content: content
+        )
     }
 }
 
@@ -113,11 +120,13 @@ public struct M3EShellNavBar<Content: View>: View {
 /// kits'.
 public enum M3ENavBarVariant: Sendable, CaseIterable {
     /// The kit's floating bar (``M3EShellNavBar``). On iOS, the system tab
-    /// bar, which floats in Liquid Glass.
+    /// bar, which floats in Liquid Glass; picking another tab plays a
+    /// selection haptic, as the floating bar does in the other kits.
     case floating
 
     /// Material's standard bar in the other kits. On iOS, the system tab
-    /// bar too: iOS has one tab bar.
+    /// bar too: iOS has one tab bar. Picking another tab plays no haptic,
+    /// as Material's bar plays none in the other kits.
     case standard
 }
 
@@ -128,8 +137,10 @@ public enum M3ENavBarVariant: Sendable, CaseIterable {
 /// On iOS both variants are the system tab bar (see ``M3EShellNavBar``):
 /// iOS has one tab bar, which floats in Liquid Glass.
 /// The variant is kept so code shared in spirit with the other kits reads
-/// the same; it does not change the look. A selection haptic plays when the
-/// reader picks another tab.
+/// the same; it does not change the look, only the haptic, as in the other
+/// kits: with ``M3ENavBarVariant/floating`` a selection haptic plays when
+/// the reader picks another tab, as the kit's floating bar plays one; with
+/// ``M3ENavBarVariant/standard`` none plays, as Material's bar plays none.
 public struct M3ENavBar<Content: View>: View {
     @Binding private var selection: Int
     private let destinations: [M3ENavDestination]
@@ -144,7 +155,8 @@ public struct M3ENavBar<Content: View>: View {
     ///   - destinations: the tabs, from leading to trailing. When empty,
     ///     nothing is drawn.
     ///   - variant: the other kits' choice of bar; both are the system tab
-    ///     bar on iOS.
+    ///     bar on iOS. Picking another tab plays a selection haptic with
+    ///     `.floating`, and none with `.standard`.
     ///   - content: the page of the destination at the given index.
     public init(
         selection: Binding<Int>,
@@ -158,8 +170,17 @@ public struct M3ENavBar<Content: View>: View {
         self.content = content
     }
 
-    public var body: some View {
-        ShellTabView(selection: $selection, destinations: destinations, adaptsToSidebar: false, content: content)
+    public var body: some View { tabView }
+
+    /// The tab view the bar is: with the floating bar's selection haptic
+    /// for ``M3ENavBarVariant/floating``, silent for
+    /// ``M3ENavBarVariant/standard``, as Material's bar is in the other
+    /// kits.
+    var tabView: ShellTabView<Content> {
+        ShellTabView(
+            selection: $selection, destinations: destinations, adaptsToSidebar: false,
+            playsSelectionHaptic: variant == .floating, content: content
+        )
     }
 }
 
@@ -171,6 +192,8 @@ struct ShellTabView<Content: View>: View {
     @Binding var selection: Int
     let destinations: [M3ENavDestination]
     let adaptsToSidebar: Bool
+    /// Whether picking another tab plays the selection haptic.
+    let playsSelectionHaptic: Bool
     let content: (Int) -> Content
 
     @State private var activation = ShellTabActivation()
@@ -188,7 +211,11 @@ struct ShellTabView<Content: View>: View {
                 let picked = Binding<Int>(
                     get: { current },
                     set: { index in
-                        if ShellTabs.commit(index, current: current, haptics: .shared) { selection = index }
+                        if ShellTabs.commit(
+                            index, current: current, playsHaptic: playsSelectionHaptic, haptics: .shared
+                        ) {
+                            selection = index
+                        }
                     }
                 )
                 let tabs = TabView(selection: picked) {
@@ -226,13 +253,13 @@ enum ShellTabs {
         return min(max(index, 0), count - 1)
     }
 
-    /// The reader picked the tab at `index` while `current` was shown: plays
-    /// the selection haptic and returns true when it is another tab, as the
-    /// other kits' bars do; returns false for the current one.
+    /// The reader picked the tab at `index` while `current` was shown:
+    /// returns true when it is another tab, after the selection haptic when
+    /// `playsHaptic`; returns false for the current one, silently.
     @MainActor
-    static func commit(_ index: Int, current: Int, haptics: M3EHaptics) -> Bool {
+    static func commit(_ index: Int, current: Int, playsHaptic: Bool, haptics: M3EHaptics) -> Bool {
         guard index != current else { return false }
-        haptics.selectionClick()
+        if playsHaptic { haptics.selectionClick() }
         return true
     }
 }

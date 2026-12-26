@@ -25,6 +25,10 @@ import '../theme/m3e_typography.dart';
 /// stop nearest it (the lower, halfway between two), as Compose's slider
 /// does; the readout shows the same.
 ///
+/// To assistive tech the slider is named by [title], and says the readout's
+/// text as its value, as the KMP card's slider; the title and the readout
+/// are not said again.
+///
 /// As the user moves a stepped slider, a selection haptic plays each time
 /// the value reaches another stop; a continuous one plays none, as
 /// Material's slider plays none. Stops are told apart by their numbers, not
@@ -80,11 +84,13 @@ class M3EStepSliderCard extends StatefulWidget {
   /// The KMP card's `steps` is one less: 9 `steps` are 10 [divisions].
   final int? divisions;
 
-  /// The readout's text for a value.
+  /// The readout's text for a value, which is also the slider's value for
+  /// assistive tech, as in the KMP card.
   ///
   /// It only gets values the slider can take, between [min] and [max]: while
   /// the readout counts to a new value, the stops between (on a continuous
-  /// slider, any value between).
+  /// slider, any value between), and for assistive tech the slider's value
+  /// and the values a step either side.
   final String Function(double value) valueFormatter;
 
   /// A line under [title]; none when null or blank.
@@ -177,10 +183,14 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          widget.title,
-                          style: typography.cardTitle.copyWith(
-                            color: cs.onSurface,
+                        // The slider says the title and the value: they are
+                        // not said again here, as in the KMP card.
+                        ExcludeSemantics(
+                          child: Text(
+                            widget.title,
+                            style: typography.cardTitle.copyWith(
+                              color: cs.onSurface,
+                            ),
                           ),
                         ),
                         if (subtitle != null && subtitle.trim().isNotEmpty)
@@ -201,22 +211,33 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
                     spring: m3eReducedMotionOf(context)
                         ? null
                         : M3EMotionScheme.of(context).defaultEffects,
-                    builder: (context, readout, _) => Text(
-                      widget.valueFormatter(_snap(readout)),
-                      style: typography.compactMetric.copyWith(
-                        color: cs.primary,
+                    builder: (context, readout, _) => ExcludeSemantics(
+                      child: Text(
+                        widget.valueFormatter(_snap(readout)),
+                        style: typography.compactMetric.copyWith(
+                          color: cs.primary,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              Slider(
-                value: shown,
-                min: widget.min,
-                max: widget.max,
-                divisions: widget.divisions,
-                onChanged: _handleChanged,
+              // Named by the title, and its value the readout's text, not a
+              // percentage of the range, as the KMP card's slider.
+              MergeSemantics(
+                child: Semantics(
+                  label: widget.title,
+                  child: Slider(
+                    value: shown,
+                    min: widget.min,
+                    max: widget.max,
+                    divisions: widget.divisions,
+                    onChanged: _handleChanged,
+                    semanticFormatterCallback: (value) =>
+                        widget.valueFormatter(_snap(value)),
+                  ),
+                ),
               ),
             ],
           ),

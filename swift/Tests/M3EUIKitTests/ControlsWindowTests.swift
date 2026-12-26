@@ -73,9 +73,16 @@ private final class ControlsWindowState {
     }
 }
 
+/// How many times a test's view was tapped.
+@MainActor
+final class ControlsTapCount {
+    var value = 0
+}
+
 /// The segmented control on `state`, as wide as it says.
 private struct ControlsLiveSegments: View {
     @Bindable var state: ControlsWindowState
+    var items = Self.periods
     var scrollable = false
 
     /// Six segments, too many for 220 points side by side.
@@ -86,7 +93,7 @@ private struct ControlsLiveSegments: View {
     ]
 
     var body: some View {
-        M3EPillSegmentedControl(selection: $state.selection, items: Self.periods, scrollable: scrollable)
+        M3EPillSegmentedControl(selection: $state.selection, items: items, scrollable: scrollable)
             .frame(width: state.width)
     }
 }
@@ -149,6 +156,92 @@ struct ControlsWindowTests {
         window.settle()
         let scroll = try scroll(window)
         #expect(scroll.offset == scroll.end && scroll.end > 0, "\(scroll)")
+    }
+
+    /// The taps `view`, centred in a 300-by-200 window, takes at each of
+    /// `points`, one window each: what `count` reads after the click.
+    private func taps(
+        on view: (ControlsTapCount) -> some View,
+        at points: [CGPoint]
+    ) -> [Int] {
+        points.map { point in
+            let count = ControlsTapCount()
+            let window = ControlsWindow(view(count).frame(width: 300, height: 200), size: CGSize(width: 300, height: 200))
+            defer { window.close() }
+            window.click(at: point)
+            return count.value
+        }
+    }
+
+    /// The size `view` is drawn at, in points, in the kit's theme.
+    private func drawnSize(_ view: some View) throws -> CGSize {
+        let renderer = ImageRenderer(content: view.m3eTheme(themeMode: .light))
+        return try #require(renderer.cgImage).size(scale: renderer.scale)
+    }
+
+    @Test("A state card's button takes taps 44 points high around its capsule, once each, and moves nothing")
+    func cardButtonTarget() throws {
+        // The capsule is drawn at its own size, and takes only that in the
+        // layout: under 44 points high (24 on the Mac). It is in the middle
+        // of the window.
+        let height = try drawnSize(ControlsCardButton(title: Text(verbatim: "Retry")) {}).height
+        #expect(height < 44)
+        let half = height / 2
+        let counts = taps(on: { count in ControlsCardButton(title: Text(verbatim: "Retry")) { count.value += 1 } }, at: [
+            CGPoint(x: 150, y: 100),            // on the capsule
+            CGPoint(x: 150, y: 100 + half + 3), // under it, within 22 points
+            CGPoint(x: 150, y: 100 - half - 3), // over it
+            CGPoint(x: 150, y: 100 + 24),       // past 22 points
+        ])
+        #expect(counts == [1, 1, 1, 0])
+
+        // Disabled, around the capsule too.
+        let disabled = taps(on: { count in
+            ControlsCardButton(title: Text(verbatim: "Retry")) { count.value += 1 }.disabled(true)
+        }, at: [CGPoint(x: 150, y: 100), CGPoint(x: 150, y: 100 + half + 3)])
+        #expect(disabled == [0, 0])
+
+        // To VoiceOver, still the one button.
+        let host = AccessibilityHost(M3EErrorStateCard("Couldn't load", description: Text(verbatim: "Try again.")) {})
+        #expect(host.allElements.filter { $0.role == "AXButton" }.map(\.label) == ["Retry"])
+    }
+
+    @Test("The inline error card's retry button takes taps 44 points high, without the card growing")
+    func inlineCardTarget() throws {
+        let card = { (count: ControlsTapCount) in
+            M3EInlineErrorCard("Rates couldn't refresh.", retryTitle: "Retry") { count.value += 1 }
+        }
+        // 16 points of padding round the row, as high as its button's
+        // capsule: the tap target takes no room.
+        let height = try drawnSize(card(ControlsTapCount()).frame(width: 300)).height
+        #expect(height < 16 + 44 + 16)
+        let half = height / 2 - 16
+        let counts = taps(on: card, at: [
+            CGPoint(x: 300 - 16 - 10, y: 100),
+            CGPoint(x: 300 - 16 - 10, y: 100 + half + 3),
+            CGPoint(x: 300 - 16 - 10, y: 100 - half - 3),
+        ])
+        #expect(counts == [1, 1, 1])
+    }
+
+    @Test("Each segment takes taps across the track's whole height, its inset too, at least 44 points")
+    func segmentTarget() throws {
+        // The track is drawn 46 points high (a 40-point segment, 3 points
+        // in), as before, in the middle of the window: from 77 to 123.
+        let drawn = try drawnSize(M3EPillSegmentedControl(selection: .constant(1), items: [
+            M3EPillSegmentItem("One", value: 1), M3EPillSegmentItem("Two", value: 2),
+        ]).frame(width: 300))
+        #expect(drawn.height == 46)
+        for y: CGFloat in [77.5, 100, 122.5] {
+            let state = ControlsWindowState(selection: 1, width: 300)
+            let control = ControlsLiveSegments(state: state, items: [
+                M3EPillSegmentItem("One", value: 1), M3EPillSegmentItem("Two", value: 2),
+            ])
+            let window = ControlsWindow(control.frame(width: 300, height: 200), size: CGSize(width: 300, height: 200))
+            defer { window.close() }
+            window.click(at: CGPoint(x: 225, y: y))
+            #expect(state.selection == 2, "a click \(y - 77) points down the track")
+        }
     }
 
     @Test("A loading confirm button takes taps, and passes none to what is beneath it")

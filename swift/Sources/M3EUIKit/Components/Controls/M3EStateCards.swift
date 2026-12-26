@@ -8,8 +8,9 @@ import SwiftUI
 /// washed with the tint (``M3EExtendedColors/tintedCardColor``) with 24-point
 /// continuous corners, as wide as it may be. The symbol is drawn in the
 /// tint, where the other kits put a Material icon in a tonal circle. The
-/// action is iOS's bordered capsule button. Everything grows with Dynamic
-/// Type.
+/// action is iOS's bordered capsule button, which takes taps at least 44
+/// points across, iOS's smallest tap target, around its capsule. Everything
+/// grows with Dynamic Type.
 ///
 /// VoiceOver reads the title and the description as one element; the
 /// symbol is decorative.
@@ -99,7 +100,8 @@ public struct M3EEmptyStateCard: View {
 /// symbol in iOS's red, a title, a description and a retry button, centred
 /// — in a card washed with the tint, with 24-point continuous corners, as
 /// ``M3EEmptyStateCard`` is. The other kits put a Material error icon in an
-/// error-coloured circle. The retry button is iOS's bordered capsule.
+/// error-coloured circle. The retry button is iOS's bordered capsule, which
+/// takes taps at least 44 points across, iOS's smallest tap target.
 ///
 /// VoiceOver reads the title and the description as one element; the
 /// symbol is decorative.
@@ -179,9 +181,10 @@ public struct M3EErrorStateCard: View {
 /// On iOS it is a row in a card washed with iOS's red
 /// (``M3EExtendedColors/negativeWash``), with 24-point continuous corners: a
 /// warning symbol in red, the message, and a bordered capsule retry button
-/// at the end. At accessibility text sizes the button moves under the
-/// message, so the message keeps the width to wrap in. The other kits wash
-/// the card with Material's error container.
+/// at the end, which takes taps at least 44 points across, iOS's smallest
+/// tap target, without making the card taller. At accessibility text sizes
+/// the button moves under the message, so the message keeps the width to
+/// wrap in. The other kits wash the card with Material's error container.
 public struct M3EInlineErrorCard: View {
     private let message: Text
     private let retryTitle: LocalizedStringKey?
@@ -302,22 +305,38 @@ private struct ControlsUnavailableCard<Actions: View>: View {
 /// A state card's button: iOS's bordered capsule, the tonal button of the
 /// other kits, its title legible in dark mode as ``ControlsTinted`` keeps
 /// it.
-private struct ControlsCardButton: View {
+///
+/// The capsule is drawn, and laid out, at iOS's regular size, under 44
+/// points high; it takes taps at least 44 by 44 points around it, iOS's
+/// smallest tap target (``M3ETapTarget``), as the other kits' button takes
+/// Material's 48. A tap around the capsule acts as one on it; VoiceOver
+/// still finds the one button.
+struct ControlsCardButton: View {
     let title: Text
     let action: () -> Void
 
     @Environment(\.m3eTypography) private var type
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        Button(action: action) {
-            title
-                .font(type.actionLabel)
-                .foregroundStyle(ControlsTinted.label(colorScheme))
-                .multilineTextAlignment(.center)
+        M3ETapTarget {
+            Button(action: action) {
+                title
+                    .font(type.actionLabel)
+                    .foregroundStyle(ControlsTinted.label(colorScheme))
+                    .multilineTextAlignment(.center)
+            }
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.capsule)
+            // The system's bordered button takes taps only on its capsule;
+            // the rest of the target passes its taps to the same action.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if isEnabled { action() }
+            }
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
     }
 }
 

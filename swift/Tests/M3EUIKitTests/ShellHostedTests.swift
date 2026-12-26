@@ -268,4 +268,80 @@ struct ShellHostedTests {
         #expect(snack.isPresented == false, "a 1 s snack bar still showing 1.25 s after it appeared")
     }
 }
+// MARK: - Tap targets
+
+/// A value a test's view changes through a binding.
+@MainActor
+private final class ShellTapBox<Value> {
+    var value: Value
+    init(_ value: Value) { self.value = value }
+    var binding: Binding<Value> { Binding(get: { self.value }, set: { self.value = $0 }) }
+}
+
+/// Clicks in a window, as a tap: the shell's small buttons take taps 44
+/// points across, iOS's smallest tap target, around what they draw.
+@MainActor
+@Suite("Shell: tap targets in a window", .serialized)
+struct ShellTapTargetTests {
+    /// `view` in the middle of a 300-by-200 window, clicked at `point`.
+    private func click(_ view: some View, at point: CGPoint) {
+        let window = ControlsWindow(view.frame(width: 300, height: 200), size: CGSize(width: 300, height: 200))
+        defer { window.close() }
+        window.click(at: point)
+    }
+
+    /// The size `view` is drawn at, in points, in the kit's theme.
+    private func drawnSize(_ view: some View) throws -> CGSize {
+        let renderer = ImageRenderer(content: view.m3eTheme(themeMode: .light))
+        return try #require(renderer.cgImage).size(scale: renderer.scale)
+    }
+
+    @Test("The snack bar's action takes taps 44 points high around its label, without the bar growing")
+    func snackBarAction() throws {
+        func snack(_ count: ShellTapBox<Int>) -> ShellSnackBarView {
+            ShellSnackBarView(snack: ShellSnackBar(
+                message: .verbatim("Entry deleted"), systemImage: "trash",
+                actionLabel: Text(verbatim: "Undo everything"), action: { count.value += 1 },
+                duration: nil, bottomClearance: 16
+            )) {}
+        }
+        // The label and its 4 points above and below, under 44 points; the
+        // bar is 14 points round its row, which the target does not grow.
+        let label = try drawnSize(Text(verbatim: "Undo everything")
+            .font(M3ETypography.standard.actionLabel).padding(.vertical, 4))
+        #expect(label.height < 44)
+        #expect(try drawnSize(snack(ShellTapBox(0)).frame(width: 300)).height < 14 + 44 + 14)
+        // The bar is in the middle of the window, the label at its end.
+        let x = 300 - 18 - 8.0
+        let half = label.height / 2
+        for y in [100, 100 + half + 3, 100 - half - 3] {
+            let count = ShellTapBox(0)
+            click(snack(count), at: CGPoint(x: x, y: y))
+            #expect(count.value == 1, "a click \(y - 100) points from the label's middle")
+        }
+    }
+
+    @Test("The search bar's clear button takes taps 44 points across around its 28, without the bar growing")
+    func searchClear() throws {
+        let empty = try drawnSize(M3ESearchBar(text: .constant("")).frame(width: 300))
+        let filled = try drawnSize(M3ESearchBar(text: .constant("rent")).frame(width: 300))
+        #expect(filled.height == empty.height)
+        #expect(filled.height == ShellSearch.minHeight)
+        // The bar fills the window's width, in its middle; the button's 28
+        // points end 6 points in from the bar's end, at 294, its middle at
+        // 280: in a 44-point target, 22 points round that.
+        for point in [
+            CGPoint(x: 280, y: 100), CGPoint(x: 280, y: 100 + 17), CGPoint(x: 280, y: 100 - 17),
+            CGPoint(x: 297, y: 100), CGPoint(x: 261, y: 100),
+        ] {
+            let text = ShellTapBox("rent")
+            click(M3ESearchBar(text: text.binding), at: point)
+            #expect(text.value.isEmpty, "a click at \(point)")
+        }
+        // Further in, the field: the text stays.
+        let text = ShellTapBox("rent")
+        click(M3ESearchBar(text: text.binding), at: CGPoint(x: 150, y: 100))
+        #expect(text.value == "rent")
+    }
+}
 #endif

@@ -26,15 +26,22 @@ import '../theme/m3e_typography.dart';
 /// completes with null; pop the sheet's route with a value (for example
 /// `Navigator.pop(context, value)` in [builder]) to complete it with that.
 /// The KMP sheet's `onDismissRequest` is that future completing.
+///
+/// The sheet goes on the root navigator, over the whole app, as the KMP
+/// sheet is a window of its own: over a shell's floating bar and FAB when
+/// each tab has a navigator of its own. Set [useRootNavigator] to false for
+/// the nearest navigator, as Flutter's `showModalBottomSheet` does by
+/// default. Its title is a heading for assistive tech.
 Future<T?> showM3EBottomSheet<T>(
   BuildContext context, {
   required String title,
   String? subtitle,
   required WidgetBuilder builder,
+  bool useRootNavigator = true,
 }) {
   final theme = Theme.of(context);
   final cs = theme.colorScheme;
-  final navigator = Navigator.of(context);
+  final navigator = Navigator.of(context, rootNavigator: useRootNavigator);
   final localizations = MaterialLocalizations.of(context);
   return navigator.push(
     _M3EBottomSheetRoute<T>(
@@ -141,9 +148,13 @@ class _M3EBottomSheetBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: typography.sectionTitle.copyWith(color: cs.onSurface),
+          // A heading, as the KMP sheet's title.
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: typography.sectionTitle.copyWith(color: cs.onSurface),
+            ),
           ),
           if (subtitle != null && subtitle.trim().isNotEmpty) ...[
             const SizedBox(height: 4),

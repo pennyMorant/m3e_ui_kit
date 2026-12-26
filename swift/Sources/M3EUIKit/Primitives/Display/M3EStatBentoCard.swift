@@ -50,7 +50,8 @@ public struct M3EStatBentoCard: View {
     ///   - systemImage: the badge's SF Symbol; decorative.
     ///   - tone: the badge's accent; the tint by default.
     ///   - trend: the trend chip's text, such as "+4%", shown as it is (a
-    ///     formatted figure, not a localization key), or nil for no chip.
+    ///     formatted figure, not a localization key), or nil for no chip;
+    ///     an empty or blank one is none too, as in the other kits.
     ///   - isNegativeTrend: whether the trend is bad: the chip is then red
     ///     instead of green.
     ///   - action: what a tap does, after a selection haptic, or nil for a
@@ -86,7 +87,8 @@ public struct M3EStatBentoCard: View {
     ///   - systemImage: the badge's SF Symbol; decorative.
     ///   - tone: the badge's accent; the tint by default.
     ///   - trend: the trend chip's text, such as "+4%", shown as it is, or
-    ///     nil for no chip.
+    ///     nil for no chip; an empty or blank one is none too, as in the
+    ///     other kits.
     ///   - isNegativeTrend: whether the trend is bad: the chip is then red
     ///     instead of green.
     ///   - action: what a tap does, after a selection haptic, or nil for a
@@ -123,7 +125,8 @@ public struct M3EStatBentoCard: View {
     ///   - systemImage: the badge's SF Symbol; decorative.
     ///   - tone: the badge's accent; the tint by default.
     ///   - trend: the trend chip's text, such as "+4%", shown as it is (a
-    ///     formatted figure, not a localization key), or nil for no chip.
+    ///     formatted figure, not a localization key), or nil for no chip;
+    ///     an empty or blank one is none too, as in the other kits.
     ///   - isNegativeTrend: whether the trend is bad: the chip is then red
     ///     instead of green.
     ///   - action: what a tap does, after a selection haptic, or nil for a
@@ -158,7 +161,8 @@ public struct M3EStatBentoCard: View {
     ///   - systemImage: the badge's SF Symbol; decorative.
     ///   - tone: the badge's accent; the tint by default.
     ///   - trend: the trend chip's text, such as "+4%", shown as it is, or
-    ///     nil for no chip.
+    ///     nil for no chip; an empty or blank one is none too, as in the
+    ///     other kits.
     ///   - isNegativeTrend: whether the trend is bad: the chip is then red
     ///     instead of green.
     ///   - action: what a tap does, after a selection haptic, or nil for a
@@ -197,7 +201,7 @@ public struct M3EStatBentoCard: View {
         self.value = figure
         self.systemImage = systemImage
         self.tone = tone
-        self.trend = trend
+        self.trend = DisplayTrend.shown(trend)
         self.isNegativeTrend = isNegativeTrend
         self.action = action
     }
@@ -270,8 +274,17 @@ public struct M3EStatBentoCard: View {
     }
 }
 
-/// The colours of ``M3EStatBentoCard``'s trend chip.
+/// ``M3EStatBentoCard``'s trend chip: whether it shows, and its colours.
 enum DisplayTrend {
+    /// The chip's text, or nil for no chip: none for a nil, empty or blank
+    /// (whitespace only) trend, which the other kits hide too. The card
+    /// then neither draws an empty capsule nor reads a trailing comma after
+    /// its figure.
+    static func shown(_ trend: String?) -> String? {
+        guard let trend, !trend.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return trend
+    }
+
     /// The chip's colour: the red of a loss for a bad trend, else the green
     /// of a gain, where the other kits use their negative accent and
     /// tertiary.

@@ -55,6 +55,9 @@ class M3EShellAppBar extends StatelessWidget implements PreferredSizeWidget {
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        // The page's text scale, which AppBar would cap at 1.34: Compose's
+        // TopAppBar scales its title with the rest of the page.
+        textScaler: MediaQuery.textScalerOf(context),
         style: context.m3eTypography.pageTitle.copyWith(color: cs.onSurface),
       ),
       actionsPadding: const EdgeInsetsDirectional.only(end: _kBarPadding),
@@ -129,6 +132,8 @@ class M3ESecondaryAppBar extends StatelessWidget
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        // As M3EShellAppBar's: not capped at AppBar's 1.34.
+        textScaler: MediaQuery.textScalerOf(context),
         style: context.m3eTypography.secondaryPageTitle.copyWith(
           color: cs.onSurface,
         ),

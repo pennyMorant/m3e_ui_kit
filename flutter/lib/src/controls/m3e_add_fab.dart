@@ -63,6 +63,17 @@ class _M3EAddFabState extends State<M3EAddFab>
   /// The scale the FAB pops from, and shrinks to while pressed.
   static const double _popScale = 0.93;
 
+  final GlobalKey<TooltipState> _tooltipKey = GlobalKey<TooltipState>();
+
+  /// The long press a screen reader offers, as the KMP FAB's onLongClick: it
+  /// opens the tooltip a touch long press opens, with the same haptic when
+  /// the kit's haptics are on (Tooltip plays Feedback.forLongPress as a long
+  /// press opens it).
+  void _showTooltip() {
+    final shown = _tooltipKey.currentState?.ensureTooltipVisible() ?? false;
+    if (shown && M3EHaptics.enabled) Feedback.forLongPress(context);
+  }
+
   /// The FAB's scale, as KMP's `Animatable`: the fast spatial spring may
   /// take it past 1, so unbounded.
   late final AnimationController _scale = AnimationController.unbounded(
@@ -189,14 +200,25 @@ class _M3EAddFabState extends State<M3EAddFab>
     );
 
     // A button, as RawMaterialButton (behind FloatingActionButton) marks
-    // itself; the tooltip inside it, so its message names this node.
+    // itself; the tooltip inside it, so its message names this node, and its
+    // long press, as the KMP FAB's.
+    final tooltip = widget.tooltip;
+    final hasTooltip = tooltip != null && tooltip.isNotEmpty;
     return Semantics(
       container: true,
       button: true,
       enabled: enabled,
-      child: widget.tooltip == null || widget.tooltip!.isEmpty
-          ? button
-          : Tooltip(message: widget.tooltip!, child: button),
+      onLongPress: hasTooltip ? _showTooltip : null,
+      child: hasTooltip
+          ? Tooltip(
+              key: _tooltipKey,
+              message: tooltip,
+              // Its long-press vibration follows the kit's haptics switch,
+              // as the KMP FAB's.
+              enableFeedback: M3EHaptics.enabled,
+              child: button,
+            )
+          : button,
     );
   }
 }

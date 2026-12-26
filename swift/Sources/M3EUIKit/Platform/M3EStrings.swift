@@ -13,6 +13,9 @@ enum M3EString: CaseIterable, Sendable {
     case search
     case retry
     case cancel
+    case invalidInput
+    case inProgress
+    case snackBarPaneTitle
 
     private var labels: (english: String, simplifiedChinese: String, traditionalChinese: String) {
         switch self {
@@ -23,6 +26,14 @@ enum M3EString: CaseIterable, Sendable {
         case .search: ("Search...", "搜索", "搜尋")
         case .retry: ("Retry", "重试", "重試")
         case .cancel: ("Cancel", "取消", "取消")
+        // Compose's own words (Compose UI's default_error_message and
+        // in_progress), which TalkBack says on Android: a field in error,
+        // and a wait.
+        case .invalidInput: ("Invalid input", "输入无效", "輸入內容無效")
+        case .inProgress: ("In progress", "进行中", "處理中")
+        // Material's snack bar pane title (m3c_snackbar_pane_title), which
+        // the KMP kit's snack bar takes; iOS announces the message itself.
+        case .snackBarPaneTitle: ("Alert", "提醒", "快訊")
         }
     }
 

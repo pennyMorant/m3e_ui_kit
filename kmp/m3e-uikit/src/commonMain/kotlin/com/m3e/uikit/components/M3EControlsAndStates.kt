@@ -30,9 +30,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EString
 import com.m3e.uikit.platform.m3eString
@@ -59,7 +62,8 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * @param enabled whether the button takes clicks; when false it is drawn
  *   disabled.
  * @param loading whether to show a spinner instead of [label] and take no
- *   clicks; the button keeps its enabled colours meanwhile.
+ *   clicks; the button keeps its enabled colours meanwhile. To assistive
+ *   tech the button then says it is in progress.
  */
 @Composable
 fun M3EConfirmButton(
@@ -72,6 +76,7 @@ fun M3EConfirmButton(
     val cs = MaterialTheme.colorScheme
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
+    val inProgress = m3eString(M3EString.InProgress)
     // While loading the button takes no clicks but keeps its colours, as in
     // the Flutter kit, so the spinner (onPrimary) stays visible on primary.
     val colors = ButtonDefaults.buttonColors().let {
@@ -97,17 +102,29 @@ fun M3EConfirmButton(
             .height(52.dp)
             // The spinner replaces the label's Text, which named the button;
             // name it here instead, on the node that Button itself gives
-            // its role (Button.kt:158).
-            .semantics { if (loading) contentDescription = label },
+            // its role (Button.kt:158), and say it is in progress there: the
+            // spinner, which would say so as a node of its own, has none.
+            .semantics {
+                if (loading) {
+                    contentDescription = label
+                    stateDescription = inProgress
+                }
+            },
     ) {
         if (loading) {
             CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(20.dp).clearAndSetSemantics {},
                 strokeWidth = 2.2.dp,
                 color = cs.onPrimary,
             )
         } else {
-            Text(text = label, style = typography.actionLabel)
+            // On one line, as the Flutter kit's: the button is 52dp high.
+            Text(
+                text = label,
+                style = typography.actionLabel,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

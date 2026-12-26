@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../platform/m3e_strings.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
 import 'm3e_press_shape.dart';
@@ -28,8 +29,9 @@ enum M3EConfirmButtonState {
 /// theme's default effects spring (at once under reduced motion). While
 /// [state] is loading it takes no presses but keeps its colours, and shows
 /// a 20dp spinner alone. Assistive tech still hears its name then (the
-/// [loadingLabel], or else [label]) and that it is disabled; the spinner
-/// adds nothing to it.
+/// [loadingLabel], or else [label]), that it is in progress ("In progress",
+/// or in Chinese "进行中" / "處理中", as the KMP button says) and that it is
+/// disabled; the spinner adds nothing to it.
 ///
 /// Beyond the KMP button, all off by default: a leading [icon], a
 /// [loadingLabel] beside the spinner, [backgroundColor], and a success
@@ -283,10 +285,12 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
       // The button keeps its name while it works: the loading label shows
       // and names it, or else the action's label does. The spinner's own
       // semantics (a loading spinner role, or a 72% value under reduced
-      // motion) would stand in for the name, so it has none.
+      // motion) would stand in for the name, so it has none; the button
+      // says it is in progress instead, as the KMP button does.
       M3EConfirmButtonState.loading => Semantics(
         key: const ValueKey('loading'),
         label: widget.loadingLabel == null ? widget.label : null,
+        value: M3EString.inProgress.of(context),
         child: _ButtonContent(
           leading: ExcludeSemantics(
             child: SizedBox.square(

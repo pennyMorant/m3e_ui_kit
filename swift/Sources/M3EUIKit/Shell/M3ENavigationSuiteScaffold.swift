@@ -12,9 +12,10 @@ import SwiftUI
 ///
 /// The other kits' `variant`, `navigationSuiteType` and `floatingStyle`
 /// choose between Material's bars and rail and tune them; iOS decides the
-/// navigation from the window, so they have no counterpart here. A selection
-/// haptic plays when the reader picks another destination, and each page
-/// reads ``SwiftUICore/EnvironmentValues/m3eTabActive`` and
+/// navigation from the window, so they have no counterpart here. Picking
+/// another destination plays no haptic, as Material's navigation suite
+/// plays none in the other kits (only the kit's floating bar plays one).
+/// Each page reads ``SwiftUICore/EnvironmentValues/m3eTabActive`` and
 /// ``SwiftUICore/EnvironmentValues/m3eTabActivationTick``, as in
 /// ``M3EShellNavBar``.
 public struct M3ENavigationSuiteScaffold<Content: View>: View {
@@ -41,8 +42,15 @@ public struct M3ENavigationSuiteScaffold<Content: View>: View {
         self.content = content
     }
 
-    public var body: some View {
-        ShellTabView(selection: $selection, destinations: destinations, adaptsToSidebar: true, content: content)
+    public var body: some View { tabView }
+
+    /// The tab view the scaffold is, silent as Material's navigation suite
+    /// is in the other kits.
+    var tabView: ShellTabView<Content> {
+        ShellTabView(
+            selection: $selection, destinations: destinations, adaptsToSidebar: true,
+            playsSelectionHaptic: false, content: content
+        )
     }
 }
 

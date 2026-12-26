@@ -15,8 +15,9 @@ import SwiftUI
 /// The ring is 158 points across, 26 thick, at the standard text size, and
 /// grows with Dynamic Type up to half again as large, as the text in its
 /// middle does; that text is offered the square inside the ring and shrinks
-/// to fit it rather than spill out. VoiceOver reads the ring as one element:
-/// the middle's text, then the share as a percentage.
+/// to fit it rather than spill out. VoiceOver reads the ring as one
+/// progress indicator, as iOS's own: the middle's text as its name, then
+/// the share as a whole percentage, clamped as the arc is.
 public struct M3EAnimatedRingProgress<Center: View>: View {
     private let value: Double
     private let size: CGFloat
@@ -73,7 +74,11 @@ public struct M3EAnimatedRingProgress<Center: View>: View {
                 .frame(maxWidth: inner, maxHeight: inner)
         }
         .frame(width: diameter, height: diameter)
-        .accessibilityElement(children: .combine)
+        // To VoiceOver, iOS's own progress indicator, named by the middle's
+        // text, as the other kits' ring is a progress bar to TalkBack.
+        .accessibilityRepresentation {
+            ProgressView(value: progress, total: 1) { center }
+        }
         .accessibilityValue(Text(progress, format: DisplayProgress.percentFormat))
     }
 
@@ -108,7 +113,8 @@ extension M3EAnimatedRingProgress where Center == EmptyView {
 ///
 /// A change of `value` animates with a critically damped iOS spring (the
 /// other kits' progress spring), or jumps under Reduce Motion. VoiceOver
-/// reads the share as a percentage; give the bar a name with
+/// reads the bar as a progress indicator, as iOS's own, and the share as a
+/// whole percentage, clamped as the bar is; give the bar a name with
 /// `.accessibilityLabel(_:)`.
 public struct M3EGappedLinearProgress: View {
     private let value: Double
@@ -150,7 +156,11 @@ public struct M3EGappedLinearProgress: View {
             }
             .frame(height: height)
             .frame(maxWidth: .infinity)
-            .accessibilityElement()
+            // To VoiceOver, iOS's own progress bar, as the other kits' bar is
+            // a progress bar to TalkBack.
+            .accessibilityRepresentation {
+                ProgressView(value: progress, total: 1)
+            }
             .accessibilityValue(Text(progress, format: DisplayProgress.percentFormat))
     }
 

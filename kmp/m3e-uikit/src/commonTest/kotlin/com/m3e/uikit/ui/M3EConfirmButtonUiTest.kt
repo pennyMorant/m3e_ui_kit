@@ -4,16 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -48,10 +47,9 @@ class M3EConfirmButtonUiTest : UiTest() {
         assertEquals(0, clicks)
 
         val buttonBounds = button.fetchSemanticsNode().boundsInRoot
-        val spinner = onNode(
-            hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate),
-            useUnmergedTree = true,
-        ).fetchSemanticsNode().boundsInRoot
+        // The 20dp spinner, centred in the button: it is no node of its own
+        // (the button says it is in progress).
+        val spinner = Rect(buttonBounds.center, with(density) { 20.dp.toPx() } / 2)
         val pixels = button.captureToImage().toPixelMap()
         // The container is primary, beside the spinner and inside its ring.
         val midY = pixels.height / 2f

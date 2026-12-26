@@ -48,14 +48,19 @@ extension M3EPillSegmentItem: Sendable where Value: Sendable {}
 /// A capsule segmented control: one choice of a few, as iOS's segmented
 /// control, with the kit's pill look.
 ///
-/// On iOS the segments sit in a capsule track of iOS's tertiary fill, and
-/// the selected one is a capsule in the tint, with a white title, that
-/// slides to the segment tapped (a `matchedGeometryEffect`, on an iOS spring
-/// over the kits' 180 ms segment morph; it jumps under Reduce Motion). The
+/// On iOS the segments sit in a capsule track of iOS's tertiary fill, their
+/// titles in iOS's label colour, as in iOS's segmented control (the
+/// secondary label colour would read at only about 3:1 on the fill in light
+/// mode, short of the 4.5:1 text needs), and the selected one is a capsule
+/// in the tint, with a white title, that slides to the segment tapped (a
+/// `matchedGeometryEffect`, on an iOS spring over the kits' 180 ms segment
+/// morph; it jumps under Reduce Motion). The
 /// other kits draw each segment as its own filled pill, 3 points apart,
 /// whose corners round fully when selected; here the 3 points are the
 /// track's inset and the gap between segments. Each segment is at least 40
-/// points high, growing with Dynamic Type.
+/// points high, growing with Dynamic Type, and takes taps across the
+/// track's whole height, its inset too: at least 44 points, iOS's smallest
+/// tap target, as the other kits' segments take Material's 48.
 ///
 /// A title stays on one line and is never cut short, where the other kits'
 /// end in an ellipsis. Equal segments are each as wide as the widest needs;
@@ -160,7 +165,8 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
                     .id(index)
             }
         }
-        .padding(Self.gap)
+        // Above and below, the inset is each segment's own (see `segment`).
+        .padding(.horizontal, Self.gap)
         .background(.fill.tertiary, in: Capsule())
         .animation(ControlsMotion.animation(ControlsMotion.segment, reduceMotion: reduceMotion), value: selectedIndex)
         // As the other kits' tab row: the segments are tabs of one bar.
@@ -213,7 +219,9 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
                     .minimumScaleFactor(0.8)
             }
             .font(type.segmentLabel)
-            .foregroundStyle(isSelected ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
+            // Not selected, the label colour: the secondary one reads at
+            // about 3:1 on the track's fill in light mode.
+            .foregroundStyle(isSelected ? AnyShapeStyle(Color.white) : AnyShapeStyle(.primary))
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
             // As wide as the track makes it.
@@ -225,7 +233,14 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
                         .matchedGeometryEffect(id: selectionID, in: namespace)
                 }
             }
-            .contentShape(Capsule())
+            // The track's inset above and below is the segment's, so the
+            // segment takes taps across the track's whole height (46 points
+            // at the standard text size), never less than iOS's 44-point tap
+            // target, where its capsule is 40.
+            .padding(.vertical, Self.gap)
+            .frame(minHeight: M3ETapTarget.minimumSize)
+            .contentShape(Rectangle())
+            .m3eHoverHighlight()
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

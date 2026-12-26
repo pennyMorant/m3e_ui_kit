@@ -482,3 +482,34 @@ private final class FormsButtonProbe {
         return .clear
     }
 }
+
+#if canImport(AppKit)
+// What VoiceOver reads of the fields, from SwiftUI's accessibility tree on
+// the Mac (see AccessibilityHost).
+@MainActor
+@Suite("Forms with VoiceOver")
+struct FormsAccessibilityTests {
+    @Test("A field in error says so after its text, in the reader's language; one not in error does not", arguments: [
+        ("en_US", "Invalid input"), ("zh-Hans", "输入无效"), ("zh_TW", "輸入內容無效"),
+    ])
+    func errorHint(identifier: String, words: String) throws {
+        let host = AccessibilityHost(VStack {
+            M3EInputField(
+                "Email", text: .constant("ann@"), supportingText: Text(verbatim: "Enter a full address"), isError: true
+            )
+            M3EInputField("Name", text: .constant("Ann"), supportingText: Text(verbatim: "As on your card"))
+            M3EAmountField("Amount", text: .constant("12"), isError: true)
+            M3EAmountField("Limit", text: .constant("40"))
+        }
+        .environment(\.locale, Locale(identifier: identifier))
+        .frame(width: 360))
+        let fields = host.allElements.filter { $0.role == "AXTextField" }
+        try #require(fields.count == 4)
+        #expect(fields.map(\.value) == ["ann@", "Ann", "12", "40"])
+        #expect(fields.map { $0.hint ?? "" } == [words, "", words, ""])
+        // Each supporting line is still read, after its field.
+        let read = host.elements.map { $0.role == "AXTextField" ? "field" : $0.value }
+        #expect(read == ["field", "Enter a full address", "field", "As on your card", "field", "field"])
+    }
+}
+#endif

@@ -26,7 +26,18 @@ enum M3EString {
   retry('Retry', '重试', '重試'),
 
   /// A cancel button's text.
-  cancel('Cancel', '取消', '取消');
+  cancel('Cancel', '取消', '取消'),
+
+  /// What a field in error says, as Compose UI's `default_error_message`.
+  invalidInput('Invalid input', '输入无效', '輸入內容無效'),
+
+  /// What a wait says, as Compose UI's `in_progress`.
+  inProgress('In progress', '进行中', '處理中'),
+
+  /// Material's snack bar pane title, as Compose's
+  /// `m3c_snackbar_pane_title`; the KMP kit's snack bar is a pane of this
+  /// name, as Compose's `SnackbarHost` makes one.
+  snackBarPaneTitle('Alert', '提醒', '快訊');
 
   const M3EString(
     this._english,

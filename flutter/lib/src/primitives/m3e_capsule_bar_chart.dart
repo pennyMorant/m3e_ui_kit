@@ -24,7 +24,8 @@ class M3EBarDatum {
   });
 
   /// The text under the bar, and in the readout while the bar is selected;
-  /// it also names the bar for assistive tech.
+  /// it also names the bar for assistive tech, with [formattedValue] as its
+  /// value.
   final String label;
 
   /// The bar's height, relative to the chart's largest value: the bar of the
@@ -35,7 +36,8 @@ class M3EBarDatum {
   /// value draws no bar, and leaves the others as they are.
   final double value;
 
-  /// The value as shown in the readout while the bar is selected.
+  /// The value as shown in the readout while the bar is selected, and the
+  /// bar's value for assistive tech.
   final String formattedValue;
 
   @override
@@ -86,9 +88,10 @@ class M3EBarDatum {
 ///
 /// For assistive tech the bars are a single choice, as Compose's single-choice
 /// segmented buttons, which the KMP chart follows: a radio group of bars that
-/// each say whether they are the checked one, named by their labels. The
-/// readout is a live region that says "label, value", announced when the
-/// selection changes.
+/// each say whether they are the checked one, named by their labels, with
+/// their formatted values as their values, so that each bar's amount is heard
+/// without selecting it. The readout is a live region that says "label,
+/// value", announced when the selection changes.
 class M3ECapsuleBarChart extends StatelessWidget {
   /// Creates a chart of [data] with the bar at [selectedIndex] selected.
   const M3ECapsuleBarChart({
@@ -155,23 +158,27 @@ class M3ECapsuleBarChart extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        readout.label,
-                        style: typography.supportingLabel.copyWith(
-                          color: cs.onSurfaceVariant,
+                      // What the amount leaves, as the KMP readout's label,
+                      // so that a long label wraps and the amount stays
+                      // whole.
+                      Flexible(
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 12),
+                          child: Text(
+                            readout.label,
+                            style: typography.supportingLabel.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
                         ),
                       ),
-                      // What the label leaves, as Compose's Row gives its
-                      // second child, so a long value shrinks to fit.
-                      Flexible(
-                        // 16sp primary on the card leaves no room for dimmed
-                        // cents.
-                        child: M3ECurrencyText(
-                          formatted: readout.formattedValue,
-                          style: typography.compactMetric,
-                          color: cs.primary,
-                          dimCents: false,
-                        ),
+                      // 16sp primary on the card leaves no room for dimmed
+                      // cents.
+                      M3ECurrencyText(
+                        formatted: readout.formattedValue,
+                        style: typography.compactMetric,
+                        color: cs.primary,
+                        dimCents: false,
                       ),
                     ],
                   ),
@@ -199,6 +206,7 @@ class M3ECapsuleBarChart extends StatelessWidget {
                         Expanded(
                           child: _CapsuleBar(
                             label: data[index].label,
+                            formattedValue: data[index].formattedValue,
                             ratio: _ratio(data[index].value, maxValue),
                             index: index,
                             selectedIndex: safeSelected,
@@ -320,6 +328,7 @@ const double _hoverAlpha = 0.08;
 class _CapsuleBar extends StatefulWidget {
   const _CapsuleBar({
     required this.label,
+    required this.formattedValue,
     required this.ratio,
     required this.index,
     required this.selectedIndex,
@@ -330,6 +339,10 @@ class _CapsuleBar extends StatefulWidget {
   });
 
   final String label;
+
+  /// The bar's value for assistive tech, as the KMP bar says it after its
+  /// label.
+  final String formattedValue;
   final double ratio;
 
   /// The bar's index, of [count] bars.
@@ -460,6 +473,7 @@ class _CapsuleBarState extends State<_CapsuleBar>
     return Semantics(
       container: true,
       inMutuallyExclusiveGroup: true,
+      value: widget.formattedValue,
       checked: selected,
       selected: apple ? selected : null,
       hint: apple && !selected

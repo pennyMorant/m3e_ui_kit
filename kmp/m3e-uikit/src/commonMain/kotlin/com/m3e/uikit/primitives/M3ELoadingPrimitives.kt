@@ -17,11 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LoadingIndicatorDefaults
 import androidx.compose.material3.MaterialTheme
@@ -98,6 +99,8 @@ fun M3EPulseBox(
  * list items.
  *
  * Built from [M3EPulseBox]es, so it pulses, and holds still, as they do.
+ * To assistive tech the boxes are one indeterminate progress indicator,
+ * which says it is in progress, as Material's own.
  *
  * @param modifier the [Modifier] for the skeleton, which fills the size it is
  *   given.
@@ -109,6 +112,7 @@ fun M3EPageSkeleton(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .progressSemantics()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

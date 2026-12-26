@@ -36,11 +36,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
@@ -285,6 +289,19 @@ internal fun Modifier.fieldNameSemantics(name: String?): Modifier =
 internal fun fieldPlaceholderColor(cs: ColorScheme): Color = cs.onSurfaceVariant
 
 /**
+ * Measures the element at most [fraction] of the width it is offered. In a
+ * row, an element measured before a weighted one so leaves that one the
+ * rest, however large the text.
+ */
+internal fun Modifier.atMostWidthShare(fraction: Float): Modifier = layout { measurable, constraints ->
+    val max = if (constraints.hasBoundedWidth) (constraints.maxWidth * fraction).toInt() else constraints.maxWidth
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = minOf(constraints.minWidth, max), maxWidth = max),
+    )
+    layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
+}
+
+/**
  * Standard settings / detail navigation row designed for [M3ESegmentedCardList].
  *
  * The whole row is clickable. From start to end: an optional
@@ -298,7 +315,8 @@ internal fun fieldPlaceholderColor(cs: ColorScheme): Color = cs.onSurfaceVariant
  * @param icon the icon of a leading [M3EIconBadge], or `null` for none.
  * @param iconTint the badge's icon colour, and the tint of its container.
  * @param trailingText a short value before the chevron, in `primary`, or
- *   `null` (or blank) for none.
+ *   `null` (or blank) for none. It takes at most half the width it shares
+ *   with the title (less the 8dp between), and wraps past that.
  * @param showChevron whether to show the trailing chevron, which points to
  *   the end side.
  */
@@ -331,16 +349,28 @@ fun M3ESettingRow(
             M3EIconBadge(icon = icon, tint = iconTint)
             Spacer(Modifier.width(14.dp))
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = typography.listTitle, color = cs.onSurface)
-            if (!subtitle.isNullOrBlank()) {
-                Spacer(Modifier.height(2.dp))
-                Text(text = subtitle, style = typography.supporting, color = cs.onSurfaceVariant)
+        // The title and the value share what the badge and the chevron
+        // leave: the value, measured first, takes at most half of it (less
+        // the 8dp between), so that with large text the title keeps the rest
+        // and the value wraps, as in the Flutter kit's row.
+        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = typography.listTitle, color = cs.onSurface)
+                if (!subtitle.isNullOrBlank()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(text = subtitle, style = typography.supporting, color = cs.onSurfaceVariant)
+                }
             }
-        }
-        if (!trailingText.isNullOrBlank()) {
-            Spacer(Modifier.width(8.dp))
-            Text(text = trailingText, style = typography.supportingLabel, color = cs.primary)
+            if (!trailingText.isNullOrBlank()) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = trailingText,
+                    modifier = Modifier.atMostWidthShare(0.5f),
+                    style = typography.supportingLabel,
+                    color = cs.primary,
+                    textAlign = TextAlign.End,
+                )
+            }
         }
         if (showChevron) {
             Spacer(Modifier.width(6.dp))
@@ -446,7 +476,7 @@ fun M3EToggleRow(
  * (`MaterialTheme.motionScheme`), which never overshoots, through the stops
  * between on a stepped slider; it jumps there under reduced motion.
  *
- * @param title the card's title.
+ * @param title the card's title, and the slider's name for assistive tech.
  * @param value the slider's value. The slider always shows it: within
  *   [valueRange], at the nearest stop on a stepped slider (the lower,
  *   halfway between two, as Material's slider places its thumb), and the
@@ -458,7 +488,8 @@ fun M3EToggleRow(
  * @param valueRange the values the slider spans.
  * @param steps as `Slider`'s: the number of stops between the two ends of
  *   [valueRange], or 0 for a continuous slider.
- * @param valueFormatter the readout's text for a value. It only gets values
+ * @param valueFormatter the readout's text for a value, which is also the
+ *   slider's value for assistive tech. It only gets values
  *   the slider can take, in [valueRange]: while the readout counts to a new
  *   value, the stops between (on a continuous slider, any value between).
  * @param modifier the [Modifier] for the card.
@@ -507,13 +538,21 @@ fun M3EStepSliderCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = title, style = typography.cardTitle, color = cs.onSurface)
+                    // The slider says the title and the value: screen readers
+                    // skip them here.
+                    Text(
+                        text = title,
+                        modifier = Modifier.semantics { hideFromAccessibility() },
+                        style = typography.cardTitle,
+                        color = cs.onSurface,
+                    )
                     if (!subtitle.isNullOrBlank()) {
                         Text(text = subtitle, style = typography.supporting, color = cs.onSurfaceVariant)
                     }
                 }
                 Text(
                     text = valueFormatter(StepSliderMath.snap(animatedReadout, valueRange, steps)),
+                    modifier = Modifier.semantics { hideFromAccessibility() },
                     style = typography.compactMetric,
                     color = cs.primary,
                 )
@@ -525,6 +564,12 @@ fun M3EStepSliderCard(
             sliderState.value = value
             Slider(
                 state = sliderState,
+                // Named by the title, and its value the readout's text, not
+                // a percentage of the range.
+                modifier = Modifier.semantics {
+                    contentDescription = title
+                    stateDescription = valueFormatter(StepSliderMath.snap(value, valueRange, steps))
+                },
                 onValueChange = { next ->
                     val stop = StepSliderMath.stopIndex(next, valueRange, steps)
                     when {

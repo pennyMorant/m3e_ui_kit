@@ -15,6 +15,8 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -172,8 +174,8 @@ class DocSnippetsUiTest : UiTest() {
     @Test
     fun stepSliderCard() = runComposeUiTest {
         setContent { M3ETheme(useDynamicColor = false) { StepSliderCardSnippet() } }
-        onNodeWithText("Monthly budget").assertExists()
-        onNodeWithText("$500").assertExists()
+        // The slider is named by the title and says the readout.
+        onNode(hasContentDescription("Monthly budget") and hasStateDescription("$500")).assertExists()
     }
 
     @Test

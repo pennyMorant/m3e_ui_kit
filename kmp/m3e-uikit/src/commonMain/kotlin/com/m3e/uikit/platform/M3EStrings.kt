@@ -22,6 +22,15 @@ internal enum class M3EString(
     Search("Search...", "搜索", "搜尋"),
     Retry("Retry", "重试", "重試"),
     Cancel("Cancel", "取消", "取消"),
+
+    // Compose's own words, which it says itself on Android (Compose UI's
+    // default_error_message and in_progress): a field in error, and a wait.
+    // The other kits say them where Compose would.
+    InvalidInput("Invalid input", "输入无效", "輸入內容無效"),
+    InProgress("In progress", "进行中", "處理中"),
+
+    // Material's own snack bar pane title (m3c_snackbar_pane_title).
+    SnackBarPaneTitle("Alert", "提醒", "快訊"),
     ;
 
     /**

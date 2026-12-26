@@ -533,7 +533,6 @@ Widget errorStateSnippet(VoidCallback reload) {
       M3EErrorStateCard(
         title: "Couldn't load your entries",
         message: 'Check your connection and try again.',
-        retryLabel: 'Retry',
         onRetry: reload,
       ),
       // One section of a page that did load:

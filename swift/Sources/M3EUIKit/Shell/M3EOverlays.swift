@@ -212,8 +212,10 @@ extension View {
     ///
     /// - It holds an optional SF Symbol in the tint, the message, and an
     ///   optional action button in the tint; at accessibility text sizes the
-    ///   button moves under the message. The capsule's corners stay round
-    ///   when a long message wraps.
+    ///   button moves under the message. The button is drawn as its label
+    ///   alone, but takes taps at least 44 points across, iOS's smallest tap
+    ///   target, reaching into the capsule's padding. The capsule's corners
+    ///   stay round when a long message wraps.
     /// - VoiceOver announces the message when it appears, and again when the
     ///   message changes, as the other kits' live region does, and its escape
     ///   gesture closes it.
@@ -497,15 +499,21 @@ struct ShellSnackBarView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if snack.showsAction, let actionLabel = snack.actionLabel {
-                Button {
-                    snack.performAction(haptics: .shared, dismiss: dismiss)
-                } label: {
-                    actionLabel
-                        .font(type.actionLabel)
-                        .padding(.vertical, 4)
-                        .contentShape(Rectangle())
+                // Drawn and laid out at the label's size, as before; it
+                // takes taps at least 44 points across, iOS's smallest tap
+                // target, reaching into the bar's padding.
+                M3ETapTarget {
+                    Button {
+                        snack.performAction(haptics: .shared, dismiss: dismiss)
+                    } label: {
+                        actionLabel
+                            .font(type.actionLabel)
+                            .padding(.vertical, 4)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.borderless)
                 }
-                .buttonStyle(.borderless)
             }
         }
         .padding(.horizontal, 18)
@@ -537,7 +545,10 @@ private struct ShellGlassBackground<S: Shape>: ViewModifier {
 ///
 /// - The clear button empties the field after a selection haptic, as in the
 ///   other kits; VoiceOver hears it as "Clear" (清除) in the reader's
-///   language.
+///   language. It is drawn in 28 points, as iOS's, but takes taps 44 points
+///   across, iOS's smallest tap target.
+/// - The keyboard's return key reads Search; pressing it calls `onSearch`
+///   with the query, as the other kits' search key does.
 /// - The placeholder is also the field's name for VoiceOver, which hears it
 ///   as a search field.
 /// - It grows with Dynamic Type.
@@ -545,6 +556,7 @@ public struct M3ESearchBar: View {
     @Binding private var text: String
     private let prompt: Text?
     private let clearLabel: Text?
+    private let onSearch: ((String) -> Void)?
 
     @Environment(\.locale) private var locale
     @Environment(\.m3eTypography) private var type
@@ -561,10 +573,20 @@ public struct M3ESearchBar: View {
     ///     default (pass the app's own for other languages).
     ///   - clearLabel: the clear button's name for VoiceOver; "Clear" (清除)
     ///     in the reader's language by default.
-    public init(text: Binding<String>, prompt: Text? = nil, clearLabel: Text? = nil) {
+    ///   - onSearch: called with the query when the reader presses the
+    ///     keyboard's search key (Return on a hardware keyboard), as the
+    ///     other kits' `onSearch` is; or nil for nothing. The query is passed
+    ///     as it is, untrimmed, and may be empty.
+    public init(
+        text: Binding<String>,
+        prompt: Text? = nil,
+        clearLabel: Text? = nil,
+        onSearch: ((String) -> Void)? = nil
+    ) {
         self._text = text
         self.prompt = prompt
         self.clearLabel = clearLabel
+        self.onSearch = onSearch
     }
 
     public var body: some View {
@@ -582,29 +604,42 @@ public struct M3ESearchBar: View {
                 .textInputAutocapitalization(.never)
                 .submitLabel(.search)
                 #endif
+                .onSubmit(submit)
                 .accessibilityAddTraits(.isSearchField)
             if ShellSearch.showsClearButton(for: text) {
-                Button {
-                    ShellSearch.clear(&text, haptics: .shared)
-                } label: {
-                    Label {
-                        clearLabel ?? Text(M3EString.clear.forLocale(locale))
-                    } icon: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: iconSize))
+                // Laid out in 28 points, as iOS's clear button, so the bar
+                // keeps its height; it takes taps 44 points across, iOS's
+                // smallest tap target, reaching the bar's top and bottom.
+                M3ETapTarget {
+                    Button {
+                        ShellSearch.clear(&text, haptics: .shared)
+                    } label: {
+                        Label {
+                            clearLabel ?? Text(M3EString.clear.forLocale(locale))
+                        } icon: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: iconSize))
+                        }
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(.tertiary)
+                        .frame(minWidth: ShellSearch.clearButtonSize, minHeight: ShellSearch.clearButtonSize)
+                        .m3eHoverHighlight(in: Circle())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
                     }
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(.tertiary)
-                    .frame(minWidth: 28, minHeight: 28)
-                    .contentShape(Rectangle())
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
         .padding(.leading, 12)
         .padding(.trailing, 6)
         .frame(minHeight: minHeight)
         .modifier(ShellSearchBackground())
+    }
+
+    /// The search key was pressed: hands `onSearch`, if any, the query.
+    func submit() {
+        onSearch?(text)
     }
 }
 
@@ -613,6 +648,10 @@ enum ShellSearch {
     /// The field's least height at the standard text size, as iOS's
     /// capsule search field.
     static let minHeight: CGFloat = 44
+
+    /// The room the clear button takes in the field, as iOS's: its tap
+    /// target is larger (``M3ETapTarget``).
+    static let clearButtonSize: CGFloat = 28
 
     /// Whether the clear button shows: while there is text.
     static func showsClearButton(for text: String) -> Bool { !text.isEmpty }

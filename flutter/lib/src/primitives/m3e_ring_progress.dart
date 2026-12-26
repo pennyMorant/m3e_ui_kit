@@ -42,8 +42,8 @@ class M3EAnimatedRingProgress extends StatefulWidget {
 
   /// The progress, from 0 to 1, as KMP's `progress`.
   ///
-  /// A value outside that range is clamped to it, and a value that is not
-  /// finite shows as 0.
+  /// A value outside that range is clamped to it, as the KMP kit's (infinity
+  /// to 1, as a share over a budget of 0), and NaN shows as 0.
   final double value;
 
   /// The ring's diameter, in logical pixels. Defaults to 158.
@@ -85,7 +85,7 @@ class _M3EAnimatedRingProgressState extends State<M3EAnimatedRingProgress>
   );
 
   static double _target(double value) =>
-      value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+      value.isNaN ? 0.0 : value.clamp(0.0, 1.0);
 
   @override
   void didUpdateWidget(covariant M3EAnimatedRingProgress oldWidget) {

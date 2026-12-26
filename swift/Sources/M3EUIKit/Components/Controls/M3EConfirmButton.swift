@@ -13,7 +13,8 @@ import SwiftUI
 /// shows a spinner in its label's place and does nothing when tapped, but
 /// keeps its colours, so the spinner stays visible on the tint; a tap on
 /// it then does not reach what is beneath it either. VoiceOver still hears
-/// its title, as a dimmed button, as the other kits name it while loading.
+/// its title, as a dimmed button, then "In progress" (进行中, 處理中), as the
+/// other kits name it and say it while loading.
 ///
 /// Disable it with SwiftUI's `.disabled(_:)`, as any button.
 ///
@@ -26,6 +27,7 @@ public struct M3EConfirmButton: View {
     private let action: () -> Void
 
     @Environment(\.m3eTypography) private var type
+    @Environment(\.locale) private var locale
 
     /// A confirm button with a localized title.
     ///
@@ -91,10 +93,12 @@ public struct M3EConfirmButton: View {
                     .onTapGesture {}
             }
         }
-        // VoiceOver hears a button with the title, dimmed while loading.
+        // VoiceOver hears a button with the title, dimmed while loading, and
+        // then In progress, as the other kits' buttons say.
         .accessibilityRepresentation {
             Button(action: tap) { title }
                 .disabled(isLoading)
+                .accessibilityValue(isLoading ? Text(M3EString.inProgress.forLocale(locale)) : Text(verbatim: ""))
         }
     }
 

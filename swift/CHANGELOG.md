@@ -35,7 +35,15 @@ SwiftUI, in iOS's own style.
   across the kits.
 - **Accessibility:** VoiceOver labels, values and traits as the other kits'
   semantics; Dynamic Type throughout, restacking rows at accessibility
-  sizes; Reduce Motion jumps instead of animating.
+  sizes; Reduce Motion jumps instead of animating. Progress reads as a
+  progress indicator, the page skeleton as one "In progress" indicator, a
+  loading confirm button says "In progress", and fields in error say
+  "Invalid input". The state cards' buttons, the snack bar's action, the
+  search bar's clear button and the segments take taps at least 44 points
+  across. Unselected chip and segment titles are in the label colour, for
+  4.5:1. The kit's own controls show iPadOS's pointer highlight.
+  `M3ESearchBar`'s `onSearch` takes the keyboard's search key; only the
+  floating nav bar plays a haptic on a tab change.
 - **Guide:** `docs/` shows a SwiftUI example beside the Flutter and KMP
   ones, for theming and for each component the kit has. Each is a test in
   `swift/Tests/M3EUIKitTests/Docs/` that `swift test` renders, and

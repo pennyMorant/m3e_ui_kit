@@ -75,9 +75,13 @@ class M3ESegmentedCardList extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-          child: Text(
-            title!,
-            style: context.m3eTypography.label.copyWith(color: cs.primary),
+          // A heading, as a form card's title.
+          child: Semantics(
+            header: true,
+            child: Text(
+              title!,
+              style: context.m3eTypography.label.copyWith(color: cs.primary),
+            ),
           ),
         ),
         list,

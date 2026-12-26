@@ -405,7 +405,10 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // A node of its own, as the KMP tile's header: the options below are
+        // beside it, not in it.
         Semantics(
+          container: true,
           expanded: _expanded,
           // InteractiveListItem: a transparent container clipped to the
           // morphing shape, clickable with Compose's ripple.

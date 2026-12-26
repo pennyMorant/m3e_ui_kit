@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -52,8 +53,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EString
@@ -119,6 +124,7 @@ fun M3EBottomSheet(
         ) {
             Text(
                 text = title,
+                modifier = Modifier.semantics { heading() },
                 style = typography.sectionTitle,
                 color = cs.onSurface,
             )
@@ -174,14 +180,19 @@ fun M3EFloatingSnackBar(
     val cs = MaterialTheme.colorScheme
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
+    val snackBarPaneTitle = m3eString(M3EString.SnackBarPaneTitle)
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
             .padding(bottom = bottomClearance)
+            // As Material's SnackbarHost (SnackbarHost.kt:364-372): a polite
+            // live region, and a pane whose title TalkBack is told of as it
+            // appears, which a new live region alone is not.
             .semantics {
                 liveRegion = LiveRegionMode.Polite
+                paneTitle = snackBarPaneTitle
                 if (onDismiss != null) {
                     dismiss {
                         onDismiss()
@@ -258,6 +269,9 @@ fun M3EFloatingSnackBar(
  *   language picks it; pass the app's own translation for others).
  * @param clearContentDescription the clear button's name for assistive tech:
  *   "Clear" by default, or in Chinese "清除".
+ * @param onSearch called with the field's text when the keyboard's search
+ *   key is pressed, as Compose's `SearchBarDefaults.InputField`'s
+ *   `onSearch`. The keyboard shows a search key whether it is given or not.
  */
 @Composable
 fun M3ESearchBar(
@@ -266,6 +280,7 @@ fun M3ESearchBar(
     modifier: Modifier = Modifier,
     placeholder: String = m3eString(M3EString.Search),
     clearContentDescription: String = m3eString(M3EString.Clear),
+    onSearch: (String) -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
@@ -321,6 +336,10 @@ fun M3ESearchBar(
                         text = placeholder,
                         style = typography.body,
                         color = fieldPlaceholderColor(cs),
+                        // On the field's one line, as the field's own text:
+                        // the capsule is 50dp high.
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         // The field says it, as its name.
                         modifier = Modifier.clearAndSetSemantics {},
                     )
@@ -328,6 +347,9 @@ fun M3ESearchBar(
                 BasicTextField(
                     state = fieldState,
                     lineLimits = TextFieldLineLimits.SingleLine,
+                    // A search key, as Compose's search field (SearchBar.kt:2421-2422).
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    onKeyboardAction = { onSearch(fieldState.text.toString()) },
                     textStyle = typography.body.copy(color = cs.onSurface),
                     cursorBrush = SolidColor(cs.primary),
                     modifier = Modifier

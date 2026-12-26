@@ -98,8 +98,9 @@ void main() {
     );
 
     for (final reduceMotion in [false, true]) {
-      testWidgets('keeps the action\'s name and says it is disabled, and '
-          'nothing else (reduced motion: $reduceMotion)', (tester) async {
+      testWidgets('keeps the action\'s name and says it is in progress and '
+          'disabled, as the KMP button, and nothing else (reduced motion: '
+          '$reduceMotion)', (tester) async {
         final handle = tester.ensureSemantics();
         await pump(tester, reduceMotion: reduceMotion);
         final node = tester.getSemantics(find.byType(FilledButton));
@@ -107,7 +108,7 @@ void main() {
           node,
           isSemantics(
             label: 'Save',
-            value: '',
+            value: 'In progress',
             isButton: true,
             hasEnabledState: true,
             isEnabled: false,
@@ -127,7 +128,7 @@ void main() {
         tester.getSemantics(find.byType(FilledButton)),
         isSemantics(
           label: 'Saving',
-          value: '',
+          value: 'In progress',
           isButton: true,
           hasEnabledState: true,
           isEnabled: false,

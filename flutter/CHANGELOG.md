@@ -126,6 +126,23 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   in its content colour while a mouse hovers it (8%) or it has keyboard
   focus (10%), not Flutter's 4% and 12% of black. `M3EPressableCard`, whose
   press is its scale, now shows those layers too.
+- **Screen readers and large text, against the KMP kit:** card, list and
+  sheet titles are headings; each chart bar says its amount; the step
+  slider is named by its title and says its readout; the confirm button
+  says "In progress" while loading, the page skeleton is one "In progress"
+  node and the linear progress a node of its own; the confirm dialog is
+  announced by its title; the expandable tile's options sit beside its
+  header; the add FAB's tooltip opens with a screen reader's long press and
+  its vibration follows `M3EHaptics.enabled`. A setting row's value takes at
+  most half the row; the chart's readout keeps its amount beside a long
+  label; app bar titles scale with the page's text, as Compose's.
+  `M3EFormCard` is a `Material`, so ink on it shows. Progress past its end
+  is full. `M3EErrorStateCard` no longer centres itself with a margin, and
+  both error cards' `retryLabel` defaults to the kit's "Retry".
+  `M3ESearchBar.onSearch` takes the keyboard's search key;
+  `showM3EBottomSheet` opens on the root navigator unless
+  `useRootNavigator` is false. `M3EString` has `invalidInput`,
+  `inProgress` and `snackBarPaneTitle`, Compose's own words.
 - **Performance:** what animates on every frame repaints only itself, as
   Compose's draw phase would: `M3EShellNavBar` under a drag (on its own
   layer, its pill laid out without laying out the bar), the confirm

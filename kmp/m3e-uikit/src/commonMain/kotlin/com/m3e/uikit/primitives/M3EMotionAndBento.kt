@@ -326,14 +326,14 @@ fun M3EStaggeredEntrance(
  * A bar of [M3ECapsuleBarChart].
  *
  * @property label the text under the bar, and in the readout while the bar
- *   is selected; it also names the bar for assistive tech.
+ *   is selected; with [formattedValue] it names the bar for assistive tech.
  * @property value the bar's height, relative to the chart's largest value:
  *   the bar of the largest finite value reaches the top, however small it
  *   is. A bar is never drawn lower than 8% of the chart's height, nor lower
  *   than it is wide; when no value is above 0, every bar is that low. A NaN
  *   value draws no bar, and leaves the others as they are.
  * @property formattedValue the value as shown in the readout while the bar is
- *   selected.
+ *   selected, and said with [label] for the bar to assistive tech.
  */
 @Immutable
 data class M3EBarDatum(
@@ -357,8 +357,9 @@ private val BarLabelSpacing = 4.dp
  *
  * For assistive tech the bars are a single choice, as Compose's
  * `SingleChoiceSegmentedButtonRow`: a selectable group of radio buttons,
- * each named by its label. The readout is a polite live region, announced
- * when the selection changes.
+ * each named by its label and formatted value, as the readout says them,
+ * so that each bar's amount is heard without selecting it. The readout is a
+ * polite live region, announced when the selection changes.
  *
  * A full-width card: the selected bar's label and formatted value on top,
  * then the bars, side by side and equally wide, each in a full-height track,
@@ -430,6 +431,11 @@ fun M3ECapsuleBarChart(
             ) {
                 Text(
                     text = readout.label,
+                    // What the amount leaves, so that a long label wraps
+                    // and the amount stays whole.
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .padding(end = 12.dp),
                     style = typography.supportingLabel,
                     color = cs.onSurfaceVariant,
                 )
@@ -486,6 +492,8 @@ fun M3ECapsuleBarChart(
                                     onSelectIndex(index)
                                 }
                             }
+                            // Its label and amount, as the readout says them.
+                            .semantics { contentDescription = "${item.label}, ${item.formattedValue}" }
                             .padding(horizontal = BarGap / 2),
                     ) {
                         Column(

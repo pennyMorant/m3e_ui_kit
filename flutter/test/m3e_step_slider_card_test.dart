@@ -4,8 +4,6 @@
 // the thumb is at and counts through the stops between (at once under
 // reduced motion), and the card's geometry and colours.
 
-import 'dart:ui' show SemanticsFlag;
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
@@ -229,6 +227,8 @@ void main() {
     });
   });
 
+  // The formatter's calls are the readout's and the slider's: the slider
+  // formats its value and the stops either side for assistive tech.
   group('the readout, as the KMP card\'s', () {
     testWidgets('shows the stop the thumb is at', (tester) async {
       final shown = <double>[];
@@ -242,8 +242,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(shown.toSet(), {50});
-      expect(find.text('50.0'), findsOneWidget);
+      expect(shown.toSet(), {25, 50, 75});
+      expect(_readout(tester), '50.0');
     });
 
     testWidgets('halfway between two stops shows the lower, where the thumb '
@@ -260,7 +260,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
-      expect(shown.toSet(), {0});
+      expect(shown.toSet(), {0, 25});
+      expect(_readout(tester), '0.0');
     });
 
     testWidgets('stays in range on a continuous slider, where the thumb is', (
@@ -276,8 +277,9 @@ void main() {
       await tester.pumpWidget(host.build(formatter: formatter));
       await tester.pumpAndSettle();
       expect(tester.widget<Slider>(find.byType(Slider)).value, 100);
-      expect(shown.toSet(), {100});
-      expect(find.text('100%'), findsOneWidget);
+      // A continuous slider's semantics step 5% of the range.
+      expect(shown.toSet(), {95, 100});
+      expect(_readout(tester), '100%');
 
       shown.clear();
       host.setValue(-50);
@@ -291,7 +293,7 @@ void main() {
         isTrue,
         reason: 'in range: $shown',
       );
-      expect(shown.last, 0);
+      expect(_readout(tester), '0%');
     });
 
     testWidgets('a value that is not a number shows the start', (tester) async {
@@ -309,7 +311,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
-        expect(shown.last, 0, reason: 'divisions $divisions');
+        expect(_readout(tester), '0.0', reason: 'divisions $divisions');
       }
     });
 
@@ -324,21 +326,21 @@ void main() {
         (30.0, 0.0, 100.0, null, 30.0),
         (5.0, 5.0, 5.0, 4, 5.0),
       ]) {
-        final shown = <double>[];
         await tester.pumpWidget(
           _Host(value).build(
             min: min,
             max: max,
             divisions: divisions,
-            formatter: (v) {
-              shown.add(v);
-              return '$v';
-            },
+            formatter: (v) => '$v',
           ),
         );
         // Settled: each case counts from the last one's value.
         await tester.pumpAndSettle();
-        expect(shown.last, stop, reason: '$value in $min..$max / $divisions');
+        expect(
+          _readout(tester),
+          '$stop',
+          reason: '$value in $min..$max / $divisions',
+        );
       }
     });
 
@@ -367,7 +369,7 @@ void main() {
         isTrue,
         reason: 'the stops between: $shown',
       );
-      expect(shown.last, 100);
+      expect(_readout(tester), '100.0');
     });
 
     testWidgets('on a continuous slider, counts through any value between', (
@@ -391,9 +393,9 @@ void main() {
       await tester.pump(elapsed);
       final progress = springProgress(expressive.defaultEffects, elapsed);
       expect(progress, inExclusiveRange(0.2, 0.9));
-      expect(shown.last, closeTo(100 * progress, 0.5));
+      expect(double.parse(_readout(tester)), closeTo(100 * progress, 0.5));
       await tester.pumpAndSettle();
-      expect(shown.last, 100);
+      expect(_readout(tester), '100.0');
       expect(shown.every((v) => v >= 0 && v <= 100), isTrue, reason: '$shown');
     });
 
@@ -419,8 +421,10 @@ void main() {
         shown.clear();
         host.setValue(100);
         await tester.pump();
-        expect(shown, [100]);
-        expect(find.text('100.0'), findsOneWidget);
+        // At once: no stop between, which only the slider's semantics name
+        // (75, the stop before 100).
+        expect(_readout(tester), '100.0');
+        expect(shown.toSet(), {75, 100});
       });
     }
   });
@@ -528,23 +532,43 @@ void main() {
       expect(host.value, 100);
     });
 
-    testWidgets('the slider says its value; the texts are read as they are', (
+    testWidgets('the slider is named by the title and says the readout, '
+        'as the KMP card\'s; the title and readout are not said twice', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_Host(50).build(divisions: 4));
+      await tester.pumpWidget(
+        _Host(50).build(divisions: 4, subtitle: 'Each week'),
+      );
       expect(
-        find.semantics.byFlag(SemanticsFlag.isSlider).evaluate().single,
+        tester.getSemantics(find.byType(Slider)),
         isSemantics(
           isSlider: true,
-          value: '50%',
+          label: 'Days',
+          value: '50.0',
+          increasedValue: '75.0',
+          decreasedValue: '25.0',
           hasIncreaseAction: true,
           hasDecreaseAction: true,
         ),
       );
+      // Only the slider is named Days; the readout is no node.
       expect(find.bySemanticsLabel('Days'), findsOneWidget);
+      expect(find.bySemanticsLabel('50.0'), findsNothing);
+      expect(find.bySemanticsLabel('Each week'), findsOneWidget);
       await expectLater(tester, meetsGuideline(textContrastGuideline));
       handle.dispose();
     });
   });
 }
+
+/// The readout's text: the card's last text, after its title and subtitle.
+String _readout(WidgetTester tester) => tester
+    .widgetList<Text>(
+      find.descendant(
+        of: find.byType(M3EStepSliderCard),
+        matching: find.byType(Text),
+      ),
+    )
+    .last
+    .data!;

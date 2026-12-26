@@ -19,6 +19,9 @@ import '../theme/m3e_typography.dart';
 /// A destructive dialog has an `errorContainer` badge and an `error` /
 /// `onError` confirm button. Pass a null [cancelLabel] for no cancel button.
 /// Resolves to true when the confirm button is pressed, false otherwise.
+///
+/// Screen readers announce its [title] as it opens, as they announce the
+/// KMP dialog's pane title.
 Future<bool> showM3EConfirmDialog(
   BuildContext context, {
   required String title,
@@ -92,14 +95,7 @@ class _M3EConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final typography = context.m3eTypography;
-    // Screen readers get what they got from AlertDialog, which this dialog
-    // used to be.
-    final String? semanticLabel = switch (defaultTargetPlatform) {
-      TargetPlatform.iOS || TargetPlatform.macOS => null,
-      _ => MaterialLocalizations.of(context).alertDialogLabel,
-    };
-
-    Widget content = Padding(
+    final Widget content = Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -125,10 +121,11 @@ class _M3EConfirmDialog extends StatelessWidget {
             ),
             const SizedBox(height: 16),
           ],
+          // The title names the dialog's route, which screen readers announce
+          // as it opens, as the KMP dialog's pane title; on iOS, where
+          // VoiceOver announces no route names, as AlertDialog leaves it.
           Semantics(
-            namesRoute:
-                semanticLabel == null &&
-                defaultTargetPlatform != TargetPlatform.iOS,
+            namesRoute: defaultTargetPlatform != TargetPlatform.iOS,
             container: true,
             child: Text(
               title,
@@ -189,15 +186,6 @@ class _M3EConfirmDialog extends StatelessWidget {
         ],
       ),
     );
-    if (semanticLabel != null) {
-      content = Semantics(
-        scopesRoute: true,
-        explicitChildNodes: true,
-        namesRoute: true,
-        label: semanticLabel,
-        child: content,
-      );
-    }
 
     return Dialog(
       backgroundColor: cs.tintedCardColor,

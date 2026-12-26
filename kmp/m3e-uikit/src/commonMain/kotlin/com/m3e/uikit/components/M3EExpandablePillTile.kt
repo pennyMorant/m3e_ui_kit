@@ -139,10 +139,15 @@ fun <T> M3EExpandablePillTile(
                     Text(
                         text = selectedBadgeLabel,
                         modifier = Modifier
+                            // What the chevron leaves, on one line, so that
+                            // a long badge never pushes the chevron out.
+                            .weight(1f, fill = false)
                             .background(cs.primaryContainer, CircleShape)
                             .padding(horizontal = 10.dp, vertical = 4.dp),
                         style = typography.label,
                         color = cs.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.width(6.dp))
                     Icon(

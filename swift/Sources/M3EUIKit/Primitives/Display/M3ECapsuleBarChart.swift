@@ -11,7 +11,9 @@ public struct M3EBarDatum: Hashable, Sendable {
     /// The bar's height, relative to the chart's largest value: the bar of
     /// the largest finite value reaches the top. A bar is never drawn lower
     /// than 8% of the chart's height, nor lower than it is wide; when no
-    /// value is above 0, every bar is that low.
+    /// value is above 0, every bar is that low. As in the other kits, a NaN
+    /// value draws no bar (its track still shows) and leaves the others as
+    /// they are; infinity draws a full bar, and minus infinity the least.
     public var value: Double
 
     /// The value as the readout shows it while the bar is selected, and as
@@ -291,9 +293,12 @@ enum DisplayBarChart {
 
         /// A bar's height as a share of the chart's: its value's share of
         /// `maxValue`, from 8% to 100%, and never lower than the bar is wide.
+        /// As in the other kits, a NaN value (a day with no data) draws no
+        /// bar: 0. Infinity draws a full bar, and minus infinity, as any
+        /// value under 8%, the least.
         func heightRatio(value: Double, maxValue: Double) -> Double {
-            let share = value.isFinite ? value / maxValue : 0
-            var ratio = min(max(share, DisplayBarChart.minimumHeightRatio), 1)
+            guard !value.isNaN else { return 0 }
+            var ratio = min(max(value / maxValue, DisplayBarChart.minimumHeightRatio), 1)
             if let width = barWidthPoints, chartHeight > 0 {
                 ratio = max(ratio, min(Double(width / chartHeight), 1))
             }

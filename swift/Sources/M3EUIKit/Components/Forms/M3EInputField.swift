@@ -10,7 +10,9 @@ import SwiftUI
 /// supporting line. In error the label and the supporting line turn red
 /// and a red exclamation mark ends the field. The label names the field
 /// for VoiceOver, which reads it once, with the field; the supporting line
-/// is read after it.
+/// is read after it. In error VoiceOver also hears "Invalid input" (输入无效,
+/// 輸入內容無效) in the reader's language after the field's text, as
+/// TalkBack hears Compose's words for a field in error.
 ///
 /// It is a row's content: put it in a `List` or `Form` section, or an
 /// ``M3EFormCard``, which inset it as a row. Buttons in the trailing view
@@ -37,6 +39,7 @@ public struct M3EInputField<Trailing: View>: View {
     @Environment(\.m3eTypography) private var type
     @Environment(\.m3eColors) private var colors
     @Environment(\.labelsVisibility) private var labelsVisibility
+    @Environment(\.locale) private var locale
 
     /// A field labelled with a localized key, with a view at its end.
     ///
@@ -47,7 +50,8 @@ public struct M3EInputField<Trailing: View>: View {
     ///     (with the label hidden, nil shows the field's name, as iOS does).
     ///   - supportingText: a line under the field, or nil for none.
     ///   - isError: whether the text is in error: the label and the
-    ///     supporting line turn red, and a red mark ends the field.
+    ///     supporting line turn red, a red mark ends the field, and
+    ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
@@ -79,7 +83,8 @@ public struct M3EInputField<Trailing: View>: View {
     ///     (with the label hidden, nil shows the field's name, as iOS does).
     ///   - supportingText: a line under the field, or nil for none.
     ///   - isError: whether the text is in error: the label and the
-    ///     supporting line turn red, and a red mark ends the field.
+    ///     supporting line turn red, a red mark ends the field, and
+    ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
@@ -137,6 +142,7 @@ public struct M3EInputField<Trailing: View>: View {
                     .textFieldStyle(.plain)
                     .font(type.body)
                     .foregroundStyle(.primary)
+                    .formsErrorHint(isError, locale: locale)
                 trailing
                     // In a list an automatic button would take taps anywhere
                     // on the row; a borderless one acts alone.
@@ -172,7 +178,8 @@ extension M3EInputField where Trailing == EmptyView {
     ///     (with the label hidden, nil shows the field's name, as iOS does).
     ///   - supportingText: a line under the field, or nil for none.
     ///   - isError: whether the text is in error: the label and the
-    ///     supporting line turn red, and a red mark ends the field.
+    ///     supporting line turn red, a red mark ends the field, and
+    ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
@@ -200,7 +207,8 @@ extension M3EInputField where Trailing == EmptyView {
     ///     (with the label hidden, nil shows the field's name, as iOS does).
     ///   - supportingText: a line under the field, or nil for none.
     ///   - isError: whether the text is in error: the label and the
-    ///     supporting line turn red, and a red mark ends the field.
+    ///     supporting line turn red, a red mark ends the field, and
+    ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
@@ -218,6 +226,20 @@ extension M3EInputField where Trailing == EmptyView {
             title, text: text, prompt: prompt, supportingText: supportingText,
             isError: isError, axis: axis, systemImage: systemImage, trailing: { EmptyView() }
         )
+    }
+}
+
+extension View {
+    /// Tells VoiceOver whether the field this modifies is in error: when it
+    /// is, its hint is the kit's "Invalid input" (输入无效, 輸入內容無效) in
+    /// `locale`'s language, which VoiceOver reads after the field's name, its
+    /// text and its kind, where TalkBack says Compose's own words
+    /// (`default_error_message`) for a field in error. The supporting line,
+    /// a view of its own, is still read after it. The hint is set either
+    /// way, empty when not in error, so the field stays the same view as it
+    /// turns to error and back, and keeps its focus while the reader types.
+    func formsErrorHint(_ isError: Bool, locale: Locale) -> some View {
+        accessibilityHint(isError ? Text(M3EString.invalidInput.forLocale(locale)) : Text(verbatim: ""))
     }
 }
 

@@ -165,8 +165,10 @@ fun M3ESelectablePillChip(
             }
             Text(
                 text = label,
-                // Wraps, rather than pushing the pill past the space it has.
-                modifier = Modifier.weight(1f, fill = false),
+                // Last in the row, it gets the space the icon leaves, and
+                // wraps rather than pushing the pill past it. Not weighted:
+                // in a row of unbounded width, such as a scrolling one, a
+                // weighted label would get none.
                 style = typography.chipLabel,
                 color = fg,
             )

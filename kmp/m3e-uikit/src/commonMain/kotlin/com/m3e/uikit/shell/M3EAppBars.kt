@@ -15,6 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EString
@@ -47,6 +49,9 @@ fun M3EShellAppBar(
         title = {
             Text(
                 text = title,
+                // A heading, as Flutter's AppBar makes its title, so that
+                // TalkBack's headings lead to it.
+                modifier = Modifier.semantics { heading() },
                 style = typography.pageTitle,
                 color = cs.onSurface,
                 maxLines = 1,
@@ -99,6 +104,7 @@ fun M3ESecondaryAppBar(
         title = {
             Text(
                 text = title,
+                modifier = Modifier.semantics { heading() },
                 style = typography.secondaryPageTitle,
                 color = cs.onSurface,
                 maxLines = 1,

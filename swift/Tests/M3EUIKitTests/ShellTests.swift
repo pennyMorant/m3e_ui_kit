@@ -106,14 +106,34 @@ struct ShellNavigationTests {
         #expect(ShellTabs.clamped(index, count: count) == expected)
     }
 
-    @Test("Picking another tab plays a selection haptic; the current one plays none")
+    @Test("Picking another tab plays a selection haptic where the bar plays one; the current one plays none")
     func pickHaptic() {
         let log = ShellLog()
         let haptics = log.haptics()
-        #expect(ShellTabs.commit(1, current: 1, haptics: haptics) == false)
+        #expect(ShellTabs.commit(1, current: 1, playsHaptic: true, haptics: haptics) == false)
         #expect(log.events.isEmpty)
-        #expect(ShellTabs.commit(2, current: 1, haptics: haptics))
+        #expect(ShellTabs.commit(2, current: 1, playsHaptic: true, haptics: haptics))
         #expect(log.events == ["haptic selection"])
+        // A bar without the haptic still switches, silently.
+        #expect(ShellTabs.commit(0, current: 2, playsHaptic: false, haptics: haptics))
+        #expect(ShellTabs.commit(0, current: 0, playsHaptic: false, haptics: haptics) == false)
+        #expect(log.events == ["haptic selection"])
+    }
+
+    @Test("Only the kit's floating bar plays the tick, as in the other kits; Material's standard bar and the suite do not")
+    func hapticPerContainer() {
+        let page = { (index: Int) in Text(verbatim: "Page \(index)") }
+        let selection = Binding.constant(0)
+        let shell = M3EShellNavBar(selection: selection, destinations: shellDestinations, content: page)
+        let byDefault = M3ENavBar(selection: selection, destinations: shellDestinations, content: page)
+        let floating = M3ENavBar(selection: selection, destinations: shellDestinations, variant: .floating, content: page)
+        let standard = M3ENavBar(selection: selection, destinations: shellDestinations, variant: .standard, content: page)
+        let suite = M3ENavigationSuiteScaffold(selection: selection, destinations: shellDestinations, content: page)
+        #expect(shell.tabView.playsSelectionHaptic)
+        #expect(byDefault.tabView.playsSelectionHaptic)
+        #expect(floating.tabView.playsSelectionHaptic)
+        #expect(!standard.tabView.playsSelectionHaptic)
+        #expect(!suite.tabView.playsSelectionHaptic)
     }
 
     @Test("Each tab counts the times it is switched to")
@@ -619,6 +639,27 @@ struct ShellOverlayTests {
         ShellSearch.clear(&text, haptics: log.haptics())
         #expect(text.isEmpty)
         #expect(log.events == ["haptic selection"])
+    }
+
+    @Test("The keyboard's search key hands onSearch the query as it is; without onSearch it does nothing")
+    func searchSubmit() {
+        var query = "  rent "
+        let text = Binding(get: { query }, set: { query = $0 })
+        var searched: [String] = []
+        let bar = M3ESearchBar(text: text) { searched.append($0) }
+        bar.submit()
+        query = ""
+        bar.submit()
+        #expect(searched == ["  rent ", ""])
+        #expect(query == "")
+
+        // Every earlier way to make one still compiles, and submits nothing.
+        M3ESearchBar(text: text).submit()
+        M3ESearchBar(text: text, prompt: Text(verbatim: "Find"), clearLabel: Text(verbatim: "Empty")).submit()
+        let labelled = M3ESearchBar(text: text, prompt: Text(verbatim: "Find"), onSearch: { searched.append("labelled " + $0) })
+        query = "tea"
+        labelled.submit()
+        #expect(searched == ["  rent ", "", "labelled tea"])
     }
 
     @Test("The search bar's own labels in the reader's language", arguments: [

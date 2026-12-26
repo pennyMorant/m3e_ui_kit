@@ -82,6 +82,13 @@ struct AccessibilityElement {
         attribute("accessibilityValue") as? String ?? attribute("accessibilityValueDescription") as? String
     }
 
+    /// The element's value when it is a number, such as a progress
+    /// indicator's share done.
+    var number: Double? { (attribute("accessibilityValue") as? NSNumber)?.doubleValue }
+
+    /// What VoiceOver reads last, after a pause: the element's hint.
+    var hint: String? { attribute("accessibilityHelp") as? String }
+
     /// The description of a chart, for its audio graph.
     var chartDescriptor: AXChartDescriptor? { attribute("accessibilityChartDescriptor") as? AXChartDescriptor }
 

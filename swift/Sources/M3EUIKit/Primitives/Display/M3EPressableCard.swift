@@ -50,6 +50,7 @@ public struct M3EPressableCard<Content: View>: View {
                 .background(background ?? colors.tintedCardColor, in: shape)
                 .clipShape(shape)
                 .contentShape(shape)
+                .m3eHoverHighlight(in: shape)
         }
         .buttonStyle(PressDownStyle())
     }

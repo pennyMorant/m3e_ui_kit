@@ -29,6 +29,7 @@ class M3ESearchBar extends StatefulWidget {
     required this.onChanged,
     this.hintText,
     this.clearSemanticLabel,
+    this.onSearch,
   });
 
   /// The text the field shows.
@@ -55,6 +56,13 @@ class M3ESearchBar extends StatefulWidget {
   /// `null`, the default, is "Clear", or in Chinese "清除", picked as
   /// [hintText]'s.
   final String? clearSemanticLabel;
+
+  /// Called with the field's text when the keyboard's search key is pressed,
+  /// as the KMP bar's `onSearch` (Compose's `SearchBarDefaults.InputField`'s).
+  ///
+  /// The keyboard shows a search key whether it is given or not, and stays
+  /// open when it is pressed, as Compose's search field's does.
+  final ValueChanged<String>? onSearch;
 
   /// The bar's height, in logical pixels: 50.
   static const double height = 50;
@@ -164,6 +172,12 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
                       child: TextField(
                         controller: _controller,
                         maxLines: 1,
+                        // A search key, as Compose's search field; pressing it
+                        // keeps the keyboard, as Compose's does not take the
+                        // key's default action.
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: widget.onSearch,
+                        onEditingComplete: () {},
                         style: typography.body.copyWith(color: cs.onSurface),
                         cursorColor: cs.primary,
                         decoration: _fieldDecoration,

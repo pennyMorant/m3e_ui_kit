@@ -469,6 +469,92 @@ struct ControlsRenderingTests {
         }
     }
 
+    /// The contrast of a title in `view` against the fill behind it, in
+    /// `scheme`, over the page's white (black in dark mode). The title is a
+    /// solid block (█), whose middle is at `titleX` points across `view`,
+    /// rendered `width` wide, on its middle row; the fill is sampled on that
+    /// row 6 points in from the end of what is drawn, at the side `fromEnd`
+    /// says.
+    private func titleContrast(
+        _ view: some View, width: CGFloat, scheme: ColorScheme, titleX: CGFloat, fromEnd: Bool
+    ) throws -> Double {
+        let page = scheme == .dark ? Color.Resolved(red: 0, green: 0, blue: 0) : Color.Resolved(red: 1, green: 1, blue: 1)
+        let renderer = ImageRenderer(content: view
+            .frame(width: width)
+            .background(Color(page))
+            .m3eTheme(themeMode: scheme == .dark ? .dark : .light)
+            .environment(\.colorScheme, scheme))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try #require(CGContext(
+            data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8,
+            bytesPerRow: image.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let row = image.height / 2
+        func color(_ x: Int) -> Color.Resolved {
+            let i = (row * image.width + x) * 4
+            return Color.Resolved(
+                red: Float(pixels[i]) / 255, green: Float(pixels[i + 1]) / 255, blue: Float(pixels[i + 2]) / 255
+            )
+        }
+        func isPage(_ x: Int) -> Bool {
+            let c = color(x)
+            return abs(c.red - page.red) + abs(c.green - page.green) + abs(c.blue - page.blue) < 0.02
+        }
+        let drawn = (0..<image.width).filter { !isPage($0) }
+        let edge = try #require(fromEnd ? drawn.last : drawn.first)
+        let fill = color(edge + (fromEnd ? -12 : 12))
+        let title = color(Int(titleX * 2))
+        return BrandColorTests.contrast(BrandColorTests.luminance(title), BrandColorTests.luminance(fill))
+    }
+
+    @Test("An unselected chip's and segment's titles read at 4.5:1 or more on their fill, light and dark", arguments: [
+        ColorScheme.light, .dark,
+    ])
+    func unselectedTitleContrast(scheme: ColorScheme) throws {
+        // As iOS's segmented control draws an unselected title, in the
+        // label colour: iOS's secondary label colour reads at about 3:1 on
+        // the tertiary fill in light mode (#3C3C43 at 60% on #767680 at 12%
+        // over white), short of the 4.5:1 text needs.
+        let chip = try titleContrast(
+            M3ESelectablePillChip("███", isSelected: false) {}.fixedSize(),
+            width: 120, scheme: scheme, titleX: 60, fromEnd: false
+        )
+        #expect(chip >= 4.5, "the chip's title at \(chip):1")
+        // The second of two segments, 300 points wide: its title's middle
+        // is half a segment past the first and the gaps.
+        let segments = try titleContrast(
+            M3EPillSegmentedControl(selection: .constant(1), items: [
+                M3EPillSegmentItem("A", value: 1), M3EPillSegmentItem("███", value: 2),
+            ]),
+            width: 300, scheme: scheme, titleX: 3 + (300 - 9) / 2 + 3 + (300 - 9) / 4, fromEnd: true
+        )
+        #expect(segments >= 4.5, "the segment's title at \(segments):1")
+    }
+
+    @Test("In iOS's own colours, the label colour reads at 4.5:1 or more on the tertiary fill; the secondary does not in light mode")
+    func iOSLabelOnFill() {
+        typealias Card = DisplayStatBentoCardTests
+        func rgb(_ hex: Int) -> Color.Resolved {
+            Color.Resolved(
+                red: Float((hex >> 16) & 0xFF) / 255, green: Float((hex >> 8) & 0xFF) / 255, blue: Float(hex & 0xFF) / 255
+            )
+        }
+        func contrast(_ a: Color.Resolved, _ b: Color.Resolved) -> Double {
+            BrandColorTests.contrast(BrandColorTests.luminance(a), BrandColorTests.luminance(b))
+        }
+        // tertiarySystemFill over the system background; label and
+        // secondaryLabel over that.
+        let lightFill = Card.composite(rgb(0x767680), opacity: 0.12, over: rgb(0xFFFFFF))
+        let darkFill = Card.composite(rgb(0x767680), opacity: 0.24, over: rgb(0x000000))
+        #expect(contrast(rgb(0x000000), lightFill) >= 4.5)
+        #expect(contrast(rgb(0xFFFFFF), darkFill) >= 4.5)
+        #expect(contrast(Card.composite(rgb(0x3C3C43), opacity: 0.6, over: lightFill), lightFill) < 4.5)
+    }
+
     /// The width of the selected segment's capsule in `view`.
     private func capsuleWidth(_ view: some View, width: CGFloat) throws -> CGFloat {
         let columns = try tintColumns(view, width: width)

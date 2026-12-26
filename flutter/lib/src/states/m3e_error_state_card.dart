@@ -2,13 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controls/m3e_press_shape.dart';
 import '../platform/m3e_haptics.dart';
+import '../platform/m3e_strings.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
 
-/// A card for content that failed to load, with a retry button, centred with
-/// a 24dp margin so it can stand for a whole page. The KMP kit's
-/// `M3EErrorStateCard`.
+/// A card for content that failed to load, with a retry button: the KMP
+/// kit's `M3EErrorStateCard`. As wide as it may be, and as high as its
+/// content, as the KMP card; to stand for a whole page, centre it with a
+/// margin of your own.
 ///
 /// The card is laid out as `M3EEmptyStateCard`: on `tintedCardColor` with the
 /// card radius and 24dp of padding, a 52dp `errorContainer` circle with a
@@ -21,7 +23,7 @@ class M3EErrorStateCard extends StatelessWidget {
     super.key,
     this.title,
     required this.message,
-    required this.retryLabel,
+    this.retryLabel,
     required this.onRetry,
     this.icon = Icons.error_outline_rounded,
   });
@@ -33,8 +35,10 @@ class M3EErrorStateCard extends StatelessWidget {
   /// What went wrong, centred, in the [M3ETypography.body] style.
   final String message;
 
-  /// The retry button's label.
-  final String retryLabel;
+  /// The retry button's label: "Retry" when null, the default, or in
+  /// Chinese "重试" / "重試" (the app's language picks it; pass the app's own
+  /// translation for others), as the KMP card's.
+  final String? retryLabel;
 
   /// Called when the retry button is pressed, after a light haptic, as the
   /// kit's other buttons play.
@@ -47,65 +51,60 @@ class M3EErrorStateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final typography = context.m3eTypography;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: SizedBox(
-          width: double.infinity,
-          child: Material(
-            color: cs.tintedCardColor,
-            shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: cs.errorContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(icon, size: 24, color: cs.onErrorContainer),
-                  ),
-                  const SizedBox(height: 14),
-                  if (title != null && title!.isNotEmpty) ...[
-                    Text(
-                      title!,
-                      textAlign: TextAlign.center,
-                      style: typography.cardTitle.copyWith(color: cs.onSurface),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: typography.body.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: 16),
-                  // ButtonDefaults.shapes(): round, 8dp while pressed.
-                  M3EPressShape(
-                    pressedShape: m3eSmallPressedShape,
-                    builder: (context, states, shape) => FilledButton.tonal(
-                      statesController: states,
-                      style: FilledButton.styleFrom(
-                        shape: shape,
-                        animationDuration: Duration.zero,
-                        textStyle: typography.actionLabel,
-                      ),
-                      onPressed: () {
-                        M3EHaptics.lightImpact();
-                        onRetry();
-                      },
-                      child: Text(retryLabel),
-                    ),
-                  ),
-                ],
+    return SizedBox(
+      width: double.infinity,
+      child: Material(
+        color: cs.tintedCardColor,
+        shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: cs.errorContainer,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 24, color: cs.onErrorContainer),
               ),
-            ),
+              const SizedBox(height: 14),
+              if (title != null && title!.isNotEmpty) ...[
+                Text(
+                  title!,
+                  textAlign: TextAlign.center,
+                  style: typography.cardTitle.copyWith(color: cs.onSurface),
+                ),
+                const SizedBox(height: 6),
+              ],
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: typography.body.copyWith(color: cs.onSurfaceVariant),
+              ),
+              const SizedBox(height: 16),
+              // ButtonDefaults.shapes(): round, 8dp while pressed.
+              M3EPressShape(
+                pressedShape: m3eSmallPressedShape,
+                builder: (context, states, shape) => FilledButton.tonal(
+                  statesController: states,
+                  style: FilledButton.styleFrom(
+                    shape: shape,
+                    animationDuration: Duration.zero,
+                    textStyle: typography.actionLabel,
+                  ),
+                  onPressed: () {
+                    M3EHaptics.lightImpact();
+                    onRetry();
+                  },
+                  child: Text(retryLabel ?? M3EString.retry.of(context)),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -122,15 +121,16 @@ class M3EInlineErrorCard extends StatelessWidget {
   const M3EInlineErrorCard({
     super.key,
     required this.message,
-    required this.retryLabel,
+    this.retryLabel,
     required this.onRetry,
   });
 
   /// What went wrong, between the error icon and the retry button.
   final String message;
 
-  /// The retry button's label.
-  final String retryLabel;
+  /// The retry button's label: "Retry" when null, the default, or in
+  /// Chinese "重试" / "重試", as [M3EErrorStateCard.retryLabel].
+  final String? retryLabel;
 
   /// Called when the retry button is pressed, after a light haptic, as the
   /// kit's other buttons play.
@@ -170,7 +170,7 @@ class M3EInlineErrorCard extends StatelessWidget {
                 M3EHaptics.lightImpact();
                 onRetry();
               },
-              child: Text(retryLabel),
+              child: Text(retryLabel ?? M3EString.retry.of(context)),
             ),
           ),
         ],

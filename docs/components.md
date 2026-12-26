@@ -203,6 +203,9 @@ In SwiftUI the selected segment is one capsule in the tint that slides to
 the segment tapped, over a capsule track, where the other kits draw each
 segment as its own pill; to VoiceOver the control is a tab bar. A title is
 never cut short: segments that do not fit side by side scroll sideways.
+The other titles are in iOS's label colour, as in iOS's segmented control,
+and each segment takes taps across the track's whole height, at least 44
+points, iOS's smallest tap target.
 
 <!-- snippet: swift/pill_segmented_control -->
 ```swift
@@ -274,8 +277,9 @@ Tapping an unselected pill plays a selection haptic and selects it; tapping
 the selected one calls the reselect callback instead, without a haptic. In
 Compose it is a radio button, so put the pills in a
 `Modifier.selectableGroup()`. In SwiftUI a selected pill is tinted, as iOS's
-tinted buttons are, and to VoiceOver it is a button that says whether it is
-selected, as iOS has no radio button.
+tinted buttons are, an unselected one's title is in iOS's label colour, and
+to VoiceOver it is a button that says whether it is selected, as iOS has no
+radio button.
 
 <!-- snippet: kmp/selectable_pill_chip -->
 ```kotlin
@@ -387,7 +391,9 @@ as Compose's slider places its thumb); a stepped slider's callback gets
 only stops. Reaching another stop plays a haptic tick; a continuous slider
 (`steps = 0`, or no `divisions`) plays none, as Material's slider. Stops
 are told apart by their numbers, so a value a rounding away from the stop
-shown (Compose's slider can report 30.000002 for 30) is that stop.
+shown (Compose's slider can report 30.000002 for 30) is that stop. To
+screen readers the slider is named by the title and says the readout, so
+neither is read twice.
 
 <!-- snippet: kmp/step_slider_card -->
 ```kotlin
@@ -976,7 +982,9 @@ an amount, yourself.
 
 In SwiftUI they are components, drawn as iOS's text fields in a grouped
 row: no surface or outline, the label above in the secondary colour, and a
-red mark at the end in error. `M3EAmountField` opens the decimal keyboard;
+red mark at the end in error, when VoiceOver also hears "Invalid input"
+(输入无效, 輸入內容無效) after the field's text, as TalkBack hears Compose's
+words for a field in error. `M3EAmountField` opens the decimal keyboard;
 set another field's keyboard with SwiftUI's own modifiers
 (`keyboardType(_:)`).
 
@@ -1066,7 +1074,8 @@ A borderless search capsule. The query you pass in is what it shows, so the
 app can reject or trim an edit. The placeholder (Compose `placeholder`,
 Flutter `hintText`, SwiftUI `prompt`; by default "Search..." or 搜索, 搜尋)
 also names the field for assistive tech, and a clear button appears once
-there is a query.
+there is a query. The keyboard's action key reads Search, and pressing it
+calls `onSearch` with the query.
 
 <!-- snippet: kmp/search_bar -->
 ```kotlin
@@ -1205,6 +1214,8 @@ Widget build(BuildContext context) {
 
 In SwiftUI both bars are the system tab bar (`TabView`), floating in
 Liquid Glass: iOS has one tab bar, so `variant` does not change the look.
+It keeps the haptic apart, as in the other kits: picking another tab plays
+a selection haptic with the floating bar, and none with the standard one.
 `M3ENavBar` holds the pages too, as `TabView` does, and keeps each page's
 state while another tab is shown. A destination's icon is an SF Symbol,
 whose filled variant the tab bar draws by itself where it has one.
@@ -1342,7 +1353,9 @@ Widget build(BuildContext context) {
 In SwiftUI it is a `TabView` in the `.sidebarAdaptable` style: the tab bar
 on iPhone and in a narrow iPad window, and in a wide iPad window a tab bar
 at the top that the reader can turn into a sidebar. iOS picks the
-navigation from the window, so there is no type or variant to pass.
+navigation from the window, so there is no type or variant to pass. As
+Material's suite in the other kits, it plays no haptic when the reader
+picks a destination.
 
 <!-- snippet: swift/navigation_suite -->
 ```swift
@@ -2542,7 +2555,10 @@ Material's modal bottom sheet with the kit's look: 28dp top corners, a drag
 handle, a title (and optional subtitle), and padding for the keyboard and
 the navigation bar. It opens fully expanded. In Compose it is a composable
 you show while a flag is set; in Flutter, `showM3EBottomSheet` shows it and
-returns what the sheet is popped with, or null when it is dismissed. In
+returns what the sheet is popped with, or null when it is dismissed. Its
+title is a heading. Flutter's opens on the root navigator, over a shell's
+navigation bar as Compose's window does, unless `useRootNavigator` is
+false. In
 SwiftUI, `m3eBottomSheet` is a modifier that presents it while a binding
 is true: it opens to its content's height, with no half-way stop, and
 closes with a swipe down or a tap outside.
@@ -2766,7 +2782,6 @@ return Column(
     M3EErrorStateCard(
       title: "Couldn't load your entries",
       message: 'Check your connection and try again.',
-      retryLabel: 'Retry',
       onRetry: reload,
     ),
     // One section of a page that did load:
@@ -2807,7 +2822,9 @@ M3EInlineErrorCard(
 and two list items, pulsing together. `M3EPulseBox` is one placeholder block
 of your own size, for loading layouts of your own; in Flutter its parent
 sets its width. The pulse stands still under reduced motion and in a hidden
-tab.
+tab. To screen readers the skeleton is one indeterminate progress
+indicator that says "In progress" (进行中, 處理中), and its blocks are
+skipped.
 
 <!-- snippet: kmp/loading -->
 ```kotlin
@@ -2831,6 +2848,9 @@ return loading
 // One placeholder block; it takes its width from its parent.
 return const SizedBox(width: double.infinity, child: M3EPulseBox(height: 72));
 ```
+
+In SwiftUI VoiceOver reads it as an activity indicator; name the wait
+yourself with `.accessibilityLabel(_:)`.
 
 <!-- snippet: swift/loading -->
 ```swift

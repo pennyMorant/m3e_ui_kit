@@ -289,6 +289,7 @@ struct FormsRowButtonStyle: ButtonStyle {
                     Rectangle().fill(.fill)
                 }
             }
+            .m3eHoverHighlight()
     }
 }
 

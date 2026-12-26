@@ -52,6 +52,20 @@ struct DisplayAccessibilityTests {
         #expect(cards[2].value == "36")
     }
 
+    @Test("A blank trend is no trend: the figure is read alone, as in the other kits")
+    func statCardBlankTrend() throws {
+        let host = AccessibilityHost(VStack {
+            M3EStatBentoCard("Count", value: "36", systemImage: "list.bullet", trend: "")
+            M3EStatBentoCard("Count", value: "36", systemImage: "list.bullet", trend: "   ")
+            M3EStatBentoCard("Spent", amount: 120, currencyCode: "USD", systemImage: "cart", trend: " \n\t", action: {})
+        }.frame(width: 360))
+        let cards = host.elements
+        try #require(cards.count == 3)
+        #expect(cards[0].value == "36")
+        #expect(cards[1].value == "36")
+        #expect(cards[2].value == "$120.00")
+    }
+
     @Test("A stat card takes a label and a trend made at run time, read as they are")
     func statCardStrings() throws {
         // A label from the app's data, and a trend formatted from a number:
@@ -68,6 +82,94 @@ struct DisplayAccessibilityTests {
         #expect(cards[0].value == "$86.00, +4%")
         #expect(cards[1].label == "Groceries %@")
         #expect(cards[1].value == "12, +4%")
+    }
+
+    @Test("The bar and the ring are progress indicators, read as a whole percentage, their names kept")
+    func progressIndicators() throws {
+        let host = AccessibilityHost(VStack {
+            M3EGappedLinearProgress(value: 0.62).accessibilityLabel(Text(verbatim: "Upload"))
+            M3EAnimatedRingProgress(value: 0.62) {
+                VStack {
+                    Text(verbatim: "$620")
+                    Text(verbatim: "of budget")
+                }
+            }
+            M3EAnimatedRingProgress(value: 0.62, size: 72, lineWidth: 10)
+        }.frame(width: 360))
+        let elements = host.elements
+        try #require(elements.count == 3)
+        for element in elements {
+            #expect(element.role == "AXProgressIndicator")
+            #expect(element.number == 0.62)
+            #expect(element.value == "62%")
+        }
+        #expect(elements[0].label == "Upload")
+        // The ring's middle names it.
+        #expect(elements[1].label == "$620, of budget")
+        #expect(elements[2].label == nil)
+    }
+
+    @Test("The progress indicators' share is clamped as they draw it: NaN as 0, infinity as 1", arguments: [
+        (Double.nan, 0.0, "0%"), (-0.5, 0, "0%"), (1.4, 1, "100%"), (.infinity, 1, "100%"), (-.infinity, 0, "0%"),
+    ])
+    func progressClamped(value: Double, number: Double, percent: String) throws {
+        let host = AccessibilityHost(VStack {
+            M3EGappedLinearProgress(value: value)
+            M3EAnimatedRingProgress(value: value)
+        }.frame(width: 360))
+        let elements = host.elements
+        try #require(elements.count == 2)
+        for element in elements {
+            #expect(element.role == "AXProgressIndicator")
+            #expect(element.number == number)
+            #expect(element.value == percent)
+        }
+    }
+
+    @Test("The page skeleton is one busy indicator, In progress in the reader's language; a pulse box alone is skipped", arguments: [
+        ("en_US", "In progress"), ("zh-Hans", "进行中"), ("zh_TW", "處理中"),
+    ])
+    func skeleton(identifier: String, label: String) throws {
+        let host = AccessibilityHost(VStack(spacing: 0) {
+            M3EPageSkeleton().frame(height: 400)
+            M3EPulseBox(height: 44)
+        }
+        .environment(\.locale, Locale(identifier: identifier))
+        .frame(width: 360))
+        let elements = host.elements
+        try #require(elements.count == 1)
+        #expect(elements[0].role == "AXBusyIndicator")
+        #expect(elements[0].label == label)
+        #expect(elements[0].children.isEmpty)
+    }
+
+    @Test("A loading confirm button keeps its title and says it is in progress, in the reader's language, as the other kits'", arguments: [
+        ("en_US", "In progress"), ("zh-Hans", "进行中"), ("zh_TW", "處理中"),
+    ])
+    func loadingConfirmButton(identifier: String, value: String) throws {
+        let host = AccessibilityHost(VStack {
+            M3EConfirmButton("Save", isLoading: true) {}
+            M3EConfirmButton("Done") {}
+        }
+        .environment(\.locale, Locale(identifier: identifier))
+        .frame(width: 360))
+        let buttons = host.allElements.filter { $0.role == "AXButton" }
+        try #require(buttons.count == 2)
+        #expect(buttons[0].label == "Save")
+        #expect(buttons[0].value == value)
+        #expect(buttons[1].label == "Done")
+        #expect((buttons[1].value ?? "").isEmpty)
+    }
+
+    @Test("The app's own name for the skeleton replaces the kit's")
+    func skeletonNamed() throws {
+        let host = AccessibilityHost(M3EPageSkeleton()
+            .accessibilityLabel(Text(verbatim: "Loading transactions"))
+            .frame(width: 360, height: 400))
+        let elements = host.elements
+        try #require(elements.count == 1)
+        #expect(elements[0].role == "AXBusyIndicator")
+        #expect(elements[0].label == "Loading transactions")
     }
 
     @Test("A swipe on the chart's readout keeps its label and reads the new bar's name and amount as its value")

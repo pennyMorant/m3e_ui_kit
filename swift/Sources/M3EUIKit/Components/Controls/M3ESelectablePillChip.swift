@@ -19,7 +19,10 @@ public enum M3ESelectablePillStyle: Sendable, CaseIterable {
 /// iOS's tinted buttons are: the tint at low opacity, with the title in the
 /// tint (in dark mode, in the primary label colour over a deeper wash, as
 /// the kit's dark brand tint would not read there). Otherwise it is drawn
-/// as `style` says, with the title in iOS's secondary label colour. The other kits fill a selected chip with
+/// as `style` says, with the title in iOS's label colour, as iOS's
+/// segmented control draws an unselected title: the secondary label colour
+/// would read at only about 3:1 on the tertiary fill in light mode, short of
+/// the 4.5:1 text needs. The other kits fill a selected chip with
 /// Material's secondary container. Its colours change over 160 ms, or at
 /// once under Reduce Motion; it neither grows nor changes shape. Disabled
 /// with `.disabled(_:)`, it is drawn at half opacity.
@@ -145,13 +148,16 @@ public struct M3ESelectablePillChip: View {
                 title
             }
             .font(type.chipLabel)
-            .foregroundStyle(isSelected ? ControlsTinted.label(colorScheme) : AnyShapeStyle(.secondary))
+            // Not selected, the label colour: the secondary one reads at
+            // about 3:1 on the tertiary fill in light mode.
+            .foregroundStyle(isSelected ? ControlsTinted.label(colorScheme) : AnyShapeStyle(.primary))
             .padding(.leading, systemImage == nil ? 14 : 11)
             .padding(.trailing, 14)
             .padding(.vertical, 8)
             .background { background }
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
+            .m3eHoverHighlight(in: Capsule())
         }
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.5)

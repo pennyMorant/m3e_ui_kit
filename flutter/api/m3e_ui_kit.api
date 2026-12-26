@@ -231,10 +231,10 @@ class M3EEmptyStateCard extends StatelessWidget
   final String? subtitle
   final void Function()? onAction
 class M3EErrorStateCard extends StatelessWidget
-  const M3EErrorStateCard({Key? key, String? title, required String message, required String retryLabel, required void Function() onRetry, IconData icon = Icons.error_outline_rounded})
+  const M3EErrorStateCard({Key? key, String? title, required String message, String? retryLabel, required void Function() onRetry, IconData icon = Icons.error_outline_rounded})
   final IconData icon
   final String message
-  final String retryLabel
+  final String? retryLabel
   final String? title
   final void Function() onRetry
 class M3EExpandableFab extends StatelessWidget
@@ -427,9 +427,9 @@ class M3EIconBadge extends StatelessWidget
   final double radius
   final double size
 class M3EInlineErrorCard extends StatelessWidget
-  const M3EInlineErrorCard({Key? key, required String message, required String retryLabel, required void Function() onRetry})
+  const M3EInlineErrorCard({Key? key, required String message, String? retryLabel, required void Function() onRetry})
   final String message
-  final String retryLabel
+  final String? retryLabel
   final void Function() onRetry
 abstract final class M3EInputDecoration
   static InputDecoration amount(BuildContext context, {String? labelText, String? hintText, String currencySymbol = r'$', IconData? prefixIcon, Color? accentColor, String? suffixText})
@@ -647,11 +647,12 @@ class M3EScallopedBadge extends StatelessWidget
 class M3EScallopedStampPillBorder extends ShapeBorder
   const M3EScallopedStampPillBorder()
 class M3ESearchBar extends StatefulWidget
-  const M3ESearchBar({Key? key, required String query, required void Function(String) onChanged, String? hintText, String? clearSemanticLabel})
+  const M3ESearchBar({Key? key, required String query, required void Function(String) onChanged, String? hintText, String? clearSemanticLabel, void Function(String)? onSearch})
   final String query
   final String? clearSemanticLabel
   final String? hintText
   final void Function(String) onChanged
+  final void Function(String)? onSearch
   static const double height
 class M3ESecondaryAppBar extends StatelessWidget implements PreferredSizeWidget
   const M3ESecondaryAppBar({Key? key, required String title, List<Widget>? actions, void Function()? onBack, bool showBackButton = true, String? backSemanticLabel})
@@ -1189,5 +1190,5 @@ abstract final class M3EWideNavigationRailItemDefaults
   static const EdgeInsets indicatorExpandedPadding
 bool m3eReducedMotionOf(BuildContext context)
 ColorScheme seedColorScheme({required Color seedColor, required Brightness brightness, DynamicSchemeVariant variant = DynamicSchemeVariant.expressive})
-Future<T?> showM3EBottomSheet<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder})
+Future<T?> showM3EBottomSheet<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder, bool useRootNavigator = true})
 Future<bool> showM3EConfirmDialog(BuildContext context, {required String title, required String message, required String? cancelLabel, required String confirmLabel, bool isDestructive = false, IconData? icon})

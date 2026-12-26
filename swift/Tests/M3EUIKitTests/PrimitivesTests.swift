@@ -181,6 +181,15 @@ struct DisplayStatBentoCardTests {
         }
     }
 
+    @Test("A nil, empty or blank trend is no chip; any other is shown as it is")
+    func shownTrend() {
+        #expect(DisplayTrend.shown(nil) == nil)
+        #expect(DisplayTrend.shown("") == nil)
+        #expect(DisplayTrend.shown(" \n\t\u{00A0}") == nil)
+        #expect(DisplayTrend.shown("+4%") == "+4%")
+        #expect(DisplayTrend.shown(" +4% ") == " +4% ")
+    }
+
     @Test("In dark mode the chip's text is iOS's green or red itself")
     func darkChipText() {
         let colors = M3EExtendedColors(brand: M3ETheme.brandColor)
@@ -251,13 +260,34 @@ struct DisplayCapsuleBarChartTests {
         #expect(unmeasured.heightRatio(value: 50, maxValue: 100) == 0.5)
         #expect(unmeasured.heightRatio(value: 0, maxValue: 100) == 0.08)
         #expect(unmeasured.heightRatio(value: 200, maxValue: 100) == 1)
-        #expect(unmeasured.heightRatio(value: .nan, maxValue: 100) == 0.08)
+        #expect(unmeasured.heightRatio(value: -5, maxValue: 100) == 0.08)
 
         let week = DisplayBarChart.Layout(plotWidth: 350, count: 7, chartHeight: 132)
         #expect(abs(week.heightRatio(value: 10, maxValue: 100) - 31.0 / 132) < 1e-9)
         #expect(week.heightRatio(value: 80, maxValue: 100) == 0.8)
 
         #expect(DisplayBarChart.maxValue(of: [3, 9, 4]) == 9)
+    }
+
+    @Test("Not a number draws no bar; infinity a full one, minus infinity the least, as in the other kits")
+    func nonFiniteHeights() {
+        for layout in [
+            DisplayBarChart.Layout(plotWidth: 0, count: 2, chartHeight: 132),
+            DisplayBarChart.Layout(plotWidth: 350, count: 7, chartHeight: 132),
+        ] {
+            #expect(layout.heightRatio(value: .nan, maxValue: 100) == 0, "\(layout)")
+            #expect(layout.heightRatio(value: .infinity, maxValue: 100) == 1, "\(layout)")
+            #expect(
+                layout.heightRatio(value: -.infinity, maxValue: 100) == layout.heightRatio(value: 0, maxValue: 100),
+                "\(layout)"
+            )
+        }
+        // The largest value leaves them out, as it does in the other kits.
+        let values: [Double] = [.nan, 40, .infinity, -.infinity, 80]
+        let maxValue = DisplayBarChart.maxValue(of: values)
+        #expect(maxValue == 80)
+        let unmeasured = DisplayBarChart.Layout(plotWidth: 0, count: values.count, chartHeight: 132)
+        #expect(values.map { unmeasured.heightRatio(value: $0, maxValue: maxValue) } == [0, 0.5, 1, 0.08, 1])
     }
 
     @Test("The largest value is the largest finite one; with none above 0, 1")
@@ -677,6 +707,31 @@ struct DisplayRenderTests {
             scheme
         )
         #expect(pressable.width == 180 && pressable.height > 100)
+    }
+
+    @Test("A stat card with a blank trend draws no chip, as one without a trend", arguments: schemes)
+    func statBentoCardBlankTrend(scheme: ColorScheme) throws {
+        func pixels(trend: String?) throws -> Data {
+            let renderer = ImageRenderer(content: M3EStatBentoCard(
+                "Count", value: "36", systemImage: "list.bullet", trend: trend
+            )
+            .frame(width: 180)
+            .m3eTheme(themeMode: scheme == .dark ? .dark : .light))
+            let image = try #require(renderer.cgImage)
+            return try #require(image.dataProvider?.data as Data?)
+        }
+        // A first render, with other suites rendering beside it, may draw
+        // before the card's symbol has loaded: take one that a second
+        // render repeats.
+        var none = try pixels(trend: nil)
+        for _ in 0..<5 {
+            let again = try pixels(trend: nil)
+            if again == none { break }
+            none = again
+        }
+        #expect(try pixels(trend: "") == none)
+        #expect(try pixels(trend: "   ") == none)
+        #expect(try pixels(trend: "+4%") != none)
     }
 
     @Test("Capsule bar chart", arguments: schemes)

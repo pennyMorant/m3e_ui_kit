@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
@@ -19,7 +22,10 @@ const double _pressedRippleAlpha = 0.10;
 /// over [subtitle] (`supporting`, `onSurfaceVariant`, 2dp below), then
 /// [trailingText] (`supportingLabel`, `primary`, 8dp before it) and a 20dp
 /// `onSurfaceVariant` chevron (6dp before it) that points to the end side,
-/// so it turns round in a right-to-left layout.
+/// so it turns round in a right-to-left layout. The value takes at most half
+/// the width it shares with the title (less the 8dp between), and wraps past
+/// that, so that with large text the title keeps the rest, as in the KMP
+/// row.
 ///
 /// Tapping it plays a selection haptic, then calls [onTap]. Its press ripple
 /// is Compose's `clickable`'s: the theme ripple in the content colour
@@ -92,17 +98,19 @@ class M3ESettingRow extends StatelessWidget {
                   const SizedBox(width: 14),
                 ],
                 Expanded(
-                  child: _RowTexts(title: title, subtitle: subtitle),
+                  child: trailingText != null && trailingText.trim().isNotEmpty
+                      ? _TitleAndValue(
+                          title: _RowTexts(title: title, subtitle: subtitle),
+                          value: Text(
+                            trailingText,
+                            textAlign: TextAlign.end,
+                            style: typography.supportingLabel.copyWith(
+                              color: cs.primary,
+                            ),
+                          ),
+                        )
+                      : _RowTexts(title: title, subtitle: subtitle),
                 ),
-                if (trailingText != null && trailingText.trim().isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    trailingText,
-                    style: typography.supportingLabel.copyWith(
-                      color: cs.primary,
-                    ),
-                  ),
-                ],
                 if (showChevron) ...[
                   const SizedBox(width: 6),
                   // Compose's AutoMirrored KeyboardArrowRight: the same
@@ -267,4 +275,161 @@ class _RowTexts extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A setting row's title and its value, side by side as the KMP row lays them
+/// out: the value first, at most half the width they share (less the 8dp
+/// between), then the title in the rest, so that with large text the title
+/// keeps half the row and a long value wraps. Each is centred on the other.
+class _TitleAndValue extends MultiChildRenderObjectWidget {
+  _TitleAndValue({required Widget title, required Widget value})
+    : super(children: [title, value]);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderTitleAndValue(Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTitleAndValue renderObject,
+  ) {
+    renderObject.textDirection = Directionality.of(context);
+  }
+}
+
+class _TitleAndValueData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderTitleAndValue extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _TitleAndValueData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _TitleAndValueData> {
+  _RenderTitleAndValue(this._textDirection);
+
+  /// The space between the title and the value.
+  static const double _gap = 8;
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _title => firstChild!;
+  RenderBox get _value => lastChild!;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _TitleAndValueData) {
+      child.parentData = _TitleAndValueData();
+    }
+  }
+
+  /// The most the value may take of [width].
+  static double _valueMax(double width) =>
+      width.isFinite ? math.max(0, (width - _gap) / 2) : double.infinity;
+
+  /// The value's width in [width], and the title's.
+  (double, double) _widths(double width) {
+    final value = math.min(
+      _value.getMaxIntrinsicWidth(double.infinity),
+      _valueMax(width),
+    );
+    return (value, math.max(0, width - _gap - value));
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _title.getMinIntrinsicWidth(height) +
+      _gap +
+      _value.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _title.getMaxIntrinsicWidth(height) +
+      _gap +
+      _value.getMaxIntrinsicWidth(height);
+
+  @override
+  double computeMinIntrinsicHeight(double width) {
+    final (value, title) = _widths(width);
+    return math.max(
+      _title.getMinIntrinsicHeight(title),
+      _value.getMinIntrinsicHeight(value),
+    );
+  }
+
+  @override
+  double computeMaxIntrinsicHeight(double width) {
+    final (value, title) = _widths(width);
+    return math.max(
+      _title.getMaxIntrinsicHeight(title),
+      _value.getMaxIntrinsicHeight(value),
+    );
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      defaultComputeDistanceToHighestActualBaseline(baseline);
+
+  /// The constraints of the value, then the title's for the value's width.
+  BoxConstraints _valueConstraints(BoxConstraints constraints) =>
+      BoxConstraints(maxWidth: _valueMax(constraints.maxWidth));
+
+  BoxConstraints _titleConstraints(BoxConstraints constraints, double value) {
+    if (!constraints.hasBoundedWidth) return const BoxConstraints();
+    // The rest, as the Expanded the title is in a row without a value.
+    return BoxConstraints.tightFor(
+      width: math.max(0, constraints.maxWidth - _gap - value),
+    );
+  }
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) {
+    final value = _value.getDryLayout(_valueConstraints(constraints));
+    final title = _title.getDryLayout(
+      _titleConstraints(constraints, value.width),
+    );
+    return constraints.constrain(
+      Size(
+        title.width + _gap + value.width,
+        math.max(title.height, value.height),
+      ),
+    );
+  }
+
+  @override
+  void performLayout() {
+    _value.layout(_valueConstraints(constraints), parentUsesSize: true);
+    _title.layout(
+      _titleConstraints(constraints, _value.size.width),
+      parentUsesSize: true,
+    );
+    final title = _title.size;
+    final value = _value.size;
+    size = constraints.constrain(
+      Size(
+        title.width + _gap + value.width,
+        math.max(title.height, value.height),
+      ),
+    );
+    final ltr = _textDirection == TextDirection.ltr;
+    (_title.parentData! as _TitleAndValueData).offset = Offset(
+      ltr ? 0 : size.width - title.width,
+      (size.height - title.height) / 2,
+    );
+    (_value.parentData! as _TitleAndValueData).offset = Offset(
+      ltr ? size.width - value.width : 0,
+      (size.height - value.height) / 2,
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

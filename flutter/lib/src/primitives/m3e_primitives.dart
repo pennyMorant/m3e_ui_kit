@@ -4,6 +4,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_strings.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_springs.dart';
@@ -214,8 +215,10 @@ class M3EGappedLinearProgress extends StatefulWidget {
 
   /// The progress, from 0 to 1.
   ///
-  /// A value outside that range is clamped to it, and a value that is not
-  /// finite shows as 0. Screen readers read it as a percentage.
+  /// A value outside that range is clamped to it, as the KMP kit's (infinity
+  /// to 1, as a share over a budget of 0), and NaN shows as 0. Screen readers
+  /// read it as a percentage. To them it is a progress bar of its own, also
+  /// inside a merging parent, as Compose's indicator merges only itself.
   final double value;
 
   /// The active part's color; the scheme's primary when null.
@@ -257,7 +260,7 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
   );
 
   static double _target(double value) =>
-      value.isFinite ? value.clamp(0.0, 1.0) : 0.0;
+      value.isNaN ? 0.0 : value.clamp(0.0, 1.0);
 
   @override
   void didUpdateWidget(covariant M3EGappedLinearProgress oldWidget) {
@@ -293,6 +296,8 @@ class _M3EGappedLinearProgressState extends State<M3EGappedLinearProgress>
     final scheme = Theme.of(context).colorScheme;
     final color = widget.activeColor ?? scheme.primary;
     final indicator = Semantics(
+      // A node of its own, as Compose's indicator merges only itself.
+      container: true,
       role: SemanticsRole.progressBar,
       minValue: '0',
       maxValue: '100',
@@ -606,6 +611,10 @@ class M3ECurrencyText extends StatelessWidget {
 /// [showHero], [showBento] and [listItemCount] (Flutter only) leave parts out
 /// or change the number of list items.
 ///
+/// To assistive tech it is one node that says it is in progress ("In
+/// progress", or in Chinese "进行中" / "處理中"), as the KMP skeleton is one
+/// indeterminate progress indicator.
+///
 /// When [scrollable] (the default) it fills its parent as KMP's does, and
 /// cuts off what does not fit; it never scrolls. Set it to false to place
 /// the skeleton in a scrolling parent, where it takes its content's height.
@@ -662,24 +671,36 @@ class M3EPageSkeleton extends StatelessWidget {
       ],
     ];
 
+    // One node that says it is in progress, as the KMP skeleton is one
+    // indeterminate progress indicator; its boxes are none.
+    Widget inProgress(Widget child) => Semantics(
+      container: true,
+      value: M3EString.inProgress.of(context),
+      child: ExcludeSemantics(child: child),
+    );
+
     if (!scrollable) {
-      return M3EPulseShimmer(
-        child: Padding(
-          padding: padding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+      return inProgress(
+        M3EPulseShimmer(
+          child: Padding(
+            padding: padding,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       );
     }
 
-    return M3EPulseShimmer(
-      child: ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: padding,
-        children: children,
+    return inProgress(
+      M3EPulseShimmer(
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: padding,
+          children: children,
+        ),
       ),
     );
   }

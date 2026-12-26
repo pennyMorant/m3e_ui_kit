@@ -13,7 +13,9 @@ import SwiftUI
 /// Kotlin and Flutter kits default to the same zero, as their own locale
 /// writes it. On iOS it opens the decimal keyboard. In error the label turns red and a red
 /// exclamation mark ends the field. VoiceOver names the field by its label
-/// and the currency symbol, as the other kits do.
+/// and the currency symbol, as the other kits do, and in error hears
+/// "Invalid input" (输入无效, 輸入內容無效) in the reader's language after
+/// the amount, as TalkBack hears Compose's words for a field in error.
 ///
 /// It does not check or format what is typed: the app does that as the
 /// text changes. It is a row's content: put it in a `List` or `Form`
@@ -42,8 +44,9 @@ public struct M3EAmountField: View {
     ///   - prompt: the hint shown while the field is empty, or nil for a
     ///     zero with two decimals as the environment's locale writes it
     ///     ("0.00", or "0,00" where the decimal separator is a comma).
-    ///   - isError: whether the amount is in error: the label turns red, and
-    ///     a red mark ends the field.
+    ///   - isError: whether the amount is in error: the label turns red, a
+    ///     red mark ends the field, and VoiceOver hears "Invalid input"
+    ///     after the amount.
     public init(
         _ titleKey: LocalizedStringKey,
         text: Binding<String>,
@@ -63,8 +66,9 @@ public struct M3EAmountField: View {
     ///   - prompt: the hint shown while the field is empty, or nil for a
     ///     zero with two decimals as the environment's locale writes it
     ///     ("0.00", or "0,00" where the decimal separator is a comma).
-    ///   - isError: whether the amount is in error: the label turns red, and
-    ///     a red mark ends the field.
+    ///   - isError: whether the amount is in error: the label turns red, a
+    ///     red mark ends the field, and VoiceOver hears "Invalid input"
+    ///     after the amount.
     @_disfavoredOverload
     public init<S: StringProtocol>(
         _ title: S,
@@ -135,6 +139,7 @@ public struct M3EAmountField: View {
                 label
                 Text(verbatim: currencySymbol)
             }
+            .formsErrorHint(isError, locale: locale)
     }
 }
 

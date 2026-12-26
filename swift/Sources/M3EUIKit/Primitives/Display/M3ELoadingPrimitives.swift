@@ -41,8 +41,17 @@ public struct M3EPulseBox: View {
 /// the space it is given, from the top, inset 16 points at the sides and 12
 /// at the top and bottom. The blocks are 148, 92 and 68 points high at the
 /// standard text size and grow with Dynamic Type, as the content they stand
-/// for does. VoiceOver skips it.
+/// for does.
+///
+/// VoiceOver reads the whole skeleton as one indeterminate progress
+/// indicator, as iOS's activity indicator, named "In progress" (进行中,
+/// 處理中) in the reader's language; the other kits' skeleton is one
+/// indeterminate progress indicator to TalkBack too. Its blocks are not
+/// read. For a name of the app's own, such as "Loading transactions" or
+/// "In progress" in another language, apply `.accessibilityLabel(_:)` to
+/// the skeleton.
 public struct M3EPageSkeleton: View {
+    @Environment(\.locale) private var locale
     @ScaledMetric(relativeTo: .body) private var heroHeight: CGFloat = 148
     @ScaledMetric(relativeTo: .body) private var tileHeight: CGFloat = 92
     @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 68
@@ -65,6 +74,10 @@ public struct M3EPageSkeleton: View {
         // From the top, whatever its height: at large text sizes the blocks
         // run past the bottom rather than push the top under the status bar.
         .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
+        .accessibilityRepresentation {
+            ProgressView()
+        }
+        .accessibilityLabel(Text(M3EString.inProgress.forLocale(locale)))
     }
 }
 

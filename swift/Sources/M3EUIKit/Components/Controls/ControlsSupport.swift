@@ -160,5 +160,6 @@ struct ControlsRowButtonStyle: ButtonStyle {
                     Rectangle().fill(.fill.secondary)
                 }
             }
+            .m3eHoverHighlight()
     }
 }

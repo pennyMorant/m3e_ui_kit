@@ -102,6 +102,16 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   content colour while a mouse hovers it (8%) or it has keyboard focus
   (10%). `M3EPressableCard`, whose press is its scale, now shows those
   layers too.
+- **Screen readers and large text, against the Flutter kit:** app bar, form
+  card and sheet titles are headings; each chart bar says its amount; the
+  step slider is named by its title and says its readout; the confirm
+  button says "In progress" while loading and the page skeleton is one
+  indeterminate progress node; the snack bar has Material's pane title. A
+  setting row's value takes at most half the row; the chart's readout, the
+  chip's label, the tile's badge, the confirm button's label and the search
+  placeholder stay readable at 200%. `M3ESearchBar`'s `onSearch` takes the
+  keyboard's search key. `M3EString` has `InvalidInput`, `InProgress` and
+  `SnackBarPaneTitle`, Compose's own words.
 - **Performance:** the AAR carries a Baseline Profile for all of the kit's
   code, so an app built with it compiles the kit ahead of time at install.
   Every composable is skippable (`-Pm3e.composeReports` writes the Compose
