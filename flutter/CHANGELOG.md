@@ -143,6 +143,14 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `showM3EBottomSheet` opens on the root navigator unless
   `useRootNavigator` is false. `M3EString` has `invalidInput`,
   `inProgress` and `snackBarPaneTitle`, Compose's own words.
+- **One font for the kit's text:** without `fontFamily`, the kit's type
+  roles are in the platform's Material font, as the KMP kit's are in
+  Compose's `FontFamily.SansSerif`, even when a `textTheme` with another
+  font is given. They had no font of their own: most of the kit's text
+  took a given `textTheme`'s font, while its button labels took the
+  engine's default. The dialog, navigation bar and tooltip text that
+  `M3ETheme` sets now keeps the platform's font and colours; it had lost
+  them.
 - **Disabled forms, as the KMP kit's `enabled = false`:** `M3ESettingRow`
   with a null `onTap` and `M3EToggleRow` with a null `onChanged` are
   disabled, as Material's `SwitchListTile`. They take no tap or focus, play

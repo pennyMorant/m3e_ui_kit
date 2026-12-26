@@ -314,4 +314,79 @@ void main() {
       expect(drawn('role').fontFamily, family);
     });
   });
+
+  // As in the KMP kit, whose type roles are in Compose's
+  // FontFamily.SansSerif unless fontFamily says otherwise, whatever
+  // typography Material's components take.
+  group('without fontFamily, the kit\'s font', () {
+    final theme = M3ETheme.build(useDynamicColor: false);
+    final platformFont = theme.textTheme.bodyLarge!.fontFamily;
+    final textTheme = Typography.material2021().black.apply(
+      fontFamily: 'Inter',
+    );
+
+    test('is the platform\'s Material font, a given text theme or not', () {
+      expect(platformFont, isNotNull);
+      for (final built in [
+        theme,
+        M3ETheme.build(textTheme: textTheme, useDynamicColor: false),
+      ]) {
+        final typography = built.extension<M3ETypography>()!;
+        for (final style in [
+          typography.pageTitle,
+          typography.cardTitle,
+          typography.body,
+          typography.chipLabel,
+          typography.actionLabel,
+          typography.heroMetric,
+        ]) {
+          expect(style.fontFamily, platformFont);
+        }
+      }
+    });
+
+    testWidgets('is the font of the kit\'s text and button labels as drawn', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: M3ETheme.build(textTheme: textTheme, useDynamicColor: false),
+          home: Scaffold(
+            body: Column(
+              children: [
+                const Text('material'),
+                M3EErrorStateCard(
+                  title: 'Failed',
+                  message: 'Try again',
+                  onRetry: () {},
+                ),
+                M3EEmptyStateCard(
+                  title: 'Empty',
+                  actionLabel: 'Add',
+                  onAction: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      TextStyle drawn(String text) => tester
+          .widget<RichText>(
+            find.byWidgetPredicate(
+              (w) => w is RichText && w.text.toPlainText() == text,
+            ),
+          )
+          .text
+          .style!;
+      expect(drawn('material').fontFamily, 'Inter');
+      expect(drawn('Failed').fontFamily, platformFont);
+      expect(drawn('Retry').fontFamily, platformFont);
+      expect(drawn('Add').fontFamily, platformFont);
+    });
+
+    test('is the font of the text the theme gives Material\'s components', () {
+      expect(theme.tooltipTheme.textStyle!.fontFamily, platformFont);
+      expect(theme.dialogTheme.contentTextStyle!.fontFamily, platformFont);
+    });
+  });
 }

@@ -149,8 +149,12 @@ void main() {
     expect(registered, isNotNull);
     expect(identical(typography, registered), isTrue);
     // It is the typography M3ETheme builds: the kit's text theme without the
-    // scheme's text colours the text theme takes.
-    final built = M3ETypography.from(M3ETextTheme.build());
+    // scheme's text colours the text theme takes, in Material's font.
+    final built = M3ETypography.from(
+      M3ETextTheme.build().apply(
+        fontFamily: theme.textTheme.bodyLarge!.fontFamily,
+      ),
+    );
     expect(typography.amountInput, built.amountInput);
     expect(typography.amountInput.fontSize, 36);
     expect(typography.amountInput.color, isNull);

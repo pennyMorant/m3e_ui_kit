@@ -158,6 +158,10 @@ Text("Themed")
 ```
 
 `fontFamily` sets the font of every text style, the kit's and Material's.
+Without it, the kit's text is in the platform's font (Compose's
+`FontFamily.SansSerif`, Material's default font in Flutter), its button
+labels too. This holds even when you give Material's components a type
+scale with another font (`typography` in Compose, `textTheme` in Flutter).
 
 To get a generated scheme without a theme (for a palette preview, say), call
 `seedColorScheme` yourself:

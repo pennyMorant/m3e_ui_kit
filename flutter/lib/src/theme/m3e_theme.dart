@@ -42,7 +42,10 @@ abstract final class M3ETheme {
   /// Expressive type scale, which is Compose's `Typography()`. The kit's own
   /// widgets take theirs from its type roles ([M3ETypography]), built from
   /// [M3ETextTheme.build] either way. [fontFamily], when set, is the font of
-  /// every style, Material's and the kit's.
+  /// every style, Material's and the kit's; otherwise the kit's roles are in
+  /// the platform's Material font, as the KMP kit's are in Compose's
+  /// `FontFamily.SansSerif`, whatever [textTheme] says, its buttons' labels
+  /// too.
   ///
   /// The kit's widgets animate with the springs of [motionScheme], which the
   /// theme carries as an extension ([M3EMotionScheme.of] reads it):
@@ -79,18 +82,31 @@ abstract final class M3ETheme {
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,
     );
-    // The styles the component themes below start from.
+    // The styles the component themes below start from, as ThemeData
+    // builds its own: the geometry with the colours and font over it (the
+    // other way round, the geometry's `inherit: false` would drop them).
     final materialTextTheme =
         callerTextTheme ??
-        (isLight ? materialTypography.black : materialTypography.white)
-            .merge(materialTypography.englishLike)
+        materialTypography.englishLike
+            .merge(
+              isLight ? materialTypography.black : materialTypography.white,
+            )
             .apply(fontFamily: fontFamily);
-    // The kit's widgets: its roles, from its own scale.
-    final kitTextTheme = M3ETextTheme.build();
+    // The kit's widgets: its roles, from its own scale, in the platform's
+    // Material font, as the KMP kit's are in Compose's FontFamily.SansSerif,
+    // whatever text theme Material's widgets take. Text would inherit a
+    // font, but a button's label style and the text a painter draws have
+    // nothing to inherit it from.
+    final platformFont =
+        (isLight ? materialTypography.black : materialTypography.white)
+            .bodyLarge;
     final typography = M3ETypography.from(
-      fontFamily == null
-          ? kitTextTheme
-          : kitTextTheme.apply(fontFamily: fontFamily),
+      M3ETextTheme.build().apply(
+        fontFamily: fontFamily ?? platformFont?.fontFamily,
+        fontFamilyFallback: fontFamily == null
+            ? platformFont?.fontFamilyFallback
+            : null,
+      ),
     );
 
     // Compose's ButtonDefaults.MinWidth x MinHeight, which every button
