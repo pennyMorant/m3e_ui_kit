@@ -101,7 +101,9 @@ Flutter kit, doc comments in the SwiftUI kit) describes every parameter.
 ### Confirm button
 
 A full-width 52dp pill for a screen's main action, with a light haptic when
-pressed. While loading it shows a spinner instead of its label and takes no
+pressed. While pressed its corners squeeze in to 12dp, as Compose's
+Expressive buttons do (`ButtonDefaults.shapesFor` its height), and round
+out again on release. While loading it shows a spinner instead of its label and takes no
 presses, but keeps its colours, and assistive tech still hears its label.
 
 <!-- snippet: kmp/confirm_button -->
@@ -2067,7 +2069,8 @@ Widget build(BuildContext context) {
 
 `M3EShellAppBar` is a top-level page's: a flat bar with the title at the
 start in `pageTitle`. `M3ESecondaryAppBar` is a page further in: a centred
-title and a filled tonal back button.
+title and a filled tonal back button, whose round corners squeeze in to 8dp
+while it is pressed (`IconButtonDefaults.shapes()`).
 
 <!-- snippet: kmp/app_bars -->
 ```kotlin
@@ -2458,7 +2461,8 @@ return SizedBox(
 ### Confirm dialog
 
 Asks before an action: an optional icon badge, a title, a message and two
-full-pill buttons. `isDestructive` colours the confirm button as an error.
+full-pill buttons, which squeeze to 8dp corners while pressed
+(`ButtonDefaults.shapes()`). `isDestructive` colours the confirm button as an error.
 Pass `null` as the cancel label for a single button.
 
 In Compose it is a composable you show while a flag is set, and both
@@ -2684,7 +2688,8 @@ var body: some View {
 ### Empty state
 
 A card for a list with nothing in it yet, with an optional action. Its
-action button, like the error state's retry button, plays a light haptic.
+action button, like the error state's retry button, plays a light haptic,
+and squeezes to 8dp corners while pressed (`ButtonDefaults.shapes()`).
 
 <!-- snippet: kmp/empty_state -->
 ```kotlin

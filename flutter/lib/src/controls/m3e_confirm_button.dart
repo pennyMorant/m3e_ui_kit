@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_typography.dart';
+import 'm3e_press_shape.dart';
 
 /// The states of an [M3EConfirmButton].
 enum M3EConfirmButtonState {
@@ -21,8 +22,10 @@ enum M3EConfirmButtonState {
 }
 
 /// Full-width pill confirm button, as the KMP kit's `M3EConfirmButton`
-/// (Compose's `Button` with `CircleShape`, 52dp high): an `actionLabel` in
-/// `onPrimary` on `primary` that plays a light haptic when pressed. While
+/// (Compose's Expressive `Button` with `ButtonDefaults.shapesFor(52.dp)`):
+/// an `actionLabel` in `onPrimary` on `primary` that plays a light haptic
+/// when pressed, its corners squeezing to 12dp while it is held, on the
+/// theme's default effects spring (at once under reduced motion). While
 /// [state] is loading it takes no presses but keeps its colours, and shows
 /// a 20dp spinner alone. Assistive tech still hears its name then (the
 /// [loadingLabel], or else [label]) and that it is disabled; the spinner
@@ -49,7 +52,8 @@ class M3EConfirmButton extends StatefulWidget {
   /// The button's height, in logical pixels: 52.
   static const double height = 52;
 
-  /// The corner radius of the button's pill shape: half its [height].
+  /// The corner radius of the button's pill shape at rest: half its
+  /// [height].
   static const double radius = height / 2;
 
   /// The loading spinner's diameter.
@@ -183,43 +187,52 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
               curve: M3EEasing.easeOutCubic,
               builder: (context, animatedFg, _) {
                 final fg = animatedFg ?? targetFg;
-                return FilledButton(
-                  onPressed: enabled ? _handlePressed : null,
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(M3EConfirmButton.height),
-                    // Compose's ButtonDefaults.ContentPadding.
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 8,
-                    ),
-                    backgroundColor: bg,
-                    foregroundColor: fg,
-                    disabledBackgroundColor: bg,
-                    disabledForegroundColor: fg,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: animate
-                        ? const Duration(milliseconds: 220)
-                        : Duration.zero,
-                    reverseDuration: animate
-                        ? const Duration(milliseconds: 140)
-                        : Duration.zero,
-                    switchInCurve: M3EEasing.easeOutCubic,
-                    switchOutCurve: M3EEasing.easeInCubic,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(
-                          begin: 0.94,
-                          end: 1,
-                        ).animate(animation),
-                        child: child,
+                // ButtonDefaults.shapesFor(52.dp): fully round, squeezing
+                // to 12dp while pressed.
+                return M3EPressShape(
+                  pressedShape: m3eMediumPressedShape,
+                  builder: (context, states, shape) => FilledButton(
+                    onPressed: enabled ? _handlePressed : null,
+                    statesController: states,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(
+                        M3EConfirmButton.height,
                       ),
-                    ),
-                    child: _contentFor(
+                      // Compose's ButtonDefaults.ContentPadding.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 8,
+                      ),
+                      backgroundColor: bg,
                       foregroundColor: fg,
-                      disableAnimations: disableAnimations,
+                      disabledBackgroundColor: bg,
+                      disabledForegroundColor: fg,
+                      shape: shape,
+                      animationDuration: Duration.zero,
+                    ),
+                    child: AnimatedSwitcher(
+                      duration: animate
+                          ? const Duration(milliseconds: 220)
+                          : Duration.zero,
+                      reverseDuration: animate
+                          ? const Duration(milliseconds: 140)
+                          : Duration.zero,
+                      switchInCurve: M3EEasing.easeOutCubic,
+                      switchOutCurve: M3EEasing.easeInCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: 0.94,
+                            end: 1,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: _contentFor(
+                        foregroundColor: fg,
+                        disableAnimations: disableAnimations,
+                      ),
                     ),
                   ),
                 );

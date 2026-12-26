@@ -263,7 +263,7 @@ void main() {
             .first;
         final material = tester.widget<Material>(circle);
         expect(material.color, _cs.secondaryContainer);
-        expect(material.shape, const StadiumBorder());
+        expect(material.shape, M3ERoundedCornerShape.full);
         expect(
           tester.getRect(circle),
           direction == TextDirection.ltr
@@ -451,14 +451,14 @@ void main() {
 
         final cancel = _materialOf(tester, button('Cancel'));
         expect(cancel.color, _cs.secondaryContainer);
-        expect(cancel.shape, const StadiumBorder());
+        expect(cancel.shape, M3ERoundedCornerShape.full);
         expect(
           _paragraphStyle(tester, find.text('Cancel')).color,
           _cs.onSecondaryContainer,
         );
         final confirm = _materialOf(tester, button('Delete'));
         expect(confirm.color, isDestructive ? _cs.error : _cs.primary);
-        expect(confirm.shape, const StadiumBorder());
+        expect(confirm.shape, M3ERoundedCornerShape.full);
         expect(
           _paragraphStyle(tester, find.text('Delete')).color,
           isDestructive ? _cs.onError : _cs.onPrimary,
@@ -593,7 +593,7 @@ void main() {
         expect(tester.getSize(button()), const Size(300, 52));
         final material = _materialOf(tester, button());
         expect(material.color, _cs.primary);
-        expect(material.shape, const StadiumBorder());
+        expect(material.shape, M3ERoundedCornerShape.full);
         final style = _paragraphStyle(tester, find.text('Save'));
         expect(style.fontSize, _type.actionLabel.fontSize);
         expect(style.fontWeight, _type.actionLabel.fontWeight);
@@ -603,14 +603,21 @@ void main() {
       });
     }
 
-    testWidgets('a press: nothing on the way down, no shape or size change; '
-        'light haptic on release, then onPressed', (tester) async {
+    testWidgets('a press: nothing on the way down and no size change, its '
+        'corners squeezing to 12dp; light haptic on release, then onPressed', (
+      tester,
+    ) async {
       await pump(tester);
       final rect = tester.getRect(button());
       final gesture = await tester.startGesture(tester.getCenter(button()));
       await tester.pump(const Duration(milliseconds: 300));
+      // The press registers within that pump; the squeeze runs after it.
+      await tester.pump(const Duration(milliseconds: 300));
       expect(_log, isEmpty);
-      expect(_materialOf(tester, button()).shape, const StadiumBorder());
+      expect(
+        _materialOf(tester, button()).shape,
+        const M3ERoundedCornerShape.all(M3ECornerSize.dp(12)),
+      );
       final transforms = tester.widgetList<Transform>(
         find.ancestor(of: button(), matching: find.byType(Transform)),
       );

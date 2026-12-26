@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../controls/m3e_press_shape.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
@@ -236,17 +237,23 @@ class _DialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        backgroundColor: background,
-        foregroundColor: foreground,
-        minimumSize: const Size.fromHeight(minHeight),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-        shape: const StadiumBorder(),
-        textStyle: context.m3eTypography.actionLabel,
+    // ButtonDefaults.shapes(): fully round, squeezing to 8dp while pressed.
+    return M3EPressShape(
+      pressedShape: m3eSmallPressedShape,
+      builder: (context, states, shape) => FilledButton(
+        onPressed: onPressed,
+        statesController: states,
+        style: FilledButton.styleFrom(
+          backgroundColor: background,
+          foregroundColor: foreground,
+          minimumSize: const Size.fromHeight(minHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          shape: shape,
+          animationDuration: Duration.zero,
+          textStyle: context.m3eTypography.actionLabel,
+        ),
+        child: Text(label),
       ),
-      child: Text(label),
     );
   }
 }

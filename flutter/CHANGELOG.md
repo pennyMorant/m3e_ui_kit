@@ -116,6 +116,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3ETopAppBarDefaults.snapAnimationSpring` read it from a `BuildContext`,
   and a toolbar's `animationSpec` and `exitAlways`'s `snapAnimationSpec`
   are the theme's unless given. Under reduced motion they still jump.
+  The kit's Material buttons (the confirm button, the confirm dialog's,
+  the state cards' and the secondary app bar's back button) squeeze their
+  round corners in while pressed, as Compose's Expressive buttons
+  (`Button(shapes = …)`) do: to 12dp for the 52dp confirm button, 8dp for
+  the others.
 - **Performance:** what animates on every frame repaints only itself, as
   Compose's draw phase would: `M3EShellNavBar` under a drag (on its own
   layer, its pill laid out without laying out the bar), the confirm

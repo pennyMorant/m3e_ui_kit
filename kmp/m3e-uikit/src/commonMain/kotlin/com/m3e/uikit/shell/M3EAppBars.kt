@@ -9,6 +9,7 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -60,7 +61,8 @@ fun M3EShellAppBar(
 /**
  * Secondary screen AppBar; the Flutter kit's counterpart is `M3ESecondaryAppBar`.
  * Centered title + Compose's `FilledTonalIconButton` as the back button: a
- * 40x40 `secondaryContainer` circle inside its 48x48 touch target, named
+ * 40x40 `secondaryContainer` circle inside its 48x48 touch target, its
+ * corners squeezing to 8dp while pressed (`IconButtonDefaults.shapes()`), named
  * [backContentDescription] (English by default: pass the app's own
  * translation).
  *
@@ -116,6 +118,8 @@ fun M3ESecondaryAppBar(
                     // (AppBar.kt:2985, 3610-3611), 8dp here and the touch
                     // target's 4dp margin.
                     modifier = Modifier.padding(start = 8.dp),
+                    // Round, its corners squeezing to 8dp while pressed.
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,

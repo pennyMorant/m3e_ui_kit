@@ -93,7 +93,10 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   spatial spring, an expandable tile's opening, the bar chart, the entrance
   glide and the amount's rise on the default spatial one, colours, fades
   and the slider's readout on the default effects one. Under reduced motion
-  they still jump.
+  they still jump. The kit's Material buttons are Compose's Expressive ones
+  (`Button(shapes = …)`, `IconButton(shapes = …)`): the confirm button, the
+  confirm dialog's, the state cards' and the secondary app bar's back
+  button squeeze their round corners in while pressed.
 - **Performance:** the AAR carries a Baseline Profile for all of the kit's
   code, so an app built with it compiles the kit ahead of time at install.
   Every composable is skippable (`-Pm3e.composeReports` writes the Compose

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../controls/m3e_press_shape.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_typography.dart';
 
@@ -164,17 +165,26 @@ class _M3EBackButton extends StatelessWidget {
       child: Center(
         // Material's filled tonal icon button: 40dp drawn, secondaryContainer
         // and onSecondaryContainer, padded to 48dp by the theme's
-        // MaterialTapTargetSize.
-        child: IconButton.filledTonal(
-          onPressed: () {
-            M3EHaptics.selectionClick();
-            onPressed();
-          },
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            size: 20,
-            color: Theme.of(context).colorScheme.onSecondaryContainer,
-            semanticLabel: semanticLabel,
+        // MaterialTapTargetSize; round, squeezing to 8dp while pressed
+        // (IconButtonDefaults.shapes()).
+        child: M3EPressShape(
+          pressedShape: m3eSmallPressedShape,
+          builder: (context, states, shape) => IconButton.filledTonal(
+            statesController: states,
+            style: IconButton.styleFrom(
+              shape: shape,
+              animationDuration: Duration.zero,
+            ),
+            onPressed: () {
+              M3EHaptics.selectionClick();
+              onPressed();
+            },
+            icon: Icon(
+              Icons.arrow_back_rounded,
+              size: 20,
+              color: Theme.of(context).colorScheme.onSecondaryContainer,
+              semanticLabel: semanticLabel,
+            ),
           ),
         ),
       ),

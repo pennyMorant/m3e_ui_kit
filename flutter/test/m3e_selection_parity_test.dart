@@ -483,7 +483,7 @@ void main() {
         matching: find.byType(FilledButton),
       );
       final style = tester.widget<FilledButton>(buttonFinder).style!;
-      expect(style.shape?.resolve({}), isA<StadiumBorder>());
+      expect(style.shape?.resolve({}), M3ERoundedCornerShape.full);
       expect(style.textStyle?.resolve({}), typography.actionLabel);
       // FilledTonalButton's colors, as Compose's.
       expect(

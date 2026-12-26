@@ -762,7 +762,7 @@ void main() {
               .first,
         );
         expect(pill.color, cs.secondaryContainer, reason: name);
-        expect(pill.shape, const StadiumBorder());
+        expect(pill.shape, M3ERoundedCornerShape.full);
         final label = _paragraphStyle(tester, find.text('Retry')).color!;
         expect(label, cs.onSecondaryContainer);
         expect(

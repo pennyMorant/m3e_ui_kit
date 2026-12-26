@@ -13,7 +13,8 @@ const double m3eDefaultVisibilityThreshold = 0.01;
 const double _progressThreshold = 0.001;
 
 /// Springs [controller] to [target], from [from] (by default its value)
-/// with its current velocity, as a retargeted Compose `Animatable` does.
+/// with [velocity] (by default its own), as a retargeted Compose
+/// `Animatable` does.
 ///
 /// Compose ends a spring once it is within its visibility threshold of the
 /// target and snaps it there. This ends once the displacement and the
@@ -28,6 +29,7 @@ TickerFuture m3eAnimateSpring(
   SpringDescription spring, {
   double visibilityThreshold = m3eDefaultVisibilityThreshold,
   double? from,
+  double? velocity,
 }) {
   final omega = math.sqrt(spring.stiffness / spring.mass);
   return controller.animateWith(
@@ -35,7 +37,7 @@ TickerFuture m3eAnimateSpring(
       spring,
       from ?? controller.value,
       target,
-      controller.velocity,
+      velocity ?? controller.velocity,
       tolerance: Tolerance(
         distance: visibilityThreshold,
         velocity: visibilityThreshold * omega,

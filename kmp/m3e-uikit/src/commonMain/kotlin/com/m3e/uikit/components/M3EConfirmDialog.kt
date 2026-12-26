@@ -155,7 +155,8 @@ fun M3EConfirmDialog(
                                 haptics.selectionClick()
                                 onDismiss()
                             },
-                            shape = CircleShape,
+                            shapes = ButtonDefaults.shapes(),
+                            contentPadding = ButtonDefaults.ContentPadding,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 46.dp),
@@ -173,7 +174,8 @@ fun M3EConfirmDialog(
                             if (isDestructive) haptics.mediumImpact() else haptics.lightImpact()
                             onConfirm()
                         },
-                        shape = CircleShape,
+                        shapes = ButtonDefaults.shapes(),
+                        contentPadding = ButtonDefaults.ContentPadding,
                         colors = if (isDestructive) {
                             ButtonDefaults.buttonColors(
                                 containerColor = cs.error,

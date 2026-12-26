@@ -48,6 +48,9 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * the button role and that it is disabled.
  *
  * Material's filled `Button`, fully round, 52dp high and as wide as it may be.
+ * While pressed its corners squeeze to 12dp (`ButtonDefaults.shapesFor`
+ * its height) on the theme's default effects spring, as Compose's
+ * Expressive buttons do.
  *
  * @param label the button's text, and its name while [loading].
  * @param onClick called when the button is clicked, after a light-impact
@@ -85,8 +88,10 @@ fun M3EConfirmButton(
             onClick()
         },
         enabled = enabled && !loading,
-        shape = CircleShape,
+        shapes = ButtonDefaults.shapesFor(52.dp),
         colors = colors,
+        // The plain Button's padding, as before the press morph.
+        contentPadding = ButtonDefaults.ContentPadding,
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
@@ -245,7 +250,8 @@ fun M3EEmptyStateCard(
                         haptics.lightImpact()
                         onAction()
                     },
-                    shape = CircleShape,
+                    shapes = ButtonDefaults.shapes(),
+                    contentPadding = ButtonDefaults.ContentPadding,
                 ) {
                     Text(text = actionLabel, style = typography.actionLabel)
                 }
@@ -325,7 +331,8 @@ fun M3EErrorStateCard(
                     haptics.lightImpact()
                     onRetry()
                 },
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.ContentPadding,
             ) {
                 Text(text = retryLabel, style = typography.actionLabel)
             }
@@ -391,7 +398,8 @@ fun M3EInlineErrorCard(
                     haptics.lightImpact()
                     onRetry()
                 },
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
+                contentPadding = ButtonDefaults.ContentPadding,
             ) {
                 Text(text = retryLabel, style = typography.actionLabel)
             }

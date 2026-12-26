@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../controls/m3e_press_shape.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
@@ -85,16 +86,22 @@ class M3EErrorStateCard extends StatelessWidget {
                     style: typography.body.copyWith(color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 16),
-                  FilledButton.tonal(
-                    style: FilledButton.styleFrom(
-                      shape: const StadiumBorder(),
-                      textStyle: typography.actionLabel,
+                  // ButtonDefaults.shapes(): round, 8dp while pressed.
+                  M3EPressShape(
+                    pressedShape: m3eSmallPressedShape,
+                    builder: (context, states, shape) => FilledButton.tonal(
+                      statesController: states,
+                      style: FilledButton.styleFrom(
+                        shape: shape,
+                        animationDuration: Duration.zero,
+                        textStyle: typography.actionLabel,
+                      ),
+                      onPressed: () {
+                        M3EHaptics.lightImpact();
+                        onRetry();
+                      },
+                      child: Text(retryLabel),
                     ),
-                    onPressed: () {
-                      M3EHaptics.lightImpact();
-                      onRetry();
-                    },
-                    child: Text(retryLabel),
                   ),
                 ],
               ),
@@ -149,16 +156,22 @@ class M3EInlineErrorCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          FilledButton.tonal(
-            style: FilledButton.styleFrom(
-              shape: const StadiumBorder(),
-              textStyle: context.m3eTypography.actionLabel,
+          // ButtonDefaults.shapes(): round, 8dp while pressed.
+          M3EPressShape(
+            pressedShape: m3eSmallPressedShape,
+            builder: (context, states, shape) => FilledButton.tonal(
+              statesController: states,
+              style: FilledButton.styleFrom(
+                shape: shape,
+                animationDuration: Duration.zero,
+                textStyle: context.m3eTypography.actionLabel,
+              ),
+              onPressed: () {
+                M3EHaptics.lightImpact();
+                onRetry();
+              },
+              child: Text(retryLabel),
             ),
-            onPressed: () {
-              M3EHaptics.lightImpact();
-              onRetry();
-            },
-            child: Text(retryLabel),
           ),
         ],
       ),

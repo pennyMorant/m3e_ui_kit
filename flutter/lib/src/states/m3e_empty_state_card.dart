@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../controls/m3e_press_shape.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
@@ -96,16 +97,22 @@ class M3EEmptyStateCard extends StatelessWidget {
               ],
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: 16),
-                FilledButton.tonal(
-                  style: FilledButton.styleFrom(
-                    shape: const StadiumBorder(),
-                    textStyle: typography.actionLabel,
+                // ButtonDefaults.shapes(): round, 8dp while pressed.
+                M3EPressShape(
+                  pressedShape: m3eSmallPressedShape,
+                  builder: (context, states, shape) => FilledButton.tonal(
+                    statesController: states,
+                    style: FilledButton.styleFrom(
+                      shape: shape,
+                      animationDuration: Duration.zero,
+                      textStyle: typography.actionLabel,
+                    ),
+                    onPressed: () {
+                      M3EHaptics.lightImpact();
+                      onAction!();
+                    },
+                    child: Text(actionLabel!),
                   ),
-                  onPressed: () {
-                    M3EHaptics.lightImpact();
-                    onAction!();
-                  },
-                  child: Text(actionLabel!),
                 ),
               ],
             ],
