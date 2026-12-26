@@ -313,11 +313,17 @@ private struct Pixels {
 }
 
 /// Where a capsule bar chart draws its axis labels: the runs of ink, in
-/// points from the chart's leading edge, across the labels' row, with the
-/// centre of the ink in the tint (the selected bar's label).
+/// points from the chart's left edge, across the labels' row, with the
+/// centre of the ink in the tint (the selected bar's label), the centre of
+/// the selected bar (the darkest tint above the row), and the row's
+/// middle, in points from the chart's top.
 @MainActor
-private func axisLabelInk(_ chart: some View, width: CGFloat) throws -> (runs: [ClosedRange<CGFloat>], tintCenter: CGFloat?) {
-    let renderer = ImageRenderer(content: chart.frame(width: width).background(.white))
+private func axisLabelInk(
+    _ chart: some View, width: CGFloat, direction: LayoutDirection = .leftToRight
+) throws -> (runs: [ClosedRange<CGFloat>], tintCenter: CGFloat?, barCenter: CGFloat?, rowY: CGFloat) {
+    let renderer = ImageRenderer(
+        content: chart.frame(width: width).background(.white).environment(\.layoutDirection, direction)
+    )
     renderer.scale = 2
     let pixels = try Pixels(try #require(renderer.cgImage), scale: renderer.scale)
     let px = { (points: CGFloat) in Int(points * pixels.scale) }
@@ -364,7 +370,20 @@ private func axisLabelInk(_ chart: some View, width: CGFloat) throws -> (runs: [
         runs.append(CGFloat(start) / pixels.scale...CGFloat(lastInk + 1) / pixels.scale)
     }
     let tintCenter = tinted.isEmpty ? nil : CGFloat(tinted.reduce(0, +)) / CGFloat(tinted.count) / pixels.scale
-    return (runs, tintCenter)
+
+    // The selected bar is the tint itself; the others are lighter, at 72%.
+    // Its columns, a third of the way up from the labels to the readout.
+    let barRow = band.lowerBound - px(30)
+    let darkness = (0..<pixels.width).map { x in
+        let c = pixels.rgb(x, barRow)
+        return 3 - c.x - c.y - c.z
+    }
+    let darkest = darkness.max() ?? 0
+    let barColumns = darkness.indices.filter { darkness[$0] > darkest - 0.05 && darkness[$0] > 0.3 }
+    let barCenter = barColumns.isEmpty
+        ? nil : CGFloat(barColumns.reduce(0, +)) / CGFloat(barColumns.count) / pixels.scale
+    let rowY = CGFloat(band.lowerBound + band.upperBound) / 2 / pixels.scale
+    return (runs, tintCenter, barCenter, rowY)
 }
 
 @MainActor
@@ -390,7 +409,7 @@ struct DisplayBarChartLabelTests {
         let chart = M3ECapsuleBarChart(data, selection: .constant(selected))
             .m3eTheme(typography: M3ETypography(chipLabel: font))
             .environment(\.colorScheme, .light)
-        let (runs, tintCenter) = try axisLabelInk(chart, width: width)
+        let (runs, tintCenter, barCenter, _) = try axisLabelInk(chart, width: width)
 
         // No run of ink is wider than the widest label alone: labels that
         // touched or overlapped would run together.
@@ -403,13 +422,123 @@ struct DisplayBarChartLabelTests {
             #expect(run.upperBound - run.lowerBound <= widest + 1, "\(run) is wider than a label (\(widest))")
         }
 
-        // The selected bar's label, in the tint, under its bar.
+        // The selected bar's label, in the tint, under its bar, at either
+        // end too, where it reaches past the bars (Swift Charts' own labels
+        // left it out there on iOS 26).
         let slot = (width - 36) / Double(count)
         let center = 18 + slot * (Double(selected) + 0.5)
         let tint = try #require(tintCenter)
-        #expect(abs(tint - center) < slot / 2 + 2)
+        #expect(abs(tint - center) < 2.5, "the label is centred under its bar")
+        let bar = try #require(barCenter)
+        #expect(abs(bar - center) < 1.5, "the bar is where the label's rule takes it to be")
+    }
+
+    @Test("Right to left, the labels are mirrored with the bars", arguments: [0, 2, 6])
+    func rightToLeft(selected: Int) throws {
+        let week = Array(Self.year.prefix(7))
+        let chart = M3ECapsuleBarChart(week, selection: .constant(selected))
+            .environment(\.colorScheme, .light)
+        let (_, tintCenter, barCenter, _) = try axisLabelInk(chart, width: 358, direction: .rightToLeft)
+        let slot = (358 - 36) / 7.0
+        let center = 358 - 18 - slot * (Double(selected) + 0.5)
+        let bar = try #require(barCenter)
+        #expect(abs(bar - center) < 1.5, "the selected bar is mirrored")
+        let tint = try #require(tintCenter)
+        #expect(abs(tint - bar) < 2.5, "its label is under it")
+    }
+
+    @Test("A label is drawn every as many slots as the widest needs, as in the other kits")
+    func labelStep() {
+        #expect(DisplayBarChart.labelStep(slot: 30, widest: 26, count: 12) == 1)
+        #expect(DisplayBarChart.labelStep(slot: 30, widest: 10, count: 12) == 1)
+        // 31 days on a 360-point card: 10.4-point slots, "31" 12 wide.
+        #expect(DisplayBarChart.labelStep(slot: 10.4, widest: 12, count: 31) == 2)
+        #expect(DisplayBarChart.labelStep(slot: 15, widest: 26, count: 12) == 2)
+        #expect(DisplayBarChart.labelStep(slot: 10, widest: 26, count: 12) == 3)
+        // At most every bar, when only the selected bar's label is drawn.
+        #expect(DisplayBarChart.labelStep(slot: 1, widest: 26, count: 12) == 12)
+        #expect(DisplayBarChart.labelStep(slot: 0, widest: 12, count: 12) == 12)
+        #expect(DisplayBarChart.labelStep(slot: 1, widest: 26, count: 1) == 1)
+        #expect(DisplayBarChart.labelStep(slot: .nan, widest: 26, count: 12) == 12)
+        #expect(DisplayBarChart.labelStep(slot: 30, widest: .infinity, count: 12) == 12)
+    }
+
+    @Test("The selected bar's label is drawn in place of the ones it would come near")
+    func labelShown() {
+        func shown(_ count: Int, selected: Int, step: Int) -> [Int] {
+            (0..<count).filter { DisplayBarChart.labelShown($0, selected: selected, step: step) }
+        }
+        #expect(shown(12, selected: 5, step: 1) == Array(0..<12))
+        #expect(shown(12, selected: 7, step: 3) == [0, 3, 7])
+        #expect(shown(12, selected: 6, step: 3) == [0, 3, 6, 9])
+        #expect(shown(12, selected: 11, step: 2) == [0, 2, 4, 6, 8, 11])
+        #expect(shown(12, selected: 5, step: 12) == [5])
+        for count in 1...40 {
+            for step in 1...count {
+                for selected in 0..<count {
+                    let drawn = shown(count, selected: selected, step: step)
+                    #expect(drawn.contains(selected))
+                    #expect(zip(drawn, drawn.dropFirst()).allSatisfy { $1 - $0 >= step })
+                }
+            }
+        }
+    }
+
+    @Test("A tap on the labels' row picks the bar above it")
+    func indexAtX() {
+        #expect(DisplayBarChart.index(atX: 0, width: 70, count: 7) == 0)
+        #expect(DisplayBarChart.index(atX: 9.9, width: 70, count: 7) == 0)
+        #expect(DisplayBarChart.index(atX: 10, width: 70, count: 7) == 1)
+        #expect(DisplayBarChart.index(atX: 69.9, width: 70, count: 7) == 6)
+        #expect(DisplayBarChart.index(atX: 70, width: 70, count: 7) == nil)
+        #expect(DisplayBarChart.index(atX: -1, width: 70, count: 7) == nil)
+        #expect(DisplayBarChart.index(atX: 5, width: 0, count: 7) == nil)
+        #expect(DisplayBarChart.index(atX: 5, width: 70, count: 0) == nil)
+    }
+
+    #if canImport(AppKit)
+    @Test("A click on a label selects its bar, right to left too", arguments: [
+        (LayoutDirection.leftToRight, 5), (.leftToRight, 0), (.rightToLeft, 5), (.rightToLeft, 1),
+    ])
+    func clickOnLabel(direction: LayoutDirection, target: Int) throws {
+        let selection = ControlsWindowSelection()
+        let chart = DisplayLabelClickHost(data: Self.year, selection: selection)
+            .environment(\.layoutDirection, direction)
+        let (_, _, _, rowY) = try axisLabelInk(
+            M3ECapsuleBarChart(Self.year, selection: .constant(0)).environment(\.colorScheme, .light),
+            width: 358
+        )
+        let window = ControlsWindow(chart, size: CGSize(width: 358, height: 400))
+        defer { window.close() }
+        let slot = (358 - 36) / 12.0
+        let leading = 18 + slot * (Double(target) + 0.5)
+        window.click(at: CGPoint(x: direction == .rightToLeft ? 358 - leading : leading, y: rowY))
+        #expect(selection.value == target)
+    }
+    #endif
+}
+
+#if canImport(AppKit)
+@MainActor
+@Observable
+private final class ControlsWindowSelection {
+    var value = 3
+}
+
+/// The chart at the top of a window, its selection kept by the test.
+private struct DisplayLabelClickHost: View {
+    let data: [M3EBarDatum]
+    @Bindable var selection: ControlsWindowSelection
+
+    var body: some View {
+        VStack(spacing: 0) {
+            M3ECapsuleBarChart(data, selection: $selection.value)
+            Spacer(minLength: 0)
+        }
+        .frame(width: 358, height: 400, alignment: .top)
     }
 }
+#endif
 
 @Suite("Ring and linear progress")
 struct DisplayProgressTests {

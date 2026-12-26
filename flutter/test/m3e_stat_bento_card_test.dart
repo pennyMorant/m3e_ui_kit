@@ -1,10 +1,11 @@
 // M3EStatBentoCard against the KMP kit's (kmp/m3e-uikit/.../primitives/
 // M3EMotionAndBento.kt, theme/M3EMetricTone.kt): the badge in the tone's
 // colour, the trend chip (tertiary or negativeAccent on a wash of it), the
-// label and value, the card, and that it is actionable only with an
-// onClick (M3EAccessibilityUiTest.aStatCardIsActionableOnlyWithAnOnClick).
-// The chip's contrast across the golden seeds is
-// M3EThemeTokensTest.trendChipLabelsKeepAaContrast.
+// label and value, the card, that it is actionable only with an onClick
+// (M3EAccessibilityUiTest.aStatCardIsActionableOnlyWithAnOnClick), and the
+// order assistive tech reads it in (M3EStatBentoCardUiTest, and on Android
+// M3EStatBentoCardTraversalUiTest). The chip's contrast across the golden
+// seeds is M3EThemeTokensTest.trendChipLabelsKeepAaContrast.
 
 import 'dart:math' as math;
 
@@ -144,6 +145,20 @@ void main() {
       expect(value.left, 16);
       expect(value.top, label.bottom + 4);
       expect(card.bottom, value.bottom + 16);
+
+      // Given more height than it needs, as a cell of a grid, it keeps the
+      // same layout from the top, as KMP's Column, and leaves the room under
+      // it.
+      for (final onPressed in [null, () {}]) {
+        await tester.pumpWidget(
+          _app(SizedBox(height: 300, child: _card(onPressed: onPressed))),
+        );
+        final tall = tester.getRect(find.byType(M3EStatBentoCard));
+        expect(tall.height, 300);
+        expect(tester.getRect(find.byType(M3EIconBadge)), badge);
+        expect(tester.getRect(find.text('Spent')), label);
+        expect(tester.getRect(find.byType(M3ECurrencyText)), value);
+      }
     });
 
     testWidgets('a tintedCardColor card with the 24dp card corners', (
@@ -330,6 +345,56 @@ void main() {
           isFocusable: true,
           isButton: false,
         ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('assistive tech reads the label, then the value, then the '
+        'trend, though the chip is drawn above them', (tester) async {
+      final handle = tester.ensureSemantics();
+      // Without onPressed: three nodes, visited in that order.
+      await tester.pumpWidget(_app(_card()));
+      expect(
+        [
+          for (final node in tester.semantics.simulatedAccessibilityTraversal())
+            if (node.label.isNotEmpty) node.label,
+        ],
+        ['Spent', r'$820.50', '+12%'],
+      );
+      // With it: one node, its texts in that order.
+      await tester.pumpWidget(_app(_card(onPressed: () {})));
+      expect(
+        tester.getSemantics(find.text('Spent')),
+        isSemantics(label: 'Spent\n\$820.50\n+12%', hasTapAction: true),
+      );
+      // In a row of cards, each card keeps its place.
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              for (final onPressed in [null, () {}, null, () {}])
+                M3EStatBentoCard(
+                  label: onPressed == null ? 'Plain' : 'Pressable',
+                  value: r'$1.00',
+                  icon: Icons.shield_rounded,
+                  trendLabel: '+1%',
+                  onPressed: onPressed,
+                ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        [
+          for (final node in tester.semantics.simulatedAccessibilityTraversal())
+            if (node.label.isNotEmpty) node.label,
+        ],
+        [
+          ...['Plain', r'$1.00', '+1%'],
+          'Pressable\n\$1.00\n+1%',
+          ...['Plain', r'$1.00', '+1%'],
+          'Pressable\n\$1.00\n+1%',
+        ],
       );
       handle.dispose();
     });

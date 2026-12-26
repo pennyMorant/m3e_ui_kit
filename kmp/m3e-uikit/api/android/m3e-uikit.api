@@ -22,6 +22,12 @@ public final class com/m3e/uikit/components/M3EAddFabKt {
 	public static final fun M3EAddFab-rd9z8S0 (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;FJJLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/m3e/uikit/components/M3EAmountFieldDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/m3e/uikit/components/M3EAmountFieldDefaults;
+	public final fun placeholder (Landroidx/compose/runtime/Composer;I)Ljava/lang/String;
+}
+
 public final class com/m3e/uikit/components/M3EConfirmDialogKt {
 	public static final fun M3EConfirmDialog (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZLandroidx/compose/runtime/Composer;II)V
 }

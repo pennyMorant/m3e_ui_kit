@@ -87,6 +87,30 @@ void main() {
         ),
         '关闭操作',
       );
+      for (final region in ['TW', 'MO']) {
+        expect(
+          closeActions(
+            Locale.fromSubtags(
+              languageCode: 'zh',
+              scriptCode: 'Hans',
+              countryCode: region,
+            ),
+          ),
+          '关闭操作',
+          reason: 'zh-Hans-$region',
+        );
+      }
+    });
+
+    test('a script counts only when the locale names it', () {
+      // Flutter's Locale infers none from the region (zh-TW's likely script
+      // is Hant): scriptCode is null unless the locale was given one, as the
+      // platforms pass it (Android's java.util.Locale, iOS's NSLocale, both
+      // only the script the tag names). The region decides.
+      for (final region in ['CN', 'SG', 'TW', 'HK', 'MO']) {
+        expect(Locale('zh', region).scriptCode, isNull, reason: region);
+      }
+      expect(const Locale('zh').scriptCode, isNull);
     });
 
     test('without a script, Taiwan, Hong Kong and Macau get traditional', () {

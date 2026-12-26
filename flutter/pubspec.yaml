@@ -19,6 +19,9 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.14.0
+  # NumberFormat, for the amount decoration's default hint. The SDK's
+  # flutter_localizations takes ^0.20.3, which this allows.
+  intl: ^0.20.0
 
 dev_dependencies:
   flutter_test:

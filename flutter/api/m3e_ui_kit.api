@@ -432,8 +432,9 @@ class M3EInlineErrorCard extends StatelessWidget
   final String retryLabel
   final void Function() onRetry
 abstract final class M3EInputDecoration
-  static InputDecoration amount(BuildContext context, {String? labelText, String hintText = '0.00', String currencySymbol = r'$', IconData? prefixIcon, Color? accentColor, String? suffixText})
+  static InputDecoration amount(BuildContext context, {String? labelText, String? hintText, String currencySymbol = r'$', IconData? prefixIcon, Color? accentColor, String? suffixText})
   static InputDecoration standard(BuildContext context, {String? labelText, String? hintText, IconData? prefixIcon, Color? accentColor, String? suffixText})
+  static String defaultAmountHint(BuildContext context)
   static const double focusedBorderWidth
   static const double unfocusedBorderWidth
 class M3ELargeFlexibleTopAppBar extends StatelessWidget

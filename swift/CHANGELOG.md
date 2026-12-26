@@ -24,7 +24,8 @@ SwiftUI, in iOS's own style.
   empty, error and inline error cards, `M3EPillSegmentedControl`, the
   selectable pills and `M3EExpandablePillTile`.
 - **Display:** `M3ECurrencyText` (digits that roll), `M3EStatBentoCard`,
-  `M3EPressableCard`, `M3ECapsuleBarChart` (Swift Charts), the ring and
+  `M3EPressableCard`, `M3ECapsuleBarChart` (its bars in Swift Charts, its
+  labels by the other kits' rule), the ring and
   linear progress, the skeleton, pulse box and loading screen,
   `M3EStaggeredEntrance`, `M3EIconBadge` and `M3EDashedVerticalLine`.
   Material's own shapes stay in the other kits.

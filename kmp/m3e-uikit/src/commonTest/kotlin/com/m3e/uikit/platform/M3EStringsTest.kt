@@ -29,6 +29,21 @@ class M3EStringsTest {
         assertEquals("關閉操作", closeActions("zh-Hant"))
         assertEquals("關閉操作", closeActions("zh-Hant-CN"))
         assertEquals("关闭操作", closeActions("zh-Hans-HK"))
+        assertEquals("关闭操作", closeActions("zh-Hans-TW"))
+        assertEquals("关闭操作", closeActions("zh-Hans-MO"))
+    }
+
+    @Test
+    fun aScriptCountsOnlyWhenTheLocaleNamesIt() {
+        // Neither platform infers one from the region (zh-TW's likely script
+        // is Hant, zh-CN's Hans): Compose's Locale.script is
+        // java.util.Locale's on Android and NSLocale's scriptCode on iOS,
+        // both empty unless the tag names a script. The region decides.
+        for (tag in listOf("zh", "zh-CN", "zh-SG", "zh-TW", "zh-HK", "zh-MO")) {
+            assertEquals("", Locale(tag).script, tag)
+        }
+        assertEquals("Hant", Locale("zh-Hant-TW").script)
+        assertEquals("Hans", Locale("zh-Hans-TW").script)
     }
 
     @Test

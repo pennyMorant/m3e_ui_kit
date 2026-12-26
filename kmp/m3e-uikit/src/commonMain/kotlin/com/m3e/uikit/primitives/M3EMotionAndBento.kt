@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -48,6 +50,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -59,6 +65,8 @@ import com.m3e.uikit.theme.M3EMetricTone
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
 import com.m3e.uikit.theme.M3ETokens
+import kotlin.math.abs
+import kotlin.math.ceil
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -129,6 +137,11 @@ fun M3EPressableCard(
  * From top to bottom: an [M3EIconBadge] in the [tone]'s colour with the
  * trend chip at the other end, [label], and [value] in an [M3ECurrencyText].
  *
+ * Assistive tech reads [label], then [value], then the trend, though the
+ * chip is drawn above them: with [onClick] as one clickable node whose text
+ * comes in that order, without it as three nodes in the card's traversal
+ * group, the chip last.
+ *
  * @param label the caption above [value].
  * @param value the figure, already formatted; it dims its cents and shrinks
  *   to fit, as [M3ECurrencyText] does.
@@ -159,7 +172,28 @@ fun M3EStatBentoCard(
     val accent = M3EMetricTileStyle.accent(cs, tone)
 
     val content: @Composable () -> Unit = {
-        Column(modifier = Modifier.padding(16.dp)) {
+        // Composed in reading order, the label and figure and then the trend,
+        // so that a clickable card, which merges its texts in the order they
+        // are composed, reads them so; laid out from the last up, so that the
+        // badge and trend chip are on top.
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = LastChildOnTop,
+        ) {
+            Column {
+                Text(
+                    text = label,
+                    style = typography.supportingLabel,
+                    color = cs.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(4.dp))
+                M3ECurrencyText(
+                    formatted = value,
+                    style = typography.supportingMetric,
+                    color = cs.onSurface,
+                )
+            }
+            Spacer(Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -176,24 +210,17 @@ fun M3EStatBentoCard(
                     ) {
                         Text(
                             text = trendLabel,
+                            // A plain card's texts are its traversal group's
+                            // nodes, which a screen reader visits top to
+                            // bottom, then by this index: the trend, on top,
+                            // comes after the label and figure.
+                            modifier = Modifier.semantics { traversalIndex = 1f },
                             style = typography.chipLabel,
                             color = trendColor,
                         )
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = label,
-                style = typography.supportingLabel,
-                color = cs.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            M3ECurrencyText(
-                formatted = value,
-                style = typography.supportingMetric,
-                color = cs.onSurface,
-            )
         }
     }
     if (onClick != null) {
@@ -210,6 +237,24 @@ fun M3EStatBentoCard(
             color = ext.tintedCardColor,
             content = content,
         )
+    }
+}
+
+/**
+ * A column's arrangement that places its children from the last, at the
+ * top, to the first, below the others, with any room left under them, as
+ * `Arrangement.Top` leaves it: Flutter's `VerticalDirection.up` with
+ * `MainAxisAlignment.end`. Assistive tech reads a column's children in the
+ * order they are composed, so with it they are read in another order than
+ * they are seen in.
+ */
+private object LastChildOnTop : Arrangement.Vertical {
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
+        var y = 0
+        for (index in sizes.indices.reversed()) {
+            outPositions[index] = y
+            y += sizes[index]
+        }
     }
 }
 
@@ -265,9 +310,11 @@ fun M3EStaggeredEntrance(
  *
  * @property label the text under the bar, and in the readout while the bar
  *   is selected; it also names the bar for assistive tech.
- * @property value the bar's height, relative to the chart's largest value.
- *   A bar is never drawn lower than 8% of the chart's height, nor lower than
- *   it is wide.
+ * @property value the bar's height, relative to the chart's largest value:
+ *   the bar of the largest finite value reaches the top, however small it
+ *   is. A bar is never drawn lower than 8% of the chart's height, nor lower
+ *   than it is wide; when no value is above 0, every bar is that low. A NaN
+ *   value draws no bar, and leaves the others as they are.
  * @property formattedValue the value as shown in the readout while the bar is
  *   selected.
  */
@@ -282,6 +329,12 @@ data class M3EBarDatum(
 private val BarGap = 8.dp
 
 /**
+ * The least space between two of [M3ECapsuleBarChart]'s labels; labels that
+ * would come nearer are not all drawn.
+ */
+private val BarLabelSpacing = 4.dp
+
+/**
  * Dependency-free capsule bar chart with animated bar growth, tap-to-select
  * highlight, haptic feedback, and live selected readout header.
  *
@@ -291,10 +344,17 @@ private val BarGap = 8.dp
  * when the selection changes.
  *
  * A full-width card: the selected bar's label and formatted value on top,
- * then the bars, side by side and equally wide, each in a full-height track.
- * The selected bar is `primary`, the others `primary` at 72% alpha. A change
- * of a bar's height animates over 420ms, or is immediate under reduced
- * motion.
+ * then the bars, side by side and equally wide, each in a full-height track,
+ * with its label under it. The selected bar is `primary`, the others
+ * `primary` at 72% alpha. A change of a bar's height animates over 420ms, or
+ * is immediate under reduced motion.
+ *
+ * A label is drawn whole, on one line, centred on its bar, never wrapped or
+ * cut. When the labels do not all fit side by side 4dp apart (the days of a
+ * month, or twelve months on a phone), only every few is drawn: every
+ * n-th from the first, n the fewest bars the widest label fits across, and
+ * always the selected bar's, in place of those beside it that it would
+ * touch. Every bar is still named by its label for assistive tech.
  *
  * @param data the bars, from start to end. When empty, nothing is drawn.
  * @param selectedIndex the index of the selected bar, clamped to [data]'s
@@ -321,7 +381,14 @@ fun M3ECapsuleBarChart(
     val haptics = rememberM3EHaptics()
     val reducedMotion = rememberReducedMotionEnabled()
     val safeSelected = selectedIndex.coerceIn(0, data.lastIndex)
-    val maxVal = (data.maxOfOrNull { it.value } ?: 1f).coerceAtLeast(0.01f)
+    val maxVal = capsuleMaxValue(data)
+    val labelStyle = typography.chipLabel
+    // The widest label, whole on one line: with a bar's slot it says which
+    // labels are drawn, once the slot's width is known.
+    val textMeasurer = rememberTextMeasurer()
+    val widestLabel = remember(data, labelStyle, textMeasurer) {
+        data.maxOf { textMeasurer.measure(it.label, labelStyle, softWrap = false, maxLines = 1).size.width }
+    }
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -385,7 +452,7 @@ fun M3ECapsuleBarChart(
                     )
 
                     val interactionSource = remember { MutableInteractionSource() }
-                    Column(
+                    Box(
                         modifier = Modifier
                             .weight(1f)
                             // A radio button, as SegmentedButton's (SegmentedButton.kt:239),
@@ -401,42 +468,72 @@ fun M3ECapsuleBarChart(
                                     onSelectIndex(index)
                                 }
                             }
-                            .padding(horizontal = BarGap / 2)
-                            .clip(M3ERadius.controlShape)
-                            .indication(interactionSource, LocalIndication.current)
-                            .padding(vertical = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                            .padding(horizontal = BarGap / 2),
                     ) {
-                        Canvas(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(chartHeight),
+                        Column(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            val barW = (size.width * 0.62f).coerceAtLeast(10.dp.toPx())
-                            val left = (size.width - barW) / 2f
-                            val radius = CornerRadius(barW / 2f, barW / 2f)
+                            Canvas(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(chartHeight),
+                            ) {
+                                val barW = (size.width * 0.62f).coerceAtLeast(10.dp.toPx())
+                                val left = (size.width - barW) / 2f
+                                val radius = CornerRadius(barW / 2f, barW / 2f)
 
-                            // Track
-                            drawRoundRect(
-                                color = capsuleTrackColor(cs),
-                                topLeft = Offset(left, 0f),
-                                size = Size(barW, size.height),
-                                cornerRadius = radius,
-                            )
-                            // Active bar
-                            val barH = (size.height * animatedRatio).coerceAtLeast(barW)
-                            drawRoundRect(
-                                color = capsuleBarColor(cs, isSelected),
-                                topLeft = Offset(left, size.height - barH),
-                                size = Size(barW, barH),
-                                cornerRadius = radius,
+                                // Track
+                                drawRoundRect(
+                                    color = capsuleTrackColor(cs),
+                                    topLeft = Offset(left, 0f),
+                                    size = Size(barW, size.height),
+                                    cornerRadius = radius,
+                                )
+                                // Active bar
+                                val barH = (size.height * animatedRatio).coerceAtLeast(barW)
+                                drawRoundRect(
+                                    color = capsuleBarColor(cs, isSelected),
+                                    topLeft = Offset(left, size.height - barH),
+                                    size = Size(barW, barH),
+                                    cornerRadius = radius,
+                                )
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = item.label,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    // Where the labels do not all fit side by
+                                    // side, only every few is drawn, and the
+                                    // selected bar's; each still names its bar.
+                                    // The column is its slot less the gap.
+                                    .drawWithContent {
+                                        val step = capsuleLabelStep(
+                                            slot = size.width + BarGap.toPx(),
+                                            widest = widestLabel.toFloat(),
+                                            spacing = BarLabelSpacing.toPx(),
+                                            count = data.size,
+                                        )
+                                        if (capsuleLabelShown(index, safeSelected, step)) drawContent()
+                                    }
+                                    // Whole, on one line, centred on the bar: it
+                                    // may reach past the bar's column, never wraps.
+                                    .wrapContentWidth(unbounded = true),
+                                style = labelStyle,
+                                color = if (isSelected) cs.primary else cs.onSurfaceVariant,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = item.label,
-                            style = typography.chipLabel,
-                            color = if (isSelected) cs.primary else cs.onSurfaceVariant,
+                        // The ripple, over the column and clipped to its
+                        // corners on a layer of its own, so that a label
+                        // reaching past the column is not clipped with it.
+                        Box(
+                            Modifier
+                                .matchParentSize()
+                                .clip(M3ERadius.controlShape)
+                                .indication(interactionSource, LocalIndication.current),
                         )
                     }
                 }
@@ -444,6 +541,41 @@ fun M3ECapsuleBarChart(
         }
     }
 }
+
+/**
+ * The value [M3ECapsuleBarChart]'s bars are as high as a share of: the
+ * largest finite value in [data] when it is above 0, so that its bar
+ * reaches the top however small it is; otherwise 1, so that every bar has
+ * its least height. A NaN or infinite value is left out, so that it does
+ * not take the other bars with it.
+ */
+internal fun capsuleMaxValue(data: List<M3EBarDatum>): Float {
+    val largest = data.maxOfOrNull { if (it.value.isFinite()) it.value else 0f } ?: 0f
+    return if (largest > 0f) largest else 1f
+}
+
+/**
+ * Every how many of its [count] bars [M3ECapsuleBarChart] shows a label: 1
+ * when the [widest] label and [spacing] fit in a bar's [slot] (its column
+ * and half the gap on each side), otherwise the fewest slots they fit
+ * across, at most [count], when only the selected bar's label shows, as it
+ * does when the slot has no width. [slot], [widest] and [spacing] are in
+ * pixels.
+ */
+internal fun capsuleLabelStep(slot: Float, widest: Float, spacing: Float, count: Int): Int {
+    val most = count.coerceAtLeast(1)
+    if (slot <= 0f) return most
+    return ceil((widest + spacing) / slot).toInt().coerceIn(1, most)
+}
+
+/**
+ * Whether the bar at [index] shows its label when the chart shows one every
+ * [step] bars: the [selected] bar always does; of the others, every
+ * [step]-th from the first does, unless it is fewer than [step] bars from
+ * the selected one, whose label it would touch.
+ */
+internal fun capsuleLabelShown(index: Int, selected: Int, step: Int): Boolean =
+    index == selected || (index % step == 0 && abs(index - selected) >= step)
 
 /** The capsule chart's track, drawn over the card. */
 internal fun capsuleTrackColor(cs: ColorScheme): Color = cs.surfaceContainerHighest.copy(alpha = 0.55f)

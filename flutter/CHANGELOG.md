@@ -122,3 +122,24 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3EShellNavBarStyle.dragScale` is the scale applied, now 1.02 (it was
   1.03, applied less 0.01: the same look). The empty and error states'
   buttons play a light haptic, as the kit's other buttons do.
+- **Fixed in review:** `M3ECapsuleBarChart`'s bars are as high as a share
+  of the largest finite value, so its bar reaches the top however small the
+  values (under 0.01 none did), and a NaN value draws no bar of its own
+  without taking the others with it (it drew none).
+- **Fixed in review:** `M3ECapsuleBarChart`'s labels are drawn whole on one
+  line; when they do not all fit (31 days, or 12 months on a phone), only
+  every few is drawn, and always the selected bar's. They wrapped and were
+  cut off.
+- **Fixed in review:** screen readers read `M3EStatBentoCard`'s label, its
+  value, then its trend, as the KMP kit's; they read the trend first.
+- **Fixed in review:** `M3EInputDecoration.amount`'s hint is by default a
+  zero with two decimals as the app's locale writes numbers ("0,00" in
+  German), no longer always "0.00"; `M3EInputDecoration.defaultAmountHint`
+  gives it to an app's own fields. The package now depends on `intl` for it.
+- **Fixed in review:** `M3EStepSliderCard` tells stops apart by their
+  numbers, as the KMP card: its last stop is `max` (Flutter's slider can
+  round it past `max`, which failed the slider's assertion), the stop the
+  thumb is at, a rounding away, plays no haptic and reaches no callback,
+  and halfway between two stops it shows the lower. Its readout stays in
+  the range on a continuous slider too, and a value that is not a number
+  shows at `min`.

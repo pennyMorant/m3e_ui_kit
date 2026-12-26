@@ -28,6 +28,14 @@ internal enum class M3EString(
      * The label in [locale]'s language. Chinese is traditional when the
      * locale says so (zh-Hant), or names no script and a region that writes
      * it (Taiwan, Hong Kong, Macau); otherwise simplified.
+     *
+     * A script counts only when the locale names it: Compose's
+     * `Locale.script` is `java.util.Locale`'s on Android and `NSLocale`'s on
+     * iOS, and neither infers one from the region (zh-TW has none). The
+     * region is the platform's: on iOS `NSLocale`'s, which takes a region
+     * override (`zh_US@rg=twzzzz` is in Taiwan); on Android
+     * `java.util.Locale`'s, which keeps an override as an extension
+     * (`-u-rg-twzzzz`) and the tag's own region, as Android's resources do.
      */
     fun forLocale(locale: Locale): String = when {
         locale.language != "zh" -> english

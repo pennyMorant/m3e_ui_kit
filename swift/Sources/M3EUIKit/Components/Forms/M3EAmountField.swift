@@ -10,8 +10,8 @@ import SwiftUI
 /// while the field is empty. By default it is a zero with two decimals as
 /// the environment's locale writes it: "0.00", or "0,00" where the decimal
 /// separator is a comma, the only one the decimal keyboard then offers. The
-/// Kotlin kit's default, as Flutter's, is always "0.00". On iOS it opens
-/// the decimal keyboard. In error the label turns red and a red
+/// Kotlin and Flutter kits default to the same zero, as their own locale
+/// writes it. On iOS it opens the decimal keyboard. In error the label turns red and a red
 /// exclamation mark ends the field. VoiceOver names the field by its label
 /// and the currency symbol, as the other kits do.
 ///

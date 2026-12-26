@@ -45,10 +45,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.platform.rememberZeroAmountText
 import com.m3e.uikit.primitives.M3EIconBadge
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
-import kotlin.math.roundToInt
+import kotlin.math.abs
+import kotlin.math.floor
 
 /**
  * Standard M3E recessed input field (`surfaceContainerHigh`, `18.dp` radius,
@@ -157,7 +159,10 @@ fun M3EInputField(
  * Specialized financial amount input using `amountInput` (`tnum` 36sp bold)
  * and a currency symbol prefix. As [M3EInputField], [label] is drawn above
  * the field and is its name for assistive tech. [placeholder] shows while
- * the field is empty.
+ * the field is empty: by default a zero with two decimals as the current
+ * locale writes numbers ("0.00", or "0,00" where the decimal separator is
+ * a comma, the one the decimal keyboard then offers); see
+ * [M3EAmountFieldDefaults.placeholder].
  *
  * A single-line field with the decimal keyboard. It does not check or
  * format what is typed: the app does that in [onValueChange].
@@ -171,7 +176,9 @@ fun M3EInputField(
  *   `featuredMetric` style.
  * @param isError whether the amount is in error: the field is in its error
  *   state, with an `error` outline, and the label turns `error`.
- * @param placeholder the hint shown while the field is empty.
+ * @param placeholder the hint shown while the field is empty; by default
+ *   [M3EAmountFieldDefaults.placeholder], a zero with two decimals as the
+ *   current locale writes numbers.
  */
 @Composable
 fun M3EAmountField(
@@ -181,7 +188,7 @@ fun M3EAmountField(
     label: String? = null,
     currencySymbol: String = "$",
     isError: Boolean = false,
-    placeholder: String = "0.00",
+    placeholder: String = M3EAmountFieldDefaults.placeholder(),
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
@@ -234,6 +241,25 @@ fun M3EAmountField(
             ),
         )
     }
+}
+
+/** The defaults of [M3EAmountField]. */
+object M3EAmountFieldDefaults {
+    /**
+     * The placeholder [M3EAmountField] shows by default: a zero with two
+     * decimals as the current locale writes numbers, so it has the decimal
+     * separator the locale's decimal keyboard offers. "0.00" in English or
+     * Japanese, "0,00" in German or French, in the locale's own digits where
+     * it uses them ("٠٫٠٠" in Egyptian Arabic).
+     *
+     * On Android the locale is the composition's, the first of
+     * `LocalConfiguration`'s locales, which follows a per-app language; on
+     * iOS the user's region format (`NSLocale.currentLocale`). It is kept
+     * current: a change of locale while the app runs recomposes the
+     * callers. Call it for the same zero in a placeholder of the app's own.
+     */
+    @Composable
+    fun placeholder(): String = rememberZeroAmountText()
 }
 
 /**
@@ -412,20 +438,27 @@ fun M3EToggleRow(
  * A full-width card with [title] and [subtitle] at the start, the readout in
  * `primary` at the end, and Material's `Slider` below. As the user moves a
  * stepped slider, a selection haptic plays each time the value reaches
- * another step; a continuous one (`steps = 0`) plays none, as Material's
- * `Slider` does. The readout counts to a new value over 160ms (through the
- * stops between, on a stepped slider), or jumps there under reduced motion.
+ * another stop; a continuous one (`steps = 0`) plays none, as Material's
+ * `Slider` does. Stops are told apart by their numbers, not their values,
+ * so a value a rounding away from the stop the thumb is at is that stop.
+ * The readout counts to a new value over 160ms (through the stops between,
+ * on a stepped slider), or jumps there under reduced motion.
  *
  * @param title the card's title.
- * @param value the slider's value; the slider always shows this one.
+ * @param value the slider's value. The slider always shows it: within
+ *   [valueRange], at the nearest stop on a stepped slider (the lower,
+ *   halfway between two, as Material's slider places its thumb), and the
+ *   readout shows the same.
  * @param onValueChange called with the new value while the user drags or
- *   taps the slider.
+ *   taps the slider. On a stepped slider it gets only stops, and only a
+ *   stop other than the one the slider shows. The card does not move
+ *   itself: give it the new [value].
  * @param valueRange the values the slider spans.
  * @param steps as `Slider`'s: the number of stops between the two ends of
  *   [valueRange], or 0 for a continuous slider.
  * @param valueFormatter the readout's text for a value. It only gets values
- *   the slider can take: while the readout counts to a new value, the steps
- *   between (on a continuous slider, any value between).
+ *   the slider can take, in [valueRange]: while the readout counts to a new
+ *   value, the stops between (on a continuous slider, any value between).
  * @param modifier the [Modifier] for the card.
  * @param subtitle a line under [title], or `null` (or blank) for none.
  */
@@ -446,8 +479,10 @@ fun M3EStepSliderCard(
     val haptics = rememberM3EHaptics()
     val reducedMotion = rememberReducedMotionEnabled()
 
+    // The readout counts between the values the thumb shows: in range, and
+    // on a stepped slider at a stop.
     val animatedReadout by animateFloatAsState(
-        targetValue = value,
+        targetValue = StepSliderMath.snap(value, valueRange, steps),
         animationSpec = tween(if (reducedMotion) 0 else 160),
         label = "sliderReadout",
     )
@@ -487,12 +522,23 @@ fun M3EStepSliderCard(
             Slider(
                 state = sliderState,
                 onValueChange = { next ->
-                    // A stepped Slider only reports values on its stops.
-                    if (steps > 0 && next != ticker.value) {
-                        ticker.value = next
-                        haptics.selectionClick()
+                    val stop = StepSliderMath.stopIndex(next, valueRange, steps)
+                    when {
+                        // Continuous: the value as it is, and no haptic.
+                        stop == null -> onValueChange(next)
+                        // Material's slider may name the stop its thumb is
+                        // at by another Float (its accessibility action
+                        // works stops out in Float, its state in Double):
+                        // nothing has moved.
+                        stop == StepSliderMath.stopIndex(sliderState.value, valueRange, steps) -> Unit
+                        else -> {
+                            if (StepSliderMath.reachesAnotherStop(ticker.value, next, valueRange, steps)) {
+                                ticker.value = next
+                                haptics.selectionClick()
+                            }
+                            onValueChange(StepSliderMath.stopValue(stop, valueRange, steps))
+                        }
                     }
-                    onValueChange(next)
                 },
             )
         }
@@ -502,18 +548,80 @@ fun M3EStepSliderCard(
 /** The value [M3EStepSliderCard] last played a haptic for. */
 private class StepTicker(var value: Float)
 
-/** The steps of [M3EStepSliderCard]'s slider. */
+/**
+ * The stops of [M3EStepSliderCard]'s slider, as material3's `SliderState`
+ * places its thumb on them: the two ends of the range and the `steps`
+ * between, numbered from 0 at the start to `steps + 1` at the end.
+ *
+ * Stops are told apart by their numbers, not their values: Material's
+ * slider can name one stop by two Floats. Its state works a stop's value
+ * out in Double (`snapValueToTick`), its accessibility action in Float
+ * (`setProgress`), so the fourth stop of 0..100 in 9 steps is 30 in one and
+ * 30.000002 in the other. Both are stop 3.
+ */
 internal object StepSliderMath {
     /**
-     * [value] moved to the nearest of the slider's stops: the two ends of
-     * [range] and the [steps] between. On a continuous slider (`steps = 0`),
-     * [value] as it is.
+     * The number of the stop nearest [value]; halfway between two, the
+     * lower, as `SliderState` keeps the first of equally near stops. A value
+     * outside [range] is at the nearer end, one that is not a number at the
+     * start. Null on a continuous slider (`steps = 0`) or a range with no
+     * stops to number: empty, or with an end that is infinite or not a
+     * number.
+     */
+    fun stopIndex(value: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Long? {
+        val start = range.start
+        val end = range.endInclusive
+        if (steps <= 0 || !(end > start) || !start.isFinite() || !end.isFinite()) return null
+        val last = steps.toLong() + 1
+        val clamped = clamp(value, range)
+        // The stop at or below it, found in Double (no Float range overflows
+        // there), and the next; of the two, the nearer as SliderState
+        // measures them, in Float.
+        val position = (clamped.toDouble() - start) / (end.toDouble() - start) * last
+        val below = floor(position).toLong().coerceIn(0L, last - 1)
+        val low = stopValue(below, start, end, last)
+        val high = stopValue(below + 1, start, end, last)
+        return if (abs(high - clamped) < abs(low - clamped)) below + 1 else below
+    }
+
+    /**
+     * The value of the stop numbered [index] (see [stopIndex]): as
+     * `SliderState` works it out, the start of [range] and the index's share
+     * of its span, in Double; the last stop is the range's end.
+     */
+    fun stopValue(index: Long, range: ClosedFloatingPointRange<Float>, steps: Int): Float =
+        stopValue(index, range.start, range.endInclusive, steps.toLong() + 1)
+
+    private fun stopValue(index: Long, start: Float, end: Float, last: Long): Float = when {
+        index <= 0 -> start
+        index >= last -> end
+        else -> (start + (end.toDouble() - start) * index / last).toFloat()
+    }
+
+    /**
+     * [value] where the slider shows it: on a stepped slider the value of the
+     * nearest stop (see [stopIndex]); on a continuous one, or a range with no
+     * stops, [value] within [range], or its start if it is not a number.
      */
     fun snap(value: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Float {
-        val span = range.endInclusive - range.start
-        if (steps <= 0 || span <= 0f) return value
-        val fraction = ((value - range.start) / span).coerceIn(0f, 1f)
-        val stop = (fraction * (steps + 1)).roundToInt()
-        return range.start + span * stop / (steps + 1)
+        val index = stopIndex(value, range, steps) ?: return clamp(value, range)
+        return stopValue(index, range, steps)
+    }
+
+    /**
+     * Whether moving from [from] to [to] lands on another stop: on a stepped
+     * slider, whether the two are nearest different stops; on a continuous
+     * one, never, as Material's slider plays no haptic.
+     */
+    fun reachesAnotherStop(from: Float, to: Float, range: ClosedFloatingPointRange<Float>, steps: Int): Boolean {
+        val stop = stopIndex(from, range, steps) ?: return false
+        return stop != stopIndex(to, range, steps)
+    }
+
+    /** [value] within [range]; a value that is not a number, the start. */
+    private fun clamp(value: Float, range: ClosedFloatingPointRange<Float>): Float {
+        val start = range.start
+        val end = range.endInclusive
+        return if (value.isNaN() || !(end >= start)) start else value.coerceIn(start, end)
     }
 }

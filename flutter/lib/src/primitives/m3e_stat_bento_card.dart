@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show OrdinalSortKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/m3e_colors.dart';
@@ -39,6 +40,10 @@ enum M3EMetricTone {
 /// Then assistive tech reads it as one tappable node; without [onPressed]
 /// it is a plain surface whose texts are read one by one, with nothing to
 /// tap, as KMP's `Surface`.
+///
+/// Assistive tech reads [label], then [value], then the trend, though the
+/// chip is drawn above them: with [onPressed] as one tappable node whose
+/// label has them in that order, without it as three nodes, the chip last.
 class M3EStatBentoCard extends StatelessWidget {
   /// Creates a card for one figure.
   const M3EStatBentoCard({
@@ -83,12 +88,53 @@ class M3EStatBentoCard extends StatelessWidget {
     final typography = context.m3eTypography;
     final trend = trendLabel;
 
+    // Without onPressed the card's texts are nodes of their own, which a
+    // screen reader visits top to bottom unless they are keyed: these keys,
+    // KMP's traversalIndex on the trend, put the trend, drawn on top, after
+    // the label and figure. A pressable card merges its texts in the order
+    // they are built, which is that order already, and takes no keys: they
+    // would be the card's own.
+    Widget inReadingOrder(double order, Widget child) => this.onPressed == null
+        ? Semantics(sortKey: OrdinalSortKey(order), child: child)
+        : child;
+
     final content = Padding(
       padding: const EdgeInsets.all(16),
+      // Built in reading order, the label and figure and then the trend, and
+      // laid out from the last up, so that the badge and trend chip are on
+      // top: KMP's LastChildOnTop. The children sit at the top of any room
+      // the card is given, as they would laid out down.
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.start,
+        verticalDirection: VerticalDirection.up,
         children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              inReadingOrder(
+                0,
+                Text(
+                  label,
+                  style: typography.supportingLabel.copyWith(
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
+              inReadingOrder(
+                1,
+                M3ECurrencyText(
+                  formatted: value,
+                  style: typography.supportingMetric,
+                  color: cs.onSurface,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -96,21 +142,13 @@ class M3EStatBentoCard extends StatelessWidget {
               if (trend != null && trend.trim().isNotEmpty)
                 // What the badge leaves, as Compose's Row gives its second
                 // child; a long trend wraps rather than overflowing.
-                Flexible(child: _TrendChip(trend, isNegative: isNegativeTrend)),
+                Flexible(
+                  child: inReadingOrder(
+                    2,
+                    _TrendChip(trend, isNegative: isNegativeTrend),
+                  ),
+                ),
             ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            label,
-            style: typography.supportingLabel.copyWith(
-              color: cs.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 4),
-          M3ECurrencyText(
-            formatted: value,
-            style: typography.supportingMetric,
-            color: cs.onSurface,
           ),
         ],
       ),

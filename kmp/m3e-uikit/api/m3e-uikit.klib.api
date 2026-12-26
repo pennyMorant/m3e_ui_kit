@@ -421,6 +421,10 @@ final class com.m3e.uikit.theme/M3ETypography { // com.m3e.uikit.theme/M3ETypogr
     }
 }
 
+final object com.m3e.uikit.components/M3EAmountFieldDefaults { // com.m3e.uikit.components/M3EAmountFieldDefaults|null[0]
+    final fun placeholder(androidx.compose.runtime/Composer?, kotlin/Int): kotlin/String // com.m3e.uikit.components/M3EAmountFieldDefaults.placeholder|placeholder(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+}
+
 final object com.m3e.uikit.platform/M3EHapticsConfig { // com.m3e.uikit.platform/M3EHapticsConfig|null[0]
     final const val MIN_INTERVAL_MS // com.m3e.uikit.platform/M3EHapticsConfig.MIN_INTERVAL_MS|{}MIN_INTERVAL_MS[0]
         final fun <get-MIN_INTERVAL_MS>(): kotlin/Long // com.m3e.uikit.platform/M3EHapticsConfig.MIN_INTERVAL_MS.<get-MIN_INTERVAL_MS>|<get-MIN_INTERVAL_MS>(){}[0]
@@ -489,6 +493,7 @@ final object com.m3e.uikit.theme/M3EThemeTokens { // com.m3e.uikit.theme/M3EThem
         final fun <get-typography>(androidx.compose.runtime/Composer?, kotlin/Int): com.m3e.uikit.theme/M3ETypography // com.m3e.uikit.theme/M3EThemeTokens.typography.<get-typography>|<get-typography>(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 }
 
+final val com.m3e.uikit.components/com_m3e_uikit_components_M3EAmountFieldDefaults$stableprop // com.m3e.uikit.components/com_m3e_uikit_components_M3EAmountFieldDefaults$stableprop|#static{}com_m3e_uikit_components_M3EAmountFieldDefaults$stableprop[0]
 final val com.m3e.uikit.components/com_m3e_uikit_components_M3EPillSegmentItem$stableprop // com.m3e.uikit.components/com_m3e_uikit_components_M3EPillSegmentItem$stableprop|#static{}com_m3e_uikit_components_M3EPillSegmentItem$stableprop[0]
 final val com.m3e.uikit.platform/com_m3e_uikit_platform_M3EHapticsConfig$stableprop // com.m3e.uikit.platform/com_m3e_uikit_platform_M3EHapticsConfig$stableprop|#static{}com_m3e_uikit_platform_M3EHapticsConfig$stableprop[0]
 final val com.m3e.uikit.primitives/com_m3e_uikit_primitives_M3EBarDatum$stableprop // com.m3e.uikit.primitives/com_m3e_uikit_primitives_M3EBarDatum$stableprop|#static{}com_m3e_uikit_primitives_M3EBarDatum$stableprop[0]
@@ -539,6 +544,7 @@ final fun com.m3e.uikit.components/M3ESelectablePillChip(kotlin/Boolean, kotlin/
 final fun com.m3e.uikit.components/M3ESettingRow(kotlin/String, kotlin/Function0<kotlin/Unit>, androidx.compose.ui/Modifier?, kotlin/String?, androidx.compose.ui.graphics.vector/ImageVector?, androidx.compose.ui.graphics/Color, kotlin/String?, kotlin/Boolean, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.m3e.uikit.components/M3ESettingRow|M3ESettingRow(kotlin.String;kotlin.Function0<kotlin.Unit>;androidx.compose.ui.Modifier?;kotlin.String?;androidx.compose.ui.graphics.vector.ImageVector?;androidx.compose.ui.graphics.Color;kotlin.String?;kotlin.Boolean;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.m3e.uikit.components/M3EStepSliderCard(kotlin/String, kotlin/Float, kotlin/Function1<kotlin/Float, kotlin/Unit>, kotlin.ranges/ClosedFloatingPointRange<kotlin/Float>, kotlin/Int, kotlin/Function1<kotlin/Float, kotlin/String>, androidx.compose.ui/Modifier?, kotlin/String?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.m3e.uikit.components/M3EStepSliderCard|M3EStepSliderCard(kotlin.String;kotlin.Float;kotlin.Function1<kotlin.Float,kotlin.Unit>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Float>;kotlin.Int;kotlin.Function1<kotlin.Float,kotlin.String>;androidx.compose.ui.Modifier?;kotlin.String?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun com.m3e.uikit.components/M3EToggleRow(kotlin/String, kotlin/Boolean, kotlin/Function1<kotlin/Boolean, kotlin/Unit>, androidx.compose.ui/Modifier?, kotlin/String?, androidx.compose.ui.graphics.vector/ImageVector?, androidx.compose.ui.graphics/Color, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.m3e.uikit.components/M3EToggleRow|M3EToggleRow(kotlin.String;kotlin.Boolean;kotlin.Function1<kotlin.Boolean,kotlin.Unit>;androidx.compose.ui.Modifier?;kotlin.String?;androidx.compose.ui.graphics.vector.ImageVector?;androidx.compose.ui.graphics.Color;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.m3e.uikit.components/com_m3e_uikit_components_M3EAmountFieldDefaults$stableprop_getter(): kotlin/Int // com.m3e.uikit.components/com_m3e_uikit_components_M3EAmountFieldDefaults$stableprop_getter|com_m3e_uikit_components_M3EAmountFieldDefaults$stableprop_getter(){}[0]
 final fun com.m3e.uikit.components/com_m3e_uikit_components_M3EPillSegmentItem$stableprop_getter(): kotlin/Int // com.m3e.uikit.components/com_m3e_uikit_components_M3EPillSegmentItem$stableprop_getter|com_m3e_uikit_components_M3EPillSegmentItem$stableprop_getter(){}[0]
 final fun com.m3e.uikit.platform/com_m3e_uikit_platform_M3EHapticsConfig$stableprop_getter(): kotlin/Int // com.m3e.uikit.platform/com_m3e_uikit_platform_M3EHapticsConfig$stableprop_getter|com_m3e_uikit_platform_M3EHapticsConfig$stableprop_getter(){}[0]
 final fun com.m3e.uikit.platform/rememberM3EHaptics(androidx.compose.runtime/Composer?, kotlin/Int): com.m3e.uikit.platform/M3EHapticFeedback // com.m3e.uikit.platform/rememberM3EHaptics|rememberM3EHaptics(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

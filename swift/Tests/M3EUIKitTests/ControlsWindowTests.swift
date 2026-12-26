@@ -7,7 +7,7 @@ import Testing
 /// A view live in a window on the Mac, for what only a live view does:
 /// scroll, and take clicks. (`ImageRenderer` draws no scroll view.)
 @MainActor
-private final class ControlsWindow {
+final class ControlsWindow {
     private let window: NSWindow
 
     init(_ view: some View, size: CGSize) {

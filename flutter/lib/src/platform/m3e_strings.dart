@@ -53,7 +53,9 @@ const Set<String> _traditionalChineseRegions = {'TW', 'HK', 'MO'};
 ///
 /// Chinese is traditional when the locale says so (zh-Hant), or names no
 /// script and a region that writes it (Taiwan, Hong Kong, Macau);
-/// otherwise simplified.
+/// otherwise simplified. A script counts only when the locale names it:
+/// [Locale.scriptCode] is null otherwise, and the platforms pass only the
+/// script a locale's tag names, as the KMP kit's `Locale.script` has it.
 String labelForLocale(
   Locale locale,
   String english,

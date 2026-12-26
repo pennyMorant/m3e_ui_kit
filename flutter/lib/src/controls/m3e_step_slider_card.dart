@@ -20,14 +20,17 @@ import '../theme/m3e_typography.dart';
 /// The parameters are [Slider]'s: [divisions] is the number of intervals
 /// between [min] and [max], one more than the KMP card's `steps` (the stops
 /// between the two ends), or null for a continuous slider. The slider always
-/// shows [value]; on a stepped slider, at the stop nearest it, as Compose's
-/// slider does, and the readout shows that stop too.
+/// shows [value]: between [min] and [max], and on a stepped slider at the
+/// stop nearest it (the lower, halfway between two), as Compose's slider
+/// does; the readout shows the same.
 ///
 /// As the user moves a stepped slider, a selection haptic plays each time
 /// the value reaches another stop; a continuous one plays none, as
-/// Material's slider plays none. The readout counts to a new value over
-/// 160ms (through the stops between, on a stepped slider), or jumps there
-/// under reduced motion.
+/// Material's slider plays none. Stops are told apart by their numbers, not
+/// their values, so a value a rounding away from the stop the thumb is at
+/// is that stop. The readout counts to a new value over 160ms (through the
+/// stops between, on a stepped slider), or jumps there under reduced
+/// motion.
 ///
 /// The slider's track spans the card's content width and the slider is 48dp
 /// high, as Compose's: Flutter's would leave 20dp at each end for a press
@@ -50,16 +53,18 @@ class M3EStepSliderCard extends StatefulWidget {
   /// The card's title.
   final String title;
 
-  /// The slider's value. The slider always shows this one, at the nearest
-  /// stop on a stepped slider.
+  /// The slider's value. The slider always shows it: between [min] and
+  /// [max], at the nearest stop on a stepped slider; a value that is not a
+  /// number, at [min].
   final double value;
 
   /// Called with the new value while the user drags or taps the slider: the
   /// KMP card's `onValueChange`.
   ///
-  /// On a stepped slider it gets only stops, and only a stop other than the
-  /// one the slider shows. The card does not move itself: rebuild it with
-  /// the new [value].
+  /// On a stepped slider it gets only stops, each the value the card shows
+  /// for it ([max] for the last, though Flutter's slider may round it past
+  /// [max]), and only a stop other than the one the slider shows. The card
+  /// does not move itself: rebuild it with the new [value].
   final ValueChanged<double> onChanged;
 
   /// The value at the slider's start. Defaults to 0.
@@ -76,9 +81,9 @@ class M3EStepSliderCard extends StatefulWidget {
 
   /// The readout's text for a value.
   ///
-  /// It only gets values the slider can take: while the readout counts to a
-  /// new value, the stops between (on a continuous slider, any value
-  /// between).
+  /// It only gets values the slider can take, between [min] and [max]: while
+  /// the readout counts to a new value, the stops between (on a continuous
+  /// slider, any value between).
   final String Function(double value) valueFormatter;
 
   /// A line under [title]; none when null or blank.
@@ -105,25 +110,49 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
     _ticker = widget.value;
   }
 
-  /// [value] moved to the nearest of the slider's stops: [M3EStepSliderCard.min],
-  /// [M3EStepSliderCard.max] and the stops between. On a continuous slider,
-  /// [value] as it is. The KMP kit's `StepSliderMath.snap`.
-  double _snap(double value) {
-    final divisions = widget.divisions;
-    final span = widget.max - widget.min;
-    if (divisions == null || span <= 0) return value;
-    final fraction = clampDouble((value - widget.min) / span, 0, 1);
-    final stop = (fraction * divisions).round();
-    return widget.min + span * stop / divisions;
-  }
+  /// [value] where the slider shows it: [M3EStepSliderMath.snap] on this
+  /// card's range and divisions.
+  double _snap(double value) =>
+      M3EStepSliderMath.snap(value, widget.min, widget.max, widget.divisions);
+
+  /// The number of the stop nearest [value], or null on a continuous slider:
+  /// [M3EStepSliderMath.stopIndex] on this card's range and divisions.
+  int? _stopIndex(double value) => M3EStepSliderMath.stopIndex(
+    value,
+    widget.min,
+    widget.max,
+    widget.divisions,
+  );
 
   void _handleChanged(double next) {
-    // A stepped Slider only reports values on its stops.
-    if (widget.divisions != null && next != _ticker) {
+    final stop = _stopIndex(next);
+    // Continuous: the value as it is, and no haptic.
+    if (stop == null) {
+      widget.onChanged(next);
+      return;
+    }
+    // The stop the thumb is at, a rounding away (Flutter's slider names the
+    // last stop min + divisions × (max − min) / divisions): nothing has
+    // moved.
+    if (stop == _stopIndex(widget.value)) return;
+    if (M3EStepSliderMath.reachesAnotherStop(
+      _ticker,
+      next,
+      widget.min,
+      widget.max,
+      widget.divisions,
+    )) {
       _ticker = next;
       M3EHaptics.selectionClick();
     }
-    widget.onChanged(next);
+    widget.onChanged(
+      M3EStepSliderMath.stopValue(
+        stop,
+        widget.min,
+        widget.max,
+        widget.divisions!,
+      ),
+    );
   }
 
   @override
@@ -132,7 +161,7 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
     final typography = context.m3eTypography;
     final subtitle = widget.subtitle;
     // As Compose's SliderState: the value in range, at the nearest stop.
-    final shown = _snap(clampDouble(widget.value, widget.min, widget.max));
+    final shown = _snap(widget.value);
 
     return SizedBox(
       width: double.infinity,
@@ -168,8 +197,9 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
                       ],
                     ),
                   ),
+                  // Counts between the values the thumb shows.
                   TweenAnimationBuilder<double>(
-                    tween: Tween<double>(end: widget.value),
+                    tween: Tween<double>(end: shown),
                     duration: m3eReducedMotionOf(context)
                         ? Duration.zero
                         : _readoutDuration,
@@ -197,4 +227,76 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
       ),
     );
   }
+}
+
+/// The stops of [M3EStepSliderCard]'s slider, as the KMP kit's
+/// `StepSliderMath` numbers them: [M3EStepSliderCard.min], the
+/// `divisions - 1` stops between and [M3EStepSliderCard.max], from 0 at the
+/// start to `divisions` at the end.
+///
+/// Stops are told apart by their numbers, not their values: one stop can
+/// have two. Flutter's slider names the last of 0 to 0.1 in 3 divisions
+/// 0.10000000000000002 (0 + 3 × 0.1 / 3), past the end, where the card
+/// shows 0.1; both are stop 3. A stop's value is worked out from its number,
+/// so a value on a stop stays there.
+abstract final class M3EStepSliderMath {
+  /// The number of the stop nearest [value]; halfway between two, the lower,
+  /// as Compose's `SliderState` places its thumb. A value outside [min] to
+  /// [max] is at the nearer end, one that is not a number at [min].
+  ///
+  /// Null on a continuous slider ([divisions] null or not positive), or a
+  /// range with no stops to number: empty, or one whose span is infinite or
+  /// not a number.
+  static int? stopIndex(double value, double min, double max, int? divisions) {
+    if (divisions == null || divisions <= 0) return null;
+    final span = max - min;
+    if (!(span > 0) || !span.isFinite) return null;
+    final clamped = _clamp(value, min, max);
+    // The stop at or below it, and the next; the nearer of the two, as
+    // measured between their values.
+    final below = ((clamped - min) / span * divisions).floor().clamp(
+      0,
+      divisions - 1,
+    );
+    final low = stopValue(below, min, max, divisions);
+    final high = stopValue(below + 1, min, max, divisions);
+    return (high - clamped).abs() < (clamped - low).abs() ? below + 1 : below;
+  }
+
+  /// The value of the stop numbered [index] (see [stopIndex]): [min] for the
+  /// first, [max] for the last, and between them the one Flutter's slider
+  /// reports for it, `min + index × (max − min) / divisions`.
+  static double stopValue(int index, double min, double max, int divisions) {
+    if (index <= 0) return min;
+    if (index >= divisions) return max;
+    return min + index * (max - min) / divisions;
+  }
+
+  /// [value] where the slider shows it: on a stepped slider the value of the
+  /// nearest stop (see [stopIndex]); on a continuous one, or a range with no
+  /// stops, [value] between [min] and [max], or [min] if it is not a number.
+  /// The KMP kit's `StepSliderMath.snap`.
+  static double snap(double value, double min, double max, int? divisions) {
+    final index = stopIndex(value, min, max, divisions);
+    if (index == null) return _clamp(value, min, max);
+    return stopValue(index, min, max, divisions!);
+  }
+
+  /// Whether moving from [from] to [to] lands on another stop: on a stepped
+  /// slider, whether the two are nearest different stops; on a continuous
+  /// one, never, as Material's slider plays no haptic.
+  static bool reachesAnotherStop(
+    double from,
+    double to,
+    double min,
+    double max,
+    int? divisions,
+  ) {
+    final stop = stopIndex(from, min, max, divisions);
+    return stop != null && stop != stopIndex(to, min, max, divisions);
+  }
+
+  /// [value] between [min] and [max]; a value that is not a number, [min].
+  static double _clamp(double value, double min, double max) =>
+      value.isNaN || !(max >= min) ? min : clampDouble(value, min, max);
 }

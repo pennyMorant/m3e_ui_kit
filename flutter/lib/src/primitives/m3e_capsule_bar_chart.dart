@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart' show SemanticsRole;
+import 'package:flutter/rendering.dart'
+    show OverflowBoxFit, RenderProxyBox, SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
@@ -25,10 +26,12 @@ class M3EBarDatum {
   /// it also names the bar for assistive tech.
   final String label;
 
-  /// The bar's height, relative to the chart's largest value.
+  /// The bar's height, relative to the chart's largest value: the bar of the
+  /// largest finite value reaches the top, however small it is.
   ///
   /// A bar is never drawn lower than 8% of the chart's height, nor lower
-  /// than it is wide.
+  /// than it is wide; when no value is above 0, every bar is that low. A NaN
+  /// value draws no bar, and leaves the others as they are.
   final double value;
 
   /// The value as shown in the readout while the bar is selected.
@@ -72,6 +75,13 @@ class M3EBarDatum {
 /// selection haptic and calls [onSelected]; its press ripple, onSurface,
 /// stays on the bar's column, in 12dp corners.
 ///
+/// A label is drawn whole, on one line, centred on its bar, never wrapped or
+/// cut. When the labels do not all fit side by side 4dp apart (the days of a
+/// month, or twelve months on a phone), only every few is drawn: every n-th
+/// from the first, n the fewest bars the widest label fits across, and
+/// always the selected bar's, in place of those beside it that it would
+/// touch. Every bar is still named by its label for assistive tech.
+///
 /// For assistive tech the bars are a single choice, as Compose's single-choice
 /// segmented buttons, which the KMP chart follows: a radio group of bars that
 /// each say whether they are the checked one, named by their labels. The
@@ -112,11 +122,9 @@ class M3ECapsuleBarChart extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final typography = context.m3eTypography;
     final safeSelected = selectedIndex.clamp(0, data.length - 1);
-    final maxValue = math.max(
-      data.map((bar) => bar.value).reduce(math.max),
-      0.01,
-    );
+    final maxValue = capsuleMaxValue(data);
     final readout = data[safeSelected];
+    final widestLabel = _widestLabel(context, typography.chipLabel);
 
     return Semantics(
       // KMP's Surface: a traversal group whose parts stay nodes of their own.
@@ -190,7 +198,10 @@ class M3ECapsuleBarChart extends StatelessWidget {
                           child: _CapsuleBar(
                             label: data[index].label,
                             ratio: _ratio(data[index].value, maxValue),
-                            selected: index == safeSelected,
+                            index: index,
+                            selectedIndex: safeSelected,
+                            count: data.length,
+                            widestLabel: widestLabel,
                             chartHeight: chartHeight,
                             onTap: index == safeSelected
                                 ? _ignoreTap
@@ -211,8 +222,9 @@ class M3ECapsuleBarChart extends StatelessWidget {
     );
   }
 
-  /// A bar's height as a share of the track: [value] over [maxValue], at
-  /// least 8%. NaN stays NaN, as in Kotlin's `coerceIn`, and draws no bar.
+  /// A bar's height as a share of the track: [value] over [maxValue], from
+  /// 8% to all of it. NaN stays NaN, as in Kotlin's `coerceIn`, and draws no
+  /// bar.
   static double _ratio(double value, double maxValue) {
     final ratio = value / maxValue;
     return ratio.isNaN ? double.nan : ratio.clamp(0.08, 1.0);
@@ -221,13 +233,78 @@ class M3ECapsuleBarChart extends StatelessWidget {
   /// The selected bar still takes taps, and still ripples, but does nothing
   /// else.
   static void _ignoreTap() {}
+
+  /// The widest of the bars' labels as their [Text]s lay them out, whole on
+  /// one line, in [style]: KMP measures them with a `TextMeasurer`.
+  double _widestLabel(BuildContext context, TextStyle style) {
+    // What Text adds to the style it is given.
+    var effective = DefaultTextStyle.of(context).style.merge(style);
+    if (MediaQuery.boldTextOf(context)) {
+      effective = effective.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    var widest = 0.0;
+    for (final bar in data) {
+      painter
+        ..text = TextSpan(text: bar.label, style: effective)
+        ..layout();
+      widest = math.max(widest, painter.width);
+    }
+    painter.dispose();
+    return widest;
+  }
 }
+
+/// The value the bars are as high as a share of, KMP's `capsuleMaxValue`:
+/// the largest finite value in [data] when it is above 0, so that its bar
+/// reaches the top however small it is; otherwise 1, so that every bar has
+/// its least height. A NaN or infinite value is left out, so that it does
+/// not take the other bars with it.
+@visibleForTesting
+double capsuleMaxValue(List<M3EBarDatum> data) {
+  var largest = 0.0;
+  for (final bar in data) {
+    if (bar.value.isFinite && bar.value > largest) largest = bar.value;
+  }
+  return largest > 0 ? largest : 1;
+}
+
+/// Every how many of its [count] bars the chart shows a label, KMP's
+/// `capsuleLabelStep`: 1 when the [widest] label and [spacing] fit in a
+/// bar's [slot] (its column and half the gap on each side), otherwise the
+/// fewest slots they fit across, at most [count], when only the selected
+/// bar's label shows, as it does when the slot has no width.
+@visibleForTesting
+int capsuleLabelStep(double slot, double widest, double spacing, int count) {
+  final most = math.max(count, 1);
+  if (slot <= 0) return most;
+  return ((widest + spacing) / slot).ceil().clamp(1, most);
+}
+
+/// Whether the bar at [index] shows its label when the chart shows one
+/// every [step] bars, KMP's `capsuleLabelShown`: the [selected] bar always
+/// does; of the others, every [step]-th from the first does, unless it is
+/// fewer than [step] bars from the selected one, whose label it would
+/// touch.
+@visibleForTesting
+bool capsuleLabelShown(int index, int selected, int step) =>
+    index == selected ||
+    (index % step == 0 && (index - selected).abs() >= step);
 
 /// The card's padding, in logical pixels.
 const double _padding = 18;
 
 /// KMP's `BarGap`: the space between two bars, in logical pixels.
 const double _barGap = 8;
+
+/// KMP's `BarLabelSpacing`: the least space between two labels, in logical
+/// pixels; labels that would come nearer are not all painted.
+const double _labelSpacing = 4;
 
 /// The duration of a change of a bar's height, KMP's `tween(420)`.
 const Duration _growDuration = Duration(milliseconds: 420);
@@ -245,16 +322,33 @@ class _CapsuleBar extends StatefulWidget {
   const _CapsuleBar({
     required this.label,
     required this.ratio,
-    required this.selected,
+    required this.index,
+    required this.selectedIndex,
+    required this.count,
+    required this.widestLabel,
     required this.chartHeight,
     required this.onTap,
   });
 
   final String label;
   final double ratio;
-  final bool selected;
+
+  /// The bar's index, of [count] bars.
+  final int index;
+
+  /// The index of the selected bar.
+  final int selectedIndex;
+
+  /// How many bars the chart has.
+  final int count;
+
+  /// The widest of the chart's labels, which says which labels show.
+  final double widestLabel;
+
   final double chartHeight;
   final VoidCallback onTap;
+
+  bool get selected => index == selectedIndex;
 
   @override
   State<_CapsuleBar> createState() => _CapsuleBarState();
@@ -328,10 +422,30 @@ class _CapsuleBarState extends State<_CapsuleBar>
             ),
           ),
           const SizedBox(height: 6),
-          Text(
-            widget.label,
-            style: context.m3eTypography.chipLabel.copyWith(
-              color: selected ? cs.primary : cs.onSurfaceVariant,
+          // The column's width, which says how wide the bar's slot is.
+          SizedBox(
+            width: double.infinity,
+            child: _ShownLabel(
+              index: widget.index,
+              selectedIndex: widget.selectedIndex,
+              count: widget.count,
+              widestLabel: widget.widestLabel,
+              // Whole, on one line, centred on the bar: it may reach past
+              // the bar's column, never wraps, as KMP's
+              // wrapContentWidth(unbounded = true).
+              child: OverflowBox(
+                minWidth: 0,
+                maxWidth: double.infinity,
+                fit: OverflowBoxFit.deferToChild,
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: context.m3eTypography.chipLabel.copyWith(
+                    color: selected ? cs.primary : cs.onSurfaceVariant,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -351,6 +465,8 @@ class _CapsuleBarState extends State<_CapsuleBar>
           ? WidgetsLocalizations.of(context).radioButtonUnselectedLabel
           : null,
       child: Stack(
+        // A label wider than the slot is not cut.
+        clipBehavior: Clip.none,
         children: [
           column,
           // Over the bar and label, as Compose draws its ripple over the
@@ -375,6 +491,101 @@ class _CapsuleBarState extends State<_CapsuleBar>
         ],
       ),
     );
+  }
+}
+
+/// A bar's label, painted only where the chart shows it, as KMP's
+/// `drawWithContent` on the label: where the labels do not all fit side by
+/// side, only every few is painted, and the selected bar's. Its width is
+/// the bar's column, from which it works out, as it paints, how wide the
+/// bar's slot is. Its label still names its bar for assistive tech.
+class _ShownLabel extends SingleChildRenderObjectWidget {
+  const _ShownLabel({
+    required this.index,
+    required this.selectedIndex,
+    required this.count,
+    required this.widestLabel,
+    super.child,
+  });
+
+  final int index;
+  final int selectedIndex;
+  final int count;
+  final double widestLabel;
+
+  @override
+  _RenderShownLabel createRenderObject(BuildContext context) =>
+      _RenderShownLabel(
+        index: index,
+        selectedIndex: selectedIndex,
+        count: count,
+        widestLabel: widestLabel,
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderShownLabel renderObject,
+  ) {
+    renderObject
+      ..index = index
+      ..selectedIndex = selectedIndex
+      ..count = count
+      ..widestLabel = widestLabel;
+  }
+}
+
+class _RenderShownLabel extends RenderProxyBox {
+  _RenderShownLabel({
+    required this._index,
+    required this._selectedIndex,
+    required this._count,
+    required this._widestLabel,
+  });
+
+  int get index => _index;
+  int _index;
+  set index(int value) {
+    if (value == _index) return;
+    _index = value;
+    markNeedsPaint();
+  }
+
+  int get selectedIndex => _selectedIndex;
+  int _selectedIndex;
+  set selectedIndex(int value) {
+    if (value == _selectedIndex) return;
+    _selectedIndex = value;
+    markNeedsPaint();
+  }
+
+  int get count => _count;
+  int _count;
+  set count(int value) {
+    if (value == _count) return;
+    _count = value;
+    markNeedsPaint();
+  }
+
+  double get widestLabel => _widestLabel;
+  double _widestLabel;
+  set widestLabel(double value) {
+    if (value == _widestLabel) return;
+    _widestLabel = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final step = capsuleLabelStep(
+      size.width + _barGap,
+      _widestLabel,
+      _labelSpacing,
+      _count,
+    );
+    if (capsuleLabelShown(_index, _selectedIndex, step)) {
+      super.paint(context, offset);
+    }
   }
 }
 

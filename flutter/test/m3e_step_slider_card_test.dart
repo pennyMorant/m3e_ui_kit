@@ -200,6 +200,31 @@ void main() {
       expect(asked, [50, 50]);
       expect(haptics, hasLength(1));
     });
+
+    testWidgets('the stop the thumb is at is that stop, a rounding away: no '
+        'haptic, and the caller hears nothing', (tester) async {
+      // Stops at 0, 0.7/3, 1.4/3 and 0.7. Flutter's slider names the last
+      // 0.6999999999999998 (0 + 3 × 0.7 / 3): the stop the thumb is at.
+      final host = _Host(0.7);
+      await tester.pumpWidget(host.build(max: 0.7, divisions: 3));
+      expect(tester.widget<Slider>(find.byType(Slider)).value, 0.7);
+      await _tapAt(tester, 1);
+      expect(host.value, 0.7);
+      expect(haptics, isEmpty);
+    });
+
+    testWidgets('a stop reached is that stop\'s value: the upper bound is the '
+        'upper bound', (tester) async {
+      // 0 + 3 × 0.1 / 3 is 0.10000000000000002, past the slider's end.
+      final host = _Host(0);
+      await tester.pumpWidget(host.build(max: 0.1, divisions: 3));
+      await _tapAt(tester, 1);
+      expect(host.value, 0.1);
+      expect(haptics, hasLength(1));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Slider>(find.byType(Slider)).value, 0.1);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('the readout, as the KMP card\'s', () {
@@ -217,6 +242,73 @@ void main() {
       await tester.pumpAndSettle();
       expect(shown.toSet(), {50});
       expect(find.text('50.0'), findsOneWidget);
+    });
+
+    testWidgets('halfway between two stops shows the lower, where the thumb '
+        'is, as the KMP card (Compose\'s SliderState)', (tester) async {
+      final shown = <double>[];
+      await tester.pumpWidget(
+        _Host(12.5).build(
+          divisions: 4,
+          formatter: (v) {
+            shown.add(v);
+            return '$v';
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
+      expect(shown.toSet(), {0});
+    });
+
+    testWidgets('stays in range on a continuous slider, where the thumb is', (
+      tester,
+    ) async {
+      final shown = <double>[];
+      final host = _Host(150);
+      String formatter(double v) {
+        shown.add(v);
+        return '${v.round()}%';
+      }
+
+      await tester.pumpWidget(host.build(formatter: formatter));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Slider>(find.byType(Slider)).value, 100);
+      expect(shown.toSet(), {100});
+      expect(find.text('100%'), findsOneWidget);
+
+      shown.clear();
+      host.setValue(-50);
+      await tester.pump();
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
+      expect(
+        shown.every((v) => v >= 0 && v <= 100),
+        isTrue,
+        reason: 'in range: $shown',
+      );
+      expect(shown.last, 0);
+    });
+
+    testWidgets('a value that is not a number shows the start', (tester) async {
+      for (final divisions in [4, null]) {
+        final shown = <double>[];
+        await tester.pumpWidget(
+          _Host(double.nan).build(
+            divisions: divisions,
+            formatter: (v) {
+              shown.add(v);
+              return '$v';
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
+        expect(shown.last, 0, reason: 'divisions $divisions');
+      }
     });
 
     testWidgets('moves a value to the nearest stop, as StepSliderMath.snap', (

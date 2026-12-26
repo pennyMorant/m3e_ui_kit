@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_number_format.dart';
+import '../platform/m3e_strings.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
@@ -56,14 +58,18 @@ abstract final class M3EInputDecoration {
     );
   }
 
-  /// The KMP kit's `M3EAmountField`: a `0.00` placeholder in `amountInput`
+  /// The KMP kit's `M3EAmountField`: a hint in `amountInput`
   /// (`onSurfaceVariant`, Compose's placeholder colour) after an
   /// always-shown [currencySymbol] in `featuredMetric`. A [prefixIcon], if
   /// given, takes the symbol's place.
+  ///
+  /// The hint is [hintText], or when that is null [defaultAmountHint]: a
+  /// zero with two decimals as the app's locale writes numbers ("0.00", or
+  /// "0,00" where the decimal separator is a comma).
   static InputDecoration amount(
     BuildContext context, {
     String? labelText,
-    String hintText = '0.00',
+    String? hintText,
     String currencySymbol = r'$',
     IconData? prefixIcon,
     Color? accentColor,
@@ -79,7 +85,7 @@ abstract final class M3EInputDecoration {
       // Shows the prefix with the field empty and unfocused too, as Compose
       // does in a field without a label in it (TextFieldImpl affixOpacity).
       floatingLabelBehavior: FloatingLabelBehavior.always,
-      hintText: hintText,
+      hintText: hintText ?? defaultAmountHint(context),
       hintStyle: typography.amountInput.copyWith(color: cs.onSurfaceVariant),
       suffixText: suffixText,
       // 16dp all round, as Compose; the 44dp `amountInput` line needs no
@@ -104,6 +110,20 @@ abstract final class M3EInputDecoration {
           : Icon(prefixIcon, color: accent, size: 28),
     );
   }
+
+  /// The hint [amount] shows by default, the KMP kit's
+  /// `M3EAmountFieldDefaults.placeholder()`: a zero with two decimals as the
+  /// app's locale writes numbers, so it has the decimal separator the
+  /// locale's decimal keyboard offers. "0.00" in English or Japanese, "0,00"
+  /// in German or French, in the locale's own digits where it uses them
+  /// ("٠٫٠٠" in Egyptian Arabic).
+  ///
+  /// The locale is the one [Localizations] resolved for the app, as for
+  /// Material's own text, or the platform's outside a [WidgetsApp]; a
+  /// widget that calls this rebuilds when it changes. Call it for the same
+  /// zero in a hint of the app's own.
+  static String defaultAmountHint(BuildContext context) =>
+      zeroAmountFor(appLocaleOf(context));
 
   static InputDecoration _outlined(
     BuildContext context, {

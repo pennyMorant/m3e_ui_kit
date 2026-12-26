@@ -102,3 +102,25 @@ come from a separate SwiftUI kit.
   continuous slider (it ticked at the middle), and its readout shows the
   stops only, so it agrees with the thumb. `M3EEmptyStateCard`'s action and
   `M3EErrorStateCard`'s retry play a light haptic.
+- **Fixed in review:** `M3ECapsuleBarChart`'s bars are as high as a share
+  of the largest finite value, so its bar reaches the top however small the
+  values (under 0.01 none did), and a NaN value draws no bar of its own
+  without taking the others with it (it drew none).
+- **Fixed in review:** `M3ECapsuleBarChart`'s labels are drawn whole on one
+  line; when they do not all fit (31 days, or 12 months on a phone), only
+  every few is drawn, and always the selected bar's. They wrapped and were
+  cut to their bar's width.
+- **Fixed in review:** TalkBack reads `M3EStatBentoCard`'s label, its value,
+  then its trend, pressable or not; it read the trend first.
+- **Fixed in review:** `M3EAmountField`'s placeholder is a zero with two
+  decimals as the locale writes numbers ("0,00" in German: the
+  composition's locale on Android, the region format on iOS), no longer
+  always "0.00"; `M3EAmountFieldDefaults.placeholder()` gives it to an
+  app's own fields.
+- **Fixed in review:** `M3EStepSliderCard` tells stops apart by their
+  numbers: Material's slider can name the stop its thumb is at by another
+  Float (30.000002 for 30 through its accessibility action), which no
+  longer plays a haptic or reaches the callback, and the callback gets
+  only stops. Its readout stays in the range on a continuous slider too,
+  takes the lower stop halfway between two, as the thumb, and shows a value
+  that is not a number at the start instead of crashing.

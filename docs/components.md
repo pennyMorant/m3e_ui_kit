@@ -272,8 +272,13 @@ A card with a title, Material's slider and its value, which counts to a new
 value through the stops between. Each kit counts the stops as its own
 `Slider` does: Compose's `steps` is the number of stops between the two
 ends, Flutter's `divisions` the number of intervals (one more than
-`steps`). Reaching another stop plays a haptic tick; a continuous slider
-(`steps = 0`, or no `divisions`) plays none, as Material's slider.
+`steps`). The slider and the readout show the value within the range and,
+on a stepped slider, at the nearest stop (the lower, halfway between two,
+as Compose's slider places its thumb); a stepped slider's callback gets
+only stops. Reaching another stop plays a haptic tick; a continuous slider
+(`steps = 0`, or no `divisions`) plays none, as Material's slider. Stops
+are told apart by their numbers, so a value a rounding away from the stop
+shown (Compose's slider can report 30.000002 for 30) is that stop.
 
 <!-- snippet: kmp/step_slider_card -->
 ```kotlin
@@ -805,6 +810,15 @@ In Flutter the same container and borders are an `InputDecoration` for any
 `TextField`; `labelText` is Flutter's own floating label. A decoration
 cannot set the text style, so give the field `body`, or `amountInput` for
 an amount, yourself.
+
+The amount's placeholder (in Flutter, `M3EInputDecoration.amount`'s
+`hintText`) is by default a zero with two decimals as the locale writes
+numbers: "0.00" in English, "0,00" in German, so it shows the separator the
+decimal keyboard offers. Compose takes the composition's locale on Android
+and the region format on iOS, Flutter the app's locale.
+`M3EAmountFieldDefaults.placeholder()` and
+`M3EInputDecoration.defaultAmountHint(context)` give the same zero for a
+field of your own.
 
 `M3EFormCard` groups fields in a `surfaceContainerLow` card with the kit's
 card radius, under an optional title and trailing action. Its content is a
@@ -2592,7 +2606,8 @@ its `tone` (`Primary`, `Positive` in `tertiary`, `Secondary`, or `Neutral`
 in `onSurfaceVariant`, with no accent), and an optional trend pill, red
 with `isNegativeTrend`. Given `onClick` (Flutter: `onPressed`) it presses
 like the pressable card; without it, it is a plain card that screen readers
-read as one group.
+read as one group. Either way they read the label, the value, then the
+trend, though the trend is drawn above them.
 
 <!-- snippet: kmp/stat_bento -->
 ```kotlin
@@ -2646,11 +2661,14 @@ return Row(
 ### Bar chart
 
 Capsule bars in their tracks, with a readout of the selected bar above
-them. A bar grows or shrinks to a new value over 420ms (at once under
-reduced motion). Tapping a bar selects it and plays a selection haptic; a
-tap between two bars picks the nearer. For assistive tech the bars are one
-choice, like radio buttons, each named by its label, and the readout is a
-live region.
+them. The bar of the largest value reaches the top, however small the
+values; a value that is not a number draws no bar. A bar grows or shrinks
+to a new value over 420ms (at once under reduced motion). Tapping a bar
+selects it and plays a selection haptic; a tap between two bars picks the
+nearer. Labels are drawn whole, on one line; when they do not all fit (the
+days of a month on a phone), only every few is drawn, and always the
+selected bar's. For assistive tech the bars are one choice, like radio
+buttons, each named by its label, and the readout is a live region.
 
 <!-- snippet: kmp/capsule_bar_chart -->
 ```kotlin

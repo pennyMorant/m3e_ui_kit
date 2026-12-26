@@ -13,7 +13,8 @@ export 'src/platform/m3e_haptics.dart';
 // Expressive Primitives
 export 'src/primitives/m3e_expressive_shapes.dart';
 export 'src/primitives/m3e_icon_badge.dart';
-export 'src/primitives/m3e_capsule_bar_chart.dart';
+export 'src/primitives/m3e_capsule_bar_chart.dart'
+    show M3EBarDatum, M3ECapsuleBarChart;
 export 'src/primitives/m3e_drag_handle.dart';
 export 'src/primitives/m3e_pressable_card.dart';
 export 'src/primitives/m3e_primitives.dart';
@@ -35,7 +36,7 @@ export 'src/controls/m3e_expandable_pill_tile.dart';
 export 'src/controls/m3e_selectable_pill_group.dart';
 export 'src/controls/m3e_setting_rows.dart';
 export 'src/controls/m3e_split_button.dart';
-export 'src/controls/m3e_step_slider_card.dart';
+export 'src/controls/m3e_step_slider_card.dart' show M3EStepSliderCard;
 export 'src/controls/m3e_toggle_button.dart';
 
 // Navigation

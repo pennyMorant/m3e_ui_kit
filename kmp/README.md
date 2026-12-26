@@ -60,7 +60,8 @@ speaks on its own (the back button's and the FAB menu's names, "Retry",
 "Cancel", the search placeholder, the clear button's name) is in English,
 or in Chinese, simplified or traditional, when that is the device's
 language; each has a parameter for the app's own translation. The amount
-field's "0.00" is the same in every language.
+field's placeholder, a zero with two decimals, is written as the locale
+writes numbers ("0,00" in German).
 
 ## Modules
 

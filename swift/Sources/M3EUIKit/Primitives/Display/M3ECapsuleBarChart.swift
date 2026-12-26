@@ -39,13 +39,15 @@ public struct M3EBarDatum: Hashable, Sendable {
 /// value on top, then the bars, side by side and equally wide, each a
 /// capsule in a full-height capsule track, its label under it. The selected
 /// bar and its label are in the tint, the other bars in the tint at 72%.
-/// When there are too many bars for every label to fit side by side (the
-/// days of a month, or twelve months on a phone), a label that would
-/// collide with another is left out, never the selected bar's; the other
-/// kits draw every label. A tap on or near a bar selects it, with a
-/// selection haptic. A change of the data animates the bars' heights over
-/// 420 milliseconds, or at once under Reduce Motion; a change of the
-/// chart's width does not animate them.
+/// A label is drawn whole, on one line, centred under its bar, and may
+/// reach past the bar's slot. When the widest label does not fit in a slot
+/// (the days of a month, or twelve months on a phone), only every few
+/// labels are drawn, every as many as the widest label needs slots, counted
+/// from the first, and always the selected bar's, which takes the place of
+/// the others it would come near; this is the other kits' rule. A tap on or
+/// near a bar, or on its label, selects it, with a selection haptic. A change of the data
+/// animates the bars' heights over 420 milliseconds, or at once under
+/// Reduce Motion; a change of the chart's width does not animate them.
 ///
 /// VoiceOver reads each bar as Swift Charts does, by its label and its
 /// formatted value, and offers the chart's audio graph: the bars' labels
@@ -88,9 +90,19 @@ public struct M3ECapsuleBarChart: View {
             let selected = DisplayBarChart.clampedIndex(selection, count: data.count)
             VStack(alignment: .leading, spacing: 14) {
                 readout(data[selected], selected: selected)
-                chart(selected: selected)
+                VStack(spacing: 6) {
+                    chart(selected: selected)
+                    DisplayAxisLabels(
+                        labels: data.map(\.label),
+                        selected: selected,
+                        font: type.chipLabel,
+                        overhang: DisplayBarChart.cardPadding
+                    ) { index in
+                        select(index, current: selected, announces: true)
+                    }
+                }
             }
-            .padding(18)
+            .padding(DisplayBarChart.cardPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(colors.tintedCardColor, in: M3ERadius.cardShape)
         }
@@ -146,31 +158,10 @@ public struct M3ECapsuleBarChart: View {
         }
         .chartYScale(domain: 0...1)
         .chartYAxis(.hidden)
-        .chartXAxis {
-            AxisMarks { value in
-                let index = value.as(String.self).flatMap(Int.init)
-                // The labels share the chart's width: when they do not all
-                // fit side by side, Swift Charts places the selected bar's
-                // first, then leaves out each label that would come nearer
-                // another than the spacing. They stop growing at the
-                // largest standard text size, so that few are left out; the
-                // readout above grows on, and VoiceOver reads every bar.
-                AxisValueLabel(
-                    centered: true,
-                    collisionResolution: .greedy(
-                        priority: index == selected ? 1 : 0,
-                        minimumSpacing: DisplayBarChart.labelSpacing
-                    )
-                ) {
-                    if let index, data.indices.contains(index) {
-                        Text(verbatim: data[index].label)
-                            .font(type.chipLabel)
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                            .foregroundStyle(index == selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    }
-                }
-            }
-        }
+        // The labels are the row under the chart, drawn by the kit's own
+        // rule: Swift Charts leaves out the label of a bar at either end
+        // that reaches past the chart, the selected bar's too, on iOS 26.
+        .chartXAxis(.hidden)
         .chartPlotStyle { $0.frame(height: chartHeight) }
         .chartOverlay { proxy in
             GeometryReader { geometry in
@@ -228,9 +219,42 @@ enum DisplayBarChart {
     /// The opacity of an unselected bar's tint, as in the other kits.
     static let unselectedOpacity = 0.72
 
-    /// The least space between two axis labels; a label that would come
-    /// nearer another is left out.
-    static let labelSpacing: CGFloat = 6
+    /// The least space between two axis labels, as in the other kits.
+    static let labelSpacing: CGFloat = 4
+
+    /// The card's padding around the readout, the bars and the labels; a
+    /// label at either end may reach into it.
+    static let cardPadding: CGFloat = 18
+
+    /// Every how many of the `count` bars a label is drawn: 1 when the
+    /// `widest` label and ``labelSpacing`` fit in a bar's `slot` (its
+    /// share of the chart's width), otherwise the fewest slots they fit
+    /// across, at most `count`, when only the selected bar's label is
+    /// drawn, as it is when the slot has no width. The other kits'
+    /// `capsuleLabelStep`.
+    static func labelStep(slot: CGFloat, widest: CGFloat, count: Int) -> Int {
+        let most = max(count, 1)
+        guard slot > 0, slot.isFinite, widest.isFinite else { return most }
+        let slots = ((widest + labelSpacing) / slot).rounded(.up)
+        return slots < CGFloat(most) ? max(Int(slots), 1) : most
+    }
+
+    /// Whether the bar at `index` has its label drawn, one every `step`
+    /// bars: the `selected` bar's always is; of the others, every
+    /// `step`-th from the first is, unless it is fewer than `step` bars
+    /// from the selected one, whose label it would come near. The other
+    /// kits' `capsuleLabelShown`.
+    static func labelShown(_ index: Int, selected: Int, step: Int) -> Bool {
+        index == selected || (index % step == 0 && abs(index - selected) >= step)
+    }
+
+    /// The bar under `x`, in points from the leading edge of a row
+    /// `width` points wide that the `count` bars share equally; `nil` off
+    /// the row.
+    static func index(atX x: CGFloat, width: CGFloat, count: Int) -> Int? {
+        guard count > 0, width > 0, x >= 0, x < width else { return nil }
+        return min(Int(x / (width / CGFloat(count))), count - 1)
+    }
 
     /// A change of the bars' heights with the data: 420 milliseconds, easing
     /// out, as in the other kits.
@@ -388,4 +412,69 @@ enum DisplayBarChart {
     )
     .padding()
     .m3eTheme(themeMode: .dark)
+}
+
+/// ``M3ECapsuleBarChart``'s labels, in a row as wide as its bars: each
+/// whole, on one line, centred under its bar, in the chart's label font up
+/// to the largest standard text size; the selected bar's in the tint, the
+/// others secondary. Which are drawn is ``DisplayBarChart/labelShown(_:selected:step:)``'s
+/// rule, from the widest label as drawn. A tap on the row selects the bar
+/// above it. Hidden from VoiceOver, which reads each bar by its label.
+struct DisplayAxisLabels: View {
+    let labels: [String]
+    let selected: Int
+    let font: Font
+    /// How far a label at either end may reach past the row: the card's
+    /// padding.
+    let overhang: CGFloat
+    let onSelect: (Int) -> Void
+
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    var body: some View {
+        // The row is one line of the labels high.
+        Text(verbatim: labels.joined(separator: " "))
+            .lineLimit(1)
+            .hidden()
+            .frame(maxWidth: .infinity)
+            .overlay {
+                Canvas { context, size in
+                    draw(in: &context, size: size)
+                }
+                .padding(.horizontal, -overhang)
+            }
+            .font(font)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .contentShape(Rectangle())
+            .onTapGesture { location in
+                if let index = DisplayBarChart.index(atX: location.x, width: rowWidth, count: labels.count) {
+                    onSelect(layoutDirection == .rightToLeft ? labels.count - 1 - index : index)
+                }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
+            .accessibilityHidden(true)
+    }
+
+    @State private var rowWidth: CGFloat = 0
+
+    private func draw(in context: inout GraphicsContext, size: CGSize) {
+        let width = size.width - 2 * overhang
+        guard width > 0, !labels.isEmpty else { return }
+        let texts = labels.indices.map { index in
+            context.resolve(
+                Text(verbatim: labels[index])
+                    .font(font)
+                    .foregroundStyle(index == selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+            )
+        }
+        let unbounded = CGSize(width: CGFloat.infinity, height: .infinity)
+        let widest = texts.map { $0.measure(in: unbounded).width }.max() ?? 0
+        let slot = width / CGFloat(labels.count)
+        let step = DisplayBarChart.labelStep(slot: slot, widest: widest, count: labels.count)
+        for index in texts.indices where DisplayBarChart.labelShown(index, selected: selected, step: step) {
+            let leading = overhang + slot * (CGFloat(index) + 0.5)
+            let x = layoutDirection == .rightToLeft ? size.width - leading : leading
+            context.draw(texts[index], at: CGPoint(x: x, y: size.height / 2), anchor: .center)
+        }
+    }
 }
