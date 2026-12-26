@@ -247,6 +247,27 @@ void main() {
     });
   });
 
+  testWidgets('opens on the default spatial spring to the last pixel, '
+      'as Compose\'s expandVertically', (tester) async {
+    await tester.pumpWidget(_app(subtitle: 'Shown in the app'));
+    await tester.tap(_header);
+    final heights = <double>[];
+    while (tester.binding.hasScheduledFrame) {
+      await tester.pump(const Duration(milliseconds: 16));
+      heights.add(tester.getSize(_tile).height);
+    }
+    final open = heights.last;
+    // It passes the open height, as the expressive spring does, and comes
+    // back.
+    expect(heights.reduce(math.max), greaterThan(open + 0.5));
+    // Compose springs the clip in pixels, to within 0.01px: no last jump
+    // to the open height that shows (a share of the height to within 0.01
+    // ended 1% short, 0.7dp here).
+    final settled = heights.lastIndexWhere((h) => h != open) + 1;
+    expect(settled, greaterThan(0));
+    expect((open - heights[settled - 1]).abs(), lessThan(0.05));
+  });
+
   testWidgets('header ripple: Compose\'s, in the content color', (
     tester,
   ) async {

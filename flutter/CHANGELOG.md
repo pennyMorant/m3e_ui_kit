@@ -182,6 +182,10 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   each gap, gets at most the height left, so the last parts shrink, to
   nothing if need be, where they ran past the bottom edge and were cut
   off.
+- **`M3EExpandablePillTile` opens and closes to the last pixel**, as
+  Compose's `expandVertically`, which springs the clip in pixels: its
+  spring ended within 1% of the options' height and jumped the rest, 0.7dp
+  for one row of pills.
 - **Disabled pills and add button in Material's colours:** a disabled
   `M3ESelectablePillChip` keeps its fill, as Compose's `SegmentedButton`,
   so it still shows which pill is selected, with its label and icon in

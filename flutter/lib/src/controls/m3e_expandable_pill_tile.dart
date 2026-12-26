@@ -487,6 +487,12 @@ class _ExpandVerticallyState extends State<_ExpandVertically>
     vsync: this,
     value: widget.visible ? 1 : 0,
   );
+  // Compose's expandVertically springs the clip's height in pixels, to
+  // within 0.01px. This springs a share of the height, so the spring's
+  // usual 0.01 would end it up to 1% short, a jump that shows: it ends
+  // within a hundredth of that instead.
+  static const double _sizeThreshold = 1e-4;
+
   late final AnimationController _alpha = AnimationController(
     vsync: this,
     value: widget.visible ? 1 : 0,
@@ -503,7 +509,12 @@ class _ExpandVerticallyState extends State<_ExpandVertically>
       return;
     }
     if (widget.visible == oldWidget.visible) return;
-    m3eAnimateSpring(_size, target, motion.defaultSpatial);
+    m3eAnimateSpring(
+      _size,
+      target,
+      motion.defaultSpatial,
+      visibilityThreshold: _sizeThreshold,
+    );
     m3eAnimateSpring(_alpha, target, motion.defaultEffects);
   }
 
