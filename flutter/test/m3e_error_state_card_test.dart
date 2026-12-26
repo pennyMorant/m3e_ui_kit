@@ -68,4 +68,61 @@ void main() {
     );
     expect(find.text('Try again'), findsOneWidget);
   });
+
+  group('their buttons keep Compose\'s ButtonDefaults.ContentPadding at 200% '
+      'text, where Flutter\'s narrow theirs', () {
+    for (final (name, card) in <(String, Widget)>[
+      (
+        'M3EErrorStateCard',
+        M3EErrorStateCard(message: 'Failed', onRetry: () {}),
+      ),
+      (
+        'M3EInlineErrorCard',
+        M3EInlineErrorCard(message: 'Failed', onRetry: () {}),
+      ),
+      (
+        'M3EEmptyStateCard',
+        M3EEmptyStateCard(
+          title: 'Empty',
+          subtitle: 'Nothing here',
+          actionLabel: 'Retry',
+          onAction: () {},
+        ),
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: _app(card),
+          ),
+        );
+        final button = tester.getRect(find.byType(FilledButton));
+        final label = tester.getRect(find.text('Retry'));
+        expect(button.width, label.width + 48);
+        expect(button.height, label.height + 16);
+      });
+    }
+  });
+
+  testWidgets('the inline card gives its button at most what the icon and the '
+      'gaps leave, as a Compose Row, so a long label does not overflow', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: _app(
+          M3EInlineErrorCard(
+            message: 'Failed',
+            retryLabel: 'Try once more',
+            onRetry: () {},
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    // 320 wide, 16 padding each side, a 24dp icon and gaps of 12 and 8.
+    expect(tester.getSize(find.byType(FilledButton)).width, 320 - 32 - 44);
+  });
 }

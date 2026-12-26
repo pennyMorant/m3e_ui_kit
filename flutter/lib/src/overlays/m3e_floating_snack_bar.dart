@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
@@ -55,6 +57,10 @@ class M3EFloatingSnackBar extends StatelessWidget {
   /// visible dismiss control.
   final VoidCallback? onDismiss;
 
+  /// The icon's size, and the gap after it.
+  static const double _iconSize = 18;
+  static const double _iconGap = 10;
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -85,37 +91,62 @@ class M3EFloatingSnackBar extends StatelessWidget {
                 actionLabel != null ? 8 : 16,
                 12,
               ),
-              child: Row(
-                children: [
-                  if (icon != null) ...[
-                    Icon(icon, size: 18, color: cs.inversePrimary),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    child: Text(
-                      message,
-                      style: typography.body.copyWith(
-                        color: cs.onInverseSurface,
-                      ),
-                    ),
-                  ),
-                  if (actionLabel != null && onAction != null)
-                    // Material's TextButton, whose ripple keeps its own
-                    // content colour (primary), as Compose's does; only the
-                    // label is inversePrimary.
-                    TextButton(
-                      onPressed: () {
-                        M3EHaptics.selectionClick();
-                        onAction();
-                      },
+              // As Compose's Row: the icon and its gap first, then the
+              // action, at most as wide as what they leave, then the
+              // message in the rest. A Flutter Row gives the action all it
+              // asks for, and overflows when a long label at a large text
+              // size asks for more than the row.
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: _iconSize, color: cs.inversePrimary),
+                      const SizedBox(width: _iconGap),
+                    ],
+                    Expanded(
                       child: Text(
-                        actionLabel,
-                        style: typography.actionLabel.copyWith(
-                          color: cs.inversePrimary,
+                        message,
+                        style: typography.body.copyWith(
+                          color: cs.onInverseSurface,
                         ),
                       ),
                     ),
-                ],
+                    if (actionLabel != null && onAction != null)
+                      // Material's TextButton, whose ripple keeps its own
+                      // content colour (primary), as Compose's does; only the
+                      // label is inversePrimary.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(
+                            0,
+                            constraints.maxWidth -
+                                (icon != null ? _iconSize + _iconGap : 0),
+                          ),
+                        ),
+                        child: TextButton(
+                          // Compose's ButtonDefaults.TextButtonContentPadding,
+                          // which, unlike Flutter's, keeps its size at large
+                          // text sizes.
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                          ),
+                          onPressed: () {
+                            M3EHaptics.selectionClick();
+                            onAction();
+                          },
+                          child: Text(
+                            actionLabel,
+                            style: typography.actionLabel.copyWith(
+                              color: cs.inversePrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

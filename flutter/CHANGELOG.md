@@ -169,6 +169,15 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `LineHeightStyle(Center, Trim.None)` and as Flutter's own Material 3
   styles do. Where text inherits nothing, such as a button's label, it
   sat up to 1dp lower than in Compose.
+- **Large text sizes, as Compose:** the buttons of the empty and error
+  state cards and the snack bar's action keep Compose's padding (24 by
+  8dp; 12 by 8dp for the action) at any text size, where Flutter's buttons
+  narrow theirs and drop the top and bottom padding, so they no longer
+  look squeezed at large text sizes. The inline error card and the snack
+  bar give their button at most the room the rest of the row leaves, as a
+  Compose `Row`, so a long label wraps instead of overflowing. A text
+  field grows with its text, 16dp above and below, once its line is taller
+  than 24dp, where it kept 4dp more below.
 - **Disabled pills and add button in Material's colours:** a disabled
   `M3ESelectablePillChip` keeps its fill, as Compose's `SegmentedButton`,
   so it still shows which pill is selected, with its label and icon in

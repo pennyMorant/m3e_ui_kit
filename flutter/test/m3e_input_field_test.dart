@@ -55,6 +55,27 @@ void main() {
       ),
     );
 
+    testWidgets('centres its text in a 56dp field, and at a text size whose '
+        'line is taller than 24dp grows with it, 16dp above and below, as '
+        'Compose\'s field (MinTextLineHeight)', (tester) async {
+      for (final (scale, height, top) in [
+        (1.0, 56.0, 18.0),
+        (2.0, 72.0, 16.0),
+      ]) {
+        await tester.pumpWidget(
+          _app(
+            M3EInputField(value: 'Fuel', onChanged: (_) {}),
+            textScale: scale,
+          ),
+        );
+        final field = _container(tester);
+        final text = tester.getRect(find.byType(EditableText));
+        expect(field.height, height, reason: 'at ${scale}x');
+        expect(text.top - field.top, top, reason: 'at ${scale}x');
+        expect(field.bottom - text.bottom, top, reason: 'at ${scale}x');
+      }
+    });
+
     testWidgets('draws its label 6dp above the field and the supporting text '
         '4dp under it', (tester) async {
       await pump(tester);

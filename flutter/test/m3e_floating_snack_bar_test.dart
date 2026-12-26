@@ -183,8 +183,34 @@ void main() {
         tester.widget<Text>(find.text('Undo')).style,
         typography.actionLabel.copyWith(color: _cs.inversePrimary),
       );
-      final button = tester.widget<TextButton>(find.byType(TextButton));
-      expect(button.style, isNull, reason: 'Material\'s defaults');
+      final style = tester.widget<TextButton>(find.byType(TextButton)).style!;
+      // Material's colours; only the padding is Compose's.
+      expect(
+        style,
+        TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+      );
+    });
+
+    testWidgets('the action keeps Compose\'s TextButtonContentPadding at 200% '
+        'text, where Flutter\'s TextButton narrows its own', (tester) async {
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: _app(
+            M3EFloatingSnackBar(
+              message: 'Saved',
+              actionLabel: 'Undo',
+              onAction: () {},
+            ),
+          ),
+        ),
+      );
+      final button = tester.getRect(find.byType(TextButton));
+      final label = tester.getRect(find.text('Undo'));
+      expect(button.width, label.width + 24);
+      expect(button.height, label.height + 16);
     });
   });
 

@@ -103,6 +103,12 @@ class M3EEmptyStateCard extends StatelessWidget {
                   builder: (context, states, shape) => FilledButton.tonal(
                     statesController: states,
                     style: FilledButton.styleFrom(
+                      // Compose's ButtonDefaults.ContentPadding, which, unlike
+                      // Flutter's, keeps its size at large text sizes.
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 8,
+                      ),
                       shape: shape,
                       animationDuration: Duration.zero,
                       textStyle: typography.actionLabel,

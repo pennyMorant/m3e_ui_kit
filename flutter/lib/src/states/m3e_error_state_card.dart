@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../controls/m3e_press_shape.dart';
@@ -93,6 +95,12 @@ class M3EErrorStateCard extends StatelessWidget {
                 builder: (context, states, shape) => FilledButton.tonal(
                   statesController: states,
                   style: FilledButton.styleFrom(
+                    // Compose's ButtonDefaults.ContentPadding, which, unlike
+                    // Flutter's, keeps its size at large text sizes.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 8,
+                    ),
                     shape: shape,
                     animationDuration: Duration.zero,
                     textStyle: typography.actionLabel,
@@ -145,36 +153,56 @@ class M3EInlineErrorCard extends StatelessWidget {
         color: cs.errorContainer.withValues(alpha: 0.45),
         borderRadius: M3ERadius.cardBorder,
       ),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline_rounded, color: cs.error),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              message,
-              style: context.m3eTypography.body.copyWith(color: cs.onSurface),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // ButtonDefaults.shapes(): round, 8dp while pressed.
-          M3EPressShape(
-            pressedShape: m3eSmallPressedShape,
-            builder: (context, states, shape) => FilledButton.tonal(
-              statesController: states,
-              style: FilledButton.styleFrom(
-                shape: shape,
-                animationDuration: Duration.zero,
-                textStyle: context.m3eTypography.actionLabel,
+      // As Compose's Row: the icon and the gaps first, then the button, at
+      // most as wide as what they leave, then the message in the rest. A
+      // Flutter Row gives the button all it asks for, and overflows when a
+      // long label at a large text size asks for more than the row.
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            Icon(Icons.error_outline_rounded, color: cs.error),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: context.m3eTypography.body.copyWith(color: cs.onSurface),
               ),
-              onPressed: () {
-                M3EHaptics.lightImpact();
-                onRetry();
-              },
-              child: Text(retryLabel ?? M3EString.retry.of(context)),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: math.max(0, constraints.maxWidth - _iconSize - 20),
+              ),
+              // ButtonDefaults.shapes(): round, 8dp while pressed.
+              child: M3EPressShape(
+                pressedShape: m3eSmallPressedShape,
+                builder: (context, states, shape) => FilledButton.tonal(
+                  statesController: states,
+                  style: FilledButton.styleFrom(
+                    // Compose's ButtonDefaults.ContentPadding, which, unlike
+                    // Flutter's, keeps its size at large text sizes.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 8,
+                    ),
+                    shape: shape,
+                    animationDuration: Duration.zero,
+                    textStyle: context.m3eTypography.actionLabel,
+                  ),
+                  onPressed: () {
+                    M3EHaptics.lightImpact();
+                    onRetry();
+                  },
+                  child: Text(retryLabel ?? M3EString.retry.of(context)),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  /// The error icon's size: Flutter's and Compose's default icon size.
+  static const double _iconSize = 24;
 }

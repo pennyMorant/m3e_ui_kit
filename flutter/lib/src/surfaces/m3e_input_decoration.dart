@@ -1,6 +1,8 @@
 /// @docImport 'm3e_input_field.dart';
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_number_format.dart';
@@ -63,12 +65,19 @@ abstract final class M3EInputDecoration {
       suffixText: suffixText,
       // Compose's OutlinedTextField pads its text 16dp all round
       // (OutlinedTextFieldDefaults.contentPadding()) and centres it in a
-      // line at least 24dp high (MinTextLineHeight); for the KMP field's
-      // 20dp `body` line, 4dp more padding makes the same 56dp field
-      // (OutlinedTextFieldDefaults.MinHeight), in which Flutter centres the
-      // text too. Flutter adds a 4dp input gap on each side of the text in
-      // an outlined field.
-      contentPadding: const EdgeInsetsDirectional.fromSTEB(12, 16, 12, 20),
+      // line at least 24dp high (MinTextLineHeight). Flutter centres the
+      // text in an outlined field too, so more padding below makes up a
+      // shorter line: 4dp for the KMP field's 20dp `body` line, the same
+      // 56dp field (OutlinedTextFieldDefaults.MinHeight); none where the
+      // text scale makes the line 24dp or more, as Compose's field then
+      // grows with its text. Flutter adds a 4dp input gap on each side of
+      // the text in an outlined field.
+      contentPadding: EdgeInsetsDirectional.fromSTEB(
+        12,
+        16,
+        12,
+        16 + _lineShortfall(context, context.m3eTypography.body),
+      ),
       prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
     );
   }
@@ -187,6 +196,23 @@ abstract final class M3EInputDecoration {
     prefix.dispose();
     return rise;
   }
+
+  /// How much shorter than Compose's `MinTextLineHeight` (24dp) a line of
+  /// [style] is at the app's text scale; 0 when it is as tall or taller.
+  static double _lineShortfall(BuildContext context, TextStyle style) {
+    final line = TextPainter(
+      text: TextSpan(text: ' ', style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final height = line.height;
+    line.dispose();
+    return math.max(0, _minTextLineHeight - height);
+  }
+
+  /// Compose's `MinTextLineHeight`, the least height of a field's line.
+  static const double _minTextLineHeight = 24;
 
   /// Compose's colour for a disabled field's content: `onSurface` at 38%
   /// (`OutlinedTextFieldTokens.Disabled*Opacity`).

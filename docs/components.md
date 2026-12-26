@@ -64,6 +64,16 @@ Each kit disables a component in its own idiom:
 A disabled component takes no input, plays no haptic and shows no hover
 layer, and assistive tech reports it as disabled.
 
+At large text sizes the Compose and Flutter kits grow alike: their buttons
+keep Compose's padding (24 by 8dp, 12 by 8dp for a text button), and a
+text field grows with its text, 16dp above and below it, once its line is
+taller than 24dp. Flutter's own Material buttons narrow their side padding
+and drop the top and bottom padding as the text grows, and `M3ETheme`
+leaves them so, as a theme can't tell a button with an icon, padded 16dp
+at its start, from one without. For a button of your own that grows as
+Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
+8)` in its style.
+
 | Component | Compose (KMP) | Flutter | SwiftUI |
 |---|---|---|---|
 | Confirm button | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` |
