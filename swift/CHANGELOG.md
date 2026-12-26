@@ -12,7 +12,7 @@ SwiftUI, in iOS's own style.
   (`M3EExtendedColors`, `M3EMetricTone`). `M3ERadius` has the shared radii
   as continuous corners.
 - **Navigation:** `M3EShellNavBar` and `M3ENavBar` are the system tab bar
-  (floating Liquid Glass on iOS 26); `M3ENavigationSuiteScaffold` becomes a
+  (floating Liquid Glass); `M3ENavigationSuiteScaffold` becomes a
   sidebar on iPad; `M3ESpringSlideTabStack` keeps visited pages alive and
   slides between them. The app bars, the add and expandable FABs, the
   bottom sheet, the floating snack bar and the search bar are there too, as

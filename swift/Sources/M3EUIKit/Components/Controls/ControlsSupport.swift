@@ -140,15 +140,9 @@ enum ControlsTinted {
 }
 
 extension View {
-    /// A prominent button: Liquid Glass in the tint on iOS 26 and later,
-    /// iOS's bordered prominent button before.
-    @ViewBuilder
+    /// A prominent button: Liquid Glass in the tint.
     func controlsProminentButtonStyle() -> some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            buttonStyle(.glassProminent)
-        } else {
-            buttonStyle(.borderedProminent)
-        }
+        buttonStyle(.glassProminent)
     }
 }
 

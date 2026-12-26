@@ -16,7 +16,7 @@ set -euo pipefail
 root=${0:A:h:h}
 out=$root/.build/gallery
 app=$out/M3EGallery.app
-target=arm64-apple-ios18.0-simulator
+target=arm64-apple-ios26.0-simulator
 
 build() {
   rm -rf $out && mkdir -p $app

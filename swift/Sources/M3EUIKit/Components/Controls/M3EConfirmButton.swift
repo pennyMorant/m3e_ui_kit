@@ -4,8 +4,7 @@ import SwiftUI
 /// while the work it started runs.
 ///
 /// On iOS it is a prominent capsule in the tint, as wide as it may be, at
-/// iOS's large control size: Liquid Glass (`.glassProminent`) on iOS 26
-/// and later, iOS's bordered prominent button before. Its label is in the
+/// iOS's large control size, in Liquid Glass (`.glassProminent`). Its label is in the
 /// kit's ``M3ETypography/actionLabel`` role and grows with Dynamic Type.
 /// The other kits draw a 52-point Material filled button; iOS's large
 /// control is about as high at the standard text size.

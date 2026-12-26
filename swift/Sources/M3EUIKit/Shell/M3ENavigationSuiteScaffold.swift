@@ -8,7 +8,7 @@ import SwiftUI
 /// On iOS it is a `TabView` in the `.sidebarAdaptable` style: the tab bar on
 /// iPhone and in a narrow iPad window, and on a wide iPad window a tab bar
 /// at the top that the reader can turn into a sidebar, as iPadOS's own apps
-/// do. On iOS 26 and later the bar floats in Liquid Glass.
+/// do. The bar floats in Liquid Glass.
 ///
 /// The other kits' `variant`, `navigationSuiteType` and `floatingStyle`
 /// choose between Material's bars and rail and tune them; iOS decides the

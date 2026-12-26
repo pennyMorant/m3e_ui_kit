@@ -9,8 +9,8 @@ extension View {
     ///
     /// - Height: the sheet opens to its content's height, with no half-way
     ///   stop, as the other kits' opens fully expanded; content taller than
-    ///   the screen scrolls in a full-height sheet. On iOS 26 and later a
-    ///   sheet below full height floats in Liquid Glass, as iOS's do.
+    ///   the screen scrolls in a full-height sheet. A sheet below full
+    ///   height floats in Liquid Glass, as iOS's do.
     /// - Layout: the title (the kit's section title, a header for VoiceOver),
     ///   a subtitle 4 points under it in secondary text, then the content 16
     ///   points under them, inset 20 points at the sides and below, as in
@@ -124,8 +124,7 @@ enum ShellSheet {
 extension View {
     /// Shows the kit's floating snack bar over the bottom of this view while
     /// `isPresented` is true: the other kits' `M3EFloatingSnackBar`, on iOS
-    /// a Liquid Glass capsule (a material one before iOS 26) above the
-    /// bottom safe area.
+    /// a Liquid Glass capsule above the bottom safe area.
     ///
     /// Put it on a tab's content, inside ``M3EShellNavBar``: there the
     /// bottom safe area takes in the tab bar, so the snack bar floats above
@@ -369,28 +368,20 @@ struct ShellSnackBarView: View {
     }
 }
 
-/// Liquid Glass in `shape` on iOS 26 and later; before, the regular
-/// material with a soft shadow.
+/// Liquid Glass in `shape`.
 private struct ShellGlassBackground<S: Shape>: ViewModifier {
     let shape: S
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
-        } else {
-            content
-                .background(.regularMaterial, in: shape)
-                .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
-        }
+        content.glassEffect(.regular, in: shape)
     }
 }
 
 // MARK: - Search bar
 
 /// The kit's search field: the other kits' `M3ESearchBar`, on iOS a search
-/// field as iOS draws them — a Liquid Glass capsule on iOS 26 and later, a
-/// rounded field in the system fill before — with a magnifying glass, the
-/// placeholder, and a clear button while there is text.
+/// field as iOS draws them — a Liquid Glass capsule — with a magnifying
+/// glass, the placeholder, and a clear button while there is text.
 ///
 /// Use it where the field sits in the page's content; for a search field in
 /// the navigation bar, use SwiftUI's `.searchable`, which this matches.
@@ -470,11 +461,9 @@ public struct M3ESearchBar: View {
 
 /// The search field's rules and sizes.
 enum ShellSearch {
-    /// The field's least height at the standard text size: iOS 26's capsule
-    /// field, or the older rounded one.
-    static var minHeight: CGFloat {
-        if #available(iOS 26.0, macOS 26.0, *) { 44 } else { 36 }
-    }
+    /// The field's least height at the standard text size, as iOS's
+    /// capsule search field.
+    static let minHeight: CGFloat = 44
 
     /// Whether the clear button shows: while there is text.
     static func showsClearButton(for text: String) -> Bool { !text.isEmpty }
@@ -488,16 +477,10 @@ enum ShellSearch {
     }
 }
 
-/// The search field's ground: a Liquid Glass capsule on iOS 26 and later;
-/// before, the system's tertiary fill with 10-point continuous corners, as
-/// iOS's search bar.
+/// The search field's ground: a Liquid Glass capsule, as iOS's search bar.
 private struct ShellSearchBackground: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, macOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: .capsule)
-        } else {
-            content.background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        }
+        content.glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 

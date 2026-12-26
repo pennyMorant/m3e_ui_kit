@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// The round add button that floats over a page's content: the other kits'
-/// `M3EAddFab`, drawn as a round Liquid Glass button in the theme's tint on
-/// iOS 26 and later, and before as a tinted circle with a soft shadow.
+/// `M3EAddFab`, drawn as a round Liquid Glass button in the theme's tint.
 ///
 /// Place it over the content at the bottom trailing corner:
 ///
@@ -20,8 +19,8 @@ import SwiftUI
 ///   cross); each change of `isExpanded` plays a pop from 93% that
 ///   overshoots, as in the other kits. Under Reduce Motion it turns at once,
 ///   without the pop.
-/// - Pressed, the glass reacts to the touch as iOS's glass buttons do;
-///   before iOS 26 it shrinks to 93%, as the other kits' does.
+/// - Pressed, the glass reacts to the touch as iOS's glass buttons do,
+///   where the other kits' FAB shrinks to 93%.
 /// - Disabled (`.disabled(true)`), it is drawn at half opacity and VoiceOver
 ///   hears that it is dimmed.
 /// - VoiceOver hears a button named `title`. The other kits show the name as
@@ -162,8 +161,8 @@ public struct M3EFabAction {
 /// The add button that opens a list of actions: the other kits'
 /// `M3EExpandableFab`. On iOS it is the same round glass button as
 /// ``M3EAddFab``, and its actions open in a menu that grows out of it, as
-/// iOS's buttons with several actions do (a pull-down menu; on iOS 26 and
-/// later the menu morphs out of the glass).
+/// iOS's buttons with several actions do (a pull-down menu that morphs out
+/// of the glass).
 ///
 /// The other kits open their actions as labelled buttons stacked above the
 /// FAB over a scrim, and turn the FAB into a close button. iOS's own answer
@@ -273,44 +272,31 @@ enum ShellFab {
     }
 }
 
-/// The FAB's face: tinted Liquid Glass on iOS 26 and later; before, a
-/// tinted circle with a shadow that shrinks while pressed.
+/// The FAB's face: tinted Liquid Glass, which reacts to the touch.
 struct ShellFabButtonStyle: ButtonStyle {
     let size: CGFloat
     let tint: Color
 
     func makeBody(configuration: Configuration) -> some View {
-        ShellFabFace(label: configuration.label, isPressed: configuration.isPressed, size: size, tint: tint)
+        ShellFabFace(label: configuration.label, size: size, tint: tint)
     }
 }
 
 private struct ShellFabFace<Label: View>: View {
     let label: Label
-    let isPressed: Bool
     let size: CGFloat
     let tint: Color
 
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let face = label
+        label
             .font(.system(size: ShellFab.symbolSize(for: size), weight: .semibold))
             .foregroundStyle(.white)
             .frame(width: size, height: size)
             .contentShape(Circle())
-        Group {
-            if #available(iOS 26.0, macOS 26.0, *) {
-                face.glassEffect(.regular.tint(tint).interactive(), in: .circle)
-            } else {
-                face
-                    .background(Circle().fill(tint))
-                    .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
-                    .scaleEffect(isPressed ? ShellFab.popScale : 1)
-                    .animation(reduceMotion ? nil : .easeOut(duration: 0.09), value: isPressed)
-            }
-        }
-        .opacity(isEnabled ? 1 : 0.5)
+            .glassEffect(.regular.tint(tint).interactive(), in: .circle)
+            .opacity(isEnabled ? 1 : 0.5)
     }
 }
 

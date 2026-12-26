@@ -133,7 +133,8 @@ jobs:
 
   swift:
     name: SwiftUI kit
-    runs-on: macos-latest
+    # The kit needs iOS 26 and macOS 26: its tests run on the Mac.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 

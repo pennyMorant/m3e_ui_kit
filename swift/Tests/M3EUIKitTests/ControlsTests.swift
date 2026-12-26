@@ -64,14 +64,10 @@ struct ControlsInteractionTests {
         #expect(recorder.played == [.medium, .light, .selection, .selection])
     }
 
-    @Test("The confirming button is destructive when asked, else iOS 26's confirm role")
+    @Test("The confirming button is destructive when asked, else the confirm role")
     func confirmRole() {
         #expect(ControlsConfirmDialog.confirmRole(isDestructive: true) == .destructive)
-        if #available(iOS 26.0, macOS 26.0, *) {
-            #expect(ControlsConfirmDialog.confirmRole(isDestructive: false) == .confirm)
-        } else {
-            #expect(ControlsConfirmDialog.confirmRole(isDestructive: false) == nil)
-        }
+        #expect(ControlsConfirmDialog.confirmRole(isDestructive: false) == .confirm)
     }
 
     @Test("A new segment ticks and becomes the selection; the selected one does nothing")

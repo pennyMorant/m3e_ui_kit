@@ -9,7 +9,7 @@ and the moments it plays a haptic or moves — drawn in iOS's own style.
 | Colour | a Material scheme from the system or the brand seed | iOS's semantic colours; the brand colour is the tint |
 | Text | Material's type scale | Dynamic Type text styles, under the kit's role names |
 | Corners | Material's rounded corners | the same radii, continuous |
-| Surfaces | tonal elevation | grouped backgrounds; Liquid Glass on iOS 26 and later, materials before |
+| Surfaces | tonal elevation | grouped backgrounds; Liquid Glass |
 | Icons | Material Symbols | SF Symbols |
 | Motion | Material's springs | iOS's springs, at the same moments |
 | Haptics | Android's vibration primitives | UIKit's feedback generators, the same four strengths |
@@ -22,8 +22,8 @@ Swift Package Manager, from the repository (the manifest is at its root):
 .package(url: "https://github.com/pennyMorant/m3e_ui_kit.git", from: "0.1.0")
 ```
 
-and `M3EUIKit` as the target's dependency. iOS 18 or later; Xcode 26 or
-later.
+and `M3EUIKit` as the target's dependency. iOS 26 or later, as the kit is
+drawn in Liquid Glass; Xcode 26 or later.
 
 ```swift
 import M3EUIKit
@@ -58,7 +58,7 @@ does, `@ViewBuilder` content, SF Symbol names for icons.
 
 | Component | On iOS |
 |---|---|
-| `M3EShellNavBar`, `M3ENavBar` | the system tab bar (`TabView`): Liquid Glass, floating, on iOS 26 |
+| `M3EShellNavBar`, `M3ENavBar` | the system tab bar (`TabView`): Liquid Glass, floating |
 | `M3ENavigationSuiteScaffold` | a `TabView` that becomes a sidebar on iPad (`.sidebarAdaptable`) |
 | `M3EShellAppBar`, `M3ESecondaryAppBar` | the navigation bar: a large title, or an inline one with a back button |
 | `M3EAddFab`, `M3EExpandableFab` | a round glass button over the content; its actions in a menu |

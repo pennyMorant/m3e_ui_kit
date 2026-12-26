@@ -6,8 +6,8 @@ extension View {
     ///
     /// On iOS it is iOS's own alert: the title, the message, a cancel button
     /// and the confirming one. The confirming button takes the destructive
-    /// role (red) when `isDestructive`, and otherwise, on iOS 26 and later,
-    /// the confirm role that makes it the alert's prominent button. The
+    /// role (red) when `isDestructive`, and otherwise the confirm role that
+    /// makes it the alert's prominent button. The
     /// other kits draw a Material dialog with full-pill buttons and an
     /// optional icon in a tonal circle; an iOS alert has no icon, so there
     /// is none here.
@@ -117,12 +117,10 @@ extension View {
 /// The confirm dialog's buttons, apart from the alert.
 enum ControlsConfirmDialog {
     /// The confirming button's role: destructive when it destroys
-    /// something; otherwise iOS 26's confirm role, which makes it the
-    /// alert's prominent button, or none before.
-    static func confirmRole(isDestructive: Bool) -> ButtonRole? {
-        if isDestructive { return .destructive }
-        if #available(iOS 26.0, macOS 26.0, *) { return .confirm }
-        return nil
+    /// something; otherwise the confirm role, which makes it the alert's
+    /// prominent button.
+    static func confirmRole(isDestructive: Bool) -> ButtonRole {
+        isDestructive ? .destructive : .confirm
     }
 }
 

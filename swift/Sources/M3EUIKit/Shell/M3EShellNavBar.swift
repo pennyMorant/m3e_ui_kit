@@ -59,10 +59,9 @@ public struct M3ENavDestination: Equatable, Sendable {
 ///
 /// The other kits' `M3EShellNavBar` is the kit's own floating capsule with
 /// an indicator pill that can be dragged across the destinations. Its iOS
-/// counterpart is the system's: on iOS 26 and later the tab bar floats
-/// over the content in Liquid Glass, and its selection can be dragged from
-/// one tab to another as the other kits' pill can; before iOS 26 it is the
-/// standard tab bar. So this is a container that holds the pages too, as
+/// counterpart is the system's: the tab bar floats over the content in
+/// Liquid Glass, and its selection can be dragged from one tab to another
+/// as the other kits' pill can. So this is a container that holds the pages too, as
 /// `TabView` is, where the other kits' bar sits beside a page stack of the
 /// app's (often ``M3ESpringSlideTabStack``). The pages keep their state
 /// while another tab is shown.
@@ -114,7 +113,7 @@ public struct M3EShellNavBar<Content: View>: View {
 /// kits'.
 public enum M3ENavBarVariant: Sendable, CaseIterable {
     /// The kit's floating bar (``M3EShellNavBar``). On iOS, the system tab
-    /// bar, which floats in Liquid Glass on iOS 26 and later.
+    /// bar, which floats in Liquid Glass.
     case floating
 
     /// Material's standard bar in the other kits. On iOS, the system tab
@@ -127,7 +126,7 @@ public enum M3ENavBarVariant: Sendable, CaseIterable {
 /// destinations.
 ///
 /// On iOS both variants are the system tab bar (see ``M3EShellNavBar``):
-/// iOS has one tab bar, which floats in Liquid Glass on iOS 26 and later.
+/// iOS has one tab bar, which floats in Liquid Glass.
 /// The variant is kept so code shared in spirit with the other kits reads
 /// the same; it does not change the look. A selection haptic plays when the
 /// reader picks another tab.
