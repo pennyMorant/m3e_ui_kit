@@ -186,6 +186,10 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   Compose's `expandVertically`, which springs the clip in pixels: its
   spring ended within 1% of the options' height and jumped the rest, 0.7dp
   for one row of pills.
+- **A multi-line `M3EInputField` as Compose's:** 16dp above and below its
+  text however many lines it takes, and 56dp while it takes one, the
+  padding following the text as it is typed. Once its text took two lines
+  it was 4dp taller than Compose's, its text 2dp lower.
 - **Disabled pills and add button in Material's colours:** a disabled
   `M3ESelectablePillChip` keeps its fill, as Compose's `SegmentedButton`,
   so it still shows which pill is selected, with its label and icon in

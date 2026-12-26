@@ -43,6 +43,11 @@ abstract final class M3EInputDecoration {
   /// `onSurfaceVariant`, Compose's own placeholder colour
   /// (`OutlinedTextFieldTokens.InputPlaceholderColor`), which keeps 4.5:1 on
   /// the field's `insetSurfaceColor`.
+  ///
+  /// It pads one line of `body` out to Compose's 56dp field. A field of
+  /// more lines keeps that 4dp under its text, where Compose's has 16dp
+  /// below any text of two lines or more; [M3EInputField] drops it once its
+  /// text takes a second line.
   static InputDecoration standard(
     BuildContext context, {
     String? labelText,

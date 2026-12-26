@@ -270,6 +270,99 @@ void main() {
         );
       }
     });
+
+    testWidgets('of more lines, 16dp above and below its text however many '
+        'lines it takes, and 56dp while it takes one, as Compose\'s field', (
+      tester,
+    ) async {
+      for (final (value, height, top) in [
+        ('One', 56.0, 18.0),
+        ('', 56.0, 18.0),
+        ('One\nTwo', 72.0, 16.0),
+        ('One\nTwo\nThree', 92.0, 16.0),
+      ]) {
+        await tester.pumpWidget(
+          _app(
+            M3EInputField(
+              value: value,
+              onChanged: (_) {},
+              hintText: 'Memo',
+              singleLine: false,
+            ),
+          ),
+        );
+        await tester.pump();
+        final field = _container(tester);
+        final text = tester.getRect(find.byType(EditableText));
+        expect(field.height, height, reason: value);
+        expect(text.top - field.top, top, reason: value);
+      }
+    });
+
+    testWidgets('of more lines, grows in the frame its text wraps to a '
+        'second line, as it is typed', (tester) async {
+      var value = 'Fuel';
+      await tester.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, setState) => M3EInputField(
+              value: value,
+              onChanged: (text) => setState(() => value = text),
+              singleLine: false,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_container(tester).height, 56);
+      // 60 of the test font's 14dp squares do not fit on one line of the
+      // 768dp field.
+      await tester.enterText(find.byType(TextField), 'x' * 60);
+      await tester.pump();
+      expect(_container(tester).height, 72);
+      await tester.enterText(find.byType(TextField), 'x' * 10);
+      await tester.pump();
+      expect(_container(tester).height, 56);
+    });
+
+    testWidgets('of more lines and empty, makes room for its hint as for its '
+        'text', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          M3EInputField(
+            value: '',
+            onChanged: (_) {},
+            hintText: 'x' * 60,
+            singleLine: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      final field = _container(tester);
+      final hint = tester.getRect(find.text('x' * 60));
+      expect(field.height, 72);
+      expect(hint.top - field.top, 16);
+    });
+
+    testWidgets('of more lines, lays out at its intrinsic width, as in a '
+        'dialog', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Center(
+            child: IntrinsicWidth(
+              child: M3EInputField(
+                value: 'One\nTwo',
+                onChanged: (_) {},
+                singleLine: false,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(_container(tester).height, 72);
+    });
   });
 
   group('M3EAmountField', () {

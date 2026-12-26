@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart' show RenderEditable;
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:material_ui/material_ui.dart';
 
@@ -116,41 +119,124 @@ class _M3EInputFieldState extends State<M3EInputField>
   @override
   void onFieldEdit(String text) => widget.onChanged(text);
 
+  /// The width of the field's editable text at its last layout, for a
+  /// field of more than one line: its text's lines are this wide, less the
+  /// room [RenderEditable] keeps for the cursor (1dp gap, 2dp cursor).
+  double? _editableWidth;
+  static const double _caretMargin = 3;
+
+  /// Compose's `MinTextLineHeight`: an `OutlinedTextField` keeps 16dp
+  /// above and below its text, centred in a line at least this high, which
+  /// one line of `body` is not.
+  static const double _minTextLineHeight = 24;
+
+  double _textHeight(BuildContext context, String text, TextStyle style) {
+    final width = _editableWidth;
+    // Before the first layout, a line for each line of the text.
+    final painter =
+        TextPainter(
+          // As TextField styles its text: the theme's bodyLarge, then
+          // [style].
+          text: TextSpan(
+            text: text.isEmpty ? ' ' : text,
+            style: (Theme.of(context).textTheme.bodyLarge ?? const TextStyle())
+                .merge(style),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(
+          maxWidth: width == null
+              ? double.infinity
+              : math.max(0, width - _caretMargin),
+        );
+    final height = painter.height;
+    painter.dispose();
+    return height;
+  }
+
+  void _measure(Duration _) {
+    if (!mounted) return;
+    RenderEditable? editable;
+    void visit(RenderObject child) {
+      if (editable != null) return;
+      if (child is RenderEditable) {
+        editable = child;
+      } else {
+        child.visitChildren(visit);
+      }
+    }
+
+    final box = context.findRenderObject();
+    if (box != null) visit(box);
+    final found = editable;
+    if (found == null || !found.hasSize) return;
+    final width = found.size.width;
+    if (width != _editableWidth) setState(() => _editableWidth = width);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final w = widget;
+    final style = context.m3eTypography.body;
     final decoration = M3EInputDecoration.standard(
       context,
       hintText: w.hintText,
+    );
+    TextField field(InputDecoration decoration) => TextField(
+      controller: controller,
+      enabled: w.enabled,
+      maxLines: w.singleLine ? 1 : null,
+      keyboardType: w.keyboardType,
+      textInputAction: w.textInputAction,
+      style: style,
+      cursorColor: w.isError ? cs.error : null,
+      decoration: _withError(decoration, w.isError).copyWith(
+        prefixIcon: w.prefixIcon,
+        suffixIcon: w.suffixIcon,
+        // OutlinedTextFieldDefaults.colors(): the trailing icon turns
+        // `error` in error; the leading one does not.
+        suffixIconColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? cs.onSurface.withValues(alpha: 0.38)
+              : w.isError
+              ? cs.error
+              : cs.onSurfaceVariant,
+        ),
+      ),
     );
     return _FieldFrame(
       labelText: w.labelText,
       supportingText: w.supportingText,
       enabled: w.enabled,
       isError: w.isError,
-      field: TextField(
-        controller: controller,
-        enabled: w.enabled,
-        maxLines: w.singleLine ? 1 : null,
-        keyboardType: w.keyboardType,
-        textInputAction: w.textInputAction,
-        style: context.m3eTypography.body,
-        cursorColor: w.isError ? cs.error : null,
-        decoration: _withError(decoration, w.isError).copyWith(
-          prefixIcon: w.prefixIcon,
-          suffixIcon: w.suffixIcon,
-          // OutlinedTextFieldDefaults.colors(): the trailing icon turns
-          // `error` in error; the leading one does not.
-          suffixIconColor: WidgetStateColor.resolveWith(
-            (states) => states.contains(WidgetState.disabled)
-                ? cs.onSurface.withValues(alpha: 0.38)
-                : w.isError
-                ? cs.error
-                : cs.onSurfaceVariant,
-          ),
-        ),
-      ),
+      field: w.singleLine
+          ? field(decoration)
+          // As Compose's field, 16dp above and below the text however many
+          // lines it takes, with the standard decoration's 56dp while it
+          // takes one: the padding below follows the text as it is typed.
+          : ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) {
+                WidgetsBinding.instance.addPostFrameCallback(_measure);
+                // An empty field shows its hint, which Compose's field
+                // makes room for as for its text.
+                final shown = controller.text.isEmpty
+                    ? w.hintText ?? ''
+                    : controller.text;
+                final text = _textHeight(context, shown, style);
+                return field(
+                  decoration.copyWith(
+                    contentPadding: EdgeInsetsDirectional.fromSTEB(
+                      12,
+                      16,
+                      12,
+                      16 + math.max(0, _minTextLineHeight - text),
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }
