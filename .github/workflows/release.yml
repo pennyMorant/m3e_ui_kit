@@ -68,8 +68,7 @@ jobs:
   maven-central:
     name: KMP kit to Maven Central
     needs: [ci, versions]
-    # The iOS klibs build only on macOS (macos-26, as CI's: runners for
-    # macos-latest were short).
+    # The iOS klibs build only on macOS (macos-26, as CI's macOS jobs).
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5

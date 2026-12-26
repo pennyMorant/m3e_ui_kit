@@ -23,7 +23,7 @@ jobs:
   build:
     name: Build the site
     # Dokka reads the iOS source sets too, which resolve only on macOS
-    # (macos-26, as CI's: runners for macos-latest were short).
+    # (macos-26, as CI's macOS jobs).
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
