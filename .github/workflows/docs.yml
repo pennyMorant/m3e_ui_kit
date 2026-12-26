@@ -61,7 +61,7 @@ jobs:
           cp -R kmp/m3e-uikit/build/dokka/html site/kmp
           cp -R flutter/build/api site/flutter
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
