@@ -8,8 +8,8 @@ extension View {
     ///
     /// Apply it to the root page of a `NavigationStack`. The large title
     /// shrinks into the bar as the page scrolls, as iOS's do; the other kits'
-    /// bar keeps a one-line title in the page title style. On iOS 26 and
-    /// later the bar's buttons sit on Liquid Glass.
+    /// bar keeps a one-line title in the page title style. The bar's buttons
+    /// sit on Liquid Glass.
     ///
     /// - Parameters:
     ///   - titleKey: the page's title, looked up in the app's strings.

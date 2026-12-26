@@ -136,6 +136,7 @@ struct DisplayStaggeredEntranceTests {
     }
 }
 
+@MainActor
 @Suite("Stat bento card")
 struct DisplayStatBentoCardTests {
     @Test("The trend chip is green for a gain, red for a loss, washed lighter in light mode")
@@ -145,6 +146,48 @@ struct DisplayStatBentoCardTests {
         #expect(DisplayTrend.color(isNegative: true, colors: colors) == colors.negativeAccent)
         #expect(DisplayTrend.washOpacity(.light) == 0.12)
         #expect(DisplayTrend.washOpacity(.dark) == 0.18)
+    }
+
+    /// `color` resolved in `scheme`, with its opacity.
+    static func resolved(_ color: Color, _ scheme: ColorScheme) -> Color.Resolved {
+        var environment = EnvironmentValues()
+        environment.colorScheme = scheme
+        return color.resolve(in: environment)
+    }
+
+    /// `top`, at its opacity times `opacity`, over the opaque `bottom`, as
+    /// Core Graphics composites in sRGB.
+    static func composite(_ top: Color.Resolved, opacity: Double = 1, over bottom: Color.Resolved) -> Color.Resolved {
+        let alpha = Float(opacity) * top.opacity
+        func mix(_ a: Float, _ b: Float) -> Float { alpha * a + (1 - alpha) * b }
+        return Color.Resolved(red: mix(top.red, bottom.red), green: mix(top.green, bottom.green), blue: mix(top.blue, bottom.blue))
+    }
+
+    @Test("In light mode the chip's text reads at 4.5:1 or more on the chip, over the card, over the page", arguments: [false, true])
+    func chipContrast(isNegative: Bool) {
+        let colors = M3EExtendedColors(brand: M3ETheme.brandColor)
+        let pages = [
+            Self.resolved(colors.scaffoldBg, .light),
+            Color.Resolved(red: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF7 / 255),  // iOS's grouped background
+            Color.Resolved(red: 1, green: 1, blue: 1),
+        ]
+        let text = Self.resolved(DisplayTrend.textColor(isNegative: isNegative, colors: colors, colorScheme: .light), .light)
+        let wash = Self.resolved(DisplayTrend.color(isNegative: isNegative, colors: colors), .light)
+        for page in pages {
+            let card = Self.composite(Self.resolved(colors.tintedCardColor, .light), over: page)
+            let chip = Self.composite(wash, opacity: DisplayTrend.washOpacity(.light), over: card)
+            let ratio = BrandColorTests.contrast(BrandColorTests.luminance(text), BrandColorTests.luminance(chip))
+            #expect(ratio >= 4.5, "\(ratio):1 on \(page)")
+        }
+    }
+
+    @Test("In dark mode the chip's text is iOS's green or red itself")
+    func darkChipText() {
+        let colors = M3EExtendedColors(brand: M3ETheme.brandColor)
+        for isNegative in [false, true] {
+            #expect(DisplayTrend.textColor(isNegative: isNegative, colors: colors, colorScheme: .dark)
+                == DisplayTrend.color(isNegative: isNegative, colors: colors))
+        }
     }
 }
 
@@ -215,8 +258,156 @@ struct DisplayCapsuleBarChartTests {
         #expect(week.heightRatio(value: 80, maxValue: 100) == 0.8)
 
         #expect(DisplayBarChart.maxValue(of: [3, 9, 4]) == 9)
-        #expect(DisplayBarChart.maxValue(of: [0, 0]) == 0.01)
+    }
+
+    @Test("The largest value is the largest finite one; with none above 0, 1")
+    func maxValue() {
+        // Values all under 0.01: the largest still reaches the top.
+        #expect(DisplayBarChart.maxValue(of: [0.004, 0.002, 0.001]) == 0.004)
+        let tiny = DisplayBarChart.Layout(plotWidth: 0, count: 2, chartHeight: 132)
+        #expect(tiny.heightRatio(value: 0.004, maxValue: DisplayBarChart.maxValue(of: [0.004, 0.002])) == 1)
+        #expect(DisplayBarChart.maxValue(of: [.nan, 2, .infinity, -.infinity]) == 2)
+        #expect(DisplayBarChart.maxValue(of: [0, 0]) == 1)
+        #expect(DisplayBarChart.maxValue(of: [-3, -1]) == 1)
+        #expect(DisplayBarChart.maxValue(of: [.nan]) == 1)
         #expect(DisplayBarChart.maxValue(of: []) == 1)
+    }
+
+    @Test("A new plot width applies at once: only a change of the data animates the bars")
+    func resizeIsNotAnimated() {
+        #expect(DisplayBarChart.resize.disablesAnimations)
+        #expect(DisplayBarChart.resize.animation == nil)
+    }
+}
+
+/// An image's pixels, in sRGB, top row first.
+private struct Pixels {
+    let width: Int
+    let height: Int
+    let scale: CGFloat
+    private var bytes: [UInt8]
+
+    init(_ image: CGImage, scale: CGFloat) throws {
+        width = image.width
+        height = image.height
+        self.scale = scale
+        bytes = [UInt8](repeating: 0, count: width * height * 4)
+        let drawn = bytes.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: image.width, height: image.height,
+                bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return true
+        }
+        try #require(drawn)
+    }
+
+    /// The red, green and blue of the pixel at `x`, `y`, from 0 to 1.
+    func rgb(_ x: Int, _ y: Int) -> SIMD3<Double> {
+        let i = (y * width + x) * 4
+        return SIMD3(Double(bytes[i]), Double(bytes[i + 1]), Double(bytes[i + 2])) / 255
+    }
+}
+
+/// Where a capsule bar chart draws its axis labels: the runs of ink, in
+/// points from the chart's leading edge, across the labels' row, with the
+/// centre of the ink in the tint (the selected bar's label).
+@MainActor
+private func axisLabelInk(_ chart: some View, width: CGFloat) throws -> (runs: [ClosedRange<CGFloat>], tintCenter: CGFloat?) {
+    let renderer = ImageRenderer(content: chart.frame(width: width).background(.white))
+    renderer.scale = 2
+    let pixels = try Pixels(try #require(renderer.cgImage), scale: renderer.scale)
+    let px = { (points: CGFloat) in Int(points * pixels.scale) }
+    // The card's own colour, in its bottom padding.
+    let card = pixels.rgb(pixels.width / 2, pixels.height - px(6))
+    func isInk(_ x: Int, _ y: Int) -> Bool {
+        let difference = pixels.rgb(x, y) - card
+        return max(abs(difference.x), abs(difference.y), abs(difference.z)) > 0.15
+    }
+    func rowHasInk(_ y: Int) -> Bool {
+        (px(18)..<(pixels.width - px(18))).contains { isInk($0, y) }
+    }
+    // Up from the card's bottom padding: past the space under the labels,
+    // then across the labels, to the space between them and the bars.
+    var y = pixels.height - px(18)
+    while y > 0, !rowHasInk(y) { y -= 1 }
+    let bottom = y
+    while y > 0, rowHasInk(y) { y -= 1 }
+    let band = (y + 1)...bottom
+    try #require(band.count > px(6))
+
+    var runs: [ClosedRange<CGFloat>] = []
+    var tinted: [Int] = []
+    var runStart: Int?
+    var lastInk = -1
+    // Ink less than 3 points apart is one run: labels that close collide,
+    // and read as one.
+    let joins = px(3)
+    for x in 0..<pixels.width {
+        let column = band.filter { isInk(x, $0) }
+        guard !column.isEmpty else { continue }
+        if column.contains(where: { let c = pixels.rgb(x, $0); return c.y - c.x > 0.15 && c.z - c.x > 0.15 }) {
+            tinted.append(x)
+        }
+        if let start = runStart, x - lastInk > joins {
+            runs.append(CGFloat(start) / pixels.scale...CGFloat(lastInk + 1) / pixels.scale)
+            runStart = x
+        } else if runStart == nil {
+            runStart = x
+        }
+        lastInk = x
+    }
+    if let start = runStart {
+        runs.append(CGFloat(start) / pixels.scale...CGFloat(lastInk + 1) / pixels.scale)
+    }
+    let tintCenter = tinted.isEmpty ? nil : CGFloat(tinted.reduce(0, +)) / CGFloat(tinted.count) / pixels.scale
+    return (runs, tintCenter)
+}
+
+@MainActor
+@Suite("Capsule bar chart: axis labels")
+struct DisplayBarChartLabelTests {
+    nonisolated static let month = (1...31).map {
+        M3EBarDatum(label: "\($0)", value: Double(($0 * 37) % 50), formattedValue: "$\($0).00")
+    }
+
+    nonisolated static let year = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        .enumerated()
+        .map { M3EBarDatum(label: $1, value: Double($0 + 3), formattedValue: "$\($0 + 3).00") }
+
+    // The labels' font at iOS's standard size (15 points; the Mac's is 11)
+    // and at the largest size they grow to (21), on a 358- or 390-point card.
+    @Test("Labels never overlap, and the selected bar's is always shown", arguments: [
+        (31, 0, 358.0, 15.0), (31, 16, 390.0, 15.0), (31, 30, 358.0, 21.0),
+        (12, 5, 358.0, 15.0), (12, 11, 390.0, 21.0), (12, 0, 358.0, 21.0),
+    ])
+    func labelsDoNotOverlap(count: Int, selected: Int, width: Double, textSize: Double) throws {
+        let data = count == 31 ? Self.month : Self.year
+        let font = Font.system(size: textSize, weight: .medium)
+        let chart = M3ECapsuleBarChart(data, selection: .constant(selected))
+            .m3eTheme(typography: M3ETypography(chipLabel: font))
+            .environment(\.colorScheme, .light)
+        let (runs, tintCenter) = try axisLabelInk(chart, width: width)
+
+        // No run of ink is wider than the widest label alone: labels that
+        // touched or overlapped would run together.
+        let widest = try data.map { datum in
+            let renderer = ImageRenderer(content: Text(verbatim: datum.label).font(font))
+            return try #require(renderer.cgImage).size(scale: renderer.scale).width
+        }.max() ?? 0
+        try #require(runs.count >= 3)
+        for run in runs {
+            #expect(run.upperBound - run.lowerBound <= widest + 1, "\(run) is wider than a label (\(widest))")
+        }
+
+        // The selected bar's label, in the tint, under its bar.
+        let slot = (width - 36) / Double(count)
+        let center = 18 + slot * (Double(selected) + 0.5)
+        let tint = try #require(tintCenter)
+        #expect(abs(tint - center) < slot / 2 + 2)
     }
 }
 

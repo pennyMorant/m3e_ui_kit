@@ -6,11 +6,14 @@ import SwiftUI
 /// The label, as ``M3EInputField``'s, over the currency symbol, in the
 /// kit's `featuredMetric` role in the tint, and the field, in the kit's
 /// `amountInput` role: a large rounded figure whose digits keep one width,
-/// as iOS's own figures do. The prompt ("0.00" by default) shows in iOS's
-/// placeholder colour while it is empty. On iOS it opens the decimal
-/// keyboard. In error the label turns red and a red exclamation mark ends
-/// the field. VoiceOver names the field by its label and the currency
-/// symbol, as the other kits do.
+/// as iOS's own figures do. The prompt shows in iOS's placeholder colour
+/// while the field is empty. By default it is a zero with two decimals as
+/// the environment's locale writes it: "0.00", or "0,00" where the decimal
+/// separator is a comma, the only one the decimal keyboard then offers. The
+/// Kotlin kit's default, as Flutter's, is always "0.00". On iOS it opens
+/// the decimal keyboard. In error the label turns red and a red
+/// exclamation mark ends the field. VoiceOver names the field by its label
+/// and the currency symbol, as the other kits do.
 ///
 /// It does not check or format what is typed: the app does that as the
 /// text changes. It is a row's content: put it in a `List` or `Form`
@@ -22,12 +25,13 @@ public struct M3EAmountField: View {
     private let title: Text
     @Binding private var text: String
     private let currencySymbol: String
-    private let prompt: Text
+    private let prompt: Text?
     private let isError: Bool
 
     @Environment(\.m3eTypography) private var type
     @Environment(\.m3eColors) private var colors
     @Environment(\.labelsVisibility) private var labelsVisibility
+    @Environment(\.locale) private var locale
 
     /// An amount field labelled with a localized key.
     ///
@@ -35,14 +39,16 @@ public struct M3EAmountField: View {
     ///   - titleKey: the label above the field, and the field's name.
     ///   - text: the amount as typed, set on each edit.
     ///   - currencySymbol: the symbol before the amount.
-    ///   - prompt: the hint shown while the field is empty.
+    ///   - prompt: the hint shown while the field is empty, or nil for a
+    ///     zero with two decimals as the environment's locale writes it
+    ///     ("0.00", or "0,00" where the decimal separator is a comma).
     ///   - isError: whether the amount is in error: the label turns red, and
     ///     a red mark ends the field.
     public init(
         _ titleKey: LocalizedStringKey,
         text: Binding<String>,
         currencySymbol: String = "$",
-        prompt: Text = Text(verbatim: "0.00"),
+        prompt: Text? = nil,
         isError: Bool = false
     ) {
         self.init(title: Text(titleKey), text: text, currencySymbol: currencySymbol, prompt: prompt, isError: isError)
@@ -54,7 +60,9 @@ public struct M3EAmountField: View {
     ///   - title: the label above the field, and the field's name.
     ///   - text: the amount as typed, set on each edit.
     ///   - currencySymbol: the symbol before the amount.
-    ///   - prompt: the hint shown while the field is empty.
+    ///   - prompt: the hint shown while the field is empty, or nil for a
+    ///     zero with two decimals as the environment's locale writes it
+    ///     ("0.00", or "0,00" where the decimal separator is a comma).
     ///   - isError: whether the amount is in error: the label turns red, and
     ///     a red mark ends the field.
     @_disfavoredOverload
@@ -62,13 +70,13 @@ public struct M3EAmountField: View {
         _ title: S,
         text: Binding<String>,
         currencySymbol: String = "$",
-        prompt: Text = Text(verbatim: "0.00"),
+        prompt: Text? = nil,
         isError: Bool = false
     ) {
         self.init(title: Text(title), text: text, currencySymbol: currencySymbol, prompt: prompt, isError: isError)
     }
 
-    private init(title: Text, text: Binding<String>, currencySymbol: String, prompt: Text, isError: Bool) {
+    private init(title: Text, text: Binding<String>, currencySymbol: String, prompt: Text?, isError: Bool) {
         self.title = title
         self._text = text
         self.currencySymbol = currencySymbol
@@ -101,8 +109,15 @@ public struct M3EAmountField: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The prompt by default: a zero with two decimals, as `locale` writes
+    /// it ("0.00" in English, "0,00" in German).
+    nonisolated static func defaultPrompt(in locale: Locale) -> String {
+        0.0.formatted(.number.precision(.fractionLength(2)).locale(locale))
+    }
+
     private var field: some View {
         let currencySymbol = self.currencySymbol
+        let prompt = self.prompt ?? Text(verbatim: Self.defaultPrompt(in: locale))
         return TextField(text: $text, prompt: prompt) { title }
             .textFieldStyle(.plain)
             .font(type.amountInput)

@@ -17,12 +17,22 @@ extension View {
     ///   the other kits.
     /// - It closes with a swipe down or a tap outside, as iOS's sheets do,
     ///   and VoiceOver's escape gesture closes it too.
+    /// - It starts afresh: opened from a row of the kit's card
+    ///   (``M3EFormCard``, ``M3ESegmentedCardList``), its own rows and
+    ///   buttons are drawn as on a page, not as the card's. So a button style
+    ///   set around the presenting view does not reach into the sheet; set
+    ///   one in `content`.
+    ///
+    /// For a subtitle that is not one of the app's strings, such as a name,
+    /// pass a `Text`: `subtitle: Text(entry.name)` (the overload taking a
+    /// `Text` subtitle).
     ///
     /// - Parameters:
     ///   - titleKey: the sheet's title, looked up in the app's strings.
     ///   - isPresented: whether the sheet is shown; set to false when the
     ///     reader closes it.
-    ///   - subtitle: a line under the title, or nil for none.
+    ///   - subtitle: a line under the title, looked up in the app's strings,
+    ///     or nil for none.
     ///   - onDismiss: called when the sheet has closed.
     ///   - content: the sheet's body, under the title.
     public func m3eBottomSheet<Content: View>(
@@ -32,9 +42,52 @@ extension View {
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        sheet(isPresented: isPresented, onDismiss: onDismiss) {
-            ShellSheetBody(title: Text(titleKey), subtitle: subtitle.map { Text($0) }, content: content)
-        }
+        modifier(ShellSheetModifier(
+            isPresented: isPresented,
+            title: Text(titleKey),
+            subtitle: subtitle.map { Text($0) },
+            onDismiss: onDismiss,
+            content: content
+        ))
+    }
+
+    /// Presents the kit's bottom sheet while `isPresented` is true, its title
+    /// looked up in the app's strings and its subtitle a `Text`: a sheet with
+    /// a drag indicator, the title and the content under it, as
+    /// `m3eBottomSheet(_:isPresented:subtitle:onDismiss:content:)` draws it.
+    ///
+    /// Use it for a subtitle that is not one of the app's strings:
+    /// `.m3eBottomSheet("Edit entry", isPresented: $isEditing, subtitle: Text(entry.name))`
+    /// looks up the title and shows the name as it is, as SwiftUI takes a
+    /// secondary line (a text field's prompt, an empty state's description)
+    /// as a `Text`. A `String` subtitle is taken by no overload: with a
+    /// literal title it would take the one for a string title, and the
+    /// title would not be looked up either.
+    ///
+    /// - Parameters:
+    ///   - titleKey: the sheet's title, looked up in the app's strings.
+    ///   - isPresented: whether the sheet is shown; set to false when the
+    ///     reader closes it.
+    ///   - subtitle: a line under the title, or nil for none: `Text(name)`
+    ///     shows a string as it is, `Text("Key")` looks a key up. For no
+    ///     subtitle, leave it out: a literal `nil` would fit this overload
+    ///     and the one above alike.
+    ///   - onDismiss: called when the sheet has closed.
+    ///   - content: the sheet's body, under the title.
+    public func m3eBottomSheet<Content: View>(
+        _ titleKey: LocalizedStringKey,
+        isPresented: Binding<Bool>,
+        subtitle: Text?,
+        onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        modifier(ShellSheetModifier(
+            isPresented: isPresented,
+            title: Text(titleKey),
+            subtitle: subtitle,
+            onDismiss: onDismiss,
+            content: content
+        ))
     }
 
     /// Presents the kit's bottom sheet while `isPresented` is true, its title
@@ -46,19 +99,40 @@ extension View {
     ///   - title: the sheet's title, not localized.
     ///   - isPresented: whether the sheet is shown; set to false when the
     ///     reader closes it.
-    ///   - subtitle: a line under the title, not localized, or nil for none.
+    ///   - subtitle: a line under the title, or nil for none: `Text(name)`
+    ///     shows a string as it is, `Text("Key")` looks a key up.
     ///   - onDismiss: called when the sheet has closed.
     ///   - content: the sheet's body, under the title.
     @_disfavoredOverload
     public func m3eBottomSheet<S: StringProtocol, Content: View>(
         _ title: S,
         isPresented: Binding<Bool>,
-        subtitle: S? = nil,
+        subtitle: Text? = nil,
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        sheet(isPresented: isPresented, onDismiss: onDismiss) {
-            ShellSheetBody(title: Text(title), subtitle: subtitle.map { Text($0) }, content: content)
+        modifier(ShellSheetModifier(
+            isPresented: isPresented,
+            title: Text(title),
+            subtitle: subtitle,
+            onDismiss: onDismiss,
+            content: content
+        ))
+    }
+}
+
+/// Presents the kit's sheet: `m3eBottomSheet`, whichever way its title is
+/// given.
+struct ShellSheetModifier<SheetContent: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let title: Text
+    let subtitle: Text?
+    let onDismiss: (() -> Void)?
+    let content: () -> SheetContent
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $isPresented, onDismiss: onDismiss) {
+            ShellSheetBody(title: title, subtitle: subtitle, content: self.content)
         }
     }
 }
@@ -96,6 +170,12 @@ struct ShellSheetBody<Content: View>: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
+        // The sheet inherits the presenting view's environment. Opened from a
+        // row of the kit's card, it starts afresh: its rows inset and draw
+        // themselves as on a page, and its buttons take their own style, not
+        // the card's borderless one.
+        .environment(\.formsInGroupedCard, false)
+        .buttonStyle(.automatic)
         .presentationDetents(ShellSheet.detents(forContentHeight: height))
         .presentationDragIndicator(.visible)
     }
@@ -134,11 +214,18 @@ extension View {
     ///   optional action button in the tint; at accessibility text sizes the
     ///   button moves under the message. The capsule's corners stay round
     ///   when a long message wraps.
-    /// - VoiceOver announces the message when it appears, as the other kits'
-    ///   live region does, and its escape gesture closes it.
+    /// - VoiceOver announces the message when it appears, and again when the
+    ///   message changes, as the other kits' live region does, and its escape
+    ///   gesture closes it.
     /// - It leaves by itself after `duration`, which the other kits leave to
     ///   the app; while VoiceOver runs, a snack bar with an action stays
-    ///   until it is closed, so the action can be reached.
+    ///   until it is closed, so the action can be reached. It follows
+    ///   VoiceOver being turned on or off while it shows: turned off, its
+    ///   `duration` starts then.
+    /// - Its time runs on while its page is off screen (another tab shown, a
+    ///   page pushed over it). When the page comes back, the snack bar stays
+    ///   only for the time left, or leaves at once, and is not announced
+    ///   again.
     /// - It rises in from the bottom with a spring, and falls away; under
     ///   Reduce Motion it appears and goes at once.
     ///
@@ -275,11 +362,64 @@ struct ShellSnackBar {
     }
 }
 
-/// When the snack bar's timer and announcement start again: on each showing,
-/// and when the message changes while it shows.
-private struct ShellSnackBarKey: Equatable {
+/// When the snack bar's timer is planned again: on each showing, when the
+/// message changes while it shows, and when how long it stays changes
+/// (VoiceOver turned on or off, another duration). The timer's task starts
+/// again with it, and when the page comes back on screen.
+struct ShellSnackBarKey: Equatable {
+    /// Whether the snack bar shows.
     let isPresented: Bool
+    /// The message VoiceOver announces.
     let announcement: String
+    /// How long it stays, or nil to stay:
+    /// ``ShellSnackBar/autoDismissDelay(duration:hasAction:voiceOverRunning:)``.
+    let delay: Duration?
+}
+
+/// The snack bar's announcement and countdown, kept while its page is off
+/// screen. The timer's task stops as the page leaves the screen and starts
+/// again as it comes back; planned here, the showing is announced once,
+/// and leaves when its time is up, not a whole duration after the page
+/// comes back.
+struct ShellSnackBarTimer: Equatable {
+    /// What a start of the timer's task does.
+    struct Plan: Equatable {
+        /// Whether VoiceOver announces the message.
+        let announces: Bool
+        /// When the snack bar leaves, or nil to stay.
+        let deadline: ContinuousClock.Instant?
+    }
+
+    /// A countdown: the key it was planned for, and when it began.
+    private struct Countdown: Equatable {
+        let key: ShellSnackBarKey
+        let start: ContinuousClock.Instant
+    }
+
+    /// The message announced in this showing; nil while none shows.
+    private(set) var announced: String?
+    private var countdown: Countdown?
+
+    /// Plans the timer's task, started for `key` at `now`. A message not yet
+    /// announced in this showing is announced. The countdown planned for the
+    /// same key goes on (the page came back); any other starts at `now`.
+    /// Hidden, the snack bar is forgotten: its next showing is announced and
+    /// counts afresh.
+    mutating func plan(for key: ShellSnackBarKey, at now: ContinuousClock.Instant) -> Plan {
+        guard key.isPresented else {
+            self = ShellSnackBarTimer()
+            return Plan(announces: false, deadline: nil)
+        }
+        let announces = announced != key.announcement
+        announced = key.announcement
+        guard let delay = key.delay else {
+            countdown = nil
+            return Plan(announces: announces, deadline: nil)
+        }
+        let start = countdown.flatMap { $0.key == key ? $0.start : nil } ?? now
+        countdown = Countdown(key: key, start: start)
+        return Plan(announces: announces, deadline: start + delay)
+    }
 }
 
 private struct ShellSnackBarModifier: ViewModifier {
@@ -289,9 +429,19 @@ private struct ShellSnackBarModifier: ViewModifier {
     @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverRunning
+    @State private var timer = ShellSnackBarTimer()
 
     func body(content: Content) -> some View {
         let announcement = snack.message.announcement(in: locale)
+        let key = ShellSnackBarKey(
+            isPresented: isPresented,
+            announcement: announcement,
+            delay: ShellSnackBar.autoDismissDelay(
+                duration: snack.duration,
+                hasAction: snack.showsAction,
+                voiceOverRunning: voiceOverRunning
+            )
+        )
         content
             .overlay(alignment: .bottom) {
                 ZStack {
@@ -304,15 +454,14 @@ private struct ShellSnackBarModifier: ViewModifier {
                 }
                 .animation(reduceMotion ? nil : .spring(duration: 0.35, bounce: 0.15), value: isPresented)
             }
-            .task(id: ShellSnackBarKey(isPresented: isPresented, announcement: announcement)) {
-                guard isPresented else { return }
-                AccessibilityNotification.Announcement(announcement).post()
-                guard let delay = ShellSnackBar.autoDismissDelay(
-                    duration: snack.duration,
-                    hasAction: snack.showsAction,
-                    voiceOverRunning: voiceOverRunning
-                ) else { return }
-                try? await Task.sleep(for: delay)
+            .task(id: key) {
+                var planned = timer
+                let plan = planned.plan(for: key, at: .now)
+                if planned != timer { timer = planned }
+                if plan.announces { AccessibilityNotification.Announcement(announcement).post() }
+                guard let deadline = plan.deadline else { return }
+                // At once when the time ran out while the page was away.
+                try? await Task.sleep(until: deadline, clock: .continuous)
                 if !Task.isCancelled { isPresented = false }
             }
     }

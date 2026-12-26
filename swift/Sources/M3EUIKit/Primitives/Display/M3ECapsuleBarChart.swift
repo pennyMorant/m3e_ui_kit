@@ -1,15 +1,17 @@
+import Accessibility
 import Charts
 import SwiftUI
 
 /// A bar of ``M3ECapsuleBarChart``: the other kits' `M3EBarDatum`.
 public struct M3EBarDatum: Hashable, Sendable {
     /// The text under the bar, and in the readout while the bar is selected;
-    /// VoiceOver names the bar with it.
+    /// VoiceOver names the bar with it, and the audio graph's x axis.
     public var label: String
 
-    /// The bar's height, relative to the chart's largest value. A bar is
-    /// never drawn lower than 8% of the chart's height, nor lower than it is
-    /// wide.
+    /// The bar's height, relative to the chart's largest value: the bar of
+    /// the largest finite value reaches the top. A bar is never drawn lower
+    /// than 8% of the chart's height, nor lower than it is wide; when no
+    /// value is above 0, every bar is that low.
     public var value: Double
 
     /// The value as the readout shows it while the bar is selected, and as
@@ -37,17 +39,25 @@ public struct M3EBarDatum: Hashable, Sendable {
 /// value on top, then the bars, side by side and equally wide, each a
 /// capsule in a full-height capsule track, its label under it. The selected
 /// bar and its label are in the tint, the other bars in the tint at 72%.
-/// A tap on or near a bar selects it, with a selection haptic. A change of
-/// a bar's height animates over 420 milliseconds, or is immediate under
-/// Reduce Motion.
+/// When there are too many bars for every label to fit side by side (the
+/// days of a month, or twelve months on a phone), a label that would
+/// collide with another is left out, never the selected bar's; the other
+/// kits draw every label. A tap on or near a bar selects it, with a
+/// selection haptic. A change of the data animates the bars' heights over
+/// 420 milliseconds, or at once under Reduce Motion; a change of the
+/// chart's width does not animate them.
 ///
 /// VoiceOver reads each bar as Swift Charts does, by its label and its
-/// formatted value, and offers the chart's audio graph. The readout is
-/// adjustable: swiping up or down on it selects the next or the previous
-/// bar, and VoiceOver reads the new label and value. A bar selected by a
-/// tap is announced ("Tue, $20.00"), as the other kits' live region
-/// announces it; they make the bars radio buttons, which Swift Charts' marks
-/// cannot be.
+/// formatted value, and offers the chart's audio graph: the bars' labels
+/// along its x axis and their values up its y axis, read as their
+/// formatted values. The readout is adjustable, and has no label of its
+/// own: its value is the selected bar's label and formatted value
+/// ("Tue, $20.00"), so that when a swipe up or down on it selects the next
+/// or the previous bar, VoiceOver, which reads only the new value of an
+/// adjustable element, reads the new bar's name and amount together. A bar
+/// selected by a tap is announced the same way, as the other kits' live
+/// region announces it; they make the bars radio buttons, which Swift
+/// Charts' marks cannot be.
 public struct M3ECapsuleBarChart: View {
     private let data: [M3EBarDatum]
     @Binding private var selection: Int
@@ -97,8 +107,9 @@ public struct M3ECapsuleBarChart: View {
                 .foregroundStyle(.tint)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: datum.label))
-        .accessibilityValue(Text(verbatim: datum.formattedValue))
+        // No label: VoiceOver reads only the new value after a swipe, so
+        // the value names the bar as well as its amount.
+        .accessibilityValue(Text(verbatim: DisplayBarChart.readout(datum)))
         .accessibilityAdjustableAction { direction in
             let step = direction == .increment ? 1 : -1
             select(DisplayBarChart.adjusted(selected, by: step, count: data.count), current: selected)
@@ -137,12 +148,21 @@ public struct M3ECapsuleBarChart: View {
         .chartYAxis(.hidden)
         .chartXAxis {
             AxisMarks { value in
-                AxisValueLabel(centered: true) {
-                    if let id = value.as(String.self), let index = Int(id), data.indices.contains(index) {
-                        // The labels share the chart's width: they stop
-                        // growing at the largest standard text size, where
-                        // they still fit side by side. The readout above
-                        // grows on, and VoiceOver reads every bar.
+                let index = value.as(String.self).flatMap(Int.init)
+                // The labels share the chart's width: when they do not all
+                // fit side by side, Swift Charts places the selected bar's
+                // first, then leaves out each label that would come nearer
+                // another than the spacing. They stop growing at the
+                // largest standard text size, so that few are left out; the
+                // readout above grows on, and VoiceOver reads every bar.
+                AxisValueLabel(
+                    centered: true,
+                    collisionResolution: .greedy(
+                        priority: index == selected ? 1 : 0,
+                        minimumSpacing: DisplayBarChart.labelSpacing
+                    )
+                ) {
+                    if let index, data.indices.contains(index) {
                         Text(verbatim: data[index].label)
                             .font(type.chipLabel)
                             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -167,14 +187,18 @@ public struct M3ECapsuleBarChart: View {
                     .accessibilityHidden(true)
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
+        // The audio graph of the data, not of the capsules as drawn.
+        .accessibilityChartDescriptor(DisplayBarChart.AudioGraph(data: data))
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+            withTransaction(DisplayBarChart.resize) { plotWidth = width }
+        }
         .animation(reduceMotion ? nil : DisplayBarChart.growth, value: ratios)
     }
 
     /// Selects the bar at `index`, if it is another bar. A tap also has
     /// VoiceOver say the new readout, as the other kits' live region does;
     /// a swipe on the adjustable readout needs no announcement, since
-    /// VoiceOver reads the new value itself.
+    /// VoiceOver reads its new value, the bar's label and value, itself.
     private func select(_ index: Int?, current: Int, announces: Bool = false) {
         guard let next = DisplayBarChart.select(index, current: current, count: data.count, haptics: M3EHaptics.shared)
         else { return }
@@ -187,9 +211,9 @@ public struct M3ECapsuleBarChart: View {
 
 /// The layout and selection of ``M3ECapsuleBarChart``.
 enum DisplayBarChart {
-    /// The name of the chart's series and axes, which nothing shows: each
-    /// bar is named by its own label for VoiceOver, and the kit adds no
-    /// words of its own outside `M3EString`.
+    /// The name of the chart's series and axes, in Swift Charts and in the
+    /// audio graph: none, since each bar is named by its own label for
+    /// VoiceOver, and the kit adds no words of its own outside `M3EString`.
     static let unnamed = String()
 
     /// The share of a bar's slot its capsule takes.
@@ -204,9 +228,23 @@ enum DisplayBarChart {
     /// The opacity of an unselected bar's tint, as in the other kits.
     static let unselectedOpacity = 0.72
 
-    /// A change of the bars' heights: 420 milliseconds, easing out, as in the
-    /// other kits.
+    /// The least space between two axis labels; a label that would come
+    /// nearer another is left out.
+    static let labelSpacing: CGFloat = 6
+
+    /// A change of the bars' heights with the data: 420 milliseconds, easing
+    /// out, as in the other kits.
     static let growth = Animation.timingCurve(M3ETokens.easingEaseOutCubic, duration: 0.42)
+
+    /// The transaction a new plot width is applied in: with animations
+    /// disabled, so the bars take their heights for the width at once, when
+    /// the chart first appears as when it is resized; only a change of the
+    /// data animates them.
+    static var resize: Transaction {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        return transaction
+    }
 
     /// The bars' widths and heights for a plot `plotWidth` wide.
     struct Layout: Equatable {
@@ -239,15 +277,65 @@ enum DisplayBarChart {
         }
     }
 
-    /// The largest value, and at least 0.01, so every bar has a share of it.
+    /// The largest finite value, when it is above 0, so that its bar
+    /// reaches the top however small it is; otherwise 1, so that every bar
+    /// has its least height.
     static func maxValue(of values: [Double]) -> Double {
-        max(values.filter(\.isFinite).max() ?? 1, 0.01)
+        let largest = values.filter(\.isFinite).max() ?? 0
+        return largest > 0 ? largest : 1
     }
 
-    /// What VoiceOver says of the readout after a tap: the bar's label and
-    /// value, as the other kits' live region says them.
+    /// What VoiceOver says of the readout: the bar's label and value, as
+    /// the other kits' live region says them after a tap.
     static func readout(_ datum: M3EBarDatum) -> String {
         "\(datum.label), \(datum.formattedValue)"
+    }
+
+    /// The chart's audio graph: one series of the bars, their labels along
+    /// a categorical x axis and their values up a numeric y axis from 0 (or
+    /// the least value, when one is negative) to the largest, each value
+    /// read as its bar's formatted value. A value that is not finite has no
+    /// point on the y axis.
+    struct AudioGraph: AXChartDescriptorRepresentable {
+        let data: [M3EBarDatum]
+
+        func makeChartDescriptor() -> AXChartDescriptor {
+            AXChartDescriptor(title: nil, summary: nil, xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: [series])
+        }
+
+        func updateChartDescriptor(_ descriptor: AXChartDescriptor) {
+            descriptor.xAxis = xAxis
+            descriptor.yAxis = yAxis
+            descriptor.series = [series]
+        }
+
+        private var xAxis: AXCategoricalDataAxisDescriptor {
+            AXCategoricalDataAxisDescriptor(title: DisplayBarChart.unnamed, categoryOrder: data.map(\.label))
+        }
+
+        private var yAxis: AXNumericDataAxisDescriptor {
+            let values = data.map(\.value).filter(\.isFinite)
+            let lower = min(values.min() ?? 0, 0)
+            let upper = max(values.max() ?? 0, 0)
+            let data = data
+            return AXNumericDataAxisDescriptor(
+                title: DisplayBarChart.unnamed,
+                range: lower...(upper > lower ? upper : lower + 1),
+                gridlinePositions: []
+            ) { value in
+                data.first { $0.value == value }?.formattedValue ?? value.formatted()
+            }
+        }
+
+        private var series: AXDataSeriesDescriptor {
+            AXDataSeriesDescriptor(
+                name: DisplayBarChart.unnamed,
+                isContinuous: false,
+                dataPoints: data.map {
+                    AXDataPoint(x: $0.label, y: $0.value.isFinite ? $0.value : nil, label: $0.formattedValue)
+                }
+            )
+        }
     }
 
     /// `index` within `0..<count`.

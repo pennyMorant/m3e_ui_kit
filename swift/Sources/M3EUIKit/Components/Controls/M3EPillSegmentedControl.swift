@@ -4,7 +4,7 @@ import SwiftUI
 /// title, and an optional SF Symbol before the title.
 public struct M3EPillSegmentItem<Value: Equatable> {
     /// The value the segment stands for; the control selects the segment
-    /// whose value equals its selection.
+    /// whose value equals its selection, the first if more than one's does.
     public let value: Value
 
     /// The SF Symbol before the title, or nil for none; decorative.
@@ -41,6 +41,10 @@ public struct M3EPillSegmentItem<Value: Equatable> {
     }
 }
 
+/// Segments of a Sendable value are Sendable, so a fixed set of them can be
+/// kept in a static.
+extension M3EPillSegmentItem: Sendable where Value: Sendable {}
+
 /// A capsule segmented control: one choice of a few, as iOS's segmented
 /// control, with the kit's pill look.
 ///
@@ -51,15 +55,27 @@ public struct M3EPillSegmentItem<Value: Equatable> {
 /// other kits draw each segment as its own filled pill, 3 points apart,
 /// whose corners round fully when selected; here the 3 points are the
 /// track's inset and the gap between segments. Each segment is at least 40
-/// points high, growing with Dynamic Type. A title stays on one line and
-/// is never cut short: when the titles do not fit side by side, as at
-/// accessibility text sizes, the segments scroll sideways, each as wide as
-/// its title.
+/// points high, growing with Dynamic Type.
+///
+/// A title stays on one line and is never cut short, where the other kits'
+/// end in an ellipsis. Equal segments are each as wide as the widest needs;
+/// where those would not fit, each segment is as wide as its title, and the
+/// control still fills its width, sharing what is over equally among them.
+/// When the titles do not fit side by side even so, as at accessibility
+/// text sizes, the segments scroll sideways, each as wide as its title.
+/// Segments that scroll keep the selected one in view, centred where it
+/// can be: it is there as the control appears, and the segments scroll to
+/// it as the capsule slides (at once under Reduce Motion).
 ///
 /// Tapping a segment not yet selected plays a selection tick and sets
-/// `selection`; tapping the selected one does nothing. To VoiceOver the
-/// control is a tab bar, and each segment a tab that says whether it is
-/// selected, as the other kits' are tabs of one group.
+/// `selection`; tapping the selected one does nothing, and leaves
+/// `selection` unwritten. To VoiceOver the control is a tab bar, and each
+/// segment a tab that says whether it is selected, as the other kits' are
+/// tabs of one group.
+///
+/// Give each segment its own value. Where two share one, only the first of
+/// them is selected, as the one capsule can be under only one segment; the
+/// other kits draw both selected.
 ///
 /// ```swift
 /// M3EPillSegmentedControl(selection: $period, items: [
@@ -82,15 +98,19 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
     ///
     /// - Parameters:
     ///   - selection: the selected value; the segment whose value equals it
-    ///     is selected, and none is when no segment's does. A tap on another
-    ///     segment sets it.
+    ///     is selected (the first, if more than one's does), and none is
+    ///     when no segment's does. A tap on another segment sets it; a tap
+    ///     on the selected one leaves it unwritten.
     ///   - items: the segments, in order from the leading side. When empty,
     ///     nothing is drawn.
     ///   - equalWidth: whether the control fills the width it is given and
-    ///     shares it equally among the segments; when false each segment is
-    ///     as wide as its title. Not used when `scrollable`.
+    ///     shares it equally among the segments, where that leaves each
+    ///     title its whole width; where it does not, each segment is as wide
+    ///     as its title, with what is over shared among them. When false
+    ///     each segment is as wide as its title. Not used when `scrollable`.
     ///   - scrollable: whether the segments, each as wide as its title,
-    ///     scroll sideways when they do not fit.
+    ///     scroll sideways when they do not fit, keeping the selected one in
+    ///     view.
     public init(
         selection: Binding<Value>,
         items: [M3EPillSegmentItem<Value>],
@@ -107,31 +127,37 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
         if items.isEmpty {
             EmptyView()
         } else if scrollable {
-            ScrollView(.horizontal, showsIndicators: false) {
-                track(fillsWidth: false)
-            }
+            scrollingTrack(selectionID: "selection")
         } else {
             // Rather than break a word or cut a title short, the segments
-            // scroll when their titles do not fit side by side.
+            // fall back to their titles' widths, then scroll. ViewThatFits
+            // sizes every track and draws only the one it picks; each still
+            // names its capsule apart, as they are all in its layout.
             ViewThatFits(in: .horizontal) {
-                track(fillsWidth: equalWidth)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    track(fillsWidth: false, selectionID: "selection-scrolling")
+                if equalWidth {
+                    track(equalWidths: true, fills: true, selectionID: "selection-equal")
                 }
+                track(equalWidths: false, fills: equalWidth, selectionID: "selection-titles")
+                scrollingTrack(selectionID: "selection-scrolling")
             }
         }
     }
 
+    /// The selected segment: the first whose value is the selection.
     private var selectedIndex: Int? {
         items.firstIndex { $0.value == selection }
     }
 
-    /// The segments on their track. `selectionID` names the sliding
-    /// capsule, one name for each track drawn at once.
-    private func track(fillsWidth: Bool, selectionID: String = "selection") -> some View {
-        HStack(spacing: Self.gap) {
+    /// The segments on their track (see ``ControlsSegmentLayout``).
+    /// `selectionID` names the sliding capsule, one name for each track in
+    /// the layout at once.
+    private func track(equalWidths: Bool, fills: Bool, selectionID: String) -> some View {
+        let selectedIndex = selectedIndex
+        return ControlsSegmentLayout(equalWidths: equalWidths, fills: fills, spacing: Self.gap) {
             ForEach(items.indices, id: \.self) { index in
-                segment(items[index], fillsWidth: fillsWidth, selectionID: selectionID)
+                segment(items[index], isSelected: index == selectedIndex, selectionID: selectionID)
+                    // What the scrolling track scrolls to.
+                    .id(index)
             }
         }
         .padding(Self.gap)
@@ -142,10 +168,36 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
         .accessibilityAddTraits(.isTabBar)
     }
 
-    private func segment(_ item: M3EPillSegmentItem<Value>, fillsWidth: Bool, selectionID: String) -> some View {
-        let isSelected = item.value == selection
-        return Button {
-            ControlsInteraction.segmentTap(item.value, selection: &selection, haptics: .shared)
+    /// The segments, each as wide as its title, scrolling sideways, with
+    /// the selected one scrolled into view: at once as they appear, and
+    /// with the capsule's slide as the selection changes.
+    private func scrollingTrack(selectionID: String) -> some View {
+        ScrollViewReader { scroller in
+            ScrollView(.horizontal, showsIndicators: false) {
+                track(equalWidths: false, fills: false, selectionID: selectionID)
+            }
+            .onAppear { reveal(selectedIndex, in: scroller, animation: nil) }
+            .onChange(of: selectedIndex) { _, index in
+                reveal(
+                    index, in: scroller,
+                    animation: ControlsMotion.animation(ControlsMotion.segment, reduceMotion: reduceMotion)
+                )
+            }
+        }
+    }
+
+    /// Scrolls the segment at `index`, if any, to the middle, or as near
+    /// as the segments' ends allow.
+    private func reveal(_ index: Int?, in scroller: ScrollViewProxy, animation: Animation?) {
+        guard let index else { return }
+        withAnimation(animation) {
+            scroller.scrollTo(index, anchor: .center)
+        }
+    }
+
+    private func segment(_ item: M3EPillSegmentItem<Value>, isSelected: Bool, selectionID: String) -> some View {
+        Button {
+            select(item.value, haptics: .shared)
         } label: {
             HStack(spacing: 5) {
                 if let systemImage = item.systemImage {
@@ -155,15 +207,17 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
                 }
                 item.title
                     .lineLimit(1)
-                    // Where the titles fit side by side but one's share of
-                    // the width falls short, it shrinks a little.
+                    // The track gives a title at least its own width; should
+                    // rounding leave it a hair short, it shrinks rather than
+                    // lose letters.
                     .minimumScaleFactor(0.8)
             }
             .font(type.segmentLabel)
             .foregroundStyle(isSelected ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
-            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: segmentHeight)
+            // As wide as the track makes it.
+            .frame(maxWidth: .infinity, minHeight: segmentHeight)
             .background {
                 if isSelected {
                     Capsule()
@@ -177,9 +231,81 @@ public struct M3EPillSegmentedControl<Value: Equatable>: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    /// A tap on the segment of `value`: as
+    /// ``ControlsInteraction/segmentTap(_:selection:haptics:)``, writing
+    /// `selection` only when it changes, so the app's binding hears
+    /// nothing of a tap on the selected segment.
+    func select(_ value: Value, haptics: M3EHaptics) {
+        // A copy: the binding passed inout would be written back unchanged.
+        var newSelection = selection
+        if ControlsInteraction.segmentTap(value, selection: &newSelection, haptics: haptics) {
+            selection = newSelection
+        }
+    }
+
     /// The track's inset, and the gap between two segments: the other
     /// kits' 3-point divider.
     nonisolated static var gap: CGFloat { 3 }
+}
+
+/// The segmented control's track: the segments side by side, `spacing`
+/// apart, each as wide as the widest (`equalWidths`) or as its own title.
+///
+/// Its own width is what that takes, so `ViewThatFits` passes over a
+/// track that would cut a title short, as it would not over an `HStack`
+/// sharing the width equally. Given more width, it shares what is over
+/// equally among the segments when it `fills`, and otherwise keeps to its
+/// own width. Each segment is offered the track's height and centred in
+/// it, as in an `HStack`.
+struct ControlsSegmentLayout: Layout {
+    var equalWidths: Bool
+    var fills: Bool
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let widths = segmentWidths(subviews, in: proposal.width)
+        let height = zip(subviews, widths).map { subview, width in
+            subview.sizeThatFits(ProposedViewSize(width: width, height: proposal.height)).height
+        }.max() ?? 0
+        return CGSize(width: widths.reduce(0, +) + spacing * CGFloat(max(0, subviews.count - 1)), height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (subview, width) in zip(subviews, segmentWidths(subviews, in: bounds.width)) {
+            subview.place(
+                at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
+                proposal: ProposedViewSize(width: width, height: bounds.height)
+            )
+            x += width + spacing
+        }
+    }
+
+    private func segmentWidths(_ subviews: Subviews, in width: CGFloat?) -> [CGFloat] {
+        Self.widths(
+            subviews.map { $0.sizeThatFits(.unspecified).width },
+            in: width, equalWidths: equalWidths, fills: fills, spacing: spacing
+        )
+    }
+
+    /// Each segment's width, from the width each takes on its own (`own`)
+    /// and the track's: `width`, or its own when that is nil or infinite.
+    /// Short of its own width, the track narrows each segment by its share.
+    static func widths(
+        _ own: [CGFloat], in width: CGFloat?, equalWidths: Bool, fills: Bool, spacing: CGFloat
+    ) -> [CGFloat] {
+        guard let widest = own.max() else { return [] }
+        let wanted = equalWidths ? own.map { _ in widest } : own
+        let total = wanted.reduce(0, +)
+        guard let width, width.isFinite else { return wanted }
+        let room = max(0, width - spacing * CGFloat(own.count - 1))
+        if room < total {
+            return total > 0 ? wanted.map { $0 * room / total } : wanted
+        }
+        guard fills else { return wanted }
+        let over = (room - total) / CGFloat(own.count)
+        return wanted.map { $0 + over }
+    }
 }
 
 #Preview("Segmented control") {

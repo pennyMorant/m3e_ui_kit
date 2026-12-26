@@ -28,11 +28,16 @@ enum M3EString: CaseIterable, Sendable {
 
     /// The label in `locale`'s language. Chinese is traditional when the
     /// locale says so (zh-Hant), or names no script and a region that
-    /// writes it (Taiwan, Hong Kong, Macau); otherwise simplified.
+    /// writes it (Taiwan, Hong Kong, Macau); otherwise simplified. A script
+    /// counts only when the locale's identifier names it, and the region is
+    /// the locale's region override when it has one (`zh_US@rg=twzzzz` is
+    /// traditional).
     func forLocale(_ locale: Locale) -> String {
-        let language = locale.language
-        guard language.languageCode?.identifier == "zh" else { return labels.english }
-        if let script = language.script?.identifier {
+        guard locale.language.languageCode?.identifier == "zh" else { return labels.english }
+        // Only a script the identifier names: `Locale.Language.script`
+        // infers the likely one (zh_TW is Hant, zh is Hans), which would
+        // leave the region nothing to decide.
+        if let script = Locale.Components(locale: locale).languageComponents.script?.identifier {
             return script == "Hant" ? labels.traditionalChinese : labels.simplifiedChinese
         }
         if let region = locale.region?.identifier, Self.traditionalChineseRegions.contains(region) {

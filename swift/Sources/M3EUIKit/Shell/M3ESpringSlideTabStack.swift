@@ -27,10 +27,16 @@ extension EnvironmentValues {
 ///   that overshoots a few points and settles. The page going out slides
 ///   the other way, fading to 55%, without bouncing back into view. Under
 ///   Reduce Motion a switch is immediate.
-/// - Keep-alive: a page is built the first time it is shown and then kept,
-///   with its state and scroll position, while other pages are shown. A
-///   change in the number of tabs starts over: only the current page is
-///   kept.
+/// - Keep-alive: a page is built the first time `currentIndex` comes to it
+///   and then kept, with its state and scroll position, while other pages
+///   are shown. A change in the number of tabs starts over at
+///   `currentIndex`, as the other kits' stack does: only that page is
+///   kept, and the activation ticks count from 0 again. Tabs that arrive
+///   later, after none, start at `currentIndex` too.
+/// - When `currentIndex` changes again before the slide has started (as
+///   when it is set twice in one update), the stack slides once, to the
+///   last index: there and back again neither slides nor counts a switch.
+///   The page passed over is built all the same.
 /// - Only the current page takes touches and is read by VoiceOver.
 /// - Each page reads ``SwiftUICore/EnvironmentValues/m3eTabActive`` and
 ///   ``SwiftUICore/EnvironmentValues/m3eTabActivationTick`` for its tab.
@@ -53,7 +59,7 @@ public struct M3ESpringSlideTabStack<TabContent: View>: View {
     ///     `0..<tabCount`. A change slides the new page in.
     ///   - tabCount: the number of pages. When 0 or less, nothing is drawn.
     ///   - tabContent: the page at the given index, filling the stack. It is
-    ///     first called when the page is first shown.
+    ///     first called when `currentIndex` first comes to the page.
     public init(
         currentIndex: Int,
         tabCount: Int,
@@ -62,39 +68,51 @@ public struct M3ESpringSlideTabStack<TabContent: View>: View {
         self.currentIndex = currentIndex
         self.tabCount = tabCount
         self.tabContent = tabContent
-        self._state = State(initialValue: ShellSlideState(current: ShellTabs.clamped(currentIndex, count: tabCount)))
+        let current = ShellTabs.clamped(currentIndex, count: tabCount)
+        self._state = State(initialValue: ShellSlideState(current: current, count: tabCount))
     }
 
     public var body: some View {
-        if tabCount > 0 {
-            let target = ShellTabs.clamped(currentIndex, count: tabCount)
-            GeometryReader { proxy in
-                ZStack {
-                    ForEach(Array(0..<tabCount), id: \.self) { index in
-                        if state.isBuilt(index) {
-                            let isCurrent = index == state.current
-                            tabContent(index)
-                                .frame(width: proxy.size.width, height: proxy.size.height)
-                                .modifier(ShellSlideEffect(
-                                    phase: Double(state.switches),
-                                    target: Double(state.switches),
-                                    role: state.role(of: index),
-                                    direction: state.direction,
-                                    width: proxy.size.width
-                                ))
-                                .zIndex(isCurrent ? 1 : 0)
-                                .allowsHitTesting(isCurrent)
-                                .accessibilityHidden(!isCurrent)
-                                .environment(\.m3eTabActive, isCurrent)
-                                .environment(\.m3eTabActivationTick, state.activation.tick(for: index))
+        let position = ShellTabPosition(count: tabCount, current: ShellTabs.clamped(currentIndex, count: tabCount))
+        // Until the change below has started over, the update that brings a
+        // new number of tabs draws the fresh start already, so no other
+        // page is built or shown for a frame.
+        let state = self.state.forTabCount(position.count, current: position.current)
+        // The handler sits on a container that stays while there are no
+        // tabs, so tabs that come back, or arrive later, start over too.
+        ZStack {
+            if tabCount > 0 {
+                GeometryReader { proxy in
+                    ZStack {
+                        ForEach(Array(0..<tabCount), id: \.self) { index in
+                            if state.isBuilt(index) {
+                                let isCurrent = index == state.current
+                                tabContent(index)
+                                    .frame(width: proxy.size.width, height: proxy.size.height)
+                                    .modifier(ShellSlideEffect(
+                                        phase: Double(state.switches),
+                                        target: Double(state.switches),
+                                        role: state.role(of: index),
+                                        direction: state.direction,
+                                        width: proxy.size.width
+                                    ))
+                                    .zIndex(isCurrent ? 1 : 0)
+                                    .allowsHitTesting(isCurrent)
+                                    .accessibilityHidden(!isCurrent)
+                                    .environment(\.m3eTabActive, isCurrent)
+                                    .environment(\.m3eTabActivationTick, state.activation.tick(for: index))
+                            }
                         }
                     }
                 }
+                .clipped()
             }
-            .clipped()
-            .onChange(of: target) { _, index in switchTo(index) }
-            .onChange(of: tabCount) { _, count in
-                state.reset(current: ShellTabs.clamped(currentIndex, count: count))
+        }
+        .onChange(of: position) { _, position in
+            if self.state.count == position.count {
+                switchTo(position.current)
+            } else {
+                self.state = self.state.forTabCount(position.count, current: position.current)
             }
         }
     }
@@ -109,9 +127,10 @@ public struct M3ESpringSlideTabStack<TabContent: View>: View {
         // The new page is built first, hidden, and slides in from the next
         // update, so a page shown for the first time slides in too, as the
         // other kits' first frame of a switch is drawn from the old page.
-        state.build(index)
+        state.request(index)
         Task { @MainActor in
-            guard state.current != index else { return }
+            // Another page has been asked for since, or this one is shown.
+            guard state.shouldSlide(to: index) else { return }
             let switches = state.switches + 1
             withAnimation(ShellSlideState.spring, completionCriteria: .removed) {
                 _ = state.switchTo(index, animated: true)
@@ -135,7 +154,7 @@ enum ShellSlideRole: Equatable {
 }
 
 /// The stack's state: which page is shown, which is leaving, and which have
-/// been built.
+/// been built, for a number of tabs.
 struct ShellSlideState: Equatable {
     /// The tab spring: the shared tokens' stiffness 340, damping 30, mass 1,
     /// starting at 0.4 of the way per second.
@@ -146,8 +165,13 @@ struct ShellSlideState: Equatable {
         initialVelocity: M3ETokens.motionTabSpringInitialVelocity
     )
 
+    /// The number of tabs the state is for.
+    let count: Int
     /// The page shown.
     private(set) var current: Int
+    /// The page last asked for. A slide queued for another page does not
+    /// run.
+    private(set) var target: Int
     /// The page sliding out, while a switch animates.
     private(set) var exiting: Int?
     /// 1 when the current page came from a later index, -1 from an earlier.
@@ -157,11 +181,28 @@ struct ShellSlideState: Equatable {
     /// The pages built so far.
     private(set) var built: Set<Int>
     /// How many times each page has been switched to.
-    private(set) var activation = ShellTabActivation()
+    private(set) var activation: ShellTabActivation
 
-    init(current: Int) {
+    /// The page at `current` alone, of `count` tabs.
+    init(current: Int, count: Int) {
+        self.count = count
         self.current = current
+        self.target = current
         self.built = [current]
+        self.activation = ShellTabActivation(tabCount: count)
+    }
+
+    /// The state for `count` tabs showing `current`: this one while the
+    /// number of tabs is the same; otherwise a fresh start with the page at
+    /// `current` alone and no switch counted, as the other kits keep their
+    /// stack's state for one number of tabs.
+    func forTabCount(_ count: Int, current: Int) -> ShellSlideState {
+        guard count != self.count else { return self }
+        var fresh = ShellSlideState(current: current, count: count)
+        // The phase the slide animates keeps counting, so it never jumps
+        // back to a number a page has seen.
+        fresh.switches = switches
+        return fresh
     }
 
     func isBuilt(_ index: Int) -> Bool { built.contains(index) }
@@ -171,12 +212,21 @@ struct ShellSlideState: Equatable {
         return index == exiting ? .exiting : .hidden
     }
 
-    /// Builds the page at `index` without showing it.
-    mutating func build(_ index: Int) { built.insert(index) }
+    /// Asks for the page at `index`, to slide to it from the next update:
+    /// builds it without showing it.
+    mutating func request(_ index: Int) {
+        target = index
+        built.insert(index)
+    }
 
-    /// Shows the page at `index`, sliding when `animated`. Returns false
-    /// when it is already shown.
+    /// Whether a slide queued for the page at `index` runs: only while it
+    /// is still the page last asked for, and not shown already.
+    func shouldSlide(to index: Int) -> Bool { index == target && index != current }
+
+    /// Shows the page at `index`, sliding when `animated`, and makes it the
+    /// page last asked for. Returns false when it is already shown.
     mutating func switchTo(_ index: Int, animated: Bool) -> Bool {
+        target = index
         guard index != current else { return false }
         built.insert(index)
         activation.activate(index)
@@ -191,15 +241,6 @@ struct ShellSlideState: Equatable {
     /// started since.
     mutating func finishSwitch(_ switches: Int) {
         if switches == self.switches { exiting = nil }
-    }
-
-    /// Starts over with the page at `current` alone, as when the number of
-    /// tabs changes.
-    mutating func reset(current: Int) {
-        self.current = current
-        exiting = nil
-        built = [current]
-        activation = ShellTabActivation()
     }
 }
 

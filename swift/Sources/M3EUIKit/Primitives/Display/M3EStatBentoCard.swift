@@ -13,15 +13,20 @@ import SwiftUI
 /// on a square in the tone's accent (``M3EExtendedColors/accent(_:)``), as
 /// iOS's Settings draws its icons; the label is secondary text; the figure
 /// takes the ``M3ETypography/supportingMetric`` role. The trend chip is a
-/// capsule washed with iOS's green, or red for a bad trend, its text in the
-/// same colour; with Increase Contrast on, iOS darkens both colours. At
+/// capsule washed with iOS's green, or red for a bad trend. In dark mode its
+/// text is in the same colour; in light mode, where iOS's green and red are
+/// too light to read on their wash, it is in a darker shade of the same hue,
+/// which reads at 4.5:1 or more on the chip, as the other kits' chip text
+/// does. With Increase Contrast on, iOS darkens its own green and red. At
 /// accessibility text sizes, when the chip no longer fits beside the badge,
 /// it moves under it.
 ///
 /// Given an `action` the card is an ``M3EPressableCard``: it presses down,
 /// plays a selection haptic, and VoiceOver reads it as a button. Without one
-/// it is a plain card, and VoiceOver reads it as one element: the label,
-/// the figure and the trend.
+/// it is a plain card. Either way VoiceOver reads the card as one element,
+/// in the order the other kits read theirs: the card's label, then the
+/// figure and the trend ("Income, $4,820.00, +4%"), though the trend chip is
+/// drawn above them.
 public struct M3EStatBentoCard: View {
     private let label: LocalizedStringKey
     private let value: M3ECurrencyText
@@ -34,6 +39,7 @@ public struct M3EStatBentoCard: View {
     @Environment(\.m3eColors) private var colors
     @Environment(\.m3eTypography) private var type
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.locale) private var locale
 
     /// A card for an amount of money, formatted in the environment's locale.
     ///
@@ -124,11 +130,25 @@ public struct M3EStatBentoCard: View {
     public var body: some View {
         if let action {
             M3EPressableCard(action: action) { card }
+                .accessibilityLabel(Text(label))
+                .accessibilityValue(spokenValue)
         } else {
             card
                 .background(colors.tintedCardColor, in: M3ERadius.cardShape)
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(label))
+                .accessibilityValue(spokenValue)
         }
+    }
+
+    /// What VoiceOver reads after the card's label: the figure, then the
+    /// trend. Built here rather than combined from the card's children,
+    /// which VoiceOver would read in the order they are drawn, the trend
+    /// first.
+    private var spokenValue: Text {
+        let figure = value.string(in: locale)
+        guard let trend else { return Text(verbatim: figure) }
+        return Text("\(Text(verbatim: figure)), \(Text(trend))")
     }
 
     private var card: some View {
@@ -167,7 +187,7 @@ public struct M3EStatBentoCard: View {
             let color = DisplayTrend.color(isNegative: isNegativeTrend, colors: colors)
             Text(trend)
                 .font(type.chipLabel)
-                .foregroundStyle(color)
+                .foregroundStyle(DisplayTrend.textColor(isNegative: isNegativeTrend, colors: colors, colorScheme: colorScheme))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .background(color.opacity(DisplayTrend.washOpacity(colorScheme)), in: Capsule())
@@ -184,8 +204,31 @@ enum DisplayTrend {
         isNegative ? colors.negativeAccent : colors.accent(.positive)
     }
 
-    /// How strongly the chip's colour washes its capsule: lighter in light
-    /// mode, so the chip's text keeps its contrast, as in the other kits.
+    /// The chip's text colour. In dark mode, the chip's colour itself. In
+    /// light mode, a darker shade of its hue (``lightPositiveText``,
+    /// ``lightNegativeText``): iOS's green and red, even their Increase
+    /// Contrast shades, read at under 4.5:1 on their own wash over the
+    /// card, where these read at 4.5:1 or more.
+    static func textColor(isNegative: Bool, colors: M3EExtendedColors, colorScheme: ColorScheme) -> Color {
+        if colorScheme == .dark {
+            color(isNegative: isNegative, colors: colors)
+        } else {
+            isNegative ? lightNegativeText : lightPositiveText
+        }
+    }
+
+    /// A gain's text in light mode: `#185E29`, the hue of iOS's green
+    /// (`#248A3D` with Increase Contrast), darker.
+    static let lightPositiveText = Color(.sRGB, red: 0x18 / 255, green: 0x5E / 255, blue: 0x29 / 255)
+
+    /// A loss's text in light mode: `#A10010`, the hue of iOS's red
+    /// (`#D70015` with Increase Contrast), darker.
+    static let lightNegativeText = Color(.sRGB, red: 0xA1 / 255, green: 0x00 / 255, blue: 0x10 / 255)
+
+    /// How strongly the chip's colour washes its capsule: 12% in light mode
+    /// and 18% in dark, as in the other kits. The wash alone does not keep
+    /// the text readable in light mode; ``textColor(isNegative:colors:colorScheme:)``
+    /// does.
     static func washOpacity(_ colorScheme: ColorScheme) -> Double {
         colorScheme == .dark ? 0.18 : 0.12
     }

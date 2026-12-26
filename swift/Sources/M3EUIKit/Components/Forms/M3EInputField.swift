@@ -13,11 +13,13 @@ import SwiftUI
 /// is read after it.
 ///
 /// It is a row's content: put it in a `List` or `Form` section, or an
-/// ``M3EFormCard``, which inset it as a row. Hide the label above it with
-/// SwiftUI's `labelsHidden()`; it still names the field. Set the keyboard
-/// with SwiftUI's own modifiers (`keyboardType(_:)`,
-/// `textContentType(_:)`, `submitLabel(_:)`), the other kits'
-/// `keyboardOptions`.
+/// ``M3EFormCard``, which inset it as a row. Buttons in the trailing view
+/// are borderless unless they set a style of their own, so in a list each
+/// acts alone, where a button in the automatic style would take taps
+/// anywhere on the row. Hide the label above it with SwiftUI's
+/// `labelsHidden()`; it still names the field. Set the keyboard with
+/// SwiftUI's own modifiers (`keyboardType(_:)`, `textContentType(_:)`,
+/// `submitLabel(_:)`), the other kits' `keyboardOptions`.
 ///
 /// Where the other kits draw the field on an inset surface with an outline
 /// that thickens on focus and turns red in error, iOS draws a grouped
@@ -49,7 +51,8 @@ public struct M3EInputField<Trailing: View>: View {
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
-    ///   - trailing: a view at the field's end, such as a button.
+    ///   - trailing: a view at the field's end, such as a button; its
+    ///     buttons are borderless.
     public init(
         _ titleKey: LocalizedStringKey,
         text: Binding<String>,
@@ -80,7 +83,8 @@ public struct M3EInputField<Trailing: View>: View {
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
-    ///   - trailing: a view at the field's end, such as a button.
+    ///   - trailing: a view at the field's end, such as a button; its
+    ///     buttons are borderless.
     @_disfavoredOverload
     public init<S: StringProtocol>(
         _ title: S,
@@ -134,6 +138,9 @@ public struct M3EInputField<Trailing: View>: View {
                     .font(type.body)
                     .foregroundStyle(.primary)
                 trailing
+                    // In a list an automatic button would take taps anywhere
+                    // on the row; a borderless one acts alone.
+                    .buttonStyle(.borderless)
                 if isError {
                     FormsErrorMark()
                 }

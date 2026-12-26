@@ -10,8 +10,9 @@ import SwiftUI
 /// control is about as high at the standard text size.
 ///
 /// A tap plays a light impact, then calls `action`. While `isLoading` it
-/// shows a spinner in its label's place and takes no taps, but keeps its
-/// colours, so the spinner stays visible on the tint. VoiceOver still hears
+/// shows a spinner in its label's place and does nothing when tapped, but
+/// keeps its colours, so the spinner stays visible on the tint; a tap on
+/// it then does not reach what is beneath it either. VoiceOver still hears
 /// its title, as a dimmed button, as the other kits name it while loading.
 ///
 /// Disable it with SwiftUI's `.disabled(_:)`, as any button.
@@ -32,7 +33,7 @@ public struct M3EConfirmButton: View {
     ///   - titleKey: the button's title, and its name for VoiceOver while
     ///     it is loading.
     ///   - isLoading: whether to show a spinner instead of the title and
-    ///     take no taps; the button keeps its colours meanwhile.
+    ///     do nothing when tapped; the button keeps its colours meanwhile.
     ///   - action: what the button does, called after a light impact.
     public init(_ titleKey: LocalizedStringKey, isLoading: Bool = false, action: @escaping () -> Void) {
         self.init(title: Text(titleKey), isLoading: isLoading, action: action)
@@ -44,7 +45,7 @@ public struct M3EConfirmButton: View {
     ///   - title: the button's title, and its name for VoiceOver while it
     ///     is loading.
     ///   - isLoading: whether to show a spinner instead of the title and
-    ///     take no taps; the button keeps its colours meanwhile.
+    ///     do nothing when tapped; the button keeps its colours meanwhile.
     ///   - action: what the button does, called after a light impact.
     @_disfavoredOverload
     public init<S: StringProtocol>(_ title: S, isLoading: Bool = false, action: @escaping () -> Void) {
@@ -78,9 +79,18 @@ public struct M3EConfirmButton: View {
         .controlsProminentButtonStyle()
         .buttonBorderShape(.capsule)
         .controlSize(.large)
-        // Loading takes no taps without disabling the button, which would
-        // grey its tint out from under the spinner.
-        .allowsHitTesting(!isLoading)
+        // While loading, a clear capsule over the button takes its taps and
+        // does nothing with them: they neither reach the button nor fall
+        // through to what is beneath it, as they would if the button were
+        // left out of hit testing. Disabling the button instead would grey
+        // its tint out from under the spinner.
+        .overlay {
+            if isLoading {
+                Color.clear
+                    .contentShape(Capsule())
+                    .onTapGesture {}
+            }
+        }
         // VoiceOver hears a button with the title, dimmed while loading.
         .accessibilityRepresentation {
             Button(action: tap) { title }

@@ -124,9 +124,12 @@ enum ControlsMotion {
 }
 
 /// iOS's tinted look, as a tinted button draws it: the tint at low opacity
-/// under a label in the tint. The kit's brand tint is dark, and the theme
-/// gives it no lighter shade for dark mode, so in dark mode the label is
-/// the primary label colour over a deeper wash, to stay legible.
+/// under a label in the tint. In dark mode the label is the primary label
+/// colour over a deeper wash instead, to stay legible whatever the tint.
+/// The brand tint's dark-mode shade (`#4796A9`, see
+/// ``M3ETheme/brandColor``) reads at 5.0:1 straight on a dark card, but on
+/// its own wash over that card only at about 4:1, short of the 4.5:1 text
+/// needs; and an app's own tint may have no lighter shade for dark mode.
 enum ControlsTinted {
     /// The wash under the label.
     static func fill(_ scheme: ColorScheme) -> AnyShapeStyle {

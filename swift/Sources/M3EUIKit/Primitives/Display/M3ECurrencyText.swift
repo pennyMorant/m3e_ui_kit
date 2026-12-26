@@ -74,7 +74,7 @@ public struct M3ECurrencyText: View {
     }
 
     public var body: some View {
-        let parts = self.parts
+        let parts = parts(in: locale)
         parts.text(dimsFraction: dimsCents)
             .lineLimit(1)
             .minimumScaleFactor(DisplayAmountParts.minimumScaleFactor)
@@ -96,7 +96,13 @@ public struct M3ECurrencyText: View {
         }
     }
 
-    private var parts: DisplayAmountParts {
+    /// The figure's text as it is shown in `locale`, and as VoiceOver
+    /// reads it.
+    func string(in locale: Locale) -> String {
+        parts(in: locale).string
+    }
+
+    private func parts(in locale: Locale) -> DisplayAmountParts {
         switch source {
         case let .amount(amount, currencyCode):
             DisplayAmountParts.currency(amount, code: currencyCode, locale: locale)

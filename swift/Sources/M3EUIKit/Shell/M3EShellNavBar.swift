@@ -176,40 +176,45 @@ struct ShellTabView<Content: View>: View {
     @State private var activation = ShellTabActivation()
 
     var body: some View {
-        if destinations.isEmpty {
-            EmptyView()
-        } else {
-            let current = ShellTabs.clamped(selection, count: destinations.count)
-            let picked = Binding<Int>(
-                get: { current },
-                set: { index in
-                    if ShellTabs.commit(index, current: current, haptics: .shared) { selection = index }
-                }
-            )
-            let tabs = TabView(selection: picked) {
-                ForEach(Array(destinations.indices), id: \.self) { index in
-                    Tab(value: index) {
-                        content(index)
-                            .environment(\.m3eTabActive, index == current)
-                            .environment(\.m3eTabActivationTick, activation.tick(for: index))
-                    } label: {
-                        Label {
-                            destinations[index].label
-                        } icon: {
-                            Image(systemName: destinations[index].systemImage(isSelected: index == current))
+        let current = ShellTabs.clamped(selection, count: destinations.count)
+        let position = ShellTabPosition(count: destinations.count, current: current)
+        // Counts kept for another number of tabs are not shown, even in the
+        // update that brings the new number, before the change below.
+        let activation = self.activation.forTabCount(destinations.count)
+        // The handler sits on a container that stays while there are no
+        // destinations, so destinations that come back count from 0 too.
+        ZStack {
+            if !destinations.isEmpty {
+                let picked = Binding<Int>(
+                    get: { current },
+                    set: { index in
+                        if ShellTabs.commit(index, current: current, haptics: .shared) { selection = index }
+                    }
+                )
+                let tabs = TabView(selection: picked) {
+                    ForEach(Array(destinations.indices), id: \.self) { index in
+                        Tab(value: index) {
+                            content(index)
+                                .environment(\.m3eTabActive, index == current)
+                                .environment(\.m3eTabActivationTick, activation.tick(for: index))
+                        } label: {
+                            Label {
+                                destinations[index].label
+                            } icon: {
+                                Image(systemName: destinations[index].systemImage(isSelected: index == current))
+                            }
                         }
                     }
                 }
-            }
-            .onChange(of: current) { _, index in activation.activate(index) }
-            .onChange(of: destinations.count) { activation = ShellTabActivation() }
 
-            if adaptsToSidebar {
-                tabs.tabViewStyle(.sidebarAdaptable)
-            } else {
-                tabs
+                if adaptsToSidebar {
+                    tabs.tabViewStyle(.sidebarAdaptable)
+                } else {
+                    tabs
+                }
             }
         }
+        .onChange(of: position) { old, new in self.activation.follow(from: old, to: new) }
     }
 }
 
@@ -232,16 +237,47 @@ enum ShellTabs {
     }
 }
 
+/// A tab container's number of tabs and the tab shown, whose changes it
+/// follows.
+struct ShellTabPosition: Equatable {
+    /// The number of tabs.
+    let count: Int
+    /// The index of the tab shown, within the tabs (0 when there are none).
+    let current: Int
+}
+
 /// How many times each tab has been switched to: the value of
 /// ``SwiftUICore/EnvironmentValues/m3eTabActivationTick`` in its page.
+/// The counts are for one number of tabs, as the other kits keep them.
 struct ShellTabActivation: Equatable {
+    /// The number of tabs the counts are for.
+    let tabCount: Int
     private var ticks: [Int: Int] = [:]
+
+    /// No switch counted yet, for `tabCount` tabs.
+    init(tabCount: Int = 0) {
+        self.tabCount = tabCount
+    }
 
     /// The count of the tab at `index`: 0 until it is first switched to.
     func tick(for index: Int) -> Int { ticks[index, default: 0] }
 
     /// Counts a switch to the tab at `index`.
     mutating func activate(_ index: Int) { ticks[index, default: 0] += 1 }
+
+    /// The counts for `tabCount` tabs: these, or none counted yet when they
+    /// were kept for another number of tabs.
+    func forTabCount(_ tabCount: Int) -> ShellTabActivation {
+        tabCount == self.tabCount ? self : ShellTabActivation(tabCount: tabCount)
+    }
+
+    /// Follows the tabs from `old` to `new`: a change in the number of tabs
+    /// starts the counts over (the tab shown then is not counted, as it was
+    /// not switched to); a switch to another tab counts it.
+    mutating func follow(from old: ShellTabPosition, to new: ShellTabPosition) {
+        self = forTabCount(new.count)
+        if old.count == new.count, old.current != new.current { activate(new.current) }
+    }
 }
 
 private let previewDestinations = [

@@ -41,6 +41,35 @@ private func shellRenderedSize<V: View>(
     return CGSize(width: CGFloat(image.width) / renderer.scale, height: CGFloat(image.height) / renderer.scale)
 }
 
+/// What the views inside a sheet saw.
+@MainActor
+private final class SheetContextLog {
+    var inGroupedCard: [Bool] = []
+    var styledButtons = 0
+}
+
+/// Records whether it is told it is in the kit's grouped card.
+private struct SheetContextProbe: View {
+    let log: SheetContextLog
+    @Environment(\.formsInGroupedCard) private var inGroupedCard
+
+    var body: some View {
+        let _ = log.inGroupedCard.append(inGroupedCard)
+        Color.clear.frame(height: 20)
+    }
+}
+
+/// Counts the buttons it draws, as the kit card's `.borderless` would draw
+/// them. (A primitive style: the Mac's image renderer draws those.)
+private struct SheetRecordingButtonStyle: PrimitiveButtonStyle {
+    let log: SheetContextLog
+
+    func makeBody(configuration: Configuration) -> some View {
+        log.styledButtons += 1
+        return Button(configuration)
+    }
+}
+
 private let shellDestinations = [
     M3ENavDestination("Home", systemImage: "house", selectedSystemImage: "house.fill"),
     M3ENavDestination("Ledger", systemImage: "list.bullet.rectangle"),
@@ -99,6 +128,35 @@ struct ShellNavigationTests {
         #expect(activation.tick(for: 2) == 0)
     }
 
+    @Test("A switch counts the tab; a change in the number of tabs counts from 0 again")
+    func activationFollowsTheTabs() {
+        var activation = ShellTabActivation(tabCount: 3)
+        activation.follow(from: ShellTabPosition(count: 3, current: 0), to: ShellTabPosition(count: 3, current: 1))
+        activation.follow(from: ShellTabPosition(count: 3, current: 1), to: ShellTabPosition(count: 3, current: 2))
+        #expect(activation.tick(for: 1) == 1)
+        #expect(activation.tick(for: 2) == 1)
+
+        // Three tabs, none, three again: the selection is clamped on the way,
+        // and the tab shown when they come back is not counted.
+        activation.follow(from: ShellTabPosition(count: 3, current: 2), to: ShellTabPosition(count: 0, current: 0))
+        activation.follow(from: ShellTabPosition(count: 0, current: 0), to: ShellTabPosition(count: 3, current: 2))
+        #expect(activation.tabCount == 3)
+        #expect(activation.tick(for: 1) == 0)
+        #expect(activation.tick(for: 2) == 0)
+
+        activation.follow(from: ShellTabPosition(count: 3, current: 2), to: ShellTabPosition(count: 3, current: 0))
+        #expect(activation.tick(for: 0) == 1)
+    }
+
+    @Test("Counts kept for another number of tabs are not shown")
+    func activationForTabCount() {
+        var activation = ShellTabActivation(tabCount: 3)
+        activation.activate(1)
+        #expect(activation.forTabCount(3).tick(for: 1) == 1)
+        #expect(activation.forTabCount(2).tick(for: 1) == 0)
+        #expect(activation.forTabCount(2).tabCount == 2)
+    }
+
     @Test("Both variants are there, as in the other kits")
     func variants() {
         #expect(M3ENavBarVariant.allCases == [.floating, .standard])
@@ -123,7 +181,8 @@ struct ShellNavigationTests {
 struct ShellSlideTests {
     @Test("It starts with the current page alone, at rest")
     func initial() {
-        let state = ShellSlideState(current: 1)
+        let state = ShellSlideState(current: 1, count: 3)
+        #expect(state.count == 3)
         #expect(state.built == [1])
         #expect(state.role(of: 1) == .current)
         #expect(state.role(of: 0) == .hidden)
@@ -132,7 +191,7 @@ struct ShellSlideTests {
 
     @Test("A switch builds the new page, slides it in, and slides the old one out")
     func animatedSwitch() {
-        var state = ShellSlideState(current: 0)
+        var state = ShellSlideState(current: 0, count: 3)
         let switched = state.switchTo(2, animated: true)
         #expect(switched)
         #expect(state.current == 2)
@@ -161,7 +220,7 @@ struct ShellSlideTests {
 
     @Test("Under Reduce Motion a switch is immediate")
     func immediateSwitch() {
-        var state = ShellSlideState(current: 0)
+        var state = ShellSlideState(current: 0, count: 3)
         let switched = state.switchTo(1, animated: false)
         #expect(switched)
         #expect(state.exiting == nil)
@@ -171,29 +230,69 @@ struct ShellSlideTests {
 
     @Test("Switching to the current page does nothing")
     func sameIndex() {
-        var state = ShellSlideState(current: 1)
+        var state = ShellSlideState(current: 1, count: 3)
         let switched = state.switchTo(1, animated: true)
         #expect(!switched)
         #expect(state.switches == 0)
     }
 
-    @Test("A page can be built before it is shown")
-    func build() {
-        var state = ShellSlideState(current: 0)
-        state.build(2)
+    @Test("A page asked for is built before it is shown, and slid to")
+    func request() {
+        var state = ShellSlideState(current: 0, count: 3)
+        state.request(2)
         #expect(state.isBuilt(2))
         #expect(state.role(of: 2) == .hidden)
+        #expect(state.target == 2)
+        #expect(state.shouldSlide(to: 2))
+    }
+
+    @Test("A slide queued for a page runs only while it is the page last asked for")
+    func latestRequest() {
+        // There and back before the slide starts: neither slide runs.
+        var state = ShellSlideState(current: 0, count: 3)
+        state.request(1)
+        state.request(0)
+        #expect(!state.shouldSlide(to: 1))
+        #expect(!state.shouldSlide(to: 0), "already shown")
+
+        // Twice: only the last runs.
+        state.request(1)
+        state.request(2)
+        #expect(!state.shouldSlide(to: 1))
+        #expect(state.shouldSlide(to: 2))
+        _ = state.switchTo(2, animated: true)
+        #expect(!state.shouldSlide(to: 2), "done")
+    }
+
+    @Test("An immediate switch, under Reduce Motion, is the page last asked for too")
+    func immediateSwitchIsLatest() {
+        var state = ShellSlideState(current: 0, count: 3)
+        state.request(1)
+        _ = state.switchTo(2, animated: false)
+        #expect(!state.shouldSlide(to: 1))
+
+        state.request(1)
+        // Back to the page shown: nothing to switch, but the slide is dropped.
+        let switched = state.switchTo(2, animated: false)
+        #expect(!switched)
+        #expect(!state.shouldSlide(to: 1))
     }
 
     @Test("A change in the number of tabs starts over with the current page")
-    func reset() {
-        var state = ShellSlideState(current: 0)
+    func startOver() {
+        var state = ShellSlideState(current: 0, count: 3)
         _ = state.switchTo(2, animated: true)
-        state.reset(current: 1)
-        #expect(state.current == 1)
-        #expect(state.exiting == nil)
-        #expect(state.built == [1])
-        #expect(state.activation.tick(for: 2) == 0)
+        state.request(0)
+        #expect(state.forTabCount(3, current: 2) == state, "the same number of tabs keeps it")
+
+        let fresh = state.forTabCount(4, current: 1)
+        #expect(fresh.count == 4)
+        #expect(fresh.current == 1)
+        #expect(fresh.exiting == nil)
+        #expect(fresh.built == [1])
+        #expect(fresh.activation.tick(for: 2) == 0)
+        #expect(!fresh.shouldSlide(to: 0), "a slide queued before is dropped")
+        #expect(fresh.switches == state.switches, "the slide's phase keeps counting")
     }
 
     @Test("The entering page slides in from its side and overshoots")
@@ -382,6 +481,76 @@ struct ShellOverlayTests {
         #expect(size == CGSize(width: 390, height: 500))
     }
 
+    @Test("A literal title and subtitle are both looked up")
+    func sheetLiteralTitles() throws {
+        let sheet = try sheetHeader(Color.clear.m3eBottomSheet("Filter", isPresented: .constant(false), subtitle: "Pick what to show") {
+            EmptyView()
+        })
+        #expect(sheet.title == Text(LocalizedStringKey("Filter")))
+        #expect(sheet.title != Text(verbatim: "Filter"))
+        #expect(sheet.subtitle == Text(LocalizedStringKey("Pick what to show")))
+        #expect(sheet.subtitle != Text(verbatim: "Pick what to show"))
+    }
+
+    @Test("A literal title with a Text subtitle of a string: the title is looked up, the string shown as it is")
+    func sheetLiteralTitleTextSubtitle() throws {
+        let name = "Coffee"
+        // `subtitle: name` itself does not compile: no overload takes a
+        // String subtitle, so it cannot take the one for a string title.
+        let mixed = try sheetHeader(Color.clear.m3eBottomSheet("Filter", isPresented: .constant(false), subtitle: Text(name)) {
+            EmptyView()
+        })
+        #expect(mixed.title == Text(LocalizedStringKey("Filter")))
+        #expect(mixed.subtitle == Text(verbatim: "Coffee"))
+
+        let note: Text? = Text(name)
+        let optional = try sheetHeader(Color.clear.m3eBottomSheet("Filter", isPresented: .constant(false), subtitle: note) {
+            EmptyView()
+        })
+        #expect(optional.title == Text(LocalizedStringKey("Filter")))
+
+        let key: LocalizedStringKey = "Filter"
+        let keyed = try sheetHeader(Color.clear.m3eBottomSheet(key, isPresented: .constant(false), subtitle: Text(name)) {
+            EmptyView()
+        })
+        #expect(keyed.title == Text(LocalizedStringKey("Filter")))
+    }
+
+    @Test("A literal title alone is looked up; a string title is shown as it is")
+    func sheetTitleAlone() throws {
+        let literal = try sheetHeader(Color.clear.m3eBottomSheet("Filter", isPresented: .constant(false)) { EmptyView() })
+        #expect(literal.title == Text(LocalizedStringKey("Filter")))
+        #expect(literal.subtitle == nil)
+
+        let name = "Coffee"
+        let string = try sheetHeader(Color.clear.m3eBottomSheet(name, isPresented: .constant(false)) { EmptyView() })
+        #expect(string.title == Text(verbatim: "Coffee"))
+        #expect(string.title != Text(LocalizedStringKey("Coffee")))
+        let withSubtitle = try sheetHeader(Color.clear.m3eBottomSheet(name, isPresented: .constant(false), subtitle: Text("Details")) {
+            EmptyView()
+        })
+        #expect(withSubtitle.title == Text(verbatim: "Coffee"))
+        #expect(withSubtitle.subtitle == Text(LocalizedStringKey("Details")))
+    }
+
+    @Test("The sheet starts afresh: its rows and buttons are not drawn as in the kit's card it was opened from")
+    func sheetFreshContext() throws {
+        let log = SheetContextLog()
+        let body = ShellSheetBody(title: Text(verbatim: "Filter"), subtitle: nil) {
+            VStack {
+                SheetContextProbe(log: log)
+                Button {} label: { Text(verbatim: "Apply") }
+            }
+        }
+        // What a kit card gives its rows, and a sheet opened from one inherits.
+        .environment(\.formsInGroupedCard, true)
+        .buttonStyle(SheetRecordingButtonStyle(log: log))
+        _ = try shellRenderedSize(body, scheme: .light, proposal: ProposedViewSize(width: 390, height: 500))
+        #expect(!log.inGroupedCard.isEmpty)
+        #expect(!log.inGroupedCard.contains(true))
+        #expect(log.styledButtons == 0)
+    }
+
     @Test("The snack bar leaves after its duration, unless VoiceOver must reach its action")
     func snackBarDelay() {
         let four = Duration.seconds(4)
@@ -471,6 +640,13 @@ struct ShellOverlayTests {
         #expect(filled.height >= ShellSearch.minHeight)
     }
 
+    /// The title and subtitle `view`, a `Color.clear` given the kit's sheet,
+    /// shows: what tells which `m3eBottomSheet` a call took.
+    private func sheetHeader<V: View>(_ view: V) throws -> (title: Text, subtitle: Text?) {
+        let sheet = try #require(view as Any as? ModifiedContent<Color, ShellSheetModifier<EmptyView>>)
+        return (sheet.modifier.title, sheet.modifier.subtitle)
+    }
+
     private func shellSnack(actionLabel: Text?, action: (() -> Void)?) -> ShellSnackBar {
         ShellSnackBar(
             message: .verbatim("Entry deleted"),
@@ -480,5 +656,74 @@ struct ShellOverlayTests {
             duration: .seconds(4),
             bottomClearance: 16
         )
+    }
+}
+
+// MARK: - Snack bar timer
+
+@Suite("Shell: snack bar timer")
+struct ShellSnackBarTimerTests {
+    private let start = ContinuousClock.now
+
+    private func key(_ isPresented: Bool = true, _ message: String = "Saved", delay: Duration? = .seconds(4)) -> ShellSnackBarKey {
+        ShellSnackBarKey(isPresented: isPresented, announcement: message, delay: delay)
+    }
+
+    @Test("A showing is announced, and leaves its delay after it appeared")
+    func firstShowing() {
+        var timer = ShellSnackBarTimer()
+        let plan = timer.plan(for: key(), at: start)
+        #expect(plan.announces)
+        #expect(plan.deadline == start + .seconds(4))
+    }
+
+    @Test("Its page back on screen: not announced again, and the same deadline")
+    func pageComesBack() {
+        var timer = ShellSnackBarTimer()
+        _ = timer.plan(for: key(), at: start)
+        let back = timer.plan(for: key(), at: start + .seconds(3))
+        #expect(!back.announces)
+        #expect(back.deadline == start + .seconds(4), "1 second left")
+        let late = timer.plan(for: key(), at: start + .seconds(9))
+        #expect(late.deadline == start + .seconds(4), "past: it leaves at once")
+    }
+
+    @Test("A new message is announced, and its countdown starts then")
+    func newMessage() {
+        var timer = ShellSnackBarTimer()
+        _ = timer.plan(for: key(), at: start)
+        let plan = timer.plan(for: key(true, "Deleted"), at: start + .seconds(1))
+        #expect(plan.announces)
+        #expect(plan.deadline == start + .seconds(5))
+    }
+
+    @Test("VoiceOver turned on stops the countdown; turned off, it starts then, without a second announcement")
+    func delayChanges() {
+        var timer = ShellSnackBarTimer()
+        _ = timer.plan(for: key(), at: start)
+        // VoiceOver on, with an action: it stays.
+        let stays = timer.plan(for: key(delay: nil), at: start + .seconds(1))
+        #expect(!stays.announces)
+        #expect(stays.deadline == nil)
+        // VoiceOver off again: a whole delay from now.
+        let restarts = timer.plan(for: key(), at: start + .seconds(10))
+        #expect(!restarts.announces)
+        #expect(restarts.deadline == start + .seconds(14))
+        // Another duration: from now too.
+        let longer = timer.plan(for: key(delay: .seconds(8)), at: start + .seconds(11))
+        #expect(longer.deadline == start + .seconds(19))
+    }
+
+    @Test("Hidden, the showing is forgotten: the next is announced and counts afresh")
+    func hidden() {
+        var timer = ShellSnackBarTimer()
+        _ = timer.plan(for: key(), at: start)
+        let hidden = timer.plan(for: key(false), at: start + .seconds(1))
+        #expect(!hidden.announces)
+        #expect(hidden.deadline == nil)
+        #expect(timer == ShellSnackBarTimer())
+        let again = timer.plan(for: key(), at: start + .seconds(2))
+        #expect(again.announces)
+        #expect(again.deadline == start + .seconds(6))
     }
 }

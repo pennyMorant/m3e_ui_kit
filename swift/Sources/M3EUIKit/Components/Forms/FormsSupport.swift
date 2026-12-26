@@ -22,6 +22,12 @@ import SwiftUI
 // the list's own sections there. They stay the kit's cards: in a list each
 // card is a section of its own whose one row is the card, edge to edge on
 // a clear background (`formsListRowAsCard`).
+//
+// The card's context reaches all the way down its environment, so a sheet
+// or popover attached to one of its rows inherits it too: the kit's rows in
+// it would draw themselves as card rows (`formsInGroupedCard`), with
+// borderless buttons. The cards' docs say to attach such a sheet to the
+// card or the page, or to use `m3eBottomSheet`, which starts afresh.
 
 extension EnvironmentValues {
     /// Whether the view is in the kit's grouped card: true for the rows of an
@@ -104,28 +110,97 @@ enum FormsFeedback {
     }
 }
 
-/// The stops of ``M3EStepSliderCard``'s slider.
+/// The stops of ``M3EStepSliderCard``'s slider: the lower bound, every
+/// `step` from it, and the upper bound, numbered from 0 at the lower bound.
+///
+/// Stops are told apart by their numbers, not their values. Steps rarely
+/// add up exactly in binary (0 + 6 × 0.1 is 0.6000000000000001), so the
+/// value a caller stores for a stop (0.6) and the one the slider sets for it
+/// can differ in the last digit; both are the stop numbered 6. A stop's
+/// value is worked out from its number, so a value on a stop stays there.
 enum FormsStepSliderMath {
-    /// `value` moved to the nearest of the slider's stops: the lower bound,
-    /// every `step` from it, and the upper bound; halfway between two, the
-    /// higher. On a continuous slider (`step` nil or not positive) or an
-    /// empty range, `value` as it is.
+    /// The number of the stop nearest `value`, from 0 at the lower bound;
+    /// halfway between two, the higher. A value outside the bounds is at the
+    /// nearer end. Nil on a continuous slider (`step` nil or not positive),
+    /// an empty range, or one with too many stops to number.
+    static func stopIndex(_ value: Double, in bounds: ClosedRange<Double>, step: Double?) -> Int? {
+        FormsSliderStops(bounds: bounds, step: step)?.nearest(to: value)
+    }
+
+    /// `value` moved to the nearest of the slider's stops (see
+    /// ``stopIndex(_:in:step:)``). On a continuous slider or an empty range,
+    /// `value` within the bounds, where the slider's thumb shows it.
     static func snap(_ value: Double, in bounds: ClosedRange<Double>, step: Double?) -> Double {
-        let lower = bounds.lowerBound, upper = bounds.upperBound
-        guard let step, step > 0, upper > lower else { return value }
-        let clamped = min(max(value, lower), upper)
-        let below = lower + ((clamped - lower) / step).rounded(.down) * step
-        let above = min(below + step, upper)
-        return clamped - below < above - clamped ? below : above
+        guard let stops = FormsSliderStops(bounds: bounds, step: step) else {
+            return FormsSliderStops.clamp(value, to: bounds)
+        }
+        return stops.value(at: stops.nearest(to: value))
     }
 
     /// Whether moving from `oldValue` to `newValue` lands on another stop: on
-    /// a stepped slider, whether the two snap to different stops; on a
+    /// a stepped slider, whether the two are nearest different stops; on a
     /// continuous one, never, as Material's slider in the other kits plays
     /// no haptic.
     static func reachesAnotherStop(from oldValue: Double, to newValue: Double, in bounds: ClosedRange<Double>, step: Double?) -> Bool {
-        guard let step, step > 0 else { return false }
-        return snap(oldValue, in: bounds, step: step) != snap(newValue, in: bounds, step: step)
+        guard let stops = FormsSliderStops(bounds: bounds, step: step) else { return false }
+        return stops.nearest(to: oldValue) != stops.nearest(to: newValue)
+    }
+}
+
+/// A stepped slider's stops, numbered from 0 at the lower bound to `last`
+/// at the upper bound.
+private struct FormsSliderStops {
+    let lower: Double
+    let upper: Double
+    let step: Double
+    /// The upper bound's number.
+    let last: Int
+
+    /// The stops of a slider over `bounds` by `step`; nil when it has none to
+    /// number (see ``FormsStepSliderMath/stopIndex(_:in:step:)``).
+    init?(bounds: ClosedRange<Double>, step: Double?) {
+        let lower = bounds.lowerBound, upper = bounds.upperBound
+        guard let step, step > 0, upper > lower else { return nil }
+        let steps = (upper - lower) / step
+        // Past this, numbers no longer tell stops apart (and an infinite
+        // range has no count at all): the slider is as good as continuous.
+        guard steps < 1e12 else { return nil }
+        let whole = steps.rounded()
+        if abs(steps - whole) <= 1e-9 * max(1, steps) {
+            // The step divides the range, but for rounding (3 × 0.3 is
+            // 0.8999999999999999): the last step ends on the upper bound.
+            last = max(1, Int(whole))
+        } else {
+            // It does not: the upper bound is one more stop, after the last
+            // whole step.
+            last = Int(steps.rounded(.down)) + 1
+        }
+        self.lower = lower
+        self.upper = upper
+        self.step = step
+    }
+
+    /// `value` within `bounds`; a value that is not a number, the lower
+    /// bound.
+    static func clamp(_ value: Double, to bounds: ClosedRange<Double>) -> Double {
+        value.isNaN ? bounds.lowerBound : min(max(value, bounds.lowerBound), bounds.upperBound)
+    }
+
+    /// The value of the stop numbered `index`.
+    func value(at index: Int) -> Double {
+        if index <= 0 { return lower }
+        return index >= last ? upper : lower + Double(index) * step
+    }
+
+    /// The number of the stop nearest `value`; halfway between two, the
+    /// higher.
+    func nearest(to value: Double) -> Int {
+        let clamped = Self.clamp(value, to: lower...upper)
+        // The stop at or below it, and the next; measured between their
+        // values, as worked out from their numbers.
+        let below = min(Int(((clamped - lower) / step).rounded(.down)), last - 1)
+        let low = self.value(at: below), high = self.value(at: below + 1)
+        return clamped - low < high - clamped ? below : below + 1
     }
 }
 

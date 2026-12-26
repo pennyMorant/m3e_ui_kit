@@ -15,6 +15,12 @@ struct StringsTests {
         ("zh_CN", "重试"), ("zh", "重试"), ("zh-Hans", "重试"), ("zh-Hans-TW", "重试"),
         ("zh-Hant", "重試"), ("zh_TW", "重試"), ("zh_HK", "重試"), ("zh_MO", "重試"),
         ("zh-Hant-CN", "重試"),
+        ("zh_Hans", "重试"), ("zh_Hant", "重試"), ("zh_SG", "重试"),
+        // An explicit script wins over the region.
+        ("zh_Hans_TW", "重试"), ("zh_Hant_TW", "重試"), ("zh-Hans-US@rg=twzzzz", "重试"),
+        // With no script, the region decides, its override (rg) first.
+        ("zh_US@rg=twzzzz", "重試"), ("zh@rg=hkzzzz", "重試"), ("zh_CN@rg=mozzzz", "重試"),
+        ("zh_US", "重试"),
     ])
     func chinese(identifier: String, expected: String) {
         #expect(M3EString.retry.forLocale(Locale(identifier: identifier)) == expected)

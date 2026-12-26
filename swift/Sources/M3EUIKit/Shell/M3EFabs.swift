@@ -245,8 +245,9 @@ enum ShellFab {
     static let size: CGFloat = 64
     /// The expandable FAB's margins, Material's FAB margins in the other kits.
     static let margin: CGFloat = 16
-    /// The scale the FAB pops from, and shrinks to while pressed before
-    /// iOS 26.
+    /// The scale the FAB pops from: the other kits' 93%, which their FAB
+    /// also shrinks to while pressed (on iOS the glass reacts to the touch
+    /// instead).
     static let popScale: CGFloat = 0.93
     /// The symbol's size on a FAB of `size`: 24 points on 64.
     static func symbolSize(for size: CGFloat) -> CGFloat { size * 0.375 }

@@ -15,8 +15,16 @@ import SwiftUI
 ///
 /// As ``M3EFormCard`` (which adds a header and a footer), it is a card of
 /// its own on a page, and in a `List` or `Form` a section of its own whose
-/// one row is the card. Set its fill with SwiftUI's `backgroundStyle(_:)`;
-/// the other kits' `segmentColor`.
+/// one row is the card; its rows' buttons are borderless unless they set a
+/// style of their own, so in a list each acts alone. Set its fill with
+/// SwiftUI's `backgroundStyle(_:)`; the other kits' `segmentColor`.
+///
+/// A sheet or popover attached with SwiftUI's `sheet` or `popover` to one
+/// of its rows inherits the row's environment, which tells the kit's rows
+/// they are in the card: the kit's rows in the sheet would draw themselves
+/// as the card's rows, and its buttons would be borderless. Attach such a
+/// sheet to the card or to the page instead, or show it with the kit's
+/// `m3eBottomSheet`, which starts afresh.
 public struct M3ESegmentedCardList<Content: View>: View {
     private let cornerRadius: CGFloat
     private let content: Content

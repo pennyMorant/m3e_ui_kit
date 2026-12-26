@@ -10,11 +10,12 @@ import SwiftUI
 /// The kit's rows (``M3ESettingRow``, ``M3EToggleRow``) inset and
 /// highlight themselves; any other view is inset 16 points at the sides and
 /// 11 at the top and bottom, and is at least 44 points tall, as a list's
-/// row. Over the card is a header, when there is a title or a trailing
-/// view: the title in the kit's `cardTitle` role, a header for VoiceOver,
-/// with the trailing view (an action, say) at its end, 12 points above the
-/// card. Under the card is the footer, in the footnote style in the
-/// secondary colour, as a section's footer.
+/// row. Over the card is a header, when there is a title or the trailing
+/// view draws something (a trailing `if` that is false adds none): the
+/// title in the kit's `cardTitle` role, a header for VoiceOver, with the
+/// trailing view (an action, say) at its end, 12 points above the card.
+/// Under the card is the footer, in the footnote style in the secondary
+/// colour, as a section's footer.
 ///
 /// It is drawn the same on a page and in a list. On a page — a `VStack` in
 /// a `ScrollView`, on ``M3EExtendedColors/scaffoldBg`` — it is a card of
@@ -23,7 +24,17 @@ import SwiftUI
 /// background and separators do not show; put it in the list directly, not
 /// in a `Section`. For a list's own section, with its corner radius, swipe
 /// actions and selection, put the kit's rows in SwiftUI's `Section`
-/// instead: they are made for it.
+/// instead: they are made for it. Buttons in the card, its rows' and its
+/// header's, are borderless unless they set a style of their own, so in a
+/// list each acts alone, where a button in the automatic style would take
+/// taps anywhere on the card.
+///
+/// A sheet or popover attached with SwiftUI's `sheet` or `popover` to one
+/// of the card's rows inherits the row's environment, which tells the kit's
+/// rows they are in the card: the kit's rows in the sheet would draw
+/// themselves as the card's rows, and its buttons would be borderless.
+/// Attach such a sheet to the card or to the page instead, or show it with
+/// the kit's `m3eBottomSheet`, which starts afresh.
 ///
 /// Set its fill with SwiftUI's `backgroundStyle(_:)`; the other kits'
 /// `containerColor`. Where the other kits draw the title inside the card
@@ -45,7 +56,7 @@ public struct M3EFormCard<Content: View, Trailing: View>: View {
     ///   - footer: a note under the card, or nil for none.
     ///   - content: the card's rows, top to bottom.
     ///   - trailing: a view at the header's end, after the title, such as
-    ///     an action.
+    ///     an action; its buttons are borderless.
     public init(
         _ titleKey: LocalizedStringKey,
         footer: Text? = nil,
@@ -63,7 +74,7 @@ public struct M3EFormCard<Content: View, Trailing: View>: View {
     ///   - footer: a note under the card, or nil for none.
     ///   - content: the card's rows, top to bottom.
     ///   - trailing: a view at the header's end, after the title, such as
-    ///     an action.
+    ///     an action; its buttons are borderless.
     @_disfavoredOverload
     public init<S: StringProtocol>(
         _ title: S,
@@ -79,7 +90,9 @@ public struct M3EFormCard<Content: View, Trailing: View>: View {
     /// - Parameters:
     ///   - footer: a note under the card, or nil for none.
     ///   - content: the card's rows, top to bottom.
-    ///   - trailing: a view at the header's end, such as an action.
+    ///   - trailing: a view at the header's end, such as an action; its
+    ///     buttons are borderless. When it draws nothing, there is no
+    ///     header.
     public init(
         footer: Text? = nil,
         @ViewBuilder content: () -> Content,
@@ -98,10 +111,17 @@ public struct M3EFormCard<Content: View, Trailing: View>: View {
     public var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 0) {
-                if title != nil || Trailing.self != EmptyView.self {
-                    header
-                        .padding(.horizontal, FormsRowMetrics.horizontalInset)
-                        .padding(.bottom, 12)
+                // The trailing view's buttons are borderless, as the rows'
+                // are (FormsGroupedCard): in a list an automatic button
+                // would take taps on the whole card.
+                Group(subviews: trailing.buttonStyle(.borderless)) { trailingViews in
+                    // A header only when it has something to show: a
+                    // trailing `if` that is false adds none.
+                    if title != nil || !trailingViews.isEmpty {
+                        header(trailing: trailingViews)
+                            .padding(.horizontal, FormsRowMetrics.horizontalInset)
+                            .padding(.bottom, 12)
+                    }
                 }
                 FormsGroupedCard(cornerRadius: M3ERadius.card) { content }
                 if let footer {
@@ -117,7 +137,7 @@ public struct M3EFormCard<Content: View, Trailing: View>: View {
         }
     }
 
-    private var header: some View {
+    private func header(trailing: SubviewsCollection) -> some View {
         // At the accessibility sizes the trailing view goes under the title,
         // which keeps the width to wrap in.
         let layout = dynamicTypeSize.isAccessibilitySize

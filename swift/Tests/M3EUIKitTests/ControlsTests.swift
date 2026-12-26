@@ -82,6 +82,24 @@ struct ControlsInteractionTests {
         #expect(recorder.played == [.selection])
     }
 
+    @Test("Tapping the selected segment leaves the app's binding alone; another sets it once")
+    func segmentBinding() {
+        let recorder = ControlsHapticsRecorder()
+        var value = "week"
+        var writes = 0
+        let selection = Binding(get: { value }, set: { value = $0; writes += 1 })
+        let control = M3EPillSegmentedControl(selection: selection, items: [
+            M3EPillSegmentItem("Week", value: "week"), M3EPillSegmentItem("Month", value: "month"),
+        ])
+        control.select("week", haptics: recorder.haptics)
+        #expect(writes == 0)
+        #expect(recorder.played.isEmpty)
+        control.select("month", haptics: recorder.haptics)
+        #expect(writes == 1)
+        #expect(value == "month")
+        #expect(recorder.played == [.selection])
+    }
+
     @Test("A chip not selected ticks and selects; selected, it reselects silently")
     func pill() {
         let recorder = ControlsHapticsRecorder()
@@ -204,6 +222,28 @@ struct ControlsRulesTests {
     func segmentGap() {
         #expect(M3EPillSegmentedControl<String>.gap == 3)
     }
+
+    @Test("A destructive alert always has its cancel button; another, as asked", arguments: [
+        (true, false, true), (false, false, false), (true, true, true), (false, true, true),
+    ])
+    func cancelButton(requested: Bool, isDestructive: Bool, shows: Bool) {
+        #expect(ControlsConfirmDialog.showsCancelButton(requested, isDestructive: isDestructive) == shows)
+    }
+
+    @Test("Segments of a Sendable value are Sendable, so a static can keep them")
+    func sendableSegments() {
+        #expect(ControlsStaticSegments.periods.map(\.value) == [1, 2])
+        #expect(ControlsStaticSegments.periods.map(\.systemImage) == [nil, "calendar"])
+    }
+}
+
+/// Segments in a static, as an app keeps a fixed set: Swift 6 allows a
+/// static only of a Sendable type.
+private enum ControlsStaticSegments {
+    static let periods = [
+        M3EPillSegmentItem("Week", value: 1),
+        M3EPillSegmentItem("Month", value: 2, systemImage: "calendar"),
+    ]
 }
 
 @Suite("Controls: flow layout")
@@ -249,6 +289,49 @@ struct ControlsFlowLayoutTests {
     @Test("No views take no space")
     func empty() {
         #expect(arrange([], in: 200).size == .zero)
+    }
+}
+
+@Suite("Controls: segment layout")
+struct ControlsSegmentLayoutTests {
+    private let own: [CGFloat] = [40, 50, 100]
+
+    private func widths(in width: CGFloat?, equal: Bool, fills: Bool) -> [CGFloat] {
+        ControlsSegmentLayout.widths(own, in: width, equalWidths: equal, fills: fills, spacing: 3)
+    }
+
+    @Test("Equal widths want the widest segment's width each, so ViewThatFits sees what they need")
+    func equalOwnWidth() {
+        #expect(widths(in: nil, equal: true, fills: true) == [100, 100, 100])
+        #expect(widths(in: .infinity, equal: true, fills: true) == [100, 100, 100])
+    }
+
+    @Test("Given more, equal widths share the row equally")
+    func equalShares() {
+        #expect(widths(in: 366, equal: true, fills: true) == [120, 120, 120])
+    }
+
+    @Test("Title widths want each title's own")
+    func titlesOwnWidth() {
+        #expect(widths(in: nil, equal: false, fills: true) == own)
+        #expect(widths(in: nil, equal: false, fills: false) == own)
+    }
+
+    @Test("Given more, title widths that fill share what is over; others keep their own")
+    func titlesShareWhatIsOver() {
+        #expect(widths(in: 286, equal: false, fills: true) == [70, 80, 130])
+        #expect(widths(in: 286, equal: false, fills: false) == own)
+    }
+
+    @Test("Given less, each segment gives up its share")
+    func narrowed() {
+        #expect(widths(in: 101, equal: false, fills: true) == [20, 25, 50])
+        #expect(widths(in: 156, equal: true, fills: true) == [50, 50, 50])
+    }
+
+    @Test("No segments, no widths")
+    func noSegments() {
+        #expect(ControlsSegmentLayout.widths([], in: 200, equalWidths: true, fills: true, spacing: 3).isEmpty)
     }
 }
 
@@ -362,6 +445,81 @@ struct ControlsRenderingTests {
         let open = try rendered(tile(isExpanded: true))
         #expect(closed.height >= 58)
         #expect(open.height > closed.height + 40)
+    }
+
+    /// The columns of `view`, rendered `width` wide at 1x in a pure blue
+    /// tint, that are that blue on the middle row: where a selected
+    /// segment's capsule is, as nothing else is drawn in the tint.
+    private func tintColumns(_ view: some View, width: CGFloat) throws -> [Int] {
+        let renderer = ImageRenderer(content: view.m3eTheme(themeMode: .light, tint: Color(red: 0, green: 0, blue: 1)))
+        renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+        renderer.scale = 1
+        let image = try #require(renderer.cgImage)
+        var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try #require(CGContext(
+            data: &pixels, width: image.width, height: image.height, bitsPerComponent: 8,
+            bytesPerRow: image.width * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        let row = image.height / 2
+        return (0..<image.width).filter { x in
+            let i = (row * image.width + x) * 4
+            return pixels[i] < 60 && pixels[i + 1] < 60 && pixels[i + 2] > 200 && pixels[i + 3] > 200
+        }
+    }
+
+    /// The width of the selected segment's capsule in `view`.
+    private func capsuleWidth(_ view: some View, width: CGFloat) throws -> CGFloat {
+        let columns = try tintColumns(view, width: width)
+        let first = try #require(columns.first)
+        let last = try #require(columns.last)
+        return CGFloat(last - first + 1)
+    }
+
+    @Test("Equal widths that fit share the row equally")
+    func equalSegments() throws {
+        let control = M3EPillSegmentedControl(selection: .constant(1), items: [
+            M3EPillSegmentItem("One", value: 1), M3EPillSegmentItem("Two", value: 2),
+        ])
+        // (320 - 3 - 3 - 3) / 2, give or take the capsule's soft edge.
+        #expect(abs(try capsuleWidth(control, width: 320) - 155.5) <= 2)
+    }
+
+    @Test("Where equal widths would cut a title short, each segment is as wide as its title, still filling the row")
+    func titleWidthSegments() throws {
+        let long = M3EPillSegmentItem("Transfers between accounts", value: 4)
+        let alone = try capsuleWidth(
+            M3EPillSegmentedControl(selection: .constant(4), items: [long], equalWidth: false), width: 358
+        )
+        let control = M3EPillSegmentedControl(selection: .constant(4), items: [
+            M3EPillSegmentItem("All", value: 1), M3EPillSegmentItem("Out", value: 2),
+            M3EPillSegmentItem("In", value: 3), long,
+        ])
+        #expect(try capsuleWidth(control, width: 358) >= alone)
+        #expect(try rendered(control, width: 358).width == 358)
+        // Where equal widths fit, they are kept.
+        #expect(abs(try capsuleWidth(control, width: 900) - (900 - 6 - 9) / 4) <= 2)
+    }
+
+    @Test("Right to left, the first segment is on the right")
+    func rightToLeftSegments() throws {
+        let control = M3EPillSegmentedControl(selection: .constant(1), items: [
+            M3EPillSegmentItem("One", value: 1), M3EPillSegmentItem("Two", value: 2),
+        ])
+        let columns = try tintColumns(control.environment(\.layoutDirection, .rightToLeft), width: 300)
+        #expect(!columns.isEmpty)
+        #expect(columns.allSatisfy { $0 > 150 })
+    }
+
+    @Test("Of two segments with one value, only the first is selected")
+    func duplicateValues() throws {
+        let control = M3EPillSegmentedControl(selection: .constant(1), items: [
+            M3EPillSegmentItem("One", value: 1), M3EPillSegmentItem("Also one", value: 1),
+        ])
+        let columns = try tintColumns(control, width: 300)
+        #expect(!columns.isEmpty)
+        #expect(columns.allSatisfy { $0 < 150 }, "the capsule is under the second segment")
     }
 
     @Test("A segmented control without segments draws nothing")

@@ -7,10 +7,13 @@ import SwiftUI
 /// the trailing edge, in the kit's `compactMetric` role in the tint, and
 /// iOS's slider in the tint 8 points below. As the slider is moved, a
 /// selection haptic plays each time it reaches another stop; a continuous
-/// slider (no `step`) plays none. When the value changes its digits roll
-/// to the new one, as iOS's figures do, where the other kits count through
-/// the stops between; with Reduce Motion they change at once. At the
-/// accessibility text sizes the value goes under the title.
+/// slider (no `step`) plays none. Stops are told apart by their place on
+/// the slider, so a value the caller rounds (0.6 for the slider's
+/// 0.6000000000000001) is still the stop it was, with no haptic. When the
+/// value changes its digits roll to the new one, as iOS's figures do, where
+/// the other kits count through the stops between; with Reduce Motion they
+/// change at once. At the accessibility text sizes the value goes under the
+/// title.
 ///
 /// VoiceOver reads it as one adjustable slider: the title, the value as
 /// shown, and the subtitle as its hint; swiping up or down moves it a
@@ -50,6 +53,8 @@ public struct M3EStepSliderCard: View {
     ///   - subtitle: a line under the title, or nil for none.
     ///   - valueText: the shown value's text. It is given only values on the
     ///     slider's stops: the caller's value, moved to the nearest stop.
+    ///     On a continuous slider, the caller's value within `bounds`, where
+    ///     the thumb shows it.
     public init(
         _ titleKey: LocalizedStringKey,
         value: Binding<Double>,
@@ -76,6 +81,8 @@ public struct M3EStepSliderCard: View {
     ///   - subtitle: a line under the title, or nil for none.
     ///   - valueText: the shown value's text. It is given only values on the
     ///     slider's stops: the caller's value, moved to the nearest stop.
+    ///     On a continuous slider, the caller's value within `bounds`, where
+    ///     the thumb shows it.
     @_disfavoredOverload
     public init<S: StringProtocol>(
         _ title: S,

@@ -19,11 +19,102 @@ struct FormsStepSliderMathTests {
         #expect(FormsStepSliderMath.snap(value, in: bounds, step: step) == expected)
     }
 
-    @Test("A continuous slider and an empty range leave the value as it is")
+    @Test("A continuous slider and an empty range leave a value within the bounds as it is")
     func noStops() {
         #expect(FormsStepSliderMath.snap(30, in: 0...100, step: nil) == 30)
         #expect(FormsStepSliderMath.snap(30, in: 0...100, step: 0) == 30)
         #expect(FormsStepSliderMath.snap(5, in: 5...5, step: 1) == 5)
+    }
+
+    @Test("A continuous slider keeps the value within its bounds, where its thumb is")
+    func continuousClamps() {
+        #expect(FormsStepSliderMath.snap(1.5, in: 0...1, step: nil) == 1)
+        #expect(FormsStepSliderMath.snap(-0.5, in: 0...1, step: nil) == 0)
+        #expect(FormsStepSliderMath.snap(1.5, in: 0...1, step: 0) == 1)
+        #expect(FormsStepSliderMath.snap(0.25, in: 0...1, step: nil) == 0.25)
+        #expect(FormsStepSliderMath.snap(9, in: 5...5, step: 1) == 5)
+    }
+
+    /// Bounds and steps whose stops do not add up exactly in binary.
+    static let decimalSteps: [(ClosedRange<Double>, Double)] = [
+        (0...1, 0.1), (0...1, 0.05), (0...10, 0.1), (0...1, 0.01), (0.5...3, 0.1),
+        (1...2, 0.1), (0...100, 0.3), (-1...1, 0.1), (0...0.9, 0.3), (0...0.3, 0.1),
+    ]
+
+    @Test("A stop is the same stop, whether the caller wrote it or the slider added it up")
+    func sameStopHoweverComputed() {
+        for (bounds, step) in Self.decimalSteps {
+            let count = Int(((bounds.upperBound - bounds.lowerBound) / step).rounded())
+            for index in 0...count {
+                // The slider's stop: the lower bound plus so many steps
+                // (0 + 6 * 0.1 is 0.6000000000000001); the caller's: the
+                // decimal it stores (0.6).
+                let computed = min(bounds.lowerBound + Double(index) * step, bounds.upperBound)
+                let written = (computed * 1e6).rounded() / 1e6
+                #expect(
+                    !FormsStepSliderMath.reachesAnotherStop(from: written, to: computed, in: bounds, step: step),
+                    "\(bounds) by \(step): \(written) and \(computed)"
+                )
+                #expect(
+                    FormsStepSliderMath.snap(written, in: bounds, step: step)
+                        == FormsStepSliderMath.snap(computed, in: bounds, step: step),
+                    "\(bounds) by \(step): \(written) and \(computed)"
+                )
+            }
+        }
+    }
+
+    @Test("A value on a stop stays on it")
+    func snapIsIdempotent() {
+        for (bounds, step) in Self.decimalSteps + [(0...10, 3), (0...100, 25), (10...20, 5)] {
+            let span = bounds.upperBound - bounds.lowerBound
+            for tenth in -10...1010 {
+                let value = bounds.lowerBound + span * Double(tenth) / 1000
+                let stop = FormsStepSliderMath.snap(value, in: bounds, step: step)
+                #expect(
+                    FormsStepSliderMath.snap(stop, in: bounds, step: step) == stop,
+                    "\(bounds) by \(step): \(value) snaps to \(stop)"
+                )
+                #expect(
+                    !FormsStepSliderMath.reachesAnotherStop(from: value, to: stop, in: bounds, step: step),
+                    "\(bounds) by \(step): \(value) and its stop \(stop)"
+                )
+            }
+        }
+    }
+
+    @Test("Stops are numbered from the lower bound to the upper")
+    func stopNumbers() {
+        #expect(FormsStepSliderMath.stopIndex(0.6, in: 0...1, step: 0.1) == 6)
+        #expect(FormsStepSliderMath.stopIndex(6 * 0.1, in: 0...1, step: 0.1) == 6)
+        #expect(FormsStepSliderMath.stopIndex(37.5, in: 0...100, step: 25) == 2, "halfway: the higher")
+        #expect(FormsStepSliderMath.stopIndex(-5, in: 0...100, step: 25) == 0)
+        #expect(FormsStepSliderMath.stopIndex(9.6, in: 0...10, step: 3) == 4, "the upper bound, which 3 does not divide")
+        #expect(FormsStepSliderMath.stopIndex(0.4, in: 0...1, step: 5) == 0, "a step past the range: the bounds are the stops")
+        #expect(FormsStepSliderMath.stopIndex(0.5, in: 0...1, step: 5) == 1)
+        #expect(FormsStepSliderMath.stopIndex(30, in: 0...100, step: nil) == nil)
+        #expect(FormsStepSliderMath.stopIndex(5, in: 5...5, step: 1) == nil)
+    }
+
+    @Test("Values and steps with no sensible stop do not trap")
+    func edgeCases() {
+        #expect(FormsStepSliderMath.snap(.nan, in: 0...1, step: 0.1) == 0)
+        #expect(FormsStepSliderMath.snap(.infinity, in: 0...1, step: 0.1) == 1)
+        #expect(FormsStepSliderMath.snap(0.25, in: 0...1, step: .infinity) == 0)
+        // Too many stops to number: as good as continuous.
+        #expect(FormsStepSliderMath.stopIndex(0.5, in: 0...1, step: 1e-300) == nil)
+        #expect(FormsStepSliderMath.snap(0.5, in: 0...1, step: 1e-300) == 0.5)
+        #expect(FormsStepSliderMath.snap(5, in: -Double.infinity...Double.infinity, step: 1) == 5)
+    }
+
+    @Test("The last stop is the upper bound, however the steps add up")
+    func lastStopIsUpperBound() {
+        // Three steps of 0.3 add up to 0.8999999999999999, not 0.9.
+        #expect(FormsStepSliderMath.snap(3 * 0.3, in: 0...0.9, step: 0.3) == 0.9)
+        #expect(FormsStepSliderMath.snap(0.88, in: 0...0.9, step: 0.3) == 0.9)
+        #expect(!FormsStepSliderMath.reachesAnotherStop(from: 0.9, to: 3 * 0.3, in: 0...0.9, step: 0.3))
+        // Three steps of 0.1 add up to 0.30000000000000004, past 0.3.
+        #expect(FormsStepSliderMath.snap(3 * 0.1, in: 0...0.3, step: 0.1) == 0.3)
     }
 
     @Test("Another stop is reached only when the snapped value changes")
@@ -93,6 +184,28 @@ struct FormsFeedbackTests {
         #expect(recorder.played.isEmpty)
     }
 
+    @Test("Staying on a stop plays no haptic, however its value was rounded")
+    func sameStopNoHaptic() {
+        let recorder = FormsRecorder()
+        let haptics = recorder.haptics()
+        // The caller stores 0.6; the slider's stop is 0 + 6 * 0.1, which is
+        // 0.6000000000000001.
+        var value = 0.6
+        func move(to next: Double) {
+            FormsFeedback.slid(from: value, to: next, in: 0...1, step: 0.1, haptics: haptics) { value = $0 }
+        }
+        move(to: 6 * 0.1)
+        #expect(recorder.played.isEmpty, "the thumb did not leave 0.6")
+        // An app that keeps its value to one decimal.
+        for _ in 0..<3 {
+            value = (value * 10).rounded() / 10
+            move(to: 6 * 0.1)
+        }
+        #expect(recorder.played.isEmpty)
+        move(to: 7 * 0.1)
+        #expect(recorder.played == [.selection], "0.6 to 0.7")
+    }
+
     @Test("A stepped slider plays one selection haptic for each stop reached")
     func steppedSlider() {
         let recorder = FormsRecorder()
@@ -113,6 +226,20 @@ struct FormsFeedbackTests {
         move(to: 100)
         #expect(recorder.played == [.selection, .selection, .selection])
         #expect(value == 100)
+    }
+}
+
+@Suite("Amount field")
+struct FormsAmountFieldTests {
+    @Test("The default prompt is a zero with two decimals, as the locale writes it", arguments: [
+        ("en_US", "0.00"),
+        ("ja_JP", "0.00"),
+        ("de_DE", "0,00"),
+        ("fr_FR", "0,00"),
+        ("pt_BR", "0,00"),
+    ])
+    func defaultPrompt(locale: String, expected: String) {
+        #expect(M3EAmountField.defaultPrompt(in: Locale(identifier: locale)) == expected)
     }
 }
 
@@ -214,6 +341,75 @@ struct FormsRenderTests {
         #expect(footed.height > bare.height + 8)
     }
 
+    @Test("A trailing view that draws nothing adds no header")
+    func emptyTrailingAddsNoHeader() throws {
+        func card(title: String?, editing: Bool) -> some View {
+            Group {
+                if let title {
+                    M3EFormCard(title) { Text(verbatim: "Row") } trailing: {
+                        if editing { Button("Done") {} }
+                    }
+                } else {
+                    M3EFormCard { Text(verbatim: "Row") } trailing: {
+                        if editing { Button("Done") {} }
+                    }
+                }
+            }
+        }
+        let bare = try size(M3EFormCard { Text(verbatim: "Row") })
+        let titled = try size(M3EFormCard("Details") { Text(verbatim: "Row") })
+        #expect(try size(card(title: nil, editing: false)).height == bare.height, "no title, nothing at the end: no header")
+        #expect(try size(card(title: "Details", editing: false)).height == titled.height)
+        #expect(try size(card(title: nil, editing: true)).height > bare.height + 12, "the button's header")
+    }
+
+    @Test("A button at a form card's header end acts alone, as a borderless button")
+    func formCardHeaderButtonIsBorderless() throws {
+        // In a list an automatic button takes taps anywhere on its row, here
+        // the whole card; a borderless one acts alone. That cannot be tapped
+        // here, but the style shows in the button's size on the Mac, whose
+        // automatic button is a bordered one.
+        let borderless = try buttonSize { $0.buttonStyle(.borderless) }
+        #expect(borderless != nil)
+        #if os(macOS)
+        let automatic = try buttonSize { $0 }
+        #expect(automatic != borderless, "the Mac's automatic button is bordered")
+        #endif
+        let titled = try buttonSize { button in M3EFormCard("Details") { Text(verbatim: "Row") } trailing: { button } }
+        #expect(titled == borderless)
+        let untitled = try buttonSize { button in M3EFormCard { Text(verbatim: "Row") } trailing: { button } }
+        #expect(untitled == borderless)
+        // A style the caller gives the button stays.
+        let bordered = try buttonSize { $0.buttonStyle(.bordered) }
+        let ownStyle = try buttonSize { button in
+            M3EFormCard("Details") { Text(verbatim: "Row") } trailing: { button.buttonStyle(.bordered) }
+        }
+        #expect(ownStyle == bordered)
+    }
+
+    @Test("A button at an input field's end acts alone, as a borderless button")
+    func inputFieldTrailingButtonIsBorderless() throws {
+        // As the form card's header: in a list an automatic button would
+        // take taps anywhere on the field's row.
+        let borderless = try buttonSize { $0.buttonStyle(.borderless) }
+        let alone = try buttonSize { button in M3EInputField("Name", text: .constant("")) { button } }
+        #expect(alone == borderless)
+        let inCard = try buttonSize { button in
+            M3ESegmentedCardList { M3EInputField("Name", text: .constant("")) { button } }
+        }
+        #expect(inCard == borderless)
+    }
+
+    /// The size a 60-by-10-point button is drawn at in the view `place`
+    /// puts it in: as the button style there draws it.
+    private func buttonSize(in place: (AnyView) -> some View) throws -> CGSize? {
+        let probe = FormsButtonProbe()
+        let button = Button {} label: { Color.clear.frame(width: 60, height: 10) }
+            .background { GeometryReader { probe.record($0.size) } }
+        _ = try size(place(AnyView(button)))
+        return probe.size
+    }
+
     @Test("A hidden label still leaves the field")
     func hiddenLabel() throws {
         let shown = try size(M3EInputField("Name", text: .constant("")))
@@ -242,6 +438,13 @@ struct FormsRenderTests {
         })
         #expect(Set(shown.values) == [40], "a continuous slider shows the value as it is")
 
+        shown.values = []
+        _ = try size(M3EStepSliderCard("Volume", value: .constant(1.5), in: 0...1) {
+            shown.values.append($0)
+            return "\($0)"
+        })
+        #expect(Set(shown.values) == [1], "a value past the end shows as the end, where the thumb is")
+
         // Its own card is inset 16 above and below; as a card's row, 11.
         let row = try size(M3ESegmentedCardList { stepped })
         #expect(standalone.height - row.height == CGFloat(2 * 16 - 2 * 11))
@@ -267,4 +470,15 @@ struct FormsRenderTests {
 @MainActor
 private final class FormsShownValues {
     var values: [Double] = []
+}
+
+/// The size a test's button was drawn at.
+@MainActor
+private final class FormsButtonProbe {
+    var size: CGSize?
+
+    func record(_ size: CGSize) -> Color {
+        self.size = size
+        return .clear
+    }
 }

@@ -18,6 +18,13 @@ extension View {
     /// otherwise, then calls `action`; cancelling plays a selection tick,
     /// then calls `onCancel`.
     ///
+    /// An iOS alert does not close on a tap outside it, as the other kits'
+    /// dialog does, so its buttons are the only way out. A destructive
+    /// alert therefore always has its cancel button, whatever
+    /// `showsCancelButton` says, so that no one is made to destroy
+    /// something to get out; an alert without one closes only by
+    /// confirming.
+    ///
     /// ```swift
     /// .m3eConfirmDialog("Delete this budget?", isPresented: $isAsking,
     ///                   confirmTitle: "Delete", isDestructive: true) {
@@ -38,7 +45,9 @@ extension View {
     ///     "Cancel", in English or in Chinese ("取消") as the environment's
     ///     locale says. Pass the app's own for other languages.
     ///   - showsCancelButton: whether the alert has a cancel button; true by
-    ///     default.
+    ///     default. Not used when `isDestructive`: the cancel button is
+    ///     then always there. Without it, confirming is the only way to
+    ///     close the alert.
     ///   - onCancel: called when the cancel button is tapped, after a
     ///     selection tick.
     ///   - action: what confirming does, called after the haptic.
@@ -83,7 +92,9 @@ extension View {
     ///     "Cancel", in English or in Chinese ("取消") as the environment's
     ///     locale says. Pass the app's own for other languages.
     ///   - showsCancelButton: whether the alert has a cancel button; true by
-    ///     default.
+    ///     default. Not used when `isDestructive`: the cancel button is
+    ///     then always there. Without it, confirming is the only way to
+    ///     close the alert.
     ///   - onCancel: called when the cancel button is tapped, after a
     ///     selection tick.
     ///   - action: what confirming does, called after the haptic.
@@ -122,6 +133,14 @@ enum ControlsConfirmDialog {
     static func confirmRole(isDestructive: Bool) -> ButtonRole {
         isDestructive ? .destructive : .confirm
     }
+
+    /// Whether the alert has its cancel button: always when confirming
+    /// destroys something, and otherwise as `requested`. An iOS alert does
+    /// not close on a tap outside it, so without the cancel button the
+    /// only way out of a destructive one would be to destroy.
+    static func showsCancelButton(_ requested: Bool, isDestructive: Bool) -> Bool {
+        requested || isDestructive
+    }
 }
 
 private struct ControlsConfirmDialogModifier<Message: View>: ViewModifier {
@@ -139,7 +158,7 @@ private struct ControlsConfirmDialogModifier<Message: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert(title, isPresented: $isPresented) {
-            if showsCancelButton {
+            if ControlsConfirmDialog.showsCancelButton(showsCancelButton, isDestructive: isDestructive) {
                 Button(role: .cancel) {
                     ControlsInteraction.dialogCancel(haptics: .shared, action: onCancel)
                 } label: {
