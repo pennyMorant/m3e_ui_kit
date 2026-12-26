@@ -84,9 +84,43 @@ jobs:
         working-directory: flutter/example/android
         run: ./gradlew :m3e_ui_kit:testDebugUnitTest
 
-  kmp:
-    name: KMP kit
-    # iOS targets build and test only on macOS.
+  kmp-android:
+    name: KMP kit, Android
+    # Android, the kit's reference side, needs no Mac: on Linux its tests
+    # still run while macOS runners are short.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Android SDK platform 37.2 (compileSdk 37, minor 2)
+        run: sdkmanager "platforms;android-37.2"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Tests (Android host), sample app
+        working-directory: kmp
+        run: ./gradlew :m3e-uikit:testAndroidHostTest :androidApp:assembleDebug
+
+      # The seed-scheme and extended-colour goldens of both kits come from
+      # the KMP kit. Writing them again must change nothing, or the kits
+      # have drifted apart.
+      - name: Goldens are up to date in both kits
+        working-directory: kmp
+        run: |
+          ./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens --rerun
+          git diff --exit-code
+
+  kmp-ios:
+    name: KMP kit, iOS
+    # iOS targets build and test only on macOS; so do the publications and
+    # the API check, which cover every target.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
@@ -103,10 +137,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Tests (Android host + iOS simulator), sample app, publications
+      - name: Tests (iOS simulator), sample framework, publications
         working-directory: kmp
         run: >
-          ./gradlew allTests :androidApp:assembleDebug
+          ./gradlew :m3e-uikit:iosSimulatorArm64Test
           :sample:linkDebugFrameworkIosSimulatorArm64
           :m3e-uikit:publishAllPublicationsToBuildRepository
 
@@ -121,15 +155,6 @@ jobs:
           xcodebuild -project iosApp.xcodeproj -scheme iosApp
           -configuration Debug -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO build
-
-      # The seed-scheme and extended-colour goldens of both kits come from
-      # the KMP kit. Writing them again must change nothing, or the kits
-      # have drifted apart.
-      - name: Goldens are up to date in both kits
-        working-directory: kmp
-        run: |
-          ./gradlew :m3e-uikit:testAndroidHostTest -Pm3e.updateGoldens --rerun
-          git diff --exit-code
 
   swift:
     name: SwiftUI kit
