@@ -351,4 +351,87 @@ void main() {
       expect(amount.style.color, _cs.onSurface);
     });
   });
+
+  group('M3ESelectablePillChip with a null onSelected, as the KMP pill '
+      'disabled', () {
+    Material pillMaterial(WidgetTester tester, String label) =>
+        tester.widget<Material>(
+          find
+              .ancestor(of: find.text(label), matching: find.byType(Material))
+              .first,
+        );
+
+    testWidgets('keeps its fill, as Compose\'s SegmentedButton, with its '
+        'label in the disabled colour', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const Row(
+            children: [
+              M3ESelectablePillChip<int>(
+                item: 1,
+                selected: true,
+                label: 'On',
+                icon: Icons.check_rounded,
+                onSelected: null,
+              ),
+              M3ESelectablePillChip<int>(
+                item: 2,
+                selected: false,
+                label: 'Off',
+                onSelected: null,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(pillMaterial(tester, 'On').color, _cs.secondaryContainer);
+      expect(pillMaterial(tester, 'Off').color, _cs.insetSurfaceColor);
+      expect(_textColor(tester, 'On'), _disabled);
+      expect(_textColor(tester, 'Off'), _disabled);
+      expect(_iconColor(tester, Icons.check_rounded), _disabled);
+      // Drawn whole, not faded.
+      expect(find.byType(Opacity), findsNothing);
+    });
+
+    testWidgets('its outline is a disabled chip\'s', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const M3ESelectablePillChip<int>(
+            item: 1,
+            selected: false,
+            label: 'Off',
+            style: M3ESelectablePillStyle.filledSelectedOutlineRest,
+            onSelected: null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shape = pillMaterial(tester, 'Off').shape! as StadiumBorder;
+      expect(shape.side.color, _cs.onSurface.withValues(alpha: 0.12));
+    });
+  });
+
+  group('M3EAddFab with a null onPressed, as the KMP FAB disabled', () {
+    testWidgets('is Material\'s disabled FAB: onSurface at 12% with an '
+        'onSurface 38% icon', (tester) async {
+      for (final expanded in [false, true]) {
+        await tester.pumpWidget(
+          _app(M3EAddFab(onPressed: null, expanded: expanded)),
+        );
+        await tester.pumpAndSettle();
+        final fab = tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(M3EAddFab),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        expect(fab.color, _cs.onSurface.withValues(alpha: 0.12));
+        expect(_iconColor(tester, Icons.add_rounded), _disabled);
+        expect(find.byType(Opacity), findsNothing);
+      }
+    });
+  });
 }

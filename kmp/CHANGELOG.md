@@ -112,6 +112,14 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   placeholder stay readable at 200%. `M3ESearchBar`'s `onSearch` takes the
   keyboard's search key. `M3EString` has `InvalidInput`, `InProgress` and
   `SnackBarPaneTitle`, Compose's own words.
+- **Disabled pills and add button in Material's colours:** a disabled
+  `M3ESelectablePillChip` keeps its fill, as Compose's `SegmentedButton`,
+  so it still shows which pill is selected, with its label and icon in
+  onSurface at 38% and its outline at 12%; a disabled `M3EAddFab` is
+  Material's disabled FAB (Material Components' M3 FAB, as Compose's FAB
+  has no disabled state), an onSurface 12% container with an onSurface
+  38% icon. Both were drawn at half opacity, unlike the kit's other
+  disabled components.
 - **Disabled forms:** `M3ESettingRow`, `M3EToggleRow`, `M3EInputField`,
   `M3EAmountField` and `M3ESearchBar` take `enabled`. Disabled, they take
   no input or focus, play no haptic, and say they are disabled; a toggle

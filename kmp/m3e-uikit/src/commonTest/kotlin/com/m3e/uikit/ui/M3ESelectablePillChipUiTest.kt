@@ -156,14 +156,50 @@ class M3ESelectablePillChipUiTest : UiTest() {
     }
 
     @Test
-    fun aDisabledPillIsDrawnAtHalfOpacity() = runComposeUiTest {
+    fun aDisabledPillKeepsItsFillWithItsContentInTheDisabledColour() = runComposeUiTest {
+        // As SegmentedButtonDefaults.colors(): the selected pill stays
+        // selected-looking; its label turns onSurface at 38%.
         val cs by showKit(reducedMotion = true) {
             Row(Modifier.background(Color.White)) {
-                M3ESelectablePillChip(true, {}, "Disabled pill", Modifier.testTag("pill"), enabled = false)
+                M3ESelectablePillChip(true, {}, "Selected", Modifier.testTag("on"), enabled = false)
+                M3ESelectablePillChip(false, {}, "Other", Modifier.testTag("off"), enabled = false)
             }
         }
-        val half = cs.secondaryContainer.copy(alpha = 0.5f).compositeOver(Color.White)
-        assertTrue(fillOf("pill").isNear(half), "half-opacity fill: ${fillOf("pill")}, expected $half")
+        assertTrue(fillOf("on").isNear(cs.secondaryContainer), "selected fill: ${fillOf("on")}")
+        assertTrue(
+            fillOf("off").isNear(cs.surfaceContainerHigh),
+            "unselected fill: ${fillOf("off")}",
+        )
+        for (label in listOf("Selected", "Other")) {
+            assertEquals(
+                cs.onSurface.copy(alpha = 0.38f),
+                onNodeWithText(label, useUnmergedTree = true).textLayout().layoutInput.style.color,
+                label,
+            )
+        }
+    }
+
+    @Test
+    fun aDisabledOutlinedPillHasADisabledChipsOutline() = runComposeUiTest {
+        val cs by showKit(reducedMotion = true) {
+            Row(Modifier.background(Color.White)) {
+                M3ESelectablePillChip(
+                    false, {}, "Off", Modifier.testTag("pill"),
+                    enabled = false,
+                    style = M3ESelectablePillStyle.FilledSelectedOutlineRest,
+                )
+            }
+        }
+        val pixels: PixelMap = onNodeWithTag("pill").captureToImage().toPixelMap()
+        // The outline's top edge, mid-pill: 1dp inside the 48dp slot's drawn pill.
+        val column = pixels.width / 2
+        var edge = Color.White
+        for (y in 0 until pixels.height / 2) {
+            val c = pixels[column, y]
+            if (!c.isNear(Color.White, 0.005f)) { edge = c; break }
+        }
+        val expected = cs.onSurface.copy(alpha = 0.12f).compositeOver(Color.White)
+        assertTrue(edge.isNear(expected), "outline $edge, expected $expected")
     }
 
     @Test

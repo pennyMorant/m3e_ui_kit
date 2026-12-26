@@ -30,7 +30,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,7 +63,10 @@ private const val POP_SCALE = 0.93f
  * (which has no disabled state), with `FloatingActionButtonDefaults`'
  * colours and no elevation. Closed, it is [containerColor] with a
  * [contentColor] [icon]; open ([expanded]), it turns `primary` with an
- * `onPrimary` icon turned 45 degrees (a `+` becomes an `×`). The colours
+ * `onPrimary` icon turned 45 degrees (a `+` becomes an `×`). Disabled, it
+ * is Material's disabled FAB (Material Components' M3 FAB colours, as
+ * Compose's FAB has no disabled state): an `onSurface` 12% container with
+ * an `onSurface` 38% icon, as a disabled button's. The colours
  * change with the theme's default effects spring and the icon turns with
  * its fast spatial spring (`MaterialTheme.motionScheme`); each change of
  * [expanded] plays a pop from 93% scale, and pressed the FAB shrinks to
@@ -81,8 +83,8 @@ private const val POP_SCALE = 0.93f
  * @param onClick called when the FAB is clicked, after a light-impact
  *   haptic.
  * @param modifier the [Modifier] for the FAB.
- * @param enabled whether the FAB takes clicks; when false it is drawn at
- *   50% opacity and assistive tech hears that it is disabled.
+ * @param enabled whether the FAB takes clicks; when false it is drawn in
+ *   the disabled colours and assistive tech hears that it is disabled.
  * @param expanded whether what the FAB opens is open.
  * @param icon the icon, drawn at 28dp.
  * @param tooltip the tooltip a long press shows, which also names the FAB
@@ -115,12 +117,20 @@ fun M3EAddFab(
 
     // Colours blend in Oklab, as Compose's animateColorAsState does.
     val bg by animateColorAsState(
-        targetValue = if (expanded) cs.primary else containerColor,
+        targetValue = when {
+            !enabled -> cs.onSurface.copy(alpha = 0.12f)
+            expanded -> cs.primary
+            else -> containerColor
+        },
         animationSpec = colorSpec,
         label = "addFabContainer",
     )
     val fg by animateColorAsState(
-        targetValue = if (expanded) cs.onPrimary else contentColor,
+        targetValue = when {
+            !enabled -> disabledContentColor(cs)
+            expanded -> cs.onPrimary
+            else -> contentColor
+        },
         animationSpec = colorSpec,
         label = "addFabContent",
     )
@@ -204,7 +214,6 @@ private fun AddFabSurface(
                 scaleX = scale()
                 scaleY = scale()
             }
-            .alpha(if (enabled) 1f else 0.5f)
             // A button, as FloatingActionButton marks itself (FloatingActionButton.kt).
             .semantics { role = Role.Button },
         enabled = enabled,

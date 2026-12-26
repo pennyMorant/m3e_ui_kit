@@ -93,7 +93,7 @@ class M3EAddFabUiTest : UiTest() {
     }
 
     @Test
-    fun disabledItTakesNoClicksAndIsDrawnAtHalfOpacity() = runComposeUiTest {
+    fun disabledItTakesNoClicksAndIsDrawnInTheDisabledColours() = runComposeUiTest {
         val haptics = RecordingM3EHaptics()
         var clicks = 0
         val cs by showKit(haptics) {
@@ -107,8 +107,13 @@ class M3EAddFabUiTest : UiTest() {
         val fab = fabBounds()
         val pixels = onRoot().captureToImage().toPixelMap()
         val fill = pixels[fab.left + with(density) { 8.dp.toPx() }, fab.center.y]
-        val half = cs.primaryContainer.copy(alpha = 0.5f).compositeOver(Color.White)
-        assertTrue(fill.isNear(half), "fill $fill, expected $half")
+        // Material Components' disabled M3 FAB: onSurface at 12%, its icon
+        // onSurface at 38%, as a disabled button's.
+        val container = cs.onSurface.copy(alpha = 0.12f).compositeOver(Color.White)
+        assertTrue(fill.isNear(container), "fill $fill, expected $container")
+        val plus = pixels[fab.center.x, fab.center.y]
+        val icon = cs.onSurface.copy(alpha = 0.38f).compositeOver(container)
+        assertTrue(plus.isNear(icon), "icon $plus, expected $icon")
     }
 
     @Test

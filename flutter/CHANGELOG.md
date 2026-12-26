@@ -169,6 +169,13 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `LineHeightStyle(Center, Trim.None)` and as Flutter's own Material 3
   styles do. Where text inherits nothing, such as a button's label, it
   sat up to 1dp lower than in Compose.
+- **Disabled pills and add button in Material's colours:** a disabled
+  `M3ESelectablePillChip` keeps its fill, as Compose's `SegmentedButton`,
+  so it still shows which pill is selected, with its label and icon in
+  onSurface at 38% and its outline at 12%; a disabled `M3EAddFab` is
+  Material's disabled FAB, an onSurface 12% container with an onSurface
+  38% icon. Both were drawn at half opacity, unlike the kit's other
+  disabled components.
 - **Disabled forms, as the KMP kit's `enabled = false`:** `M3ESettingRow`
   with a null `onTap` and `M3EToggleRow` with a null `onChanged` are
   disabled, as Material's `SwitchListTile`. They take no tap or focus, play

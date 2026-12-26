@@ -21,7 +21,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,7 +54,11 @@ enum class M3ESelectablePillStyle {
  * otherwise as [style] says, with `onSurfaceVariant` content. Its colours
  * change with the theme's default effects spring
  * (`MaterialTheme.motionScheme`), or at once under reduced motion; it neither scales
- * nor changes shape. Disabled, it is drawn at 50% opacity.
+ * nor changes shape. Disabled, it keeps its fill, as Compose's
+ * `SegmentedButton` does (`SegmentedButtonDefaults.colors()`), so it still
+ * shows which pill is selected; its label and icon are in Compose's disabled
+ * colour, `onSurface` at 38%, and its outline, if any, in `onSurface` at
+ * 12%, as a disabled chip's.
  *
  * To assistive tech it is a radio button that says whether it is selected,
  * as each item of Compose's single-choice `SegmentedButton`; put a row of
@@ -69,8 +72,9 @@ enum class M3ESelectablePillStyle {
  *   new [selected].
  * @param label the pill's text.
  * @param modifier the [Modifier] for the pill.
- * @param enabled whether the pill takes taps; when false it is drawn at 50%
- *   opacity and assistive tech hears that it is disabled.
+ * @param enabled whether the pill takes taps; when false its content and
+ *   outline are in the disabled colours and assistive tech hears that it is
+ *   disabled.
  * @param onReselect called, with no haptic, when the pill is tapped while
  *   [selected]; such a tap does nothing when `null`.
  * @param icon an icon before [label], or `null` for none; decorative.
@@ -124,7 +128,11 @@ fun M3ESelectablePillChip(
         label = "pillChipBg",
     )
     val fg by animateColorAsState(
-        targetValue = if (selected) selectedContentColor else contentColor,
+        targetValue = when {
+            !enabled -> disabledContentColor(MaterialTheme.colorScheme)
+            selected -> selectedContentColor
+            else -> contentColor
+        },
         animationSpec = m3eMotionSpec(M3EMotion.DefaultEffects, reducedMotion),
         label = "pillChipFg",
     )
@@ -138,10 +146,20 @@ fun M3ESelectablePillChip(
                 // Before the clip, in the order of the selectable Surface (Surface.kt:359):
                 // a 48dp touch target around the drawn pill.
                 .minimumInteractiveComponentSize()
-                .alpha(if (enabled) 1f else 0.5f)
                 .clip(CircleShape)
                 .background(bg)
-                .then(if (border != null) Modifier.border(border, CircleShape) else Modifier)
+                .then(
+                    when {
+                        border == null -> Modifier
+                        // A disabled chip's outline (FilterChip's disabledBorderColor).
+                        !enabled -> Modifier.border(
+                            border.width,
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+                            CircleShape,
+                        )
+                        else -> Modifier.border(border, CircleShape)
+                    },
+                )
                 // A radio button, as SegmentedButton's (SegmentedButton.kt:239).
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) {
                     if (selected) {

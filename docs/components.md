@@ -292,6 +292,12 @@ tinted buttons are, an unselected one's title is in iOS's label colour, and
 to VoiceOver it is a button that says whether it is selected, as iOS has no
 radio button.
 
+A disabled pill (Compose `enabled = false`, Flutter a null `onSelected`)
+keeps its fill, as Compose's `SegmentedButton` does, so it still shows
+which pill is selected; its label and icon are in Material's disabled
+colour (onSurface at 38%) and its outline, if any, at 12%. In SwiftUI a
+disabled pill is drawn at half opacity.
+
 <!-- snippet: kmp/selectable_pill_chip -->
 ```kotlin
 val periods = listOf("Week", "Month", "Year")
@@ -461,7 +467,9 @@ pressed. With `expanded` it turns `primary` and its `+` turns into an `×`,
 with an overshooting pop (at once under reduced motion). `tooltip` names it
 for screen readers and shows on a long press. In Compose it takes
 `enabled`, which Material's `FloatingActionButton` lacks; in Flutter a null
-`onPressed` disables it.
+`onPressed` disables it. Disabled, it is Material's disabled FAB (Material
+Components' M3 FAB): an onSurface 12% container with an onSurface 38%
+icon, as a disabled button's.
 
 <!-- snippet: kmp/add_fab -->
 ```kotlin

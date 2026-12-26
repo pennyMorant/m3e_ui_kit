@@ -197,7 +197,11 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
   /// Called when the pill is tapped while not [selected], after a selection
   /// haptic.
   ///
-  /// When null, the pill is disabled and drawn at 50% opacity.
+  /// When null, the pill is disabled. As the KMP pill, it keeps its fill,
+  /// as Compose's `SegmentedButton` does, so it still shows which pill is
+  /// selected; its label and icon are in Compose's disabled colour,
+  /// `onSurface` at 38%, and its border, if any, in `onSurface` at 12%, as a
+  /// disabled chip's.
   final VoidCallback? onSelected;
 
   /// Called, with no haptic, when the pill is tapped while [selected].
@@ -244,12 +248,20 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final enabled = onSelected != null;
     final colors = _resolveColors(cs);
-    final side = sideBuilder?.call(selected, cs) ?? colors.side;
+    final resolvedSide = sideBuilder?.call(selected, cs) ?? colors.side;
+    // A disabled chip's outline (FilterChip's disabledBorderColor).
+    final side = enabled || resolvedSide.style == BorderStyle.none
+        ? resolvedSide
+        : resolvedSide.copyWith(color: cs.onSurface.withValues(alpha: 0.12));
     final colorSpring = m3eReducedMotionOf(context)
         ? null
         : M3EMotionScheme.of(context).defaultEffects;
     final targetBg = selected ? colors.selectedBackground : colors.background;
-    final targetFg = selected ? colors.selectedForeground : colors.foreground;
+    final targetFg = !enabled
+        ? cs.onSurface.withValues(alpha: 0.38)
+        : selected
+        ? colors.selectedForeground
+        : colors.foreground;
     final apple = switch (defaultTargetPlatform) {
       TargetPlatform.iOS || TargetPlatform.macOS => true,
       _ => false,
@@ -266,60 +278,55 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
       enabled: enabled,
       child: M3ETouchTarget(
         minSize: M3ETouchTarget.minSizeOf(context),
-        child: Opacity(
-          opacity: enabled ? 1.0 : 0.5,
-          // Container and content colors animate in Oklab with the theme's
-          // default effects spring, as the KMP pill's animateColorAsState.
-          child: M3ESpringTweenBuilder<Color?>(
-            tween: M3EColorTween(end: targetBg),
+        child: M3ESpringTweenBuilder<Color?>(
+          tween: M3EColorTween(end: targetBg),
+          spring: colorSpring,
+          builder: (context, animatedBg, _) => M3ESpringTweenBuilder<Color?>(
+            tween: M3EColorTween(end: targetFg),
             spring: colorSpring,
-            builder: (context, animatedBg, _) => M3ESpringTweenBuilder<Color?>(
-              tween: M3EColorTween(end: targetFg),
-              spring: colorSpring,
-              builder: (context, animatedFg, _) {
-                final bg = animatedBg ?? targetBg;
-                final fg = animatedFg ?? targetFg;
-                return Material(
-                  color: bg,
-                  shape: StadiumBorder(side: side),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: enabled ? _onTap : null,
-                    customBorder: const StadiumBorder(),
-                    // The label's colour, as the KMP pill's content colour.
-                    splashColor: fg.withValues(alpha: _pressedRippleAlpha),
-                    highlightColor: Colors.transparent,
-                    hoverColor: fg.withValues(alpha: m3eHoverStateLayerOpacity),
-                    focusColor: fg.withValues(alpha: m3eFocusStateLayerOpacity),
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.fromSTEB(
-                        icon == null ? 14 : 11,
-                        8,
-                        14,
-                        8,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (icon != null) ...[
-                            Icon(icon, size: 18, color: fg),
-                            const SizedBox(width: 7),
-                          ],
-                          Flexible(
-                            child: Text(
-                              label,
-                              style: context.m3eTypography.chipLabel.copyWith(
-                                color: fg,
-                              ),
+            builder: (context, animatedFg, _) {
+              final bg = animatedBg ?? targetBg;
+              final fg = animatedFg ?? targetFg;
+              return Material(
+                color: bg,
+                shape: StadiumBorder(side: side),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: enabled ? _onTap : null,
+                  customBorder: const StadiumBorder(),
+                  // The label's colour, as the KMP pill's content colour.
+                  splashColor: fg.withValues(alpha: _pressedRippleAlpha),
+                  highlightColor: Colors.transparent,
+                  hoverColor: fg.withValues(alpha: m3eHoverStateLayerOpacity),
+                  focusColor: fg.withValues(alpha: m3eFocusStateLayerOpacity),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      icon == null ? 14 : 11,
+                      8,
+                      14,
+                      8,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[
+                          Icon(icon, size: 18, color: fg),
+                          const SizedBox(width: 7),
+                        ],
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: context.m3eTypography.chipLabel.copyWith(
+                              color: fg,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),

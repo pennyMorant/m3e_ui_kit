@@ -29,7 +29,10 @@ class M3EAddFab extends StatefulWidget {
 
   /// Called when the FAB is tapped, after a light haptic.
   ///
-  /// When null, the FAB is disabled and drawn at 50% opacity.
+  /// When null, the FAB is disabled. As the KMP FAB, it is then Material's
+  /// disabled FAB (Material Components' M3 FAB colours, as Compose's FAB
+  /// has no disabled state): an `onSurface` 12% container with an
+  /// `onSurface` 38% icon, as a disabled button's.
   final VoidCallback? onPressed;
 
   /// Whether what the FAB opens is open. Defaults to false.
@@ -132,68 +135,69 @@ class _M3EAddFabState extends State<M3EAddFab>
     // (animateColorAsState), and the turn with the fast spatial spring.
     final colorSpring = disableAnimations ? null : motion.defaultEffects;
     final turnSpring = disableAnimations ? null : motion.fastSpatial;
-    final targetBg = widget.expanded ? cs.primary : defaultBg;
-    final targetFg = widget.expanded ? cs.onPrimary : defaultFg;
+    final targetBg = !enabled
+        ? cs.onSurface.withValues(alpha: 0.12)
+        : widget.expanded
+        ? cs.primary
+        : defaultBg;
+    final targetFg = !enabled
+        ? cs.onSurface.withValues(alpha: 0.38)
+        : widget.expanded
+        ? cs.onPrimary
+        : defaultFg;
 
-    final button = Opacity(
-      opacity: enabled ? 1.0 : 0.5,
-      child: ScaleTransition(
-        scale: _scale,
-        child: M3ESpringTweenBuilder<Color?>(
-          tween: M3EColorTween(end: targetBg),
+    final button = ScaleTransition(
+      scale: _scale,
+      child: M3ESpringTweenBuilder<Color?>(
+        tween: M3EColorTween(end: targetBg),
+        spring: colorSpring,
+        builder: (context, animatedBg, _) => M3ESpringTweenBuilder<Color?>(
+          tween: M3EColorTween(end: targetFg),
           spring: colorSpring,
-          builder: (context, animatedBg, _) => M3ESpringTweenBuilder<Color?>(
-            tween: M3EColorTween(end: targetFg),
-            spring: colorSpring,
-            builder: (context, animatedFg, _) => M3ESpringTweenBuilder<double>(
-              tween: Tween<double>(end: widget.expanded ? 45.0 : 0.0),
-              spring: turnSpring,
-              builder: (context, degrees, _) {
-                final bg = animatedBg ?? targetBg;
-                final fg = animatedFg ?? targetFg;
-                return Material(
-                  color: bg,
-                  elevation: 0,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: SizedBox(
-                    width: widget.size,
-                    height: widget.size,
-                    child: InkWell(
-                      onTap: enabled
-                          ? () {
-                              M3EHaptics.lightImpact();
-                              widget.onPressed!();
+          builder: (context, animatedFg, _) => M3ESpringTweenBuilder<double>(
+            tween: Tween<double>(end: widget.expanded ? 45.0 : 0.0),
+            spring: turnSpring,
+            builder: (context, degrees, _) {
+              final bg = animatedBg ?? targetBg;
+              final fg = animatedFg ?? targetFg;
+              return Material(
+                color: bg,
+                elevation: 0,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  width: widget.size,
+                  height: widget.size,
+                  child: InkWell(
+                    onTap: enabled
+                        ? () {
+                            M3EHaptics.lightImpact();
+                            widget.onPressed!();
+                          }
+                        : null,
+                    onHighlightChanged: enabled
+                        ? (value) {
+                            if (_pressed != value) {
+                              _pressed = value;
+                              _settleScale();
                             }
-                          : null,
-                      onHighlightChanged: enabled
-                          ? (value) {
-                              if (_pressed != value) {
-                                _pressed = value;
-                                _settleScale();
-                              }
-                            }
-                          : null,
-                      customBorder: const CircleBorder(),
-                      splashColor: fg.withValues(alpha: _pressedRippleAlpha),
-                      highlightColor: Colors.transparent,
-                      hoverColor: fg.withValues(
-                        alpha: m3eHoverStateLayerOpacity,
-                      ),
-                      focusColor: fg.withValues(
-                        alpha: m3eFocusStateLayerOpacity,
-                      ),
-                      child: Center(
-                        child: Transform.rotate(
-                          angle: degrees * math.pi / 180,
-                          child: Icon(widget.icon, size: 28, color: fg),
-                        ),
+                          }
+                        : null,
+                    customBorder: const CircleBorder(),
+                    splashColor: fg.withValues(alpha: _pressedRippleAlpha),
+                    highlightColor: Colors.transparent,
+                    hoverColor: fg.withValues(alpha: m3eHoverStateLayerOpacity),
+                    focusColor: fg.withValues(alpha: m3eFocusStateLayerOpacity),
+                    child: Center(
+                      child: Transform.rotate(
+                        angle: degrees * math.pi / 180,
+                        child: Icon(widget.icon, size: 28, color: fg),
                       ),
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),
