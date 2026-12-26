@@ -169,6 +169,31 @@ final componentCases = <ComponentCase>[
     (w) => M3ESearchBar(query: w[1], onChanged: (_) {}),
   ),
   ComponentCase(
+    'M3EInputField',
+    (w) => Column(
+      children: [
+        M3EInputField(
+          value: w[1],
+          onChanged: (_) {},
+          labelText: w[2],
+          supportingText: w[3],
+          isError: true,
+        ),
+        M3EInputField(
+          value: '',
+          onChanged: (_) {},
+          labelText: w[2],
+          hintText: w[4],
+          enabled: false,
+        ),
+      ],
+    ),
+  ),
+  ComponentCase(
+    'M3EAmountField',
+    (w) => M3EAmountField(value: '12.50', onChanged: (_) {}, labelText: w[2]),
+  ),
+  ComponentCase(
     'M3EFormCard',
     (w) => M3EFormCard(
       title: w[1],

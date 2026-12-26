@@ -161,9 +161,10 @@ void main() {
     });
 
     testWidgets('form', (tester) async {
-      await _showBuilt(tester, snippets.formSnippet);
+      await _show(tester, const snippets.FormDemo());
       await tester.enterText(find.byType(TextField).first, '12.50');
       await tester.enterText(find.byType(TextField).last, 'Coffee');
+      await tester.pump();
       expect(find.text('12.50'), findsOneWidget);
       expect(find.text('Coffee'), findsOneWidget);
       expect(find.text('New expense'), findsOneWidget);

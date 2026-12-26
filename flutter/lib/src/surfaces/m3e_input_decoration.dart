@@ -1,3 +1,6 @@
+/// @docImport 'm3e_input_field.dart';
+library;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_number_format.dart';
@@ -13,10 +16,12 @@ import '../theme/m3e_typography.dart';
 /// (1dp, 2dp focused) in error, with `supporting` helper and error text 4dp
 /// below the field.
 ///
-/// The KMP fields also set the input's text style (`body`, or `amountInput`
-/// for amounts, in `onSurface`) and draw their label above the field; a
-/// decoration can do neither, so give the [TextField] that style yourself.
-/// [standard]'s `labelText` is Flutter's own floating label.
+/// [M3EInputField] and [M3EAmountField] are the KMP fields themselves, with
+/// these decorations. For a field of your own, note that the KMP fields also
+/// set the input's text style (`body`, or `amountInput` for amounts, in
+/// `onSurface`) and draw their label above the field; a decoration can do
+/// neither, so give the [TextField] that style yourself. [standard]'s
+/// `labelText` is Flutter's own floating label.
 ///
 /// In a disabled field (`TextField.enabled` false), as the KMP fields with
 /// `enabled = false`, the container stays and the hint, prefix, icons and
@@ -117,10 +122,16 @@ abstract final class M3EInputDecoration {
               // In the prefix style's colour, which the field resolves for
               // its state: the accent, or disabled.
               child: Builder(
-                builder: (context) => Text(
-                  currencySymbol,
-                  style: typography.featuredMetric.copyWith(
-                    color: DefaultTextStyle.of(context).style.color,
+                builder: (context) => Transform.translate(
+                  offset: Offset(
+                    0,
+                    -_prefixRise(context, typography, currencySymbol),
+                  ),
+                  child: Text(
+                    currencySymbol,
+                    style: typography.featuredMetric.copyWith(
+                      color: DefaultTextStyle.of(context).style.color,
+                    ),
                   ),
                 ),
               ),
@@ -147,6 +158,35 @@ abstract final class M3EInputDecoration {
   /// zero in a hint of the app's own.
   static String defaultAmountHint(BuildContext context) =>
       zeroAmountFor(appLocaleOf(context));
+
+  /// How far above Flutter's place the amount's currency symbol sits in
+  /// Compose: Compose centres the prefix and the input line each in the
+  /// field (TextFieldLayout), Flutter sets the prefix on the input's
+  /// baseline. For the `amountInput` line and a `featuredMetric` symbol, at
+  /// the app's text scale: about 3dp in Roboto.
+  static double _prefixRise(
+    BuildContext context,
+    M3ETypography typography,
+    String symbol,
+  ) {
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    TextPainter line(TextStyle style, String text) => TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: direction,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final input = line(typography.amountInput, '0');
+    final prefix = line(typography.featuredMetric, symbol);
+    final rise =
+        input.computeDistanceToActualBaseline(TextBaseline.alphabetic) -
+        prefix.computeDistanceToActualBaseline(TextBaseline.alphabetic) -
+        (input.height - prefix.height) / 2;
+    input.dispose();
+    prefix.dispose();
+    return rise;
+  }
 
   /// Compose's colour for a disabled field's content: `onSurface` at 38%
   /// (`OutlinedTextFieldTokens.Disabled*Opacity`).

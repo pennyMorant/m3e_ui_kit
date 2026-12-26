@@ -237,11 +237,14 @@ void main() {
         expect(find.text('145.00'), findsOneWidget);
         _expectClean(tester);
 
-        await tester.enterText(find.widgetWithText(TextField, 'Note'), 'Fuel');
-        await tester.enterText(
-          find.widgetWithText(TextField, 'Amount'),
-          '62.40',
+        TextField field<T extends Widget>() => tester.widget<TextField>(
+          find.descendant(of: find.byType(T), matching: find.byType(TextField)),
         );
+        await tester.enterText(find.byWidget(field<M3EInputField>()), 'Fuel');
+        await tester.enterText(find.byWidget(field<M3EAmountField>()), '62.40');
+        await _settle(tester);
+        expect(find.text('Fuel'), findsOneWidget);
+        expect(find.text('62.40'), findsOneWidget);
         await _settle(tester);
         await tester.tap(find.text('Save Entry'));
         await _settle(tester);

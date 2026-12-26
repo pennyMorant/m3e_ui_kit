@@ -297,33 +297,41 @@ Widget segmentedCardListSnippet(VoidCallback openCurrencyPicker) {
   // [END segmented_card_list]
 }
 
-Widget formSnippet(BuildContext context) {
+class FormDemo extends StatefulWidget {
+  const FormDemo({super.key});
+
+  @override
+  State<FormDemo> createState() => _FormDemoState();
+}
+
+class _FormDemoState extends State<FormDemo> {
   // [START form]
-  return M3EFormCard(
-    title: 'New expense',
-    child: Column(
-      children: [
-        TextField(
-          decoration: M3EInputDecoration.amount(
-            context,
+  String amount = '';
+  String note = '';
+
+  @override
+  Widget build(BuildContext context) {
+    return M3EFormCard(
+      title: 'New expense',
+      child: Column(
+        children: [
+          M3EAmountField(
+            value: amount,
+            onChanged: (text) => setState(() => amount = text),
             labelText: 'Amount',
             currencySymbol: '€',
           ),
-          style: context.m3eTypography.amountInput,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          decoration: M3EInputDecoration.standard(
-            context,
+          const SizedBox(height: 12),
+          M3EInputField(
+            value: note,
+            onChanged: (text) => setState(() => note = text),
             labelText: 'Note',
             hintText: 'What was it for?',
           ),
-          style: context.m3eTypography.body,
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
   // [END form]
 }
 

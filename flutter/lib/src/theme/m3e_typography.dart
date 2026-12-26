@@ -7,92 +7,113 @@ import 'package:material_ui/material_ui.dart';
 /// The kit's type roles ([M3ETypography]) are built from it. Material's
 /// widgets keep Flutter's own Material 3 scale unless the app passes this one
 /// to `M3ETheme.build`'s `textTheme`.
+///
+/// As the KMP kit's styles keep Material's `LineHeightStyle(Center,
+/// Trim.None)`, each style centres its glyphs in its line height
+/// ([TextLeadingDistribution.even], as Flutter's own Material 3 styles):
+/// text sits where Compose puts it, also where it inherits nothing, such as
+/// a button's label or text a painter draws.
 abstract final class M3ETextTheme {
   static const TextStyle _displayLarge = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 57,
     height: 64 / 57,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
   static const TextStyle _displayMedium = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 45,
     height: 52 / 45,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
   static const TextStyle _displaySmall = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 36,
     height: 44 / 36,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
   static const TextStyle _headlineLarge = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 32,
     height: 40 / 32,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
   static const TextStyle _headlineMedium = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 28,
     height: 36 / 28,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
   static const TextStyle _headlineSmall = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 24,
     height: 32 / 24,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
   static const TextStyle _titleLarge = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 22,
     height: 28 / 22,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
   static const TextStyle _titleMedium = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 16,
     height: 24 / 16,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
   static const TextStyle _titleSmall = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
   static const TextStyle _bodyLarge = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 16,
     height: 24 / 16,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
   static const TextStyle _bodyMedium = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
   static const TextStyle _bodySmall = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
   static const TextStyle _labelLarge = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 14,
     height: 20 / 14,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
   static const TextStyle _labelMedium = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 12,
     height: 16 / 12,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
   static const TextStyle _labelSmall = TextStyle(
+    leadingDistribution: TextLeadingDistribution.even,
     fontSize: 11,
     height: 16 / 11,
     fontWeight: FontWeight.w600,

@@ -16,10 +16,7 @@ tab stack, with the FAB menu.
   Android 12+, read as Jetpack Compose reads it) or one of the seed
   colours; haptics; the kit's surface ladder and the scheme's roles.
 
-Every component on screen is the kit's own, as in the KMP sample. Only the
-text fields differ in form: Material's `TextField` with the kit's
-`M3EInputDecoration`, where the KMP sample has `M3EAmountField` and
-`M3EInputField`.
+Every component on screen is the kit's own, as in the KMP sample.
 
 ```sh
 flutter run

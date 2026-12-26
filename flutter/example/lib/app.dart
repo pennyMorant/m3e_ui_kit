@@ -307,10 +307,6 @@ class _SampleShellState extends State<SampleShell> {
 
 /// The quick entry sheet's form: an amount and a note, saved with the kit's
 /// confirm button. Pops with the amount when saved.
-///
-/// The KMP sheet's `M3EAmountField` and `M3EInputField` are, in the Flutter
-/// kit, Material [TextField]s with the kit's [M3EInputDecoration], whose
-/// labels float in the field.
 class _QuickEntryForm extends StatefulWidget {
   const _QuickEntryForm();
 
@@ -319,45 +315,31 @@ class _QuickEntryForm extends StatefulWidget {
 }
 
 class _QuickEntryFormState extends State<_QuickEntryForm> {
-  final TextEditingController _amount = TextEditingController(text: '145.00');
-  final TextEditingController _note = TextEditingController();
-
-  @override
-  void dispose() {
-    _amount.dispose();
-    _note.dispose();
-    super.dispose();
-  }
+  String _amount = '145.00';
+  String _note = '';
 
   @override
   Widget build(BuildContext context) {
-    final typography = context.m3eTypography;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _amount,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          // No colour: the field colours its text, and dims it when
-          // disabled.
-          style: typography.amountInput,
-          decoration: M3EInputDecoration.amount(context, labelText: 'Amount'),
+        M3EAmountField(
+          value: _amount,
+          onChanged: (text) => setState(() => _amount = text),
+          labelText: 'Amount',
         ),
         const SizedBox(height: 12),
-        TextField(
-          controller: _note,
-          style: typography.body,
-          decoration: M3EInputDecoration.standard(
-            context,
-            labelText: 'Note',
-            hintText: 'e.g. Fuel or supplies',
-          ),
+        M3EInputField(
+          value: _note,
+          onChanged: (text) => setState(() => _note = text),
+          labelText: 'Note',
+          hintText: 'e.g. Fuel or supplies',
         ),
         const SizedBox(height: 18),
         M3EConfirmButton(
           label: 'Save Entry',
-          onPressed: () => Navigator.of(context).pop(_amount.text),
+          onPressed: () => Navigator.of(context).pop(_amount),
         ),
       ],
     );

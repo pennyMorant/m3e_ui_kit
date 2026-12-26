@@ -70,7 +70,8 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3EAnimatedRingProgress` (drawn as Compose's circular indicator),
   `M3EStaggeredEntrance`, `M3EPressableCard`, `M3EPulseBox`,
   `M3ESearchBar`, `M3EStepSliderCard`, `M3ESettingRow`, `M3EToggleRow`,
-  `showM3EBottomSheet`, `M3EFloatingSnackBar` and `M3EAppLoadingScreen`.
+  `M3EInputField`, `M3EAmountField`, `showM3EBottomSheet`,
+  `M3EFloatingSnackBar` and `M3EAppLoadingScreen`.
   Each keeps Flutter's idiom (`onPressed`, `onChanged`, `child`, a `show…`
   function for the sheet, `Slider`'s `divisions` for the step slider).
 - **Accessibility:** every component meets Flutter's guidelines (48dp and
@@ -151,6 +152,23 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   engine's default. The dialog, navigation bar and tooltip text that
   `M3ETheme` sets now keeps the platform's font and colours; it had lost
   them.
+- **The KMP kit's text fields:** `M3EInputField` and `M3EAmountField`
+  draw their label 6dp above the field, as the KMP fields, where
+  `M3EInputDecoration`'s label floats in it; the supporting text sits 4dp
+  under it. The app owns the text (`value`, `onChanged`), as with
+  `M3ESearchBar`. In error the border, cursor, label, supporting text and
+  trailing icon turn `error`, and assistive tech hears "Invalid input".
+  Disabled, a field in error is drawn disabled with no error border, as
+  Compose's `OutlinedTextField`. The example's quick entry sheet uses
+  them, as the KMP sample does.
+- **The amount's currency symbol** is centred on the input line, as
+  Compose centres a text field's prefix; it sat 3dp lower, on the input's
+  baseline.
+- **The type scale centres its glyphs in the line height**
+  (`TextLeadingDistribution.even`), as the KMP kit's styles keep Compose's
+  `LineHeightStyle(Center, Trim.None)` and as Flutter's own Material 3
+  styles do. Where text inherits nothing, such as a button's label, it
+  sat up to 1dp lower than in Compose.
 - **Disabled forms, as the KMP kit's `enabled = false`:** `M3ESettingRow`
   with a null `onTap` and `M3EToggleRow` with a null `onChanged` are
   disabled, as Material's `SwitchListTile`. They take no tap or focus, play

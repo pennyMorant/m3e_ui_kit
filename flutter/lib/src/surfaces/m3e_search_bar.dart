@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
 import '../platform/m3e_strings.dart';
+import '../primitives/m3e_hoisted_text.dart';
 import '../primitives/m3e_state_layer.dart';
 import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
@@ -82,58 +83,13 @@ class M3ESearchBar extends StatefulWidget {
   State<M3ESearchBar> createState() => _M3ESearchBarState();
 }
 
-class _M3ESearchBarState extends State<M3ESearchBar> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.query,
-  );
-
-  /// The text the field had when [_handleEdit] last looked, so a change of
-  /// the selection alone is not an edit.
-  late String _lastText = widget.query;
+class _M3ESearchBarState extends State<M3ESearchBar>
+    with M3EHoistedTextState<M3ESearchBar> {
+  @override
+  String get fieldValue => widget.query;
 
   @override
-  void initState() {
-    super.initState();
-    _controller.addListener(_handleEdit);
-  }
-
-  @override
-  void didUpdateWidget(covariant M3ESearchBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // As the KMP bar: the app's query, once it is another, with the cursor
-    // at its end.
-    _showQuery();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _showQuery() {
-    final query = widget.query;
-    if (_controller.text == query) return;
-    _controller.value = TextEditingValue(
-      text: query,
-      selection: TextSelection.collapsed(offset: query.length),
-    );
-  }
-
-  /// Offers an edit to the app. If the app does not rebuild the bar with a
-  /// new query, the field takes the query back after the next frame, as the
-  /// KMP bar does after the recomposition the edit causes.
-  void _handleEdit() {
-    final text = _controller.text;
-    if (text == _lastText) return;
-    _lastText = text;
-    if (text == widget.query) return;
-    widget.onChanged(text);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showQuery();
-    });
-    WidgetsBinding.instance.ensureVisualUpdate();
-  }
+  void onFieldEdit(String text) => widget.onChanged(text);
 
   @override
   Widget build(BuildContext context) {
@@ -165,7 +121,7 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
                   children: [
                     // As Compose's search field: while the field is empty.
                     ValueListenableBuilder<TextEditingValue>(
-                      valueListenable: _controller,
+                      valueListenable: controller,
                       builder: (context, value, _) => value.text.isEmpty
                           // The field says it, as its name.
                           ? ExcludeSemantics(
@@ -185,7 +141,7 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
                     Semantics(
                       label: hint,
                       child: TextField(
-                        controller: _controller,
+                        controller: controller,
                         enabled: enabled,
                         maxLines: 1,
                         // A search key, as Compose's search field; pressing it

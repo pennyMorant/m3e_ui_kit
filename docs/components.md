@@ -77,7 +77,7 @@ layer, and assistive tech reports it as disabled.
 | Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — |
 | Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
 | Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
-| Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputDecoration` on a `TextField` | `M3EInputField`, `M3EAmountField` |
+| Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` (or `M3EInputDecoration` on a `TextField`) | `M3EInputField`, `M3EAmountField` |
 | Form card | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` |
 | Search bar | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` |
 | Bottom navigation | `M3ENavBar` | `M3ENavBar` | `M3ENavBar` (the system tab bar) |
@@ -994,12 +994,19 @@ return M3ESegmentedCardList(
 The kit's fields are recessed (`insetSurfaceColor`, 18dp corners) with no
 border until focused, then Compose's 2dp `primary` border.
 
-In Compose they are components. The label sits above the field and names it
-for assistive tech. `M3EAmountField` types in the `amountInput` style (with
-tabular figures) after a currency symbol, and asks for a decimal keyboard.
+In Compose and Flutter they are components. The label sits 6dp above the
+field and names it for assistive tech; the supporting text sits 4dp under
+it. `M3EAmountField` types in the `amountInput` style (with tabular
+figures) after a currency symbol, centred on the line, and asks for a
+decimal keyboard. In error the border, the cursor, the label and the
+supporting text turn `error`, and assistive tech hears "Invalid input"
+(输入无效, 輸入內容無效) after the field. The app owns the text: each edit
+goes to `onValueChange` (Flutter: `onChanged`), and the field shows the
+`value` the app then has, so the app may reject or trim an edit.
 
-In Flutter the same container and borders are an `InputDecoration` for any
-`TextField`; `labelText` is Flutter's own floating label. A decoration
+For a Flutter field of your own (a `TextFormField`, or other options of
+`TextField`), `M3EInputDecoration` gives any `TextField` the same container
+and borders; its `labelText` is Flutter's own floating label. A decoration
 cannot set the text style, so give the field `body`, or `amountInput` for
 an amount, yourself.
 
@@ -1013,8 +1020,8 @@ set another field's keyboard with SwiftUI's own modifiers
 
 To disable a field:
 
-- Compose: `enabled = false`.
-- Flutter: `enabled: false` on the `TextField`.
+- Compose and Flutter: `enabled = false` (`enabled: false`).
+- Flutter, with `M3EInputDecoration`: `enabled: false` on the `TextField`.
 - SwiftUI: `disabled(_:)`.
 
 A disabled field can't be edited and keeps its container. Its text, label,
@@ -1022,11 +1029,12 @@ placeholder, currency symbol, supporting text and icons are drawn in
 Material's disabled colour (onSurface at 38%); in SwiftUI they are drawn in
 the tertiary colour.
 
-In Compose and SwiftUI the disabled colour also replaces the error colour.
-In Flutter a disabled field keeps its error border and error text, because
-a decoration can't change those by state. In Flutter the text dims only
-when the field's style has no colour of its own. The kit's styles have
-none, so `body` and `amountInput` dim; a style with a colour doesn't.
+The disabled colour also replaces the error colour, and the error border
+goes. Only a `TextField` with `M3EInputDecoration` and an `errorText` keeps
+its error border and error text when disabled, because a decoration can't
+change those by state. There the text dims only when the field's style has
+no colour of its own. The kit's styles have none, so `body` and
+`amountInput` dim; a style with a colour doesn't.
 
 The amount's placeholder (in Flutter, `M3EInputDecoration.amount`'s
 `hintText`; in SwiftUI, `M3EAmountField`'s `prompt`) is by default a zero
@@ -1068,31 +1076,32 @@ M3EFormCard(title = "New expense") {
 
 <!-- snippet: flutter/form -->
 ```dart
-return M3EFormCard(
-  title: 'New expense',
-  child: Column(
-    children: [
-      TextField(
-        decoration: M3EInputDecoration.amount(
-          context,
+String amount = '';
+String note = '';
+
+@override
+Widget build(BuildContext context) {
+  return M3EFormCard(
+    title: 'New expense',
+    child: Column(
+      children: [
+        M3EAmountField(
+          value: amount,
+          onChanged: (text) => setState(() => amount = text),
           labelText: 'Amount',
           currencySymbol: '€',
         ),
-        style: context.m3eTypography.amountInput,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      ),
-      const SizedBox(height: 12),
-      TextField(
-        decoration: M3EInputDecoration.standard(
-          context,
+        const SizedBox(height: 12),
+        M3EInputField(
+          value: note,
+          onChanged: (text) => setState(() => note = text),
           labelText: 'Note',
           hintText: 'What was it for?',
         ),
-        style: context.m3eTypography.body,
-      ),
-    ],
-  ),
-);
+      ],
+    ),
+  );
+}
 ```
 
 <!-- snippet: swift/form -->

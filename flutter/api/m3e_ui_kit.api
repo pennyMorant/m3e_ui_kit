@@ -7,6 +7,15 @@ class M3EAddFab extends StatefulWidget
   final bool expanded
   final double size
   final void Function()? onPressed
+class M3EAmountField extends StatefulWidget
+  const M3EAmountField({Key? key, required String value, required void Function(String) onChanged, bool enabled = true, String? labelText, String currencySymbol = r'$', bool isError = false, String? hintText})
+  final String currencySymbol
+  final String value
+  final String? hintText
+  final String? labelText
+  final bool enabled
+  final bool isError
+  final void Function(String) onChanged
 class M3EAnimatedRingProgress extends StatefulWidget
   const M3EAnimatedRingProgress({Key? key, required double value, double size = 158, double strokeWidth = 26, Color? activeColor, Color? trackColor, Widget? child})
   final Color? activeColor
@@ -437,6 +446,20 @@ abstract final class M3EInputDecoration
   static String defaultAmountHint(BuildContext context)
   static const double focusedBorderWidth
   static const double unfocusedBorderWidth
+class M3EInputField extends StatefulWidget
+  const M3EInputField({Key? key, required String value, required void Function(String) onChanged, bool enabled = true, String? labelText, String? hintText, String? supportingText, bool isError = false, bool singleLine = true, TextInputType? keyboardType, TextInputAction? textInputAction, Widget? prefixIcon, Widget? suffixIcon})
+  final String value
+  final String? hintText
+  final String? labelText
+  final String? supportingText
+  final TextInputAction? textInputAction
+  final TextInputType? keyboardType
+  final Widget? prefixIcon
+  final Widget? suffixIcon
+  final bool enabled
+  final bool isError
+  final bool singleLine
+  final void Function(String) onChanged
 class M3ELargeFlexibleTopAppBar extends StatelessWidget
   const M3ELargeFlexibleTopAppBar({Key? key, required Widget title, Widget? subtitle, Widget? navigationIcon, List<Widget> actions = const <Widget>[], CrossAxisAlignment titleHorizontalAlignment = CrossAxisAlignment.start, double collapsedHeight = M3ETopAppBarDefaults.largeAppBarCollapsedHeight, double? expandedHeight, EdgeInsets? windowInsets, M3ETopAppBarColors? colors, M3ETopAppBarScrollBehavior scrollBehavior = M3ETopAppBarScrollBehavior.exitUntilCollapsed, bool snap = true})
   final CrossAxisAlignment titleHorizontalAlignment

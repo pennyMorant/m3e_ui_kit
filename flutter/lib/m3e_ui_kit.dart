@@ -59,6 +59,7 @@ export 'src/navigation/m3e_wide_navigation_rail_item.dart';
 // Surfaces & Inputs
 export 'src/surfaces/m3e_form_card.dart';
 export 'src/surfaces/m3e_input_decoration.dart';
+export 'src/surfaces/m3e_input_field.dart';
 export 'src/surfaces/m3e_search_bar.dart';
 
 // Overlays
