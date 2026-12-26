@@ -2,6 +2,7 @@ package com.m3e.uikit.ui
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -28,7 +29,8 @@ internal class RecordingM3EHaptics : M3EHapticFeedback {
 
 /**
  * Shows [content] in the kit's light seed theme, with [haptics] recording,
- * reduced motion as [reducedMotion] says and the layout in [direction];
+ * reduced motion as [reducedMotion] says, the layout in [direction] and the
+ * springs of [motionScheme];
  * returns the colour scheme it used.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -36,11 +38,12 @@ internal fun ComposeUiTest.showKit(
     haptics: RecordingM3EHaptics = RecordingM3EHaptics(),
     reducedMotion: Boolean = false,
     direction: LayoutDirection = LayoutDirection.Ltr,
+    motionScheme: MotionScheme = MotionScheme.expressive(),
     content: @Composable () -> Unit,
 ): Lazy<ColorScheme> {
     var scheme: ColorScheme? = null
     setContent {
-        M3ETheme(useDynamicColor = false) {
+        M3ETheme(useDynamicColor = false, motionScheme = motionScheme) {
             scheme = MaterialTheme.colorScheme
             CompositionLocalProvider(
                 LocalM3EHapticsOverride provides haptics,

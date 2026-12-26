@@ -4,7 +4,7 @@
 // (M3EAccessibilityUiTest.aTapBetweenTwoBarsPicksTheNearer), the bars as
 // radio buttons and the readout as a live region
 // (chartBarsAreChoicesAndTheReadoutIsALiveRegion), the selection haptic,
-// the 420ms EaseOutCubic growth and reduced motion, right-to-left, and the
+// the growth on the theme's default spatial spring and reduced motion, right-to-left, and the
 // faint colours' contrast (M3EFaintColorContrastTest). The value the bars
 // are relative to and which labels show are KMP's M3ECapsuleBarChartTest,
 // case for case, and M3ECapsuleBarChartUiTest.
@@ -18,6 +18,8 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:m3e_ui_kit/src/primitives/m3e_capsule_bar_chart.dart'
     show capsuleLabelShown, capsuleLabelStep, capsuleMaxValue;
 import 'package:material_ui/material_ui.dart';
+
+import 'support/springs.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
 ColorScheme get _cs => _theme.colorScheme;
@@ -567,8 +569,9 @@ void main() {
       expect(_bar(tester, 0).drawn.last.$2, isSameColorAs(_cs.primary));
     });
 
-    testWidgets('a bar starts at its height; a change grows it over 420ms '
-        'on EaseOutCubic, repainting only the bars', (tester) async {
+    testWidgets('a bar starts at its height; a change grows it on the '
+        'theme\'s default spatial spring, never past the top, repainting '
+        'only the bars', (tester) async {
       final neighbour = _Neighbour();
       Widget page(double mon) => _app(
         Column(
@@ -591,18 +594,25 @@ void main() {
 
       await tester.pumpWidget(page(20));
       final before = neighbour.paints;
-      const ease = Cubic(0.33, 1, 0.68, 1);
       var elapsed = 0;
-      for (final ms in [105, 210, 315]) {
+      var overshot = false;
+      for (var ms = 20; ms <= 400; ms += 20) {
         await tester.pump(Duration(milliseconds: ms - elapsed));
         elapsed = ms;
-        final ratio = 0.5 + 0.5 * ease.transform(ms / 420);
+        final progress = springProgress(
+          expressive.defaultSpatial,
+          Duration(milliseconds: ms),
+        );
+        overshot |= progress > 1;
+        // The spring overshoots; the bar stops at the chart's top.
+        final ratio = math.min(0.5 + 0.5 * progress, 1.0);
         expect(
           _bar(tester, 0).drawn.last.$1.top,
           moreOrLessEquals(300 - 300 * ratio, epsilon: 1e-9),
           reason: 'at ${ms}ms',
         );
       }
+      expect(overshot, isTrue, reason: 'the test sees the overshoot');
       expect(neighbour.paints - before, 0);
       await tester.pumpAndSettle();
       expect(_bar(tester, 0).drawn.last.$1.top, 0);

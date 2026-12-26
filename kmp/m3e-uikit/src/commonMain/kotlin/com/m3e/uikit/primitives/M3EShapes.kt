@@ -1,7 +1,6 @@
 package com.m3e.uikit.primitives
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -25,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.shell.LocalM3ETabActivationTick
+import com.m3e.uikit.theme.M3EMotion
+import com.m3e.uikit.theme.m3eMotionSpec
 
 /**
  * 38x38 tonal icon badge (12dp radius, 9% tint), as the Flutter kit's `M3EIconBadge`.
@@ -122,8 +123,10 @@ fun M3EScallopedBadge(
  * plays it on the first composition. Under reduced motion it holds still.
  *
  * The pop snaps to 86% scale and a 10° counter-clockwise tilt, springs the
- * scale back to 1, and only then turns upright: the two `animateTo` calls
- * suspend one after the other. A new pop cuts the running one short.
+ * scale back to 1 with the theme's fast spatial spring, and only then turns
+ * upright with its default spatial spring (`MaterialTheme.motionScheme`):
+ * the two `animateTo` calls suspend one after the other. A new pop cuts the
+ * running one short.
  */
 @Composable
 internal fun rememberM3EBadgePop(pulseKey: Any? = null, shapeKey: Any? = null): Modifier {
@@ -131,12 +134,14 @@ internal fun rememberM3EBadgePop(pulseKey: Any? = null, shapeKey: Any? = null): 
     val reducedMotion = rememberReducedMotionEnabled()
     val scale = remember { Animatable(1f) }
     val rotation = remember { Animatable(0f) }
+    val scaleSpec = m3eMotionSpec<Float>(M3EMotion.FastSpatial, reducedMotion)
+    val turnSpec = m3eMotionSpec<Float>(M3EMotion.DefaultSpatial, reducedMotion)
 
     suspend fun pop() {
         scale.snapTo(0.86f)
         rotation.snapTo(-10f)
-        scale.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 360f))
-        rotation.animateTo(0f, spring(dampingRatio = 0.65f, stiffness = 320f))
+        scale.animateTo(1f, scaleSpec)
+        rotation.animateTo(0f, turnSpec)
     }
 
     LaunchedEffect(activationTick) {

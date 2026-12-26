@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/springs.dart';
+
 // The kit's own selection controls and state cards against the KMP kit's
 // (kmp/m3e-uikit/.../components/M3EControlsAndStates.kt,
 // M3EPillSegmentedControl.kt, M3ESegmentedCardList.kt).
@@ -164,13 +166,15 @@ void main() {
       expect(one.left, row.left);
     });
 
-    testWidgets('colors animate 160ms on FastOutSlowIn, in Oklab', (
+    testWidgets('colors animate on the default effects spring, in Oklab', (
       tester,
     ) async {
       await tester.pumpWidget(pills('a'));
       await tester.pumpWidget(pills('b'));
-      await tester.pump(const Duration(milliseconds: 80));
-      final t = Curves.fastOutSlowIn.transform(0.5);
+      const elapsed = Duration(milliseconds: 80);
+      await tester.pump(elapsed);
+      final t = springProgress(expressive.defaultEffects, elapsed);
+      expect(t, inExclusiveRange(0.2, 0.95));
       expect(
         _materialOf(tester, find.text('Pill a')).color,
         M3EColorTween.lerpOklab(
@@ -187,7 +191,7 @@ void main() {
           t,
         ),
       );
-      await tester.pump(const Duration(milliseconds: 80));
+      await tester.pumpAndSettle();
       expect(
         _materialOf(tester, find.text('Pill a')).color,
         _cs.insetSurfaceColor,
@@ -288,17 +292,15 @@ void main() {
           ),
         ),
       );
-      CrossFadeState state() => tester
-          .widget<AnimatedCrossFade>(find.byType(AnimatedCrossFade))
-          .crossFadeState;
       await tester.tap(find.text('Language'));
       await tester.pumpAndSettle();
-      expect(state(), CrossFadeState.showSecond);
+      expect(find.text('Pill en'), findsOneWidget);
       haptics.clear();
 
       await tester.tap(find.text('Pill en'));
       await tester.pumpAndSettle();
-      expect(state(), CrossFadeState.showFirst);
+      // Closed: the options are no longer built.
+      expect(find.text('Pill en'), findsNothing);
       expect(changes, isEmpty);
       expect(haptics, isEmpty);
     });

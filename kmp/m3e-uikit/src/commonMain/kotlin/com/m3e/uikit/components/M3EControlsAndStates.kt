@@ -118,8 +118,8 @@ fun M3EConfirmButton(
  * drawn `8.dp` gap.
  *
  * The selected pill is `secondaryContainer`, the others as [style] says
- * (the extended `insetSurfaceColor` by default); the change of colour takes
- * 160ms, or is immediate under reduced motion.
+ * (the extended `insetSurfaceColor` by default); the colour changes with
+ * the theme's default effects spring, or at once under reduced motion.
  *
  * @param items the choices, in order from the start side.
  * @param selected the selected choice, compared with [items] by equality;

@@ -68,11 +68,11 @@ enum DisplayStagger {
     /// How far the content rises.
     static let riseDistance: CGFloat = 12
 
-    /// The fade: 220 milliseconds, easing out, as in the other kits.
-    static let fade = Animation.timingCurve(M3ETokens.easingEaseOutCubic, duration: 0.22)
+    /// The fade: a smooth iOS spring, as the other kits fade on a spring
+    /// that never overshoots.
+    static let fade = Animation.smooth(duration: 0.22)
 
-    /// The rise: an iOS spring that settles in about the other kits' 260
-    /// milliseconds.
+    /// The rise: a smooth iOS spring.
     static let rise = Animation.smooth(duration: 0.26)
 
     /// How long the item at `index` waits: `index` (from 0 to

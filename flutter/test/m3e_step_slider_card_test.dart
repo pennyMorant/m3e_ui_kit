@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/springs.dart';
+
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
 ColorScheme get _cs => _theme.colorScheme;
 
@@ -340,7 +342,7 @@ void main() {
       }
     });
 
-    testWidgets('counts through the stops between over 160ms', (tester) async {
+    testWidgets('counts through the stops between', (tester) async {
       final shown = <double>[];
       final host = _Host(0);
       await tester.pumpWidget(
@@ -384,10 +386,15 @@ void main() {
       shown.clear();
       host.setValue(100);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 80));
-      expect(shown.last, inExclusiveRange(0, 100));
-      await tester.pump(const Duration(milliseconds: 80));
+      // On the theme's default effects spring, which never overshoots.
+      const elapsed = Duration(milliseconds: 30);
+      await tester.pump(elapsed);
+      final progress = springProgress(expressive.defaultEffects, elapsed);
+      expect(progress, inExclusiveRange(0.2, 0.9));
+      expect(shown.last, closeTo(100 * progress, 0.5));
+      await tester.pumpAndSettle();
       expect(shown.last, 100);
+      expect(shown.every((v) => v >= 0 && v <= 100), isTrue, reason: '$shown');
     });
 
     for (final (name, disable, reduce) in [

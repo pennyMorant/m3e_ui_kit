@@ -20,8 +20,8 @@
  * label, StyledLabel and DynamicPaddingValues), from androidx.compose.material3
  * 1.5.0, with the values of the tokens files NavigationRailBaselineItemTokens.kt,
  * NavigationRailVerticalItemTokens.kt, NavigationRailHorizontalItemTokens.kt
- * and NavigationRailColorTokens.kt inlined, and the expressive motion scheme's
- * springs. The item jumps to its end state when the platform asks for reduced
+ * and NavigationRailColorTokens.kt inlined, and the springs of the theme's
+ * M3EMotionScheme (Compose's MotionScheme). The item jumps to its end state when the platform asks for reduced
  * motion.
  */
 
@@ -156,7 +156,7 @@ abstract final class M3EWideNavigationRailItemDefaults {
 /// icon when the icon position is [M3ENavigationItemIconPosition.top] (a
 /// collapsed rail), beside it when it is
 /// [M3ENavigationItemIconPosition.start] (an expanded rail). When the
-/// position changes, the item animates between the two on the expressive
+/// position changes, the item animates between the two on the theme's
 /// default spatial spring: the indicator reshapes from a 56x32dp pill around
 /// the icon to a 56dp tall pill around the icon and the label, the label
 /// fades out, switches from labelMedium to labelLarge and fades back in
@@ -292,7 +292,7 @@ class _M3EWideNavigationRailItemState extends State<M3EWideNavigationRailItem>
         _animateSpring(
           _indicatorProgress,
           target,
-          Springs.expressiveDefaultSpatial,
+          M3EMotionScheme.of(context).defaultSpatial,
         );
       }
     }
@@ -334,7 +334,7 @@ class _M3EWideNavigationRailItemState extends State<M3EWideNavigationRailItem>
         _animateSpring(
           progress,
           positionTarget,
-          Springs.expressiveDefaultSpatial,
+          M3EMotionScheme.of(context).defaultSpatial,
         );
       }
     }
@@ -360,7 +360,7 @@ class _M3EWideNavigationRailItemState extends State<M3EWideNavigationRailItem>
         _animateSpring(
           _labelColorProgress,
           1,
-          Springs.expressiveDefaultEffects,
+          M3EMotionScheme.of(context).defaultEffects,
         );
       }
     }

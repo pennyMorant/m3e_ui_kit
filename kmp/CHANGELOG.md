@@ -86,6 +86,14 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   `UIFeedbackGenerator` on iOS, 55ms throttle; the manifest declares
   `VIBRATE`) and reduced-motion detection, kept current while the app
   runs.
+- **Motion:** `M3ETheme` takes a `motionScheme` (Material's
+  `MotionScheme.expressive()` by default) and every animation in the kit
+  runs on one of its springs, as Material's own components do: the
+  segmented control's corners and the add button's turn and pop on the fast
+  spatial spring, an expandable tile's opening, the bar chart, the entrance
+  glide and the amount's rise on the default spatial one, colours, fades
+  and the slider's readout on the default effects one. Under reduced motion
+  they still jump.
 - **Performance:** the AAR carries a Baseline Profile for all of the kit's
   code, so an app built with it compiles the kit ahead of time at install.
   Every composable is skippable (`-Pm3e.composeReports` writes the Compose

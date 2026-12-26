@@ -269,10 +269,39 @@ void main() {
         const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8),
       );
       expect(M3EFloatingToolbarDefaults.scrollDistanceThreshold, 40);
-      expect(
-        M3EFloatingToolbarDefaults.animationSpec,
-        Springs.expressiveFastSpatial,
+    });
+
+    testWidgets('animationSpec is the theme\'s fast spatial spring', (
+      tester,
+    ) async {
+      late SpringDescription byDefault;
+      late SpringDescription standard;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme,
+          home: Builder(
+            builder: (context) {
+              byDefault = M3EFloatingToolbarDefaults.animationSpec(context);
+              return Theme(
+                data: M3ETheme.light(
+                  useDynamicColor: false,
+                  motionScheme: M3EMotionScheme.standard,
+                ),
+                child: Builder(
+                  builder: (context) {
+                    standard = M3EFloatingToolbarDefaults.animationSpec(
+                      context,
+                    );
+                    return const SizedBox();
+                  },
+                ),
+              );
+            },
+          ),
+        ),
       );
+      expect(byDefault, Springs.expressiveFastSpatial);
+      expect(standard, Springs.standardFastSpatial);
     });
 
     test('standard and vibrant colors take their roles', () {
@@ -1083,11 +1112,14 @@ void main() {
     });
 
     testWidgets('a scroll ending with the toolbar partly hidden springs it '
-        'to the nearer end on the default-effects spring', (tester) async {
+        'to the nearer end on the theme\'s default effects spring', (
+      tester,
+    ) async {
       behavior = M3EFloatingToolbarScrollBehavior.exitAlways(
         exitDirection: M3EFloatingToolbarExitDirection.bottom,
       );
-      expect(behavior.snapAnimationSpec, Springs.expressiveDefaultEffects);
+      // None given: the theme's default effects spring.
+      expect(behavior.snapAnimationSpec, isNull);
       await tester.pumpWidget(
         _app(_horizontal(true, scrollBehavior: behavior), body: list()),
       );

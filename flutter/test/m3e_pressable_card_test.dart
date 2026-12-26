@@ -1,16 +1,19 @@
 // M3EPressableCard against the KMP kit's (kmp/m3e-uikit/.../primitives/
 // M3EMotionAndBento.kt): a Surface in the card shape and tintedCardColor
-// that scales to 0.975 while pressed on spring(0.65, 480), with no ripple,
+// that scales to 0.975 while pressed on the theme's fast spatial spring,
+// with no ripple,
 // a selection haptic before onClick, no scale under reduced motion, and one
 // clickable node without a role.
+
+import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
-import 'package:m3e_ui_kit/src/primitives/m3e_badge_pop.dart'
-    show composeSpringDuration;
 import 'package:material_ui/material_ui.dart';
+
+import 'support/springs.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
 ColorScheme get _cs => _theme.colorScheme;
@@ -71,13 +74,10 @@ Material _material(WidgetTester tester) => tester.widget<Material>(
   ),
 );
 
-/// KMP's press spring, as Compose runs it from rest.
-SpringSimulation _spring(double from, double to) => SpringSimulation(
-  SpringDescription.withDampingRatio(mass: 1, stiffness: 480, ratio: 0.65),
-  from,
-  to,
-  0,
-);
+/// The press spring, the theme's fast spatial one, as Compose runs it from
+/// rest.
+SpringSimulation _spring(double from, double to) =>
+    SpringSimulation(expressive.fastSpatial, from, to, 0);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -166,8 +166,8 @@ void main() {
       expect(tester.getSize(find.byType(M3EPressableCard)), const Size(50, 30));
     });
 
-    testWidgets('scales to 0.975 while pressed and springs back, on '
-        'spring(0.65, 480)', (tester) async {
+    testWidgets('scales to 0.975 while pressed and springs back, on the '
+        'theme\'s fast spatial spring', (tester) async {
       await tester.pumpWidget(_app(_card()));
       expect(_scale(tester), 1);
 
@@ -204,9 +204,11 @@ void main() {
         tester.getCenter(find.byType(M3EPressableCard)),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 16));
+      // Far enough in that the scale is more than Compose's 0.01 threshold
+      // from 1, so the release has a way to go.
+      await tester.pump(const Duration(milliseconds: 60));
       final mid = _scale(tester);
-      expect(mid, inExclusiveRange(0.975, 1));
+      expect(mid, inExclusiveRange(0.975, 0.99));
       await gesture.up();
       await tester.pump();
       // No jump: it carries on from mid with its velocity.
@@ -362,29 +364,35 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('its press spring ends when Compose\'s does (83ms, within '
-        'its 0.01 threshold) and snaps to 0.975', (tester) async {
-      // composeSpringDuration(dampingRatio: 0.65, stiffness: 480,
-      // displacement: 0.025): Compose's envelope estimate.
-      expect(
-        composeSpringDuration(
-          dampingRatio: 0.65,
-          stiffness: 480,
-          displacement: 0.025,
-        ),
-        const Duration(milliseconds: 83),
+    testWidgets('its press spring ends near when Compose\'s does, within '
+        'its 0.01 threshold, and snaps to 0.975', (tester) async {
+      final spring = expressive.fastSpatial;
+      // Compose's envelope estimate for the 0.025 the press moves.
+      final ends = composeSpringDuration(
+        dampingRatio:
+            spring.damping / (2 * math.sqrt(spring.stiffness * spring.mass)),
+        stiffness: spring.stiffness,
+        displacement: 0.025,
       );
       await tester.pumpWidget(_app(_card()));
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(M3EPressableCard)),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 80));
-      final near = _scale(tester);
-      expect(near, isNot(0.975));
-      expect((near - 0.975).abs(), lessThan(0.01));
-      await tester.pump(const Duration(milliseconds: 6));
+      // Step until it snaps: just before, it is within the threshold.
+      var elapsed = Duration.zero;
+      var before = _scale(tester);
+      while (_scale(tester) != 0.975 && elapsed < ends * 2) {
+        before = _scale(tester);
+        await tester.pump(const Duration(milliseconds: 4));
+        elapsed += const Duration(milliseconds: 4);
+      }
       expect(_scale(tester), 0.975);
+      expect((before - 0.975).abs(), lessThan(0.01));
+      expect(
+        elapsed,
+        lessThanOrEqualTo(ends + const Duration(milliseconds: 8)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       expect(_scale(tester), 0.975);
       await gesture.up();

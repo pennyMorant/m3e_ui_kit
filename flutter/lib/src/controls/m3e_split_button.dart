@@ -22,8 +22,8 @@
  * internal/Elevation.kt, and foundation's RoundedCornerShape as a private
  * border. The values of the SplitButton*Tokens.kt, Button*Tokens.kt,
  * FilledButtonTokens.kt, FilledTonalButtonTokens.kt, ElevatedButtonTokens.kt,
- * OutlinedButtonTokens.kt and StateTokens.kt tokens are inlined, with the
- * springs of MotionScheme.expressive(). The trailing icon's rotation is the
+ * OutlinedButtonTokens.kt and StateTokens.kt tokens are inlined; the springs
+ * are the theme's M3EMotionScheme (Compose's MotionScheme). The trailing icon's rotation is the
  * one SplitButtonSamples.kt draws. The widgets jump to their end state when
  * the platform asks for reduced motion.
  */
@@ -90,11 +90,6 @@ const double _trailingButtonStateLayerAlpha = 0.1;
 
 /// HorizontalCenterOptically.kt's `CenterOpticallyCoefficient`.
 const double _centerOpticallyCoefficient = 0.11;
-
-// MotionSchemeKeyTokens.DefaultEffects resolved by MotionScheme.expressive():
-// the spring the buttons' corners morph on.
-const SpringDescription _defaultEffectsSpring =
-    Springs.expressiveDefaultEffects;
 
 /// Compose's `spring()` as `animateFloatAsState` defaults to it
 /// (`Spring.DampingRatioNoBouncy`, `Spring.StiffnessMedium`): the spring of
@@ -297,7 +292,7 @@ class M3EButtonElevation {
 ///
 /// The button takes [pressedShape] while pressed and, for a checked
 /// trailing button, [checkedShape]; either falls back to [shape] when null.
-/// It morphs its corners between them on the expressive default-effects
+/// It morphs its corners between them on the theme's default effects
 /// spring when every shape given is one Compose could morph (a
 /// [StadiumBorder], a [RoundedRectangleBorder] with circular corners, or
 /// one of the [M3ESplitButtonDefaults] shapes, whose outer corners are
@@ -1085,7 +1080,7 @@ enum _SplitButtonVariant { filled, tonal, elevated, outlined }
 /// `Elevated` and `Outlined` variants.
 ///
 /// Its start corners are fully round and its end corners small, growing
-/// while pressed on the expressive default-effects spring ([shapes]). Its
+/// while pressed on the theme's default effects spring ([shapes]). Its
 /// content ([child], typically an icon and a label in a [Row]) is
 /// centered, in [contentPadding], at least 48dp wide and 40dp high, with
 /// the variant's content color and the `labelLarge` text style (or
@@ -1254,7 +1249,7 @@ class M3ESplitButtonLeadingButton extends StatelessWidget {
 /// The default, `.tonal`, `.elevated` and `.outlined` constructors make a
 /// checkable button (upstream's `TrailingButton(checked, onCheckedChange)`):
 /// checked ([value]), it turns round, morphing its corners on the
-/// expressive default-effects spring, and draws its content color at 10%
+/// theme's default effects spring, and draws its content color at 10%
 /// over itself; [M3ESplitButtonTrailingIcon] turns its arrow over with it.
 /// `.uncheckable` makes a plain one (`TrailingButton(onClick)`).
 ///
@@ -1668,7 +1663,7 @@ class _SplitButtonSegmentState extends State<_SplitButtonSegment>
       _animateSpring(
         _shapeProgress,
         1,
-        _defaultEffectsSpring,
+        M3EMotionScheme.of(context).defaultEffects,
         velocity: -velocity,
       );
     } else {
@@ -1680,7 +1675,12 @@ class _SplitButtonSegmentState extends State<_SplitButtonSegment>
           : M3ERoundedCornerShape.lerpShapes(start, target, progress);
       _targetShape = newTarget;
       _shapeProgress.value = 0;
-      _animateSpring(_shapeProgress, 1, _defaultEffectsSpring, velocity: 0);
+      _animateSpring(
+        _shapeProgress,
+        1,
+        M3EMotionScheme.of(context).defaultEffects,
+        velocity: 0,
+      );
     }
   }
 

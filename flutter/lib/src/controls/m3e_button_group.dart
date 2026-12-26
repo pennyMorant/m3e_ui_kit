@@ -18,8 +18,9 @@
  * ButtonGroupMenuState, ButtonGroupScope's items and modifiers, and
  * ButtonGroupMeasurePolicy with its press animation, EnlargeOnPressNode).
  * The tokens it reads (ButtonGroupSmallTokens,
- * ConnectedButtonGroupSmallTokens, ShapeTokens) and the springs of
- * MotionScheme.expressive() are inlined, the scope's DSL becomes a list of
+ * ConnectedButtonGroupSmallTokens, ShapeTokens) are inlined, its springs
+ * are the theme's (M3EMotionScheme, for Compose's MotionScheme), the
+ * scope's DSL becomes a list of
  * item objects, and the group jumps to its end state when the platform asks
  * for reduced motion.
  */
@@ -74,9 +75,6 @@ const double _defaultIconSize = 24;
 // FilledButtonTokens' disabled opacities.
 const double _disabledContainerOpacity = 0.1;
 const double _disabledLabelTextOpacity = 0.38;
-
-// MotionSchemeKeyTokens.FastSpatial, resolved by MotionScheme.expressive().
-const SpringDescription _fastSpatialSpring = Springs.expressiveFastSpatial;
 
 /// Compose's `Spring.DefaultDisplacementThreshold`, where Float springs end.
 const double _defaultVisibilityThreshold = 0.01;
@@ -401,7 +399,7 @@ abstract final class M3EButtonGroupDefaults {
 /// [spacing] apart.
 ///
 /// While an item is pressed it grows by [expandedRatio] of its width (at
-/// most 24dp, half of that each side for a middle item) on the expressive
+/// most 24dp, half of that each side for a middle item) on the theme's
 /// fast spatial spring, taking the width from its neighbours; on release it
 /// shrinks back once its growth has passed three quarters.
 ///
@@ -464,12 +462,15 @@ class M3EButtonGroup extends StatefulWidget {
 
 /// One item's press animation: Compose's `EnlargeOnPressNode`.
 class _ItemMotion {
-  _ItemMotion(TickerProvider vsync, this._reducedMotion)
+  _ItemMotion(TickerProvider vsync, this._reducedMotion, this._spring)
     : progress = AnimationController.unbounded(vsync: vsync) {
     progress.addListener(_onTick);
   }
 
   final bool Function() _reducedMotion;
+
+  /// The theme's fast spatial spring, as of the last build.
+  final SpringDescription Function() _spring;
 
   /// 0 at rest, 1 fully grown (overshooting with the spring).
   final AnimationController progress;
@@ -517,7 +518,7 @@ class _ItemMotion {
       if (_reducedMotion()) {
         progress.value = 1;
       } else {
-        _animateSpring(progress, 1, _fastSpatialSpring);
+        _animateSpring(progress, 1, _spring());
       }
     } else if (_reducedMotion() ||
         progress.value > _releaseThreshold ||
@@ -544,7 +545,7 @@ class _ItemMotion {
     if (_reducedMotion()) {
       progress.value = 0;
     } else {
-      _animateSpring(progress, 0, _fastSpatialSpring);
+      _animateSpring(progress, 0, _spring());
     }
   }
 
@@ -601,6 +602,11 @@ class _M3EButtonGroupState extends State<M3EButtonGroup>
 
   bool _reducedMotion() => _reduceMotion;
 
+  /// The theme's springs, as of the last build, for the same reason.
+  M3EMotionScheme _motion = M3EMotionScheme.expressive;
+
+  SpringDescription _pressSpring() => _motion.fastSpatial;
+
   void _syncMotions() {
     final items = widget.items;
     if (_motions.length != items.length) {
@@ -609,7 +615,9 @@ class _M3EButtonGroupState extends State<M3EButtonGroup>
       }
       _motions = [
         for (var i = 0; i < items.length; i++)
-          i < _motions.length ? _motions[i] : _ItemMotion(this, _reducedMotion),
+          i < _motions.length
+              ? _motions[i]
+              : _ItemMotion(this, _reducedMotion, _pressSpring),
       ];
       _motionListenable = Listenable.merge([
         for (final motion in _motions) motion.progress,
@@ -752,6 +760,7 @@ class _M3EButtonGroupState extends State<M3EButtonGroup>
   @override
   Widget build(BuildContext context) {
     _reduceMotion = m3eReducedMotionOf(context);
+    _motion = M3EMotionScheme.of(context);
     final items = widget.items;
     final visible = math.min(_visibleCount.value, items.length);
     final overflowing = visible < items.length;

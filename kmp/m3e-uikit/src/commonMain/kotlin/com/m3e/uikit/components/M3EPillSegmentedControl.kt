@@ -2,7 +2,6 @@ package com.m3e.uikit.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -38,9 +37,9 @@ import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3EThemeTokens
-import com.m3e.uikit.theme.M3ETokens
+import com.m3e.uikit.theme.M3EMotion
+import com.m3e.uikit.theme.m3eMotionSpec
 
-private val SegmentEasing = M3ETokens.EASING_EASE_OUT_CUBIC
 
 /**
  * A segment of [M3EPillSegmentedControl].
@@ -62,7 +61,9 @@ data class M3EPillSegmentItem<T>(
  *
  * - Selected segment morphs to a full pill (corners of half [height]).
  * - Unselected segments use outer pill corners and `6.dp` inner corners.
- * - Separated by `3.dp` transparent gap; animates color & corner radii over `180ms`.
+ * - Separated by `3.dp` transparent gap. The corners move with the theme's
+ *   fast spatial spring and the colours with its default effects spring
+ *   (`MaterialTheme.motionScheme`), as Material's buttons morph.
  * - Each segment is drawn [height] high but takes at least 48dp in the
  *   layout, as Compose's `SegmentedButton` (40dp drawn inside its 48dp
  *   touch target), so the control is 48dp high at the default 40dp.
@@ -167,7 +168,8 @@ private fun SegmentPillItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val duration = if (reducedMotion) 0 else M3ETokens.MOTION_SEGMENT_MORPH_MS
+    val morphSpec = m3eMotionSpec<Dp>(M3EMotion.FastSpatial, reducedMotion)
+    val colorSpec = m3eMotionSpec<Color>(M3EMotion.DefaultEffects, reducedMotion)
     val typography = M3EThemeTokens.typography
     val pillRadius = height / 2
 
@@ -176,22 +178,22 @@ private fun SegmentPillItem(
 
     val startRadius by animateDpAsState(
         targetValue = targetStartRadius,
-        animationSpec = tween(duration, easing = SegmentEasing),
+        animationSpec = morphSpec,
         label = "segStartRadius",
     )
     val endRadius by animateDpAsState(
         targetValue = targetEndRadius,
-        animationSpec = tween(duration, easing = SegmentEasing),
+        animationSpec = morphSpec,
         label = "segEndRadius",
     )
     val bgColor by animateColorAsState(
         targetValue = if (selected) selectedColor else unselectedColor,
-        animationSpec = tween(duration, easing = SegmentEasing),
+        animationSpec = colorSpec,
         label = "segBg",
     )
     val fgColor by animateColorAsState(
         targetValue = if (selected) selectedFg else unselectedFg,
-        animationSpec = tween(duration, easing = SegmentEasing),
+        animationSpec = colorSpec,
         label = "segFg",
     )
 

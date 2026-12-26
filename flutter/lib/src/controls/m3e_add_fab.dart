@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_springs.dart';
 
 /// Shadowless large circular M3 Expressive `+` FAB with an overshooting pop
 /// and haptic feedback.
@@ -56,30 +59,48 @@ class _M3EAddFabState extends State<M3EAddFab>
   /// Compose's `StateTokens.PressedStateLayerOpacity`.
   static const double _pressedRippleAlpha = 0.10;
 
-  late final AnimationController _popController;
+  /// The scale the FAB pops from, and shrinks to while pressed.
+  static const double _popScale = 0.93;
+
+  /// The FAB's scale, as KMP's `Animatable`: the fast spatial spring may
+  /// take it past 1, so unbounded.
+  late final AnimationController _scale = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
   bool _pressed = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _popController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 260),
-      value: 1.0,
-    );
+  bool get _held => _pressed && widget.onPressed != null;
+
+  /// Springs the scale to where the press puts it, from where it is: 93%
+  /// while pressed, else 100%. Under reduced motion it jumps there.
+  void _settleScale() {
+    final target = _held ? _popScale : 1.0;
+    if (m3eReducedMotionOf(context)) {
+      _scale.value = target;
+      return;
+    }
+    m3eAnimateSpring(_scale, target, M3EMotionScheme.of(context).fastSpatial);
   }
 
   @override
   void didUpdateWidget(covariant M3EAddFab oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // The pop: from 93% on each change of expanded, never under reduced
+    // motion.
     if (oldWidget.expanded != widget.expanded && !m3eReducedMotionOf(context)) {
-      _popController.forward(from: 0.0);
+      m3eAnimateSpring(
+        _scale,
+        _held ? _popScale : 1.0,
+        M3EMotionScheme.of(context).fastSpatial,
+        from: _popScale,
+      );
     }
   }
 
   @override
   void dispose() {
-    _popController.dispose();
+    _scale.dispose();
     super.dispose();
   }
 
@@ -94,72 +115,68 @@ class _M3EAddFabState extends State<M3EAddFab>
         cs.onPrimaryContainer;
     final disableAnimations = m3eReducedMotionOf(context);
     final enabled = widget.onPressed != null;
-    final morphDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 240);
-    final pressDuration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 90);
+    final motion = M3EMotionScheme.of(context);
+    // As the KMP FAB: the colours with the default effects spring, in Oklab
+    // (animateColorAsState), and the turn with the fast spatial spring.
+    final colorSpring = disableAnimations ? null : motion.defaultEffects;
+    final turnSpring = disableAnimations ? null : motion.fastSpatial;
+    final targetBg = widget.expanded ? cs.primary : defaultBg;
+    final targetFg = widget.expanded ? cs.onPrimary : defaultFg;
 
     final button = Opacity(
       opacity: enabled ? 1.0 : 0.5,
-      child: AnimatedBuilder(
-        animation: _popController,
-        builder: (context, child) {
-          final popScale = disableAnimations
-              ? 1.0
-              : 0.93 +
-                    0.07 * Curves.easeOutBack.transform(_popController.value);
-          return AnimatedScale(
-            scale: _pressed && enabled ? 0.93 : popScale,
-            duration: pressDuration,
-            curve: M3EEasing.easeOutCubic,
-            child: child,
-          );
-        },
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(end: widget.expanded ? 1.0 : 0.0),
-          duration: morphDuration,
-          curve: M3EEasing.easeOutCubic,
-          builder: (context, t, _) {
-            // In Oklab, as the kit's other colour animations (and Compose's).
-            final bg = M3EColorTween.lerpOklab(defaultBg, cs.primary, t);
-            final fg = M3EColorTween.lerpOklab(defaultFg, cs.onPrimary, t);
-            return Material(
-              color: bg,
-              elevation: 0,
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: SizedBox(
-                width: widget.size,
-                height: widget.size,
-                child: InkWell(
-                  onTap: enabled
-                      ? () {
-                          M3EHaptics.lightImpact();
-                          widget.onPressed!();
-                        }
-                      : null,
-                  onHighlightChanged: enabled
-                      ? (value) {
-                          if (_pressed != value) {
-                            setState(() => _pressed = value);
-                          }
-                        }
-                      : null,
-                  customBorder: const CircleBorder(),
-                  splashColor: fg.withValues(alpha: _pressedRippleAlpha),
-                  highlightColor: Colors.transparent,
-                  child: Center(
-                    child: Transform.rotate(
-                      angle: t * 0.7853981633974483,
-                      child: Icon(widget.icon, size: 28, color: fg),
+      child: ScaleTransition(
+        scale: _scale,
+        child: M3ESpringTweenBuilder<Color?>(
+          tween: M3EColorTween(end: targetBg),
+          spring: colorSpring,
+          builder: (context, animatedBg, _) => M3ESpringTweenBuilder<Color?>(
+            tween: M3EColorTween(end: targetFg),
+            spring: colorSpring,
+            builder: (context, animatedFg, _) => M3ESpringTweenBuilder<double>(
+              tween: Tween<double>(end: widget.expanded ? 45.0 : 0.0),
+              spring: turnSpring,
+              builder: (context, degrees, _) {
+                final bg = animatedBg ?? targetBg;
+                final fg = animatedFg ?? targetFg;
+                return Material(
+                  color: bg,
+                  elevation: 0,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: SizedBox(
+                    width: widget.size,
+                    height: widget.size,
+                    child: InkWell(
+                      onTap: enabled
+                          ? () {
+                              M3EHaptics.lightImpact();
+                              widget.onPressed!();
+                            }
+                          : null,
+                      onHighlightChanged: enabled
+                          ? (value) {
+                              if (_pressed != value) {
+                                _pressed = value;
+                                _settleScale();
+                              }
+                            }
+                          : null,
+                      customBorder: const CircleBorder(),
+                      splashColor: fg.withValues(alpha: _pressedRippleAlpha),
+                      highlightColor: Colors.transparent,
+                      child: Center(
+                        child: Transform.rotate(
+                          angle: degrees * math.pi / 180,
+                          child: Icon(widget.icon, size: 28, color: fg),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-            );
-          },
+                );
+              },
+            ),
+          ),
         ),
       ),
     );

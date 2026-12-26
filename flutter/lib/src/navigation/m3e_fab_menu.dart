@@ -16,9 +16,9 @@
  * Modified for m3e_ui_kit: a Dart port of FloatingActionButtonMenu.kt from
  * androidx.compose.material3 1.5.0 (FloatingActionButtonMenu,
  * FloatingActionButtonMenuItem, ToggleFloatingActionButton and
- * ToggleFloatingActionButtonDefaults). The tokens it reads and the springs
- * of MotionScheme.expressive() are inlined, Compose's Oklab color lerp is
- * ported with it, and the widgets jump to their end state when the platform
+ * ToggleFloatingActionButtonDefaults). The tokens it reads are inlined, its
+ * springs are the theme's (M3EMotionScheme, for Compose's MotionScheme),
+ * Compose's Oklab color lerp is ported with it, and the widgets jump to their end state when the platform
  * asks for reduced motion.
  */
 
@@ -66,11 +66,6 @@ const double _fabMenuItemIconSize = 24;
 const double _pressedStateLayerOpacity = 0.1;
 const double _focusStateLayerOpacity = 0.1;
 const double _hoverStateLayerOpacity = 0.08;
-
-// MotionSchemeKeyTokens resolved by MotionScheme.expressive().
-const SpringDescription _fastSpatialSpring = Springs.expressiveFastSpatial;
-const SpringDescription _fastEffectsSpring = Springs.expressiveFastEffects;
-const SpringDescription _slowEffectsSpring = Springs.expressiveSlowEffects;
 
 /// Compose's `Spring.DefaultDisplacementThreshold`, where the source file's
 /// Float springs end.
@@ -135,7 +130,7 @@ double _alignHorizontally(
 /// margins itself: 16dp at both sides and 16dp below [button]. The items end
 /// 8dp above the button, 4dp apart, aligned by [horizontalAlignment]. When
 /// [expanded] changes, they are shown one at a time from the bottom item up,
-/// and hidden from the top item down, on the expressive slow-effects spring;
+/// and hidden from the top item down, on the theme's slow effects spring;
 /// each item then springs its own width and opacity. If they do not fit,
 /// they scroll.
 ///
@@ -238,7 +233,7 @@ class _M3EFabMenuState extends State<M3EFabMenu>
       _animateSpring(
         _stagger,
         target,
-        _slowEffectsSpring,
+        M3EMotionScheme.of(context).slowEffects,
         visibilityThreshold: 1,
         from: _stagger.value.truncateToDouble(),
       );
@@ -790,8 +785,8 @@ class _RenderFabMenuItemColumn extends RenderBox
 /// Port of Compose's `FloatingActionButtonMenuItem`. It is fully rounded,
 /// has 24dp start and end padding and 8dp between [icon] and [text] (styled
 /// as `titleMedium`), and no shadow. When the menu's stagger reaches it, its
-/// width springs open from the menu's alignment side on the expressive
-/// fast-spatial spring while its opacity follows the fast-effects spring.
+/// width springs open from the menu's alignment side on the theme's
+/// fast spatial spring while its opacity follows its fast effects spring.
 class M3EFabMenuItem extends StatefulWidget {
   /// Creates a menu item with [icon] and [text].
   const M3EFabMenuItem({
@@ -863,8 +858,8 @@ class _M3EFabMenuItemState extends State<M3EFabMenuItem>
         _width.value = value;
         _alpha.value = value;
       } else {
-        _animateSpring(_width, value, _fastSpatialSpring);
-        _animateSpring(_alpha, value, _fastEffectsSpring);
+        _animateSpring(_width, value, M3EMotionScheme.of(context).fastSpatial);
+        _animateSpring(_alpha, value, M3EMotionScheme.of(context).fastEffects);
       }
     }
     _scope = scope;
@@ -1162,7 +1157,7 @@ Color _contentColorFor(BuildContext context, Color background) {
 /// toggled, for use as the [M3EFabMenu.button].
 ///
 /// Port of Compose's `ToggleFloatingActionButton`. A checked progress
-/// springs between 0 and 1 on the expressive fast-spatial spring when
+/// springs between 0 and 1 on the theme's fast spatial spring when
 /// [checked] changes, and drives [containerColor], [containerSize] and
 /// [containerCornerRadius] (by default the primaryContainer 56dp FAB with
 /// 16dp corners turning into the primary 56dp round close button). The
@@ -1238,7 +1233,11 @@ class _M3EToggleFabState extends State<M3EToggleFab>
     if (m3eReducedMotionOf(context)) {
       _checkedProgress.value = target;
     } else {
-      _animateSpring(_checkedProgress, target, _fastSpatialSpring);
+      _animateSpring(
+        _checkedProgress,
+        target,
+        M3EMotionScheme.of(context).fastSpatial,
+      );
     }
   }
 

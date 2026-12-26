@@ -18,9 +18,10 @@
  * InteractiveListItem, its decorators and InteractiveListItemMeasurePolicy;
  * ListItemDefaults' ContentPadding, shapes() and verticalAlignment(); and
  * internal/AnimatedShape.kt's shape morph). The values of the ListTokens,
- * ShapeTokens and StateTokens it reads and the fast spatial spring of
- * MotionScheme.expressive() are inlined, and the shape jumps to its end
- * state when the platform asks for reduced motion.
+ * ShapeTokens and StateTokens it reads are inlined, its spring is the
+ * theme's fast spatial one (M3EMotionScheme, for Compose's MotionScheme),
+ * and the shape jumps to its end state when the platform asks for reduced
+ * motion.
  */
 
 import 'dart:math' as math;
@@ -33,6 +34,7 @@ import 'package:material_ui/material_ui.dart';
 import '../platform/m3e_haptics.dart';
 import '../primitives/m3e_icon_badge.dart';
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_springs.dart';
 import '../theme/m3e_typography.dart';
 import 'm3e_corner_shape.dart';
 import 'm3e_selectable_pill_group.dart';
@@ -86,9 +88,6 @@ const double _pressedStateLayerOpacity = 0.1;
 const double _focusStateLayerOpacity = 0.1;
 const double _hoverStateLayerOpacity = 0.08;
 
-// MotionSchemeKeyTokens.FastSpatial resolved by MotionScheme.expressive().
-const SpringDescription _fastSpatialSpring = Springs.expressiveFastSpatial;
-
 /// Compose's `Spring.DefaultDisplacementThreshold`, where Float springs end.
 const double _defaultVisibilityThreshold = 0.01;
 
@@ -120,15 +119,18 @@ void _animateSpring(
 
 /// A settings list tile that displays the active selection as a pill badge on
 /// the main bar and smoothly expands an inline [M3ESelectablePillGroup] below
-/// the header instead of interrupting flow with a modal bottom sheet. Under
-/// reduced motion the options appear and go at once.
+/// the header instead of interrupting flow with a modal bottom sheet. The
+/// options open and close, sliding and fading, and the chevron turns, with
+/// the theme's default springs ([M3EMotionScheme]: spatial for the size and
+/// the turn, effects for the fade), as the KMP tile's; under reduced motion
+/// they appear and go at once.
 ///
 /// The header is Compose's clickable `ListItem` on a transparent container,
 /// as the KMP kit's: padded 16 at the sides and 10 above and below, 12
 /// between the icon badge, the text and the selection badge, and at least 56
 /// tall (72 with a [subtitle]). Its ripple is clipped to its shape, which
 /// rounds from 4 to 12 under a mouse and to 16 while focused or pressed, on
-/// the expressive fast spatial spring (at once under reduced motion).
+/// the theme's fast spatial spring (at once under reduced motion).
 ///
 /// Its header tells assistive tech whether the options are expanded or
 /// collapsed, as [PopupMenuButton] and [SubmenuButton] mark theirs.
@@ -212,7 +214,8 @@ class _ShapeMorph {
     progress.value = 1;
   }
 
-  void animateTo(M3ERoundedCornerShape newTarget) {
+  /// Morphs to [newTarget] with [spring], the theme's fast spatial one.
+  void animateTo(M3ERoundedCornerShape newTarget, SpringDescription spring) {
     if (newTarget == target) return;
     final p = progress.value;
     final v = progress.velocity;
@@ -221,13 +224,7 @@ class _ShapeMorph {
       // where it is with the velocity reversed, as upstream does.
       start = target;
       target = newTarget;
-      _animateSpring(
-        progress,
-        1,
-        _fastSpatialSpring,
-        from: 1 - p,
-        velocity: -v,
-      );
+      _animateSpring(progress, 1, spring, from: 1 - p, velocity: -v);
     } else {
       // A new target: freeze the shape on screen and morph from it.
       if (p == 1) {
@@ -236,7 +233,7 @@ class _ShapeMorph {
         start = M3ERoundedCornerShape.lerpShapes(start, target, p);
       }
       target = newTarget;
-      _animateSpring(progress, 1, _fastSpatialSpring, from: 0, velocity: 0);
+      _animateSpring(progress, 1, spring, from: 0, velocity: 0);
     }
   }
 
@@ -292,7 +289,7 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
     if (m3eReducedMotionOf(context)) {
       _morph.snapTo(target);
     } else {
-      _morph.animateTo(target);
+      _morph.animateTo(target, M3EMotionScheme.of(context).fastSpatial);
     }
   }
 
@@ -314,9 +311,8 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final disableAnimations = m3eReducedMotionOf(context);
-    final duration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: 240);
+    // The theme's springs, as the KMP tile's; none under reduced motion.
+    final motion = disableAnimations ? null : M3EMotionScheme.of(context);
 
     // ListItemDefaults.colors(): the leading and trailing content in
     // ItemLeadingIconColor and ItemTrailingIconColor, the ripple in the
@@ -378,10 +374,11 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
                 ),
               ),
               const SizedBox(width: 6),
-              AnimatedRotation(
-                turns: _expanded ? 0.5 : 0.0,
-                duration: duration,
-                curve: M3EEasing.easeOutCubic,
+              M3ESpringTweenBuilder<double>(
+                tween: Tween<double>(end: _expanded ? math.pi : 0.0),
+                spring: motion?.defaultSpatial,
+                builder: (context, angle, chevron) =>
+                    Transform.rotate(angle: angle, child: chevron),
                 child: const Icon(Icons.expand_more_rounded),
               ),
             ],
@@ -451,25 +448,86 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
             ),
           ),
         ),
-        // Under reduced motion the options appear and go at once, as the
-        // kit's other components snap (KMP's tween(0)). An AnimatedCrossFade
-        // with a zero duration would instead finish its size animation
-        // inside its own layout, which Flutter rejects.
-        if (!disableAnimations)
-          AnimatedCrossFade(
-            duration: duration,
-            sizeCurve: M3EEasing.easeOutCubic,
-            firstCurve: M3EEasing.easeOutCubic,
-            secondCurve: M3EEasing.easeOutCubic,
-            crossFadeState: _expanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            firstChild: const SizedBox(width: double.infinity),
-            secondChild: options,
-          )
-        else if (_expanded)
-          options,
+        _ExpandVertically(visible: _expanded, motion: motion, child: options),
       ],
+    );
+  }
+}
+
+/// KMP's `AnimatedVisibility(expandVertically(expandFrom = Alignment.Top) +
+/// fadeIn, shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut)`:
+/// [child] is revealed from the top down as it fades in, and hidden from
+/// the bottom up as it fades out, the size with [motion]'s default spatial
+/// spring and the opacity with its default effects spring, each from where
+/// it is. Once hidden, [child] is not built. With no [motion] (reduced
+/// motion) it shows and goes at once.
+class _ExpandVertically extends StatefulWidget {
+  const _ExpandVertically({
+    required this.visible,
+    required this.motion,
+    required this.child,
+  });
+
+  final bool visible;
+  final M3EMotionScheme? motion;
+  final Widget child;
+
+  @override
+  State<_ExpandVertically> createState() => _ExpandVerticallyState();
+}
+
+class _ExpandVerticallyState extends State<_ExpandVertically>
+    with TickerProviderStateMixin {
+  // The share of the child's height shown, which the spatial spring may
+  // take past either end, and its opacity.
+  late final AnimationController _size = AnimationController.unbounded(
+    vsync: this,
+    value: widget.visible ? 1 : 0,
+  );
+  late final AnimationController _alpha = AnimationController(
+    vsync: this,
+    value: widget.visible ? 1 : 0,
+  );
+
+  @override
+  void didUpdateWidget(covariant _ExpandVertically oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final motion = widget.motion;
+    final target = widget.visible ? 1.0 : 0.0;
+    if (motion == null) {
+      _size.value = target;
+      _alpha.value = target;
+      return;
+    }
+    if (widget.visible == oldWidget.visible) return;
+    m3eAnimateSpring(_size, target, motion.defaultSpatial);
+    m3eAnimateSpring(_alpha, target, motion.defaultEffects);
+  }
+
+  @override
+  void dispose() {
+    _size.dispose();
+    _alpha.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_size, _alpha]),
+      builder: (context, child) {
+        final hidden =
+            !widget.visible && !_size.isAnimating && !_alpha.isAnimating;
+        if (hidden) return const SizedBox(width: double.infinity);
+        return ClipRect(
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: math.max(_size.value, 0),
+            child: Opacity(opacity: _alpha.value, child: child),
+          ),
+        );
+      },
+      child: widget.child,
     );
   }
 }

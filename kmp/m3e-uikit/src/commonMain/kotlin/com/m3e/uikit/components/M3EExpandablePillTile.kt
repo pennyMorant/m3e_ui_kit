@@ -2,7 +2,6 @@ package com.m3e.uikit.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,11 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.primitives.M3EIconBadge
-import com.m3e.uikit.theme.M3ETokens
+import com.m3e.uikit.theme.M3EMotion
 import com.m3e.uikit.theme.M3EThemeTokens
-
-/** How long the tile takes to open, close and turn its chevron. */
-private const val TILE_MOTION_MS = 240
+import com.m3e.uikit.theme.m3eMotionSpec
 
 /**
  * A settings row that shows the current choice as a pill badge and, when
@@ -56,8 +53,10 @@ private const val TILE_MOTION_MS = 240
  * [subtitle] in the `supporting` style (one line, ending in an ellipsis),
  * and at the end [selectedBadgeLabel] in the `label` style on a
  * `primaryContainer` pill, then a chevron that turns over as the tile
- * opens. The choices open and close over 240ms, sliding and fading, and
- * appear and go at once under reduced motion.
+ * opens. The choices open and close, sliding and fading, and the chevron
+ * turns, with the theme's default springs (`MaterialTheme.motionScheme`:
+ * spatial for the size and the turn, effects for the fade); under reduced
+ * motion they appear and go at once.
  *
  * The tile keeps whether it is open itself, across configuration changes.
  * A tap on the row opens or closes it, after a selection haptic. Picking a
@@ -104,8 +103,6 @@ fun <T> M3EExpandablePillTile(
     val haptics = rememberM3EHaptics()
     val reducedMotion = rememberReducedMotionEnabled()
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val duration = if (reducedMotion) 0 else TILE_MOTION_MS
-    val easing = M3ETokens.EASING_EASE_OUT_CUBIC
 
     fun toggle() {
         if (enableHaptics) haptics.selectionClick()
@@ -114,7 +111,7 @@ fun <T> M3EExpandablePillTile(
 
     val chevronTurn by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = tween(duration, easing = easing),
+        animationSpec = m3eMotionSpec(M3EMotion.DefaultSpatial, reducedMotion),
         label = "pillTileChevron",
     )
 
@@ -177,10 +174,14 @@ fun <T> M3EExpandablePillTile(
             visible = expanded,
             // Revealed from the top down, as Flutter's AnimatedCrossFade
             // (topCenter) grows.
-            enter = expandVertically(tween(duration, easing = easing), expandFrom = Alignment.Top) +
-                fadeIn(tween(duration, easing = easing)),
-            exit = shrinkVertically(tween(duration, easing = easing), shrinkTowards = Alignment.Top) +
-                fadeOut(tween(duration, easing = easing)),
+            enter = expandVertically(
+                m3eMotionSpec(M3EMotion.DefaultSpatial, reducedMotion),
+                expandFrom = Alignment.Top,
+            ) + fadeIn(m3eMotionSpec(M3EMotion.DefaultEffects, reducedMotion)),
+            exit = shrinkVertically(
+                m3eMotionSpec(M3EMotion.DefaultSpatial, reducedMotion),
+                shrinkTowards = Alignment.Top,
+            ) + fadeOut(m3eMotionSpec(M3EMotion.DefaultEffects, reducedMotion)),
         ) {
             M3ESelectablePillGroup(
                 items = items,

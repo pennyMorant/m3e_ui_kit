@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/springs.dart';
+
 const _active = Color(0xFF7D5260);
 const _track = Color(0xFFE8DEF8);
 
@@ -156,8 +158,9 @@ void main() {
     });
   });
 
-  testWidgets('M3ECurrencyText fades the old value out as Compose\'s '
-      'fadeOut(EaseInCubic) does', (tester) async {
+  testWidgets('M3ECurrencyText fades the old value out and the new one in '
+      'on the theme\'s default effects spring, and raises the new one on its '
+      'default spatial spring', (tester) async {
     Widget build(String value) => _app(
       M3ECurrencyText(
         formatted: value,
@@ -167,23 +170,36 @@ void main() {
     );
     await tester.pumpWidget(build('12.00'));
     await tester.pumpWidget(build('15.00'));
-    // A quarter of the 180ms exit.
-    await tester.pump(const Duration(milliseconds: 45));
+    const elapsed = Duration(milliseconds: 30);
+    await tester.pump(elapsed);
 
-    final fade = tester.widget<FadeTransition>(
+    FadeTransition fadeOf(String text) => tester.widget<FadeTransition>(
       find
           .ancestor(
-            of: find.textContaining('12'),
+            of: find.textContaining(text),
             matching: find.byType(FadeTransition),
           )
           .first,
     );
-    // 1 - easeInCubic(0.25); the mirrored curve gave easeInCubic(0.75) = 0.42.
-    expect(
-      fade.opacity.value,
-      closeTo(1 - M3EEasing.easeInCubic.transform(0.25), 0.01),
+    final faded = springProgress(expressive.defaultEffects, elapsed);
+    expect(faded, inExclusiveRange(0.2, 0.9));
+    // Compose's fadeOut(spring) is a spring from rest at full opacity, not
+    // the entrance run backwards.
+    expect(fadeOf('12').opacity.value, closeTo(1 - faded, 0.01));
+    expect(fadeOf('15').opacity.value, closeTo(faded, 0.01));
+    final slide = tester.widget<SlideTransition>(
+      find
+          .ancestor(
+            of: find.textContaining('15'),
+            matching: find.byType(SlideTransition),
+          )
+          .first,
     );
+    final risen = springProgress(expressive.defaultSpatial, elapsed);
+    expect(risen, lessThan(faded - 0.1), reason: 'the test tells them apart');
+    expect(slide.position.value.dy, closeTo(0.12 * (1 - risen), 0.002));
     await tester.pumpAndSettle();
+    expect(find.textContaining('12'), findsNothing);
   });
 
   group('M3ECurrencyText', () {

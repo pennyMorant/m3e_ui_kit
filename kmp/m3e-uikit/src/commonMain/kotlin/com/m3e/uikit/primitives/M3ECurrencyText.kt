@@ -3,7 +3,6 @@ package com.m3e.uikit.primitives
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -21,13 +20,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.sp
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
-import com.m3e.uikit.theme.M3ETokens
+import com.m3e.uikit.theme.M3EMotion
+import com.m3e.uikit.theme.m3eMotionSpec
 
 private val CentsRegex = Regex("([.,]\\d{2})$")
-private val EaseOutCubic = M3ETokens.EASING_EASE_OUT_CUBIC
-private val EaseInCubic = M3ETokens.EASING_EASE_IN_CUBIC
 
 /**
  * The alpha of dimmed cents: the lowest that keeps WCAG AA on the kit's
@@ -58,9 +57,12 @@ private val MinAutoSize = 1.sp
  * - Shrinks a value that does not fit its width, instead of cutting digits
  *   off: at large font scales an ellipsized amount (`$1,9…`) reads as a
  *   different number. A value that fits keeps the style's size.
- * - Animates value transitions with a 220ms fade + 12% vertical micro-slide.
- *   The new value rises in from 12% of its height below while the old one
- *   fades out over 180ms. Under reduced motion the new value shows at once.
+ * - Animates value transitions with a fade and a 12% vertical micro-slide:
+ *   the new value fades in and rises from 12% of its height below while the
+ *   old one fades out, with the theme's default effects spring for the
+ *   fades and its default spatial spring for the rise
+ *   (`MaterialTheme.motionScheme`). Under reduced motion the new value
+ *   shows at once.
  *
  * The text is one line.
  *
@@ -134,16 +136,15 @@ fun M3ECurrencyText(
         return
     }
 
+    val fadeSpec = m3eMotionSpec<Float>(M3EMotion.DefaultEffects, reducedMotion)
+    val riseSpec = m3eMotionSpec<IntOffset>(M3EMotion.DefaultSpatial, reducedMotion)
     AnimatedContent(
         targetState = formatted,
         modifier = modifier,
         contentAlignment = contentAlignment,
         transitionSpec = {
-            (fadeIn(tween(M3ETokens.MOTION_CURRENCY_SWITCH_MS, easing = EaseOutCubic)) +
-                slideInVertically(tween(M3ETokens.MOTION_CURRENCY_SWITCH_MS, easing = EaseOutCubic)) {
-                    (it * 0.12f).toInt()
-                }) togetherWith
-                fadeOut(tween(M3ETokens.MOTION_CURRENCY_SWITCH_OUT_MS, easing = EaseInCubic)) using
+            (fadeIn(fadeSpec) + slideInVertically(riseSpec) { (it * 0.12f).toInt() }) togetherWith
+                fadeOut(fadeSpec) using
                 // The size follows the new value at once, unclipped, as in the
                 // Flutter kit's AnimatedSwitcher: a longer value shows whole.
                 SizeTransform(clip = false) { _, _ -> snap() }

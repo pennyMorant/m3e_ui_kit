@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_springs.dart';
 import 'm3e_primitives.dart' show M3ETabActivationScope;
 
 /// The pop the KMP kit's `M3EScallopedBadge` plays (M3EShapes.kt), for the
@@ -17,15 +17,15 @@ import 'm3e_primitives.dart' show M3ETabActivationScope;
 /// ```kotlin
 /// scale.snapTo(0.86f)
 /// rotation.snapTo(-10f)
-/// scale.animateTo(1f, spring(dampingRatio = 0.52f, stiffness = 360f))
-/// rotation.animateTo(0f, spring(dampingRatio = 0.65f, stiffness = 320f))
+/// scale.animateTo(1f, scaleSpec)  // the theme's fast spatial spring
+/// rotation.animateTo(0f, turnSpec) // its default spatial spring
 /// ```
 ///
 /// and draws the whole badge, shape and icon, through
 /// `graphicsLayer { scaleX; scaleY; rotationZ }` about its centre. The two
 /// `animateTo` calls suspend one after the other, so the badge keeps its 10°
 /// counter-clockwise tilt while it scales up, and turns upright only once the
-/// scale spring has ended.
+/// scale spring has ended. Here the springs are [M3EMotionScheme]'s.
 ///
 /// Outside a tab stack, and in the tab that shows first, the tick is 0: the
 /// badge does not pop. [pulseKey] and [shapeKey] replay the same pop; in the
@@ -56,99 +56,19 @@ class M3EBadgePop extends StatefulWidget {
   /// as in Compose's `rotationZ` and Flutter's [Transform.rotate].
   static const double fromDegrees = -10;
 
-  /// KMP's `spring(dampingRatio = 0.52f, stiffness = 360f)` for the scale.
-  static final SpringDescription scaleSpring =
-      SpringDescription.withDampingRatio(mass: 1, stiffness: 360, ratio: 0.52);
-
-  /// KMP's `spring(dampingRatio = 0.65f, stiffness = 320f)` for the turn.
-  static final SpringDescription turnSpring =
-      SpringDescription.withDampingRatio(mass: 1, stiffness: 320, ratio: 0.65);
-
-  /// When Compose ends the scale spring: 283 ms.
-  static final Duration scaleDuration = composeSpringDuration(
-    dampingRatio: 0.52,
-    stiffness: 360,
-    displacement: fromScale - 1,
-  );
-
-  /// When Compose ends the turn spring, counted from the end of the scale
-  /// spring: 617 ms.
-  static final Duration turnDuration = composeSpringDuration(
-    dampingRatio: 0.65,
-    stiffness: 320,
-    displacement: fromDegrees,
-  );
-
-  /// The scale and the tilt (in degrees) [elapsed] into the pop.
-  static ({double scale, double degrees}) valuesAt(Duration elapsed) {
-    double seconds(Duration d) =>
-        d.inMicroseconds / Duration.microsecondsPerSecond;
-    if (elapsed < scaleDuration) {
-      return (
-        scale: SpringSimulation(
-          scaleSpring,
-          fromScale,
-          1,
-          0,
-        ).x(seconds(elapsed)),
-        degrees: fromDegrees,
-      );
-    }
-    final turning = elapsed - scaleDuration;
-    if (turning < turnDuration) {
-      return (
-        scale: 1,
-        degrees: SpringSimulation(
-          turnSpring,
-          fromDegrees,
-          0,
-          0,
-        ).x(seconds(turning)),
-      );
-    }
-    return (scale: 1, degrees: 0);
-  }
-
   @override
   State<M3EBadgePop> createState() => _M3EBadgePopState();
 }
 
-// Ported from androidx.compose.animation.core SpringEstimation.kt
-// (`estimateUnderDamped`), Copyright 2020 The Android Open Source Project,
-// licensed under the Apache License, Version 2.0.
-
-/// How long Compose runs a spring that starts at rest [displacement] away
-/// from its target: until its envelope stays within the visibility threshold
-/// (`Spring.DefaultDisplacementThreshold`, 0.01, which a `spring()` without
-/// one uses), in whole milliseconds, as Compose 1.13's
-/// `FloatSpringSpec.getDurationNanos` takes it from
-/// `estimateAnimationDurationMillis` (animation-core SpringEstimation.kt,
-/// `estimateUnderDamped`). At that time Compose snaps to the target.
-///
-/// Only under-damped springs, the only ones the pop uses.
-Duration composeSpringDuration({
-  required double dampingRatio,
-  required double stiffness,
-  required double displacement,
-  double visibilityThreshold = 0.01,
-}) {
-  assert(dampingRatio > 0 && dampingRatio < 1);
-  final p0 = (displacement / visibilityThreshold).abs();
-  if (p0 == 0) return Duration.zero;
-  final r = -dampingRatio * math.sqrt(stiffness);
-  final dampedFrequency =
-      math.sqrt(stiffness) * math.sqrt(1 - dampingRatio * dampingRatio);
-  final c2 = -r * p0 / dampedFrequency;
-  final c = math.sqrt(p0 * p0 + c2 * c2);
-  return Duration(milliseconds: (math.log(1 / c) / r * 1000).floor());
-}
-
 class _M3EBadgePopState extends State<M3EBadgePop>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
+    with TickerProviderStateMixin {
+  // KMP's two Animatables; the springs may overshoot, so unbounded.
+  late final AnimationController _scale = AnimationController.unbounded(
     vsync: this,
-    duration: M3EBadgePop.scaleDuration + M3EBadgePop.turnDuration,
     value: 1,
+  );
+  late final AnimationController _degrees = AnimationController.unbounded(
+    vsync: this,
   );
   int? _tick;
 
@@ -171,32 +91,36 @@ class _M3EBadgePopState extends State<M3EBadgePop>
     }
   }
 
+  /// KMP's pop: snap to the tilted, smaller badge, spring the scale back,
+  /// and only once it has ended turn upright. Setting the values stops a
+  /// pop under way, whose turn then never starts: a new pop cuts it short.
   void _pop() {
     if (m3eReducedMotionOf(context)) return;
-    _controller.forward(from: 0);
+    final motion = M3EMotionScheme.of(context);
+    _scale.value = M3EBadgePop.fromScale;
+    _degrees.value = M3EBadgePop.fromDegrees;
+    m3eAnimateSpring(_scale, 1, motion.fastSpatial).then((_) {
+      if (mounted) m3eAnimateSpring(_degrees, 0, motion.defaultSpatial);
+    });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _scale.dispose();
+    _degrees.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        final values = M3EBadgePop.valuesAt(
-          _controller.duration! * _controller.value,
-        );
-        return Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.rotationZ(values.degrees * math.pi / 180)
-            ..scaleByDouble(values.scale, values.scale, 1, 1),
-          child: child,
-        );
-      },
+      animation: Listenable.merge([_scale, _degrees]),
+      builder: (context, child) => Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.rotationZ(_degrees.value * math.pi / 180)
+          ..scaleByDouble(_scale.value, _scale.value, 1, 1),
+        child: child,
+      ),
       child: widget.child,
     );
   }

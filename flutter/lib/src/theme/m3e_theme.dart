@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../color/m3e_seed_scheme.dart';
 import 'm3e_dynamic_color.dart';
+import 'm3e_motion.dart';
 import 'm3e_tokens.g.dart';
 import 'm3e_typography.dart';
 
@@ -42,6 +43,11 @@ abstract final class M3ETheme {
   /// widgets take theirs from its type roles ([M3ETypography]), built from
   /// [M3ETextTheme.build] either way. [fontFamily], when set, is the font of
   /// every style, Material's and the kit's.
+  ///
+  /// The kit's widgets animate with the springs of [motionScheme], which the
+  /// theme carries as an extension ([M3EMotionScheme.of] reads it):
+  /// Material's expressive scheme by default, as Compose's
+  /// `MaterialExpressiveTheme` and the KMP kit's `M3ETheme`.
   static ThemeData build({
     Color seedColor = defaultSeedColor,
     ColorScheme? dynamicColorScheme,
@@ -50,6 +56,7 @@ abstract final class M3ETheme {
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     TextTheme? textTheme,
     String? fontFamily,
+    M3EMotionScheme motionScheme = M3EMotionScheme.expressive,
   }) {
     final bool isLight = brightness == Brightness.light;
     final scheme =
@@ -102,7 +109,7 @@ abstract final class M3ETheme {
       // The Material 3 Expressive typography, whose typeface also covers the
       // emphasized styles (material2021 has none).
       typography: materialTypography,
-      extensions: <ThemeExtension<dynamic>>[typography],
+      extensions: <ThemeExtension<dynamic>>[typography, motionScheme],
       // Compose's ripple(), not the InkSparkle Flutter picks on Android.
       splashFactory: InkRipple.splashFactory,
       // Compose sizes components the same on every platform, with a 48dp
@@ -331,6 +338,7 @@ abstract final class M3ETheme {
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     TextTheme? textTheme,
     String? fontFamily,
+    M3EMotionScheme motionScheme = M3EMotionScheme.expressive,
   }) => build(
     seedColor: seedColor,
     dynamicColorScheme: dynamicColorScheme,
@@ -339,6 +347,7 @@ abstract final class M3ETheme {
     schemeVariant: schemeVariant,
     textTheme: textTheme,
     fontFamily: fontFamily,
+    motionScheme: motionScheme,
   );
 
   /// Convenience dark theme builder.
@@ -349,6 +358,7 @@ abstract final class M3ETheme {
     DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive,
     TextTheme? textTheme,
     String? fontFamily,
+    M3EMotionScheme motionScheme = M3EMotionScheme.expressive,
   }) => build(
     seedColor: seedColor,
     dynamicColorScheme: dynamicColorScheme,
@@ -357,5 +367,6 @@ abstract final class M3ETheme {
     schemeVariant: schemeVariant,
     textTheme: textTheme,
     fontFamily: fontFamily,
+    motionScheme: motionScheme,
   );
 }

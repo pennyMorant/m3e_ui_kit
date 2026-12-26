@@ -24,8 +24,8 @@
  * files it reads (ButtonXSmallTokens to ButtonXLargeTokens,
  * FilledButtonTokens, ElevatedButtonTokens, TonalButtonTokens,
  * FilledTonalButtonTokens, OutlinedButtonTokens, ShapeTokens and
- * ElevationTokens) and the springs of MotionScheme.expressive() are
- * inlined, and the button jumps to its end state when the platform asks for
+ * ElevationTokens) are inlined, its springs are the theme's
+ * (M3EMotionScheme, for Compose's MotionScheme), and the button jumps to its end state when the platform asks for
  * reduced motion.
  */
 
@@ -63,11 +63,6 @@ const double _disabledLabelTextOpacity = 0.38;
 const double _pressedStateLayerOpacity = 0.1;
 const double _focusStateLayerOpacity = 0.1;
 const double _hoverStateLayerOpacity = 0.08;
-
-// MotionSchemeKeyTokens resolved by MotionScheme.expressive().
-const SpringDescription _fastSpatialSpring = Springs.expressiveFastSpatial;
-const SpringDescription _defaultEffectsSpring =
-    Springs.expressiveDefaultEffects;
 
 /// Compose's `Spring.DefaultDisplacementThreshold`, where Float springs end.
 const double _defaultVisibilityThreshold = 0.01;
@@ -259,7 +254,7 @@ class M3EToggleButtonColors {
 /// when checked and [shape] when not. When all three are
 /// [M3ERoundedCornerShape]s, [StadiumBorder]s or [RoundedRectangleBorder]s
 /// (Compose's corner-based shapes), it morphs between them corner by corner
-/// on the expressive fast spatial spring; otherwise it switches between
+/// on the theme's fast spatial spring; otherwise it switches between
 /// them, as Compose does for other shapes.
 @immutable
 class M3EToggleButtonShapes {
@@ -679,7 +674,7 @@ enum _ToggleButtonVariant { filled, elevated, filledTonal, outlined }
 ///
 /// It is a filled toggle button: a surfaceContainer pill that turns into a
 /// primary rounded rectangle when checked, and squeezes its corners while
-/// pressed, morphing between its [shapes] on the expressive fast spatial
+/// pressed, morphing between its [shapes] on the theme's fast spatial
 /// spring. [M3EElevatedToggleButton], [M3EFilledTonalToggleButton] and
 /// [M3EOutlinedToggleButton] are its other looks.
 ///
@@ -765,7 +760,7 @@ class M3EToggleButton extends StatefulWidget {
   final M3EToggleButtonElevation? elevation;
 
   /// The border drawn inside the container. Changes of its width spring on
-  /// the expressive fast spatial spring and of its color on the default
+  /// the theme's fast spatial spring and of its color on the default
   /// effects spring. None by default, except for
   /// [M3EOutlinedToggleButton], whose default is
   /// [M3EOutlinedToggleButtonDefaults.border]; pass [BorderSide.none] for
@@ -908,7 +903,8 @@ class _ShapeMorph {
     progress.value = 1;
   }
 
-  void animateTo(M3ERoundedCornerShape newTarget) {
+  /// Morphs to [newTarget] with [spring], the theme's fast spatial one.
+  void animateTo(M3ERoundedCornerShape newTarget, SpringDescription spring) {
     if (newTarget == target) return;
     final p = progress.value;
     final v = progress.velocity;
@@ -917,13 +913,7 @@ class _ShapeMorph {
       // where it is with the velocity reversed, as upstream does.
       start = target;
       target = newTarget;
-      _animateSpring(
-        progress,
-        1,
-        _fastSpatialSpring,
-        from: 1 - p,
-        velocity: -v,
-      );
+      _animateSpring(progress, 1, spring, from: 1 - p, velocity: -v);
     } else {
       // A new target: freeze the shape on screen and morph from it.
       if (p == 1) {
@@ -932,7 +922,7 @@ class _ShapeMorph {
         start = M3ERoundedCornerShape.lerpShapes(start, target, p);
       }
       target = newTarget;
-      _animateSpring(progress, 1, _fastSpatialSpring, from: 0, velocity: 0);
+      _animateSpring(progress, 1, spring, from: 0, velocity: 0);
     }
   }
 
@@ -1107,7 +1097,7 @@ class _M3EToggleButtonState extends State<M3EToggleButton>
     } else if (!animate || _reducedMotion) {
       _morph.snapTo(target);
     } else {
-      _morph.animateTo(target);
+      _morph.animateTo(target, M3EMotionScheme.of(context).fastSpatial);
     }
   }
 
@@ -1205,7 +1195,7 @@ class _M3EToggleButtonState extends State<M3EToggleButton>
       _animateSpring(
         _borderWidth,
         width,
-        _fastSpatialSpring,
+        M3EMotionScheme.of(context).fastSpatial,
         visibilityThreshold: _dpVisibilityThreshold,
       );
     }
@@ -1217,7 +1207,7 @@ class _M3EToggleButtonState extends State<M3EToggleButton>
       _animateSpring(
         _borderColorProgress,
         1,
-        _defaultEffectsSpring,
+        M3EMotionScheme.of(context).defaultEffects,
         from: 0,
         velocity: 0,
       );

@@ -8,6 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/springs.dart';
+
 // One theme for every pump: a new but unequal ThemeData would animate.
 final _theme = M3ETheme.light();
 
@@ -57,19 +59,6 @@ class _TabState extends State<_Tab> {
 }
 
 const _tabs = [_Tab('A'), _Tab('B'), _Tab('C')];
-
-/// Compose's (and Flutter's) under-damped spring from rest, written out:
-/// x(t) = to + (from - to)·e^(−ζω t)·(cos ω_d t + ζω/ω_d · sin ω_d t).
-double _spring(double from, double to, double ratio, double stiffness, int ms) {
-  final t = ms / 1000;
-  final omega = math.sqrt(stiffness);
-  final decay = ratio * omega;
-  final damped = omega * math.sqrt(1 - ratio * ratio);
-  return to +
-      (from - to) *
-          math.exp(-decay * t) *
-          (math.cos(damped * t) + decay / damped * math.sin(damped * t));
-}
 
 void main() {
   group('M3EPageSkeleton, as KMP', () {
@@ -300,10 +289,9 @@ void main() {
       expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
-    testWidgets('pops when its tab is switched to: up from 0.86 on '
-        'spring(0.52, 360), then upright from -10° on spring(0.65, 320)', (
-      tester,
-    ) async {
+    testWidgets('pops when its tab is switched to: up from 0.86 on the '
+        'theme\'s fast spatial spring, then upright from -10° on its default '
+        'spatial spring', (tester) async {
       const tabs = [SizedBox(), badge];
       await tester.pumpWidget(_stack(0, tabs));
       // The first visit pops too: KMP raises the tick after composing.
@@ -312,24 +300,46 @@ void main() {
 
       // The scale first, the tilt held: KMP's animateTo calls run one
       // after the other.
-      await tester.pump(const Duration(milliseconds: 100));
-      expectPose(tester, _spring(0.86, 1, 0.52, 360, 100), -10);
-      await tester.pump(const Duration(milliseconds: 182));
-      expectPose(tester, _spring(0.86, 1, 0.52, 360, 282), -10);
-
-      // Compose ends the scale spring at 283 ms, then turns.
-      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump(const Duration(milliseconds: 40));
+      expectPose(
+        tester,
+        springValue(
+          expressive.fastSpatial,
+          const Duration(milliseconds: 40),
+          from: 0.86,
+          to: 1,
+        ),
+        -10,
+      );
+      var waited = 0;
+      // The scale is read back from the matrix, so it is 1 to within a
+      // rounding once the spring has snapped there.
+      while ((pose(tester).scale - 1).abs() > 1e-9 && waited < 1000) {
+        expect(pose(tester).degrees, closeTo(-10, 1e-6));
+        await tester.pump(const Duration(milliseconds: 1));
+        waited++;
+      }
       expectPose(tester, 1, -10);
-      await tester.pump(const Duration(milliseconds: 150));
-      expectPose(tester, 1, _spring(-10, 0, 0.65, 320, 150));
 
-      // And ends the turn 617 ms later, upright.
-      await tester.pump(const Duration(milliseconds: 466));
-      expectPose(tester, 1, _spring(-10, 0, 0.65, 320, 616));
-      expect(pose(tester).degrees, isNot(0));
-      await tester.pump(const Duration(milliseconds: 1));
-      expectPose(tester, 1, 0);
+      // Then, from the next frame, it turns upright.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final p = pose(tester);
+      expect(p.scale, closeTo(1, 1e-6));
+      expect(
+        p.degrees,
+        closeTo(
+          springValue(
+            expressive.defaultSpatial,
+            const Duration(milliseconds: 100),
+            from: -10,
+            to: 0,
+          ),
+          1e-6,
+        ),
+      );
       await tester.pumpAndSettle();
+      expectPose(tester, 1, 0);
     });
 
     testWidgets('pops again each time its tab comes back', (tester) async {

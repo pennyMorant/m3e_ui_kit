@@ -60,9 +60,9 @@ enum DisplayPress {
     /// The scale while pressed: the kit's press scale, 0.975.
     static let pressedScale = CGFloat(M3ETokens.motionPressScale)
 
-    /// The spring back and down: the other kits' (damping ratio 0.65,
-    /// stiffness 480) as an iOS spring.
-    static let spring = Animation.spring(response: 2 * .pi / 480.0.squareRoot(), dampingFraction: 0.65)
+    /// The spring down and back: iOS's snappy spring, about as quick as the
+    /// other kits' press, which runs on the theme's fast spatial spring.
+    static let spring = Animation.snappy(duration: 0.22)
 
     /// The card's scale: ``pressedScale`` while pressed, unless Reduce Motion
     /// is on.

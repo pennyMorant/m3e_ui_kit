@@ -20,7 +20,7 @@
  * Scrim.kt's scrim, the values of the tokens files
  * NavigationRailCollapsedTokens.kt, NavigationRailExpandedTokens.kt,
  * NavigationRailBaselineItemTokens.kt and ScrimTokens.kt inlined, and the
- * expressive motion scheme's springs. The rail state's expand and collapse
+ * springs of the theme's M3EMotionScheme (Compose's MotionScheme). The rail state's expand and collapse
  * become an `expanded` value and a dismissal callback; the expanded modal
  * rail shows in the root Overlay instead of a dialog window; the widgets jump
  * to their end state when the platform asks for reduced motion.
@@ -252,7 +252,7 @@ abstract final class M3EWideNavigationRailDefaults {
 /// The rail is collapsed (96dp wide, with each item's icon above its label)
 /// unless [expanded], when it is 220dp wide, or wider to fit its widest item
 /// up to 360dp, with each label beside its icon. It springs between the two
-/// on the expressive default spatial spring. The items pick up [expanded]
+/// on the theme's default spatial spring. The items pick up [expanded]
 /// (see [expandedOf]), so they animate with it.
 ///
 /// The rail fills the height it is given and pads itself for the top, bottom
@@ -546,7 +546,7 @@ class _M3EModalWideNavigationRailState extends State<M3EModalWideNavigationRail>
         _animateSpring(
           _positionProgress,
           target,
-          Springs.expressiveDefaultEffects,
+          M3EMotionScheme.of(context).defaultEffects,
         );
       }
       if (widget.hideOnCollapse) _setSlideTarget(widget.expanded);
@@ -616,7 +616,11 @@ class _M3EModalWideNavigationRailState extends State<M3EModalWideNavigationRail>
     } else {
       // Compose: animateFloatAsState with MotionSchemeKeyTokens
       // .DefaultEffects.
-      _animateSpring(_scrimAlpha, target, Springs.expressiveDefaultEffects);
+      _animateSpring(
+        _scrimAlpha,
+        target,
+        M3EMotionScheme.of(context).defaultEffects,
+      );
     }
   }
 
@@ -639,7 +643,7 @@ class _M3EModalWideNavigationRailState extends State<M3EModalWideNavigationRail>
     final future = _animateSpring(
       _slide,
       target,
-      Springs.expressiveDefaultSpatial,
+      M3EMotionScheme.of(context).defaultSpatial,
       threshold: _dpVisibilityThreshold,
       velocity: velocity,
     );
@@ -1018,14 +1022,14 @@ class _RailContainerState extends State<_RailContainer>
       _widthProgress,
       target,
       widget.isModal
-          ? Springs.expressiveFastSpatial
-          : Springs.expressiveDefaultSpatial,
+          ? M3EMotionScheme.of(context).fastSpatial
+          : M3EMotionScheme.of(context).defaultSpatial,
       threshold: _dpVisibilityThreshold,
     );
     _animateSpring(
       _itemProgress,
       target,
-      Springs.expressiveDefaultSpatial,
+      M3EMotionScheme.of(context).defaultSpatial,
       threshold: _dpVisibilityThreshold,
     );
   }

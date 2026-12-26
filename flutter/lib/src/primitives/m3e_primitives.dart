@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
-import '../theme/m3e_tokens.g.dart';
+import '../theme/m3e_springs.dart';
 import 'm3e_badge_pop.dart';
 import 'm3e_pulse_shimmer.dart';
 
@@ -539,18 +539,24 @@ class M3ECurrencyText extends StatelessWidget {
       return Stack(alignment: alignment, children: [content]);
     }
 
-    // Matches the KMP kit: the new value fades in and rises 12% over 220ms;
-    // the old one only fades out, over 180ms.
+    // Matches the KMP kit: the new value fades in with the theme's default
+    // effects spring as it rises 12% with its default spatial spring; the
+    // old one only fades out, with the effects spring.
+    final motion = M3EMotionScheme.of(context);
+    final fade = M3ESpringCurve(motion.defaultEffects);
+    final rise = M3ESpringCurve(motion.defaultSpatial);
+    final entrance = fade.duration > rise.duration
+        ? fade.duration
+        : rise.duration;
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: M3ETokens.motionCurrencySwitchMs),
-      reverseDuration: const Duration(
-        milliseconds: M3ETokens.motionCurrencySwitchOutMs,
-      ),
-      switchInCurve: M3EEasing.easeOutCubic,
+      duration: entrance,
+      reverseDuration: fade.duration,
+      // The entrance's two springs are applied in transitionBuilder.
+      switchInCurve: Curves.linear,
       // The outgoing child's animation runs from 1 back to 0, so its curve is
-      // applied mirrored. Flipped, it gives Compose's fadeOut(EaseInCubic):
-      // opacity 1 - easeIn(t).
-      switchOutCurve: M3EEasing.easeInCubic.flipped,
+      // applied mirrored. Flipped, it gives Compose's fadeOut(spring): a
+      // spring from rest at full opacity.
+      switchOutCurve: fade.flipped,
       // As the KMP kit's SizeTransform(clip = false) { snap() }: the size
       // follows the new value at once, and the old one fades out over it at
       // its own size, unclipped, aligned the same way.
@@ -571,15 +577,18 @@ class M3ECurrencyText extends StatelessWidget {
         ],
       ),
       transitionBuilder: (child, animation) {
-        final fade = FadeTransition(opacity: animation, child: child);
-        if (child.key != content.key) return fade;
+        if (child.key != content.key) {
+          return FadeTransition(opacity: animation, child: child);
+        }
         return FadeTransition(
-          opacity: animation,
+          opacity: animation.drive(CurveTween(curve: fade.within(entrance))),
           child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.12),
-              end: Offset.zero,
-            ).animate(animation),
+            position: animation.drive(
+              Tween<Offset>(
+                begin: const Offset(0, 0.12),
+                end: Offset.zero,
+              ).chain(CurveTween(curve: rise.within(entrance))),
+            ),
             child: child,
           ),
         );

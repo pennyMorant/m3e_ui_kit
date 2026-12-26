@@ -9,6 +9,7 @@ import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
+import '../theme/m3e_springs.dart';
 import '../theme/m3e_typography.dart';
 import 'm3e_primitives.dart';
 
@@ -66,8 +67,9 @@ class M3EBarDatum {
 /// surfaceContainerHighest at 55%, with its label (`chipLabel`) 6dp under
 /// it. The selected bar and its label are primary; the others are primary
 /// at 72% with an onSurfaceVariant label. A change of a bar's height
-/// animates over 420ms on Compose's `EaseOutCubic`, or jumps under reduced
-/// motion; a bar shown for the first time does not grow in. Each bar's
+/// animates with the theme's default spatial spring ([M3EMotionScheme]),
+/// or jumps under reduced motion; a bar never grows past its track, and a
+/// bar shown for the first time does not grow in. Each bar's
 /// animation repaints only that bar.
 ///
 /// Each bar's tap area takes half the gap on each side, so a tap between
@@ -306,9 +308,6 @@ const double _barGap = 8;
 /// pixels; labels that would come nearer are not all painted.
 const double _labelSpacing = 4;
 
-/// The duration of a change of a bar's height, KMP's `tween(420)`.
-const Duration _growDuration = Duration(milliseconds: 420);
-
 /// Compose's `StateTokens.PressedStateLayerOpacity`, and its
 /// `FocusStateLayerOpacity`: the alpha of the theme ripple on press and of
 /// its focus layer.
@@ -372,10 +371,12 @@ class _CapsuleBarState extends State<_CapsuleBar>
       _ratio.value = target;
       return;
     }
-    _ratio.animateTo(
+    // KMP's animateFloatAsState with the theme's default spatial spring,
+    // from where the bar is, at its speed.
+    m3eAnimateSpring(
+      _ratio,
       target,
-      duration: _growDuration,
-      curve: M3EEasing.easeOutCubic,
+      M3EMotionScheme.of(context).defaultSpatial,
     );
   }
 
@@ -651,7 +652,11 @@ class _CapsulePainter extends CustomPainter {
       Paint()..color = trackColor,
     );
     if (!hasBar) return;
-    final barHeight = math.max(size.height * ratio.value, barWidth);
+    // The spring may overshoot; the bar stops at the top of its track.
+    final barHeight = math.max(
+      size.height * math.min(ratio.value, 1.0),
+      barWidth,
+    );
     canvas.drawRRect(
       RRect.fromLTRBR(
         left,

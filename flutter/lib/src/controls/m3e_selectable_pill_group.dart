@@ -6,6 +6,7 @@ import '../platform/m3e_haptics.dart';
 import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
+import '../theme/m3e_springs.dart';
 import '../theme/m3e_typography.dart';
 
 /// How a [M3ESelectablePillChip] draws its unselected state.
@@ -144,8 +145,8 @@ class M3ESelectablePillGroup<T> extends StatelessWidget {
 /// A full pill, `secondaryContainer` with `onSecondaryContainer` text when
 /// selected and `insetSurfaceColor` with `onSurfaceVariant` text otherwise,
 /// in the `chipLabel` style with 14dp by 8dp of padding. Its colors animate
-/// over 160ms (at once under reduced motion); it neither scales nor changes
-/// shape. Tapping it when unselected plays a selection haptic and calls
+/// with the theme's default effects spring ([M3EMotionScheme]; at once
+/// under reduced motion); it neither scales nor changes shape. Tapping it when unselected plays a selection haptic and calls
 /// [onSelected]; tapping it when selected does nothing but call
 /// [onReselected], if set. A null [onSelected] disables it.
 ///
@@ -233,11 +234,6 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
   /// Whether selecting the pill plays a selection haptic. Defaults to true.
   final bool enableHaptics;
 
-  /// The KMP kit's `tween(160)`, whose easing is Compose's default
-  /// `FastOutSlowInEasing`.
-  static const Duration _colorDuration = Duration(milliseconds: 160);
-  static const Curve _colorCurve = Curves.fastOutSlowIn;
-
   /// Compose's `StateTokens.PressedStateLayerOpacity`, the alpha of the
   /// theme ripple on press (Ripple.kt).
   static const double _pressedRippleAlpha = 0.10;
@@ -248,9 +244,9 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
     final enabled = onSelected != null;
     final colors = _resolveColors(cs);
     final side = sideBuilder?.call(selected, cs) ?? colors.side;
-    final duration = m3eReducedMotionOf(context)
-        ? Duration.zero
-        : _colorDuration;
+    final colorSpring = m3eReducedMotionOf(context)
+        ? null
+        : M3EMotionScheme.of(context).defaultEffects;
     final targetBg = selected ? colors.selectedBackground : colors.background;
     final targetFg = selected ? colors.selectedForeground : colors.foreground;
     final apple = switch (defaultTargetPlatform) {
@@ -271,16 +267,14 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
         minSize: M3ETouchTarget.minSizeOf(context),
         child: Opacity(
           opacity: enabled ? 1.0 : 0.5,
-          // Container and content colors animate in Oklab, as Compose's
-          // animateColorAsState.
-          child: TweenAnimationBuilder<Color?>(
+          // Container and content colors animate in Oklab with the theme's
+          // default effects spring, as the KMP pill's animateColorAsState.
+          child: M3ESpringTweenBuilder<Color?>(
             tween: M3EColorTween(end: targetBg),
-            duration: duration,
-            curve: _colorCurve,
-            builder: (context, animatedBg, _) => TweenAnimationBuilder<Color?>(
+            spring: colorSpring,
+            builder: (context, animatedBg, _) => M3ESpringTweenBuilder<Color?>(
               tween: M3EColorTween(end: targetFg),
-              duration: duration,
-              curve: _colorCurve,
+              spring: colorSpring,
               builder: (context, animatedFg, _) {
                 final bg = animatedBg ?? targetBg;
                 final fg = animatedFg ?? targetFg;

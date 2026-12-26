@@ -101,6 +101,21 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   manifest declares `VIBRATE`), elsewhere by Flutter's `HapticFeedback`.
   `m3eReducedMotionOf` honours Android's Remove animations and iOS's Reduce
   Motion; `M3EColorTween` animates colours in Oklab, as Compose does.
+- **Motion:** `M3EMotionScheme` is Compose's `MotionScheme` as a theme
+  extension: its six springs (fast, default and slow; spatial for where
+  things are and how big, effects for colour and opacity) in an
+  `expressive` and a `standard` scheme, with Material's values.
+  `M3ETheme.light`/`dark`/`build` take one (`motionScheme`, expressive by
+  default). Every animation in the kit, the ported components' and the
+  kit's own, runs on the scheme's spring the KMP component runs on: the
+  segmented control's corners and the add button's turn and pop on the fast
+  spatial one, an expandable tile's opening, the bar chart, the entrance
+  glide and the amount's rise on the default spatial one, colours, fades
+  and the slider's readout on the default effects one.
+  `M3EFloatingToolbarDefaults.animationSpec` and
+  `M3ETopAppBarDefaults.snapAnimationSpring` read it from a `BuildContext`,
+  and a toolbar's `animationSpec` and `exitAlways`'s `snapAnimationSpec`
+  are the theme's unless given. Under reduced motion they still jump.
 - **Performance:** what animates on every frame repaints only itself, as
   Compose's draw phase would: `M3EShellNavBar` under a drag (on its own
   layer, its pill laid out without laying out the bar), the confirm

@@ -400,6 +400,33 @@ the item at an index.
 
 ## Motion
 
+The kit's components move on the springs of Material's motion scheme, as
+Compose's own components do. It has six: fast, default and slow, each
+spatial (for where things are, how big and what shape: it may overshoot a
+little) and effects (for colour and opacity: it never does). `M3ETheme`
+uses Material's expressive scheme unless given another, such as the calmer
+standard one. In Compose it is Material's `MotionScheme`; in Flutter,
+`M3EMotionScheme`, a theme extension that `M3EMotionScheme.of(context)`
+reads. The SwiftUI kit moves on iOS's own springs.
+
+<!-- snippet: kmp/motion_scheme -->
+```kotlin
+// Calmer motion: Material's standard springs instead of the expressive ones.
+M3ETheme(motionScheme = MotionScheme.standard()) {
+    Text("Themed")
+}
+```
+
+<!-- snippet: flutter/motion_scheme -->
+```dart
+// Calmer motion: Material's standard springs instead of the expressive ones.
+final app = MaterialApp(
+  theme: M3ETheme.light(motionScheme: M3EMotionScheme.standard),
+  darkTheme: M3ETheme.dark(motionScheme: M3EMotionScheme.standard),
+  home: const Text('Themed'),
+);
+```
+
 The kit's own animations jump to their end when the system asks for less
 motion: Android's "Remove animations" or iOS's Reduce Motion. Ask the same
 question for your own:
@@ -409,7 +436,7 @@ question for your own:
 val reduceMotion = rememberReducedMotionEnabled()
 val scale by animateFloatAsState(
     targetValue = if (selected) 1.1f else 1f,
-    animationSpec = if (reduceMotion) snap() else spring(),
+    animationSpec = if (reduceMotion) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
 )
 Icon(Icons.Rounded.Star, contentDescription = null, modifier = Modifier.scale(scale))
 ```

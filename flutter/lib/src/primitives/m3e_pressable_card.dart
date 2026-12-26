@@ -1,19 +1,18 @@
-import 'dart:math' as math;
-
-import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
+import '../theme/m3e_springs.dart';
 import '../theme/m3e_tokens.g.dart';
 
 /// Tactile M3 Expressive card that shrinks a little while pressed and springs
 /// back, as the KMP kit's `M3EPressableCard`.
 ///
-/// While a finger is down it scales to 97.5% about its centre, on KMP's
-/// spring (damping ratio 0.65, stiffness 480), and springs back on release.
+/// While a finger is down it scales to 97.5% about its centre with the
+/// theme's fast spatial spring ([M3EMotionScheme]), as the KMP card does,
+/// and springs back on release.
 /// The scale is its only press feedback: it has no ripple, nor hover or
 /// focus highlight. Under reduced motion it does not scale. A tap plays a
 /// selection haptic, then calls [onPressed].
@@ -52,18 +51,6 @@ class M3EPressableCard extends StatefulWidget {
   State<M3EPressableCard> createState() => _M3EPressableCardState();
 }
 
-/// KMP's `spring(dampingRatio = 0.65f, stiffness = 480f)` for the press.
-final SpringDescription _pressSpring = SpringDescription.withDampingRatio(
-  mass: 1,
-  stiffness: 480,
-  ratio: 0.65,
-);
-
-/// The visibility threshold of a Compose `spring()` that names none
-/// (`Spring.DefaultDisplacementThreshold`), which `animateFloatAsState` uses
-/// with a spec of its own.
-const double _visibilityThreshold = 0.01;
-
 class _M3EPressableCardState extends State<M3EPressableCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _scale = AnimationController.unbounded(
@@ -85,22 +72,7 @@ class _M3EPressableCardState extends State<M3EPressableCard>
         ? M3ETokens.motionPressScale
         : 1.0;
     if (_scale.value == target && !_scale.isAnimating) return;
-    // Compose ends a spring once it is within its visibility threshold of the
-    // target and snaps it there.
-    final omega = math.sqrt(_pressSpring.stiffness / _pressSpring.mass);
-    _scale.animateWith(
-      SpringSimulation(
-        _pressSpring,
-        _scale.value,
-        target,
-        _scale.velocity,
-        tolerance: Tolerance(
-          distance: _visibilityThreshold,
-          velocity: _visibilityThreshold * omega,
-        ),
-        snapToEnd: true,
-      ),
-    );
+    m3eAnimateSpring(_scale, target, M3EMotionScheme.of(context).fastSpatial);
   }
 
   @override

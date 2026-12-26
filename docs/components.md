@@ -154,8 +154,9 @@ spinner and a success state (`M3EConfirmButtonState.success`, with a
 ### Pill segmented control
 
 Connected pill segments for one choice among a few. The selected segment
-turns into a full pill; colours and corners animate over 180ms (at once
-under reduced motion). Each segment is drawn 40dp high inside a 48dp touch
+turns into a full pill; its corners morph on the theme's fast spatial
+spring and its colours change on the default effects spring (at once under
+reduced motion). Each segment is drawn 40dp high inside a 48dp touch
 target. `scrollable` and `equalWidth` fit more or longer labels.
 
 <!-- snippet: kmp/pill_segmented_control -->
@@ -474,7 +475,7 @@ Text("Entries")
 
 A button that stays on or off. Off, it is a fully round pill; on, a
 `primary` rounded square; while pressed its corners squeeze in, all on the
-Expressive spring (at once under reduced motion). The elevated, tonal and
+theme's springs (at once under reduced motion). The elevated, tonal and
 outlined toggle buttons take the same arguments. Of Compose's five sizes,
 Flutter's `size` picks one and sets the padding, icon size and type to
 match; Compose sets them with `ButtonDefaults`' `…For(height)` functions.
@@ -522,7 +523,7 @@ Widget build(BuildContext context) {
 ### Button groups
 
 A row of buttons 12 apart. The one pressed grows by 15% and its neighbours
-give way, on the Expressive spring. Items can share the width by weight,
+give way, on the theme's fast spatial spring. Items can share the width by weight,
 and those that do not fit go into a menu behind a "More options" button
 (in Compose, pass `ButtonGroupDefaults.OverflowIndicator` as the group's
 `overflowIndicator`; Flutter shows it by default). Compose builds the
@@ -2855,7 +2856,8 @@ M3EAppLoadingScreen(systemImage: "wallet.bifold.fill")
 ### Staggered entrance
 
 Lets the items of a list come in one after another: each fades in and
-glides 12dp up, 30ms after the one before (no later than the ninth item).
+glides 12dp up on the theme's springs, 30ms after the one before (no later
+than the ninth item).
 It plays once, and does nothing under reduced motion. Items can be read and
 tapped while they fade in.
 
@@ -3147,7 +3149,8 @@ HStack(spacing: 12) {
 Capsule bars in their tracks, with a readout of the selected bar above
 them. The bar of the largest value reaches the top, however small the
 values; a value that is not a number draws no bar. A bar grows or shrinks
-to a new value over 420ms (at once under reduced motion). Tapping a bar
+to a new value on the theme's default spatial spring (at once under
+reduced motion). Tapping a bar
 selects it and plays a selection haptic; a tap between two bars picks the
 nearer. Labels are drawn whole, on one line; when they do not all fit (the
 days of a month on a phone), only every few is drawn, and always the

@@ -128,6 +128,18 @@ Widget radiusSnippet(BuildContext context) {
   // [END radius]
 }
 
+Widget motionSchemeSnippet() {
+  // [START motion_scheme]
+  // Calmer motion: Material's standard springs instead of the expressive ones.
+  final app = MaterialApp(
+    theme: M3ETheme.light(motionScheme: M3EMotionScheme.standard),
+    darkTheme: M3ETheme.dark(motionScheme: M3EMotionScheme.standard),
+    home: const Text('Themed'),
+  );
+  // [END motion_scheme]
+  return app;
+}
+
 Widget reducedMotionSnippet(BuildContext context, {required bool selected}) {
   // [START reduced_motion]
   final reduceMotion = m3eReducedMotionOf(context);

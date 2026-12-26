@@ -2,8 +2,6 @@ package com.m3e.uikit.primitives
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -62,15 +60,16 @@ import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3EExtendedColors
 import com.m3e.uikit.theme.M3EMetricTileStyle
 import com.m3e.uikit.theme.M3EMetricTone
+import com.m3e.uikit.theme.M3EMotion
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
 import com.m3e.uikit.theme.M3ETokens
+import com.m3e.uikit.theme.m3eMotionSpec
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val EntranceEasing = M3ETokens.EASING_EASE_OUT_CUBIC
 private val StaggerGlide = 12.dp
 
 /**
@@ -102,7 +101,7 @@ fun M3EPressableCard(
 
     val scale by animateFloatAsState(
         targetValue = if (pressed && !reducedMotion) M3ETokens.MOTION_PRESS_SCALE else 1f,
-        animationSpec = spring(dampingRatio = 0.65f, stiffness = 480f),
+        animationSpec = m3eMotionSpec(M3EMotion.FastSpatial, reducedMotion),
         label = "pressableCardScale",
     )
 
@@ -264,8 +263,9 @@ private object LastChildOnTop : Arrangement.Vertical {
  *
  * When it enters the composition, [content] stays invisible for [index]
  * times [delayPerItemMs] (indexes past 8 wait as long as 8), then fades in
- * over 220ms while it glides up 12dp over 260ms. It plays once; under
- * reduced motion [content] shows at once.
+ * with the theme's default effects spring while it glides up 12dp with its
+ * default spatial spring (`MaterialTheme.motionScheme`). It plays once;
+ * under reduced motion [content] shows at once.
  *
  * @param index the item's position in its list, which sets its delay.
  * @param modifier the [Modifier] for the wrapper.
@@ -280,6 +280,8 @@ fun M3EStaggeredEntrance(
     content: @Composable () -> Unit,
 ) {
     val reducedMotion = rememberReducedMotionEnabled()
+    val fadeSpec = m3eMotionSpec<Float>(M3EMotion.DefaultEffects, reducedMotion)
+    val glideSpec = m3eMotionSpec<Float>(M3EMotion.DefaultSpatial, reducedMotion)
     val alpha = remember { Animatable(if (reducedMotion) 1f else 0f) }
     // The share of the 12dp glide still to go, so the distance is in dp.
     val offsetY = remember { Animatable(if (reducedMotion) 0f else 1f) }
@@ -290,8 +292,8 @@ fun M3EStaggeredEntrance(
             offsetY.snapTo(0f)
         } else {
             delay((index.coerceAtMost(8)) * delayPerItemMs)
-            launch { alpha.animateTo(1f, tween(220, easing = EntranceEasing)) }
-            launch { offsetY.animateTo(0f, tween(260, easing = EntranceEasing)) }
+            launch { alpha.animateTo(1f, fadeSpec) }
+            launch { offsetY.animateTo(0f, glideSpec) }
         }
     }
 
@@ -346,8 +348,9 @@ private val BarLabelSpacing = 4.dp
  * A full-width card: the selected bar's label and formatted value on top,
  * then the bars, side by side and equally wide, each in a full-height track,
  * with its label under it. The selected bar is `primary`, the others
- * `primary` at 72% alpha. A change of a bar's height animates over 420ms, or
- * is immediate under reduced motion.
+ * `primary` at 72% alpha. A change of a bar's height animates with the
+ * theme's default spatial spring (`MaterialTheme.motionScheme`), or is
+ * immediate under reduced motion; a bar never grows past its track.
  *
  * A label is drawn whole, on one line, centred on its bar, never wrapped or
  * cut. When the labels do not all fit side by side 4dp apart (the days of a
@@ -447,7 +450,7 @@ fun M3ECapsuleBarChart(
                     val targetRatio = (item.value / maxVal).coerceIn(0.08f, 1f)
                     val animatedRatio by animateFloatAsState(
                         targetValue = targetRatio,
-                        animationSpec = tween(if (reducedMotion) 0 else 420, easing = EntranceEasing),
+                        animationSpec = m3eMotionSpec(M3EMotion.DefaultSpatial, reducedMotion),
                         label = "barRatio$index",
                     )
 
@@ -491,7 +494,7 @@ fun M3ECapsuleBarChart(
                                     cornerRadius = radius,
                                 )
                                 // Active bar
-                                val barH = (size.height * animatedRatio).coerceAtLeast(barW)
+                                val barH = (size.height * animatedRatio.coerceAtMost(1f)).coerceAtLeast(barW)
                                 drawRoundRect(
                                     color = capsuleBarColor(cs, isSelected),
                                     topLeft = Offset(left, size.height - barH),

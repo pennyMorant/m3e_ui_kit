@@ -23,8 +23,8 @@
  * AppBarLargeFlexibleTokens.kt inlined. The two-row bars are slivers: their
  * place in a CustomScrollView stands for Compose's TopAppBarScrollBehavior
  * and nested scrolling, and their snap (settleAppBar) springs the scroll
- * position or the floating bar on the expressive motion scheme's default
- * effects spring; content that scrolls less than a bar collapses leaves it
+ * position or the floating bar on the default effects spring of the
+ * theme's M3EMotionScheme (Compose's MotionScheme); content that scrolls less than a bar collapses leaves it
  * where the content ends. As a Scaffold's app bar, TopAppBar is the height
  * of its preferredSize, and clips a taller title instead of growing.
  * Compose's Oklab color lerp is the kit's M3EColorTween.
@@ -62,12 +62,6 @@ const double _titleInset = 16 - _horizontalPadding;
 // TopAppBarColors.containerColor eases the scrolled color in by.
 const Curve _topTitleAlphaEasing = Cubic(0.8, 0, 0.8, 0.15);
 const Curve _fastOutLinearInEasing = Cubic(0.4, 0, 1, 1);
-
-// MotionSchemeKeyTokens.DefaultEffects of MotionScheme.expressive(): the
-// snapAnimationSpec of TopAppBarDefaults and the single-row bar's color
-// animation.
-const SpringDescription _defaultEffectsSpring =
-    Springs.expressiveDefaultEffects;
 
 /// Compose's `Spring.DefaultDisplacementThreshold`, where its Float springs
 /// end.
@@ -237,9 +231,11 @@ abstract final class M3ETopAppBarDefaults {
   static const double largeFlexibleAppBarWithSubtitleExpandedHeight =
       _largeFlexibleLargeContainerHeight;
 
-  /// `snapAnimationSpec`: the expressive motion scheme's default effects
-  /// spring, which a two-row bar snaps open or closed on.
-  static const SpringDescription snapAnimationSpring = _defaultEffectsSpring;
+  /// `snapAnimationSpec`: the default effects spring of [context]'s
+  /// [M3EMotionScheme] (Compose's, the theme's `MotionScheme`), which a
+  /// two-row bar snaps open or closed on.
+  static SpringDescription snapAnimationSpring(BuildContext context) =>
+      M3EMotionScheme.of(context).defaultEffects;
 
   /// `topAppBarColors`: the `AppBarTokens` colors (surface, surfaceContainer
   /// when scrolled, onSurface for the navigation icon and the title,
@@ -439,7 +435,11 @@ class _M3ETopAppBarState extends State<M3ETopAppBar>
       _scrolledProgress.value = target;
       return;
     }
-    _springTo(_scrolledProgress, target, _defaultEffectsSpring);
+    _springTo(
+      _scrolledProgress,
+      target,
+      M3EMotionScheme.of(context).defaultEffects,
+    );
   }
 
   @override
@@ -992,7 +992,10 @@ class _TwoRowsTopAppBarState extends State<_TwoRowsTopAppBar>
       position.jumpTo(to);
       return;
     }
-    final curve = _SpringCurve.forDistance(_defaultEffectsSpring, distance);
+    final curve = _SpringCurve.forDistance(
+      M3EMotionScheme.of(context).defaultEffects,
+      distance,
+    );
     unawaited(position.animateTo(to, duration: curve.duration, curve: curve));
     _snapping = position.isScrollingNotifier.value;
   }
@@ -1003,7 +1006,11 @@ class _TwoRowsTopAppBarState extends State<_TwoRowsTopAppBar>
       return;
     }
     _floatingSnap.value = sliver.floatingShrinkOffset;
-    _springTo(_floatingSnap, target, _defaultEffectsSpring);
+    _springTo(
+      _floatingSnap,
+      target,
+      M3EMotionScheme.of(context).defaultEffects,
+    );
   }
 
   void _applyFloatingSnap() {

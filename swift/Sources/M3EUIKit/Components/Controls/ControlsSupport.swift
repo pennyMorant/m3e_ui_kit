@@ -104,17 +104,18 @@ enum ControlsLabels {
     static func cancel(_ locale: Locale) -> String { M3EString.cancel.forLocale(locale) }
 }
 
-/// The controls' motion, at the other kits' moments, in iOS's springs.
+/// The controls' motion in iOS's own springs, about as quick as the other
+/// kits' springs from Material's motion scheme.
 enum ControlsMotion {
-    /// The segmented control's selection sliding to another segment: the
-    /// kits' 180 ms segment morph.
+    /// The segmented control's selection sliding to another segment: a
+    /// snappy spring over the kit's segment morph time.
     static let segment = Animation.snappy(duration: Double(M3ETokens.motionSegmentMorphMs) / 1000)
 
-    /// A pill's colours changing as it is selected: 160 ms, as the other
-    /// kits'.
-    static let pill = Animation.easeOut(duration: 0.16)
+    /// A pill's colours changing as it is selected: a smooth spring, as
+    /// colours in the other kits never overshoot.
+    static let pill = Animation.smooth(duration: 0.16)
 
-    /// The expandable tile opening and closing: 240 ms, as the other kits'.
+    /// The expandable tile opening and closing.
     static let tile = Animation.smooth(duration: 0.24)
 
     /// `animation`, or none under Reduce Motion, so the change is immediate.

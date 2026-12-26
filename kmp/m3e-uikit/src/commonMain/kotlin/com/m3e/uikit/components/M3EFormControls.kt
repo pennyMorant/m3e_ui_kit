@@ -1,7 +1,6 @@
 package com.m3e.uikit.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,8 +46,10 @@ import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.platform.rememberZeroAmountText
 import com.m3e.uikit.primitives.M3EIconBadge
+import com.m3e.uikit.theme.M3EMotion
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
+import com.m3e.uikit.theme.m3eMotionSpec
 import kotlin.math.abs
 import kotlin.math.floor
 
@@ -441,8 +442,9 @@ fun M3EToggleRow(
  * another stop; a continuous one (`steps = 0`) plays none, as Material's
  * `Slider` does. Stops are told apart by their numbers, not their values,
  * so a value a rounding away from the stop the thumb is at is that stop.
- * The readout counts to a new value over 160ms (through the stops between,
- * on a stepped slider), or jumps there under reduced motion.
+ * The readout counts to a new value with the theme's default effects spring
+ * (`MaterialTheme.motionScheme`), which never overshoots, through the stops
+ * between on a stepped slider; it jumps there under reduced motion.
  *
  * @param title the card's title.
  * @param value the slider's value. The slider always shows it: within
@@ -483,7 +485,9 @@ fun M3EStepSliderCard(
     // on a stepped slider at a stop.
     val animatedReadout by animateFloatAsState(
         targetValue = StepSliderMath.snap(value, valueRange, steps),
-        animationSpec = tween(if (reducedMotion) 0 else 160),
+        // An effects spring: it never overshoots, so the readout never
+        // passes the value it counts to.
+        animationSpec = m3eMotionSpec(M3EMotion.DefaultEffects, reducedMotion),
         label = "sliderReadout",
     )
     // The value the last haptic was for: the caller's, until the user moves

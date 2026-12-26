@@ -256,9 +256,9 @@ enum DisplayBarChart {
         return min(Int(x / (width / CGFloat(count))), count - 1)
     }
 
-    /// A change of the bars' heights with the data: 420 milliseconds, easing
-    /// out, as in the other kits.
-    static let growth = Animation.timingCurve(M3ETokens.easingEaseOutCubic, duration: 0.42)
+    /// A change of the bars' heights with the data: a smooth iOS spring,
+    /// which never takes a bar past the top of the chart.
+    static let growth = Animation.smooth(duration: 0.42)
 
     /// The transaction a new plot width is applied in: with animations
     /// disabled, so the bars take their heights for the width at once, when

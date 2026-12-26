@@ -2,7 +2,6 @@ package com.m3e.uikit.docs
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -214,12 +214,22 @@ fun RadiusSnippet() {
 }
 
 @Composable
+fun MotionSchemeSnippet() {
+    // [START motion_scheme]
+    // Calmer motion: Material's standard springs instead of the expressive ones.
+    M3ETheme(motionScheme = MotionScheme.standard()) {
+        Text("Themed")
+    }
+    // [END motion_scheme]
+}
+
+@Composable
 fun ReducedMotionSnippet(selected: Boolean) {
     // [START reduced_motion]
     val reduceMotion = rememberReducedMotionEnabled()
     val scale by animateFloatAsState(
         targetValue = if (selected) 1.1f else 1f,
-        animationSpec = if (reduceMotion) snap() else spring(),
+        animationSpec = if (reduceMotion) snap() else MaterialTheme.motionScheme.fastSpatialSpec(),
     )
     Icon(Icons.Rounded.Star, contentDescription = null, modifier = Modifier.scale(scale))
     // [END reduced_motion]

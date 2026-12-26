@@ -17,7 +17,8 @@
  * ShortNavigationBar.kt and NavigationItem.kt (the parts ShortNavigationBar
  * uses), with the values of the tokens files NavigationBarTokens.kt,
  * NavigationBarVerticalItemTokens.kt and NavigationBarHorizontalItemTokens.kt
- * inlined, and the expressive motion scheme's springs.
+ * inlined, and the springs of the theme's M3EMotionScheme (Compose's
+ * MotionScheme).
  */
 
 import 'dart:math' as math;
@@ -338,7 +339,7 @@ class M3EShortNavigationBar extends StatelessWidget {
 /// `ShortNavigationBarItem`.
 ///
 /// The whole item is tappable. When [selected], a pill-shaped indicator
-/// grows from the center behind the icon on the expressive default spatial
+/// grows from the center behind the icon on the theme's default spatial
 /// spring and fades in with it; the ripple and the hover and focus state
 /// layers are drawn inside the indicator's bounds.
 ///
@@ -419,7 +420,7 @@ class _M3EShortNavigationBarItemState extends State<M3EShortNavigationBarItem>
     // which keeps the current velocity when the target changes.
     _indicatorProgress.animateWith(
       SpringSimulation(
-        Springs.expressiveDefaultSpatial,
+        M3EMotionScheme.of(context).defaultSpatial,
         _indicatorProgress.value,
         target,
         _indicatorProgress.velocity,

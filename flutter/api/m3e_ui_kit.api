@@ -317,9 +317,9 @@ class M3EFloatingToolbarColors
 abstract final class M3EFloatingToolbarDefaults
   static M3EFloatingToolbarColors standardFloatingToolbarColors(ColorScheme scheme, {Color? toolbarContainerColor, Color? toolbarContentColor, Color? fabContainerColor, Color? fabContentColor})
   static M3EFloatingToolbarColors vibrantFloatingToolbarColors(ColorScheme scheme, {Color? toolbarContainerColor, Color? toolbarContentColor, Color? fabContainerColor, Color? fabContentColor})
+  static SpringDescription animationSpec(BuildContext context)
   static const EdgeInsetsGeometry contentPadding
   static const ShapeBorder containerShape
-  static const SpringDescription animationSpec
   static const double containerCollapsedElevation
   static const double containerCollapsedElevationWithFab
   static const double containerExpandedElevation
@@ -345,11 +345,11 @@ enum M3EFloatingToolbarHorizontalFabPosition
   static const M3EFloatingToolbarHorizontalFabPosition end
   static const M3EFloatingToolbarHorizontalFabPosition start
 class M3EFloatingToolbarScrollBehavior
-  M3EFloatingToolbarScrollBehavior.exitAlways({required M3EFloatingToolbarExitDirection exitDirection, M3EFloatingToolbarState? state, SpringDescription snapAnimationSpec = Springs.expressiveDefaultEffects})
+  M3EFloatingToolbarScrollBehavior.exitAlways({required M3EFloatingToolbarExitDirection exitDirection, M3EFloatingToolbarState? state, SpringDescription? snapAnimationSpec})
   bool handleScrollNotification(ScrollNotification notification)
   final M3EFloatingToolbarExitDirection exitDirection
   final M3EFloatingToolbarState state
-  final SpringDescription snapAnimationSpec
+  final SpringDescription? snapAnimationSpec
   void dispose()
 class M3EFloatingToolbarState extends ChangeNotifier
   M3EFloatingToolbarState({double initialOffsetLimit = -double.maxFinite, double initialOffset = 0, double initialContentOffset = 0})
@@ -401,7 +401,7 @@ abstract final class M3EHaptics
   static void selectionClick()
 class M3EHorizontalFloatingToolbar extends StatelessWidget
   const M3EHorizontalFloatingToolbar({Key? key, required bool expanded, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, List<Widget>? leadingChildren, List<Widget>? trailingChildren, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevation, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevation, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
-  const M3EHorizontalFloatingToolbar.withFab({Key? key, required bool expanded, required Widget floatingActionButton, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, M3EFloatingToolbarHorizontalFabPosition floatingActionButtonPosition = M3EFloatingToolbarHorizontalFabPosition.end, SpringDescription animationSpec = M3EFloatingToolbarDefaults.animationSpec, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevationWithFab, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevationWithFab, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
+  const M3EHorizontalFloatingToolbar.withFab({Key? key, required bool expanded, required Widget floatingActionButton, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, M3EFloatingToolbarHorizontalFabPosition floatingActionButtonPosition = M3EFloatingToolbarHorizontalFabPosition.end, SpringDescription? animationSpec, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevationWithFab, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevationWithFab, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
   final EdgeInsetsGeometry contentPadding
   final List<Widget> children
   final List<Widget>? leadingChildren
@@ -410,7 +410,7 @@ class M3EHorizontalFloatingToolbar extends StatelessWidget
   final M3EFloatingToolbarHorizontalFabPosition floatingActionButtonPosition
   final M3EFloatingToolbarScrollBehavior? scrollBehavior
   final ShapeBorder shape
-  final SpringDescription animationSpec
+  final SpringDescription? animationSpec
   final String? collapseActionLabel
   final String? expandActionLabel
   final Widget? floatingActionButton
@@ -502,6 +502,17 @@ class M3EModalWideNavigationRail extends StatefulWidget
   final bool hideOnCollapse
   final double expandedHeaderTopPadding
   final void Function() onDismissRequest
+class M3EMotionScheme extends ThemeExtension<M3EMotionScheme>
+  const M3EMotionScheme({required SpringDescription fastSpatial, required SpringDescription defaultSpatial, required SpringDescription slowSpatial, required SpringDescription fastEffects, required SpringDescription defaultEffects, required SpringDescription slowEffects})
+  final SpringDescription defaultEffects
+  final SpringDescription defaultSpatial
+  final SpringDescription fastEffects
+  final SpringDescription fastSpatial
+  final SpringDescription slowEffects
+  final SpringDescription slowSpatial
+  static M3EMotionScheme of(BuildContext context)
+  static const M3EMotionScheme expressive
+  static const M3EMotionScheme standard
 class M3ENavBar extends StatelessWidget
   const M3ENavBar({Key? key, required int currentIndex, required List<M3ENavDestination> destinations, required void Function(int) onDestinationSelected, M3ENavBarVariant variant = M3ENavBarVariant.floating, M3EShellNavBarStyle floatingStyle = const M3EShellNavBarStyle(), void Function(int?)? onPreviewIndexChanged})
   final List<M3ENavDestination> destinations
@@ -911,9 +922,9 @@ class M3ETabActivationScope extends InheritedWidget
 abstract final class M3ETextTheme
   static TextTheme build()
 abstract final class M3ETheme
-  static ThemeData build({Color seedColor = defaultSeedColor, ColorScheme? dynamicColorScheme, bool useDynamicColor = true, Brightness brightness = Brightness.light, DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive, TextTheme? textTheme, String? fontFamily})
-  static ThemeData dark({Color seedColor = defaultSeedColor, ColorScheme? dynamicColorScheme, bool useDynamicColor = true, DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive, TextTheme? textTheme, String? fontFamily})
-  static ThemeData light({Color seedColor = defaultSeedColor, ColorScheme? dynamicColorScheme, bool useDynamicColor = true, DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive, TextTheme? textTheme, String? fontFamily})
+  static ThemeData build({Color seedColor = defaultSeedColor, ColorScheme? dynamicColorScheme, bool useDynamicColor = true, Brightness brightness = Brightness.light, DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive, TextTheme? textTheme, String? fontFamily, M3EMotionScheme motionScheme = M3EMotionScheme.expressive})
+  static ThemeData dark({Color seedColor = defaultSeedColor, ColorScheme? dynamicColorScheme, bool useDynamicColor = true, DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive, TextTheme? textTheme, String? fontFamily, M3EMotionScheme motionScheme = M3EMotionScheme.expressive})
+  static ThemeData light({Color seedColor = defaultSeedColor, ColorScheme? dynamicColorScheme, bool useDynamicColor = true, DynamicSchemeVariant schemeVariant = DynamicSchemeVariant.expressive, TextTheme? textTheme, String? fontFamily, M3EMotionScheme motionScheme = M3EMotionScheme.expressive})
   static const Color defaultSeedColor
 class M3ETicketNotchBorder extends ShapeBorder
   const M3ETicketNotchBorder({double cornerRadius = 18})
@@ -1035,7 +1046,7 @@ class M3ETopAppBarColors
 abstract final class M3ETopAppBarDefaults
   static EdgeInsets windowInsets(BuildContext context)
   static M3ETopAppBarColors topAppBarColors(ColorScheme scheme, {Color? containerColor, Color? scrolledContainerColor, Color? navigationIconContentColor, Color? titleContentColor, Color? actionIconContentColor, Color? subtitleContentColor})
-  static const SpringDescription snapAnimationSpring
+  static SpringDescription snapAnimationSpring(BuildContext context)
   static const double largeAppBarCollapsedHeight
   static const double largeFlexibleAppBarWithSubtitleExpandedHeight
   static const double largeFlexibleAppBarWithoutSubtitleExpandedHeight
@@ -1086,7 +1097,7 @@ abstract final class M3EVerticalDragHandleDefaults
   static M3EDragHandleSizes sizes({Size? size, Size? pressedSize, Size? draggedSize})
 class M3EVerticalFloatingToolbar extends StatelessWidget
   const M3EVerticalFloatingToolbar({Key? key, required bool expanded, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, List<Widget>? leadingChildren, List<Widget>? trailingChildren, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevation, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevation, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
-  const M3EVerticalFloatingToolbar.withFab({Key? key, required bool expanded, required Widget floatingActionButton, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, M3EFloatingToolbarVerticalFabPosition floatingActionButtonPosition = M3EFloatingToolbarVerticalFabPosition.bottom, SpringDescription animationSpec = M3EFloatingToolbarDefaults.animationSpec, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevationWithFab, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevationWithFab, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
+  const M3EVerticalFloatingToolbar.withFab({Key? key, required bool expanded, required Widget floatingActionButton, M3EFloatingToolbarColors? colors, EdgeInsetsGeometry contentPadding = M3EFloatingToolbarDefaults.contentPadding, M3EFloatingToolbarScrollBehavior? scrollBehavior, ShapeBorder shape = M3EFloatingToolbarDefaults.containerShape, M3EFloatingToolbarVerticalFabPosition floatingActionButtonPosition = M3EFloatingToolbarVerticalFabPosition.bottom, SpringDescription? animationSpec, double expandedShadowElevation = M3EFloatingToolbarDefaults.containerExpandedElevationWithFab, double collapsedShadowElevation = M3EFloatingToolbarDefaults.containerCollapsedElevationWithFab, String? expandActionLabel, String? collapseActionLabel, required List<Widget> children})
   final EdgeInsetsGeometry contentPadding
   final List<Widget> children
   final List<Widget>? leadingChildren
@@ -1095,7 +1106,7 @@ class M3EVerticalFloatingToolbar extends StatelessWidget
   final M3EFloatingToolbarScrollBehavior? scrollBehavior
   final M3EFloatingToolbarVerticalFabPosition floatingActionButtonPosition
   final ShapeBorder shape
-  final SpringDescription animationSpec
+  final SpringDescription? animationSpec
   final String? collapseActionLabel
   final String? expandActionLabel
   final Widget? floatingActionButton

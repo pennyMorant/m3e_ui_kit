@@ -7,7 +7,7 @@ import '../platform/m3e_haptics.dart';
 import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
-import '../theme/m3e_tokens.g.dart';
+import '../theme/m3e_springs.dart';
 import '../theme/m3e_typography.dart';
 
 /// One segment of an [M3EPillSegmentedControl].
@@ -288,28 +288,25 @@ class _SegmentItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveRadius = selected ? selectedRadius : normalRadius;
-    final duration = disableAnimations
-        ? Duration.zero
-        : const Duration(milliseconds: M3ETokens.motionSegmentMorphMs);
-    const curve = M3EEasing.easeOutCubic;
+    final motion = M3EMotionScheme.of(context);
+    final morphSpring = disableAnimations ? null : motion.fastSpatial;
+    final colorSpring = disableAnimations ? null : motion.defaultEffects;
     final targetFg = selected
         ? selectedForegroundColor
         : unselectedForegroundColor;
 
-    // The KMP kit animates the corners, the container and the content color
-    // together (animateDpAsState, animateColorAsState), the colors in Oklab.
-    return TweenAnimationBuilder<BorderRadius?>(
+    // The KMP kit animates the corners with the theme's fast spatial spring
+    // and the container and content colors with its default effects spring
+    // (animateDpAsState, animateColorAsState), the colors in Oklab.
+    return M3ESpringTweenBuilder<BorderRadius?>(
       tween: BorderRadiusTween(end: effectiveRadius),
-      duration: duration,
-      curve: curve,
-      builder: (context, radius, _) => TweenAnimationBuilder<Color?>(
+      spring: morphSpring,
+      builder: (context, radius, _) => M3ESpringTweenBuilder<Color?>(
         tween: M3EColorTween(end: selected ? selectedColor : unselectedColor),
-        duration: duration,
-        curve: curve,
-        builder: (context, background, _) => TweenAnimationBuilder<Color?>(
+        spring: colorSpring,
+        builder: (context, background, _) => M3ESpringTweenBuilder<Color?>(
           tween: M3EColorTween(end: targetFg),
-          duration: duration,
-          curve: curve,
+          spring: colorSpring,
           builder: (context, foreground, _) {
             final fg = foreground ?? targetFg;
             // Compose's theme ripple in the segment's content colour, which
@@ -335,6 +332,9 @@ class _SegmentItemWidget extends StatelessWidget {
                   height: height,
                   child: Material(
                     color: background,
+                    // A corner the spring takes past 0 is drawn square
+                    // (BorderRadius.toRRect clamps it), as Compose's
+                    // RoundedCornerShape draws a negative one.
                     borderRadius: radius ?? effectiveRadius,
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(

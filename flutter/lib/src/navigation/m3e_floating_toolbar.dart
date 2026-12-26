@@ -19,7 +19,8 @@
  * FloatingToolbarDefaults, FloatingToolbarColors, FloatingToolbarState and
  * the exit-always FloatingToolbarScrollBehavior), with the values of
  * FloatingToolbarTokens.kt, FabBaselineTokens.kt, FabMediumTokens.kt and
- * ElevationTokens.kt inlined and the springs of MotionScheme.expressive().
+ * ElevationTokens.kt inlined and the springs of the theme's M3EMotionScheme
+ * (Compose's MotionScheme).
  * Compose's nested scroll connections become scroll notification handlers,
  * and the widgets jump to their end state when the platform asks for reduced
  * motion.
@@ -255,9 +256,11 @@ abstract final class M3EFloatingToolbarDefaults {
   /// recommended distance from the edge of the screen, 16.
   static const double screenOffset = _containerExternalPadding;
 
-  /// The spring of the expand and collapse animation: the expressive
-  /// fast-spatial spring (Compose's `animationSpec()`).
-  static const SpringDescription animationSpec = Springs.expressiveFastSpatial;
+  /// The spring of the expand and collapse animation: the fast spatial
+  /// spring of [context]'s [M3EMotionScheme] (Compose's `animationSpec()`,
+  /// the theme's `MotionScheme.fastSpatialSpec()`).
+  static SpringDescription animationSpec(BuildContext context) =>
+      M3EMotionScheme.of(context).fastSpatial;
 
   /// The scroll distance after which [M3EFloatingToolbarVerticalNestedScroll]
   /// expands or collapses a toolbar: 40.
@@ -381,13 +384,14 @@ class M3EFloatingToolbarScrollBehavior {
   ///
   /// The toolbar leaves towards [exitDirection]. Without a [state], the
   /// behavior makes its own, which [dispose] disposes. [snapAnimationSpec]
-  /// is the spring that settles a partly hidden toolbar (the expressive
-  /// default-effects spring). Compose's fling decay, `flingAnimationSpec`,
+  /// is the spring that settles a partly hidden toolbar: when null, the
+  /// default effects spring of the toolbar's [M3EMotionScheme], as
+  /// Compose's default is the theme's. Compose's fling decay, `flingAnimationSpec`,
   /// is Android's spline fling ([ClampingScrollSimulation]) here.
   M3EFloatingToolbarScrollBehavior.exitAlways({
     required this.exitDirection,
     M3EFloatingToolbarState? state,
-    this.snapAnimationSpec = Springs.expressiveDefaultEffects,
+    this.snapAnimationSpec,
   }) : state = state ?? M3EFloatingToolbarState(),
        _ownsState = state == null;
 
@@ -397,8 +401,9 @@ class M3EFloatingToolbarScrollBehavior {
   /// The toolbar's offset, which scrolling and dragging update.
   final M3EFloatingToolbarState state;
 
-  /// The spring that settles a partly hidden toolbar to shown or hidden.
-  final SpringDescription snapAnimationSpec;
+  /// The spring that settles a partly hidden toolbar to shown or hidden, or
+  /// null for the theme's default effects spring.
+  final SpringDescription? snapAnimationSpec;
 
   final bool _ownsState;
 
@@ -593,7 +598,7 @@ class _M3EFloatingToolbarVerticalNestedScrollState
 /// The default constructor lays [children] out in a row, at least 64 high
 /// with 8 of padding, between [leadingChildren] and [trailingChildren],
 /// which are shown only while [expanded]: they grow from and shrink to
-/// nothing on the expressive fast-spatial spring.
+/// nothing on the theme's fast spatial spring.
 ///
 /// [M3EHorizontalFloatingToolbar.withFab] puts a floating action button
 /// (typically an [M3EFloatingToolbarFab]) beside the toolbar instead. When
@@ -636,14 +641,15 @@ class M3EHorizontalFloatingToolbar extends StatelessWidget {
   }) : floatingActionButton = null,
        floatingActionButtonPosition =
            M3EFloatingToolbarHorizontalFabPosition.end,
-       animationSpec = M3EFloatingToolbarDefaults.animationSpec;
+       animationSpec = null;
 
   /// Creates a horizontal floating toolbar of [children] beside
   /// [floatingActionButton], typically an [M3EFloatingToolbarFab] of the
   /// same variant as [colors].
   ///
   /// The toolbar sizes the button: 80 when collapsed, 56 when expanded.
-  /// [animationSpec] is the spring of the expand and collapse animation.
+  /// [animationSpec] is the spring of the expand and collapse animation;
+  /// when null, [M3EFloatingToolbarDefaults.animationSpec], the theme's.
   ///
   /// At the side of the screen, expand and collapse the toolbar with
   /// [M3EFloatingToolbarVerticalNestedScroll]. Centred along the top or
@@ -659,7 +665,7 @@ class M3EHorizontalFloatingToolbar extends StatelessWidget {
     this.shape = M3EFloatingToolbarDefaults.containerShape,
     this.floatingActionButtonPosition =
         M3EFloatingToolbarHorizontalFabPosition.end,
-    this.animationSpec = M3EFloatingToolbarDefaults.animationSpec,
+    this.animationSpec,
     this.expandedShadowElevation =
         M3EFloatingToolbarDefaults.containerExpandedElevationWithFab,
     this.collapsedShadowElevation =
@@ -709,8 +715,9 @@ class M3EHorizontalFloatingToolbar extends StatelessWidget {
   final M3EFloatingToolbarHorizontalFabPosition floatingActionButtonPosition;
 
   /// The spring of the expand and collapse animation beside a floating
-  /// action button.
-  final SpringDescription animationSpec;
+  /// action button, or null for the theme's
+  /// ([M3EFloatingToolbarDefaults.animationSpec]).
+  final SpringDescription? animationSpec;
 
   /// The label of the custom accessibility action that expands the toolbar.
   /// Defaults to "Expand toolbar" (in English or Chinese).
@@ -755,7 +762,7 @@ class M3EHorizontalFloatingToolbar extends StatelessWidget {
 /// The default constructor lays [children] out in a column, at least 64 wide
 /// with 8 of padding, between [leadingChildren] (above) and
 /// [trailingChildren] (below), which are shown only while [expanded]: they
-/// grow from and shrink to nothing on the expressive fast-spatial spring.
+/// grow from and shrink to nothing on the theme's fast spatial spring.
 ///
 /// [M3EVerticalFloatingToolbar.withFab] puts a floating action button
 /// (typically an [M3EFloatingToolbarFab]) above or below the toolbar
@@ -789,14 +796,15 @@ class M3EVerticalFloatingToolbar extends StatelessWidget {
   }) : floatingActionButton = null,
        floatingActionButtonPosition =
            M3EFloatingToolbarVerticalFabPosition.bottom,
-       animationSpec = M3EFloatingToolbarDefaults.animationSpec;
+       animationSpec = null;
 
   /// Creates a vertical floating toolbar of [children] above or below
   /// [floatingActionButton], typically an [M3EFloatingToolbarFab] of the
   /// same variant as [colors].
   ///
   /// The toolbar sizes the button: 80 when collapsed, 56 when expanded.
-  /// [animationSpec] is the spring of the expand and collapse animation.
+  /// [animationSpec] is the spring of the expand and collapse animation;
+  /// when null, [M3EFloatingToolbarDefaults.animationSpec], the theme's.
   ///
   /// Along the top or bottom of the screen, expand and collapse the toolbar
   /// with [M3EFloatingToolbarVerticalNestedScroll]. Centred along a side,
@@ -811,7 +819,7 @@ class M3EVerticalFloatingToolbar extends StatelessWidget {
     this.shape = M3EFloatingToolbarDefaults.containerShape,
     this.floatingActionButtonPosition =
         M3EFloatingToolbarVerticalFabPosition.bottom,
-    this.animationSpec = M3EFloatingToolbarDefaults.animationSpec,
+    this.animationSpec,
     this.expandedShadowElevation =
         M3EFloatingToolbarDefaults.containerExpandedElevationWithFab,
     this.collapsedShadowElevation =
@@ -861,8 +869,9 @@ class M3EVerticalFloatingToolbar extends StatelessWidget {
   final M3EFloatingToolbarVerticalFabPosition floatingActionButtonPosition;
 
   /// The spring of the expand and collapse animation beside a floating
-  /// action button.
-  final SpringDescription animationSpec;
+  /// action button, or null for the theme's
+  /// ([M3EFloatingToolbarDefaults.animationSpec]).
+  final SpringDescription? animationSpec;
 
   /// The label of the custom accessibility action that expands the toolbar.
   /// Defaults to "Expand toolbar" (in English or Chinese).
@@ -934,7 +943,7 @@ class _FloatingToolbar extends StatefulWidget {
   final double collapsedShadowElevation;
   final Widget? floatingActionButton;
   final bool fabAtStart;
-  final SpringDescription animationSpec;
+  final SpringDescription? animationSpec;
   final String? expandActionLabel;
   final String? collapseActionLabel;
   final List<Widget> children;
@@ -1003,7 +1012,9 @@ class _FloatingToolbarState extends State<_FloatingToolbar> {
             shape: widget.shape,
             fab: fab,
             fabAtStart: widget.fabAtStart,
-            animationSpec: widget.animationSpec,
+            animationSpec:
+                widget.animationSpec ??
+                M3EFloatingToolbarDefaults.animationSpec(context),
             expandedShadowElevation: widget.expandedShadowElevation,
             collapsedShadowElevation: widget.collapsedShadowElevation,
             children: widget.children,
@@ -1140,7 +1151,7 @@ class _ToolbarLayoutState extends State<_ToolbarLayout>
       _animateSpring(
         _elevation,
         target,
-        M3EFloatingToolbarDefaults.animationSpec,
+        M3EFloatingToolbarDefaults.animationSpec(context),
         visibilityThreshold: _dpVisibilityThreshold,
       );
     }
@@ -1295,7 +1306,7 @@ class _AnimatedVisibilityState extends State<_AnimatedVisibility>
       _animateSpring(
         _progress,
         target,
-        M3EFloatingToolbarDefaults.animationSpec,
+        M3EFloatingToolbarDefaults.animationSpec(context),
       );
     }
   }
@@ -2355,7 +2366,8 @@ class _ExitAlwaysScrollableState extends State<_ExitAlwaysScrollable>
     _animateSpring(
       _settler,
       target,
-      widget.behavior.snapAnimationSpec,
+      widget.behavior.snapAnimationSpec ??
+          M3EMotionScheme.of(context).defaultEffects,
     ).whenCompleteOrCancel(() {
       if (generation == _generation) _phase = _SettlePhase.idle;
     });

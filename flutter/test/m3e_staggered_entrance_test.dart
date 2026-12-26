@@ -1,12 +1,14 @@
 // M3EStaggeredEntrance against the KMP kit's (kmp/m3e-uikit/.../primitives/
 // M3EMotionAndBento.kt): invisible for min(index, 8) x 30ms, then a fade in
-// over 220ms and a 12dp glide up over 260ms, both on EaseOutCubic; once;
-// at once under reduced motion. Its content stays laid out, tappable and
+// on the theme's default effects spring and a 12dp glide up on its default
+// spatial spring; once; at once under reduced motion. Its content stays laid out, tappable and
 // readable while invisible, as under KMP's graphicsLayer.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'support/springs.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
 
@@ -72,37 +74,43 @@ Offset _offset(WidgetTester tester, [String text = 'Coffee']) {
   return Offset(translation.x, translation.y);
 }
 
-const _ease = Cubic(0.33, 1, 0.68, 1);
-
 void main() {
   group('M3EStaggeredEntrance, as the KMP M3EStaggeredEntrance', () {
-    testWidgets('the first item fades in over 220ms and glides 12dp up over '
-        '260ms, on EaseOutCubic', (tester) async {
+    testWidgets('the first item fades in on the theme\'s default effects '
+        'spring and glides 12dp up on its default spatial spring', (
+      tester,
+    ) async {
       await tester.pumpWidget(_app(_entry(0)));
       expect(_opacity(tester), 0);
       expect(_offset(tester), const Offset(0, 12));
 
       var elapsed = 0;
-      for (final ms in [55, 110, 165, 220, 240, 260]) {
+      var overshot = false;
+      for (var ms = 20; ms <= 320; ms += 20) {
         await tester.pump(Duration(milliseconds: ms - elapsed));
         elapsed = ms;
-        expect(
-          _opacity(tester),
-          moreOrLessEquals(
-            _ease.transform((ms / 220).clamp(0, 1)),
-            epsilon: 1e-9,
-          ),
-          reason: 'opacity at ${ms}ms',
-        );
+        final at = Duration(milliseconds: ms);
+        // Within Compose's 0.01 threshold of the end, a spring may have
+        // snapped there.
+        Matcher near(double value, double end, double threshold) =>
+            (value - end).abs() < threshold
+            ? anyOf(moreOrLessEquals(value, epsilon: 1e-6), end)
+            : moreOrLessEquals(value, epsilon: 1e-6);
+        final fade = springProgress(expressive.defaultEffects, at);
+        expect(_opacity(tester), near(fade, 1, 0.01), reason: 'at ${ms}ms');
+        final glide = springProgress(expressive.defaultSpatial, at);
+        overshot |= glide > 1;
         expect(
           _offset(tester).dy,
-          moreOrLessEquals(12 * (1 - _ease.transform(ms / 260)), epsilon: 1e-9),
+          near(12 * (1 - glide), 0, 0.12),
           reason: 'offset at ${ms}ms',
         );
       }
+      // The glide overshoots its place a little, as the spring does.
+      expect(overshot, isTrue);
+      await tester.pumpAndSettle();
       expect(_opacity(tester), 1);
       expect(_offset(tester), Offset.zero);
-      await tester.pumpAndSettle();
     });
 
     testWidgets('an item waits its index times 30ms first', (tester) async {
@@ -112,8 +120,17 @@ void main() {
       expect(_offset(tester), const Offset(0, 12));
       // The wait ends at 90ms; the fade starts with the next frame.
       await tester.pump(const Duration(milliseconds: 1));
-      await tester.pump(const Duration(milliseconds: 110));
-      expect(_opacity(tester), moreOrLessEquals(_ease.transform(0.5)));
+      await tester.pump(const Duration(milliseconds: 30));
+      expect(
+        _opacity(tester),
+        moreOrLessEquals(
+          springProgress(
+            expressive.defaultEffects,
+            const Duration(milliseconds: 30),
+          ),
+          epsilon: 1e-6,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(_opacity(tester), 1);
       expect(_offset(tester), Offset.zero);

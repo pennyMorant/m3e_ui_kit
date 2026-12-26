@@ -36,8 +36,10 @@ enum class M3EThemeMode {
  *   [seedColor] with [schemeVariant] through Google's Material Color
  *   Utilities (spec 2025), as the Flutter kit's `seedColorScheme` does.
  *
- * It is Material's own `MaterialExpressiveTheme`, so components get the
- * expressive spring [MotionScheme] (`MaterialTheme.motionScheme`). They keep
+ * It is Material's own `MaterialExpressiveTheme`, so components get its
+ * spring [MotionScheme] (`MaterialTheme.motionScheme`): the expressive one
+ * unless [motionScheme] says otherwise. The kit's own components move with
+ * the same springs, so they follow it too. They keep
  * Compose's colours, shapes, sizes and, unless [typography] says otherwise,
  * type scale. The kit's own components take their text from the kit's type
  * roles ([M3EThemeTokens.typography]), built from [M3EBaseTypography] either
@@ -65,6 +67,10 @@ enum class M3EThemeMode {
  *   with 0 letter spacing for mixed CJK and Latin text and heavier titles.
  * @param fontFamily the font of every text style, Material's and the kit's,
  *   or `null` to keep the font the styles have.
+ * @param motionScheme the springs that Material's components and the kit's
+ *   own animate with: `MotionScheme.expressive()`, which overshoots a
+ *   little, by default, or `MotionScheme.standard()`, which hardly
+ *   does.
  * @param content the app's content, composed inside the theme.
  */
 @Composable
@@ -75,6 +81,7 @@ fun M3ETheme(
     schemeVariant: M3ESchemeVariant = M3ESchemeVariant.Expressive,
     typography: Typography = Typography(),
     fontFamily: FontFamily? = null,
+    motionScheme: MotionScheme = MotionScheme.expressive(),
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -115,7 +122,7 @@ fun M3ETheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            motionScheme = MotionScheme.expressive(),
+            motionScheme = motionScheme,
             typography = materialTypography,
             // Material's own shape scale (Shapes()), as Compose gives it.
             content = content,

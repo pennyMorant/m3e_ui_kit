@@ -5,6 +5,7 @@ import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
+import '../theme/m3e_springs.dart';
 import '../theme/m3e_typography.dart';
 
 /// A card with a title, Material's [Slider] and its value, which counts to a
@@ -28,9 +29,9 @@ import '../theme/m3e_typography.dart';
 /// the value reaches another stop; a continuous one plays none, as
 /// Material's slider plays none. Stops are told apart by their numbers, not
 /// their values, so a value a rounding away from the stop the thumb is at
-/// is that stop. The readout counts to a new value over 160ms (through the
-/// stops between, on a stepped slider), or jumps there under reduced
-/// motion.
+/// is that stop. The readout counts to a new value with the theme's default
+/// effects spring ([M3EMotionScheme]), which never overshoots, through the
+/// stops between on a stepped slider; it jumps there under reduced motion.
 ///
 /// The slider's track spans the card's content width and the slider is 48dp
 /// high, as Compose's: Flutter's would leave 20dp at each end for a press
@@ -94,11 +95,6 @@ class M3EStepSliderCard extends StatefulWidget {
 }
 
 class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
-  /// The KMP card's `tween(160)`, whose easing is Compose's default
-  /// `FastOutSlowInEasing` (Flutter's [Curves.fastOutSlowIn] has the same
-  /// control points).
-  static const Duration _readoutDuration = Duration(milliseconds: 160);
-
   /// The value the last haptic was for: the caller's, until the user moves
   /// the slider to another stop. Not state: nothing reads it to draw.
   late double _ticker = widget.value;
@@ -197,13 +193,14 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
                       ],
                     ),
                   ),
-                  // Counts between the values the thumb shows.
-                  TweenAnimationBuilder<double>(
+                  // Counts between the values the thumb shows, with an
+                  // effects spring: it never overshoots, so the readout
+                  // never passes the value it counts to.
+                  M3ESpringTweenBuilder<double>(
                     tween: Tween<double>(end: shown),
-                    duration: m3eReducedMotionOf(context)
-                        ? Duration.zero
-                        : _readoutDuration,
-                    curve: Curves.fastOutSlowIn,
+                    spring: m3eReducedMotionOf(context)
+                        ? null
+                        : M3EMotionScheme.of(context).defaultEffects,
                     builder: (context, readout, _) => Text(
                       widget.valueFormatter(_snap(readout)),
                       style: typography.compactMetric.copyWith(

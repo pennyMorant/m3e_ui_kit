@@ -2,9 +2,7 @@ package com.m3e.uikit.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -51,14 +49,9 @@ import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EHapticsConfig
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
-import com.m3e.uikit.theme.M3ETokens
+import com.m3e.uikit.theme.M3EMotion
+import com.m3e.uikit.theme.m3eMotionSpec
 import kotlinx.coroutines.launch
-
-/**
- * The pop's overshoot: Flutter's `Curves.easeOutBack`, which the Flutter
- * kit's `M3EAddFab` plays. Compose's `EaseOutBack` overshoots further.
- */
-private val PopEasing = CubicBezierEasing(0.175f, 0.885f, 0.32f, 1.275f)
 
 /** The scale the FAB pops from, and shrinks to while pressed. */
 private const val POP_SCALE = 0.93f
@@ -72,9 +65,12 @@ private const val POP_SCALE = 0.93f
  * colours and no elevation. Closed, it is [containerColor] with a
  * [contentColor] [icon]; open ([expanded]), it turns `primary` with an
  * `onPrimary` icon turned 45 degrees (a `+` becomes an `×`). The colours
- * and the turn take 240ms, and each change of [expanded] plays a pop from
- * 93% scale (260ms, overshooting); pressed, the FAB shrinks to 93% over
- * 90ms. Under reduced motion it changes at once, without the pop. Its press
+ * change with the theme's default effects spring and the icon turns with
+ * its fast spatial spring (`MaterialTheme.motionScheme`); each change of
+ * [expanded] plays a pop from 93% scale, and pressed the FAB shrinks to
+ * 93%, both with the fast spatial spring, which overshoots in the
+ * expressive scheme. Under reduced motion it changes at once, without the
+ * pop. Its press
  * ripple is its content colour, as a FAB's.
  *
  * To assistive tech it is a button named by its [tooltip], as Compose's
@@ -114,44 +110,42 @@ fun M3EAddFab(
     val reducedMotion = rememberReducedMotionEnabled()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val morphMs = if (reducedMotion) 0 else 240
+    val colorSpec = m3eMotionSpec<Color>(M3EMotion.DefaultEffects, reducedMotion)
+    val spatialSpec = m3eMotionSpec<Float>(M3EMotion.FastSpatial, reducedMotion)
 
     // Colours blend in Oklab, as Compose's animateColorAsState does.
     val bg by animateColorAsState(
         targetValue = if (expanded) cs.primary else containerColor,
-        animationSpec = tween(morphMs, easing = M3ETokens.EASING_EASE_OUT_CUBIC),
+        animationSpec = colorSpec,
         label = "addFabContainer",
     )
     val fg by animateColorAsState(
         targetValue = if (expanded) cs.onPrimary else contentColor,
-        animationSpec = tween(morphMs, easing = M3ETokens.EASING_EASE_OUT_CUBIC),
+        animationSpec = colorSpec,
         label = "addFabContent",
     )
     val turn by animateFloatAsState(
         targetValue = if (expanded) 45f else 0f,
-        animationSpec = tween(morphMs, easing = M3ETokens.EASING_EASE_OUT_CUBIC),
+        animationSpec = spatialSpec,
         label = "addFabTurn",
     )
 
-    // The pop: 0 to 1 on each change of `expanded`, not on the first
-    // composition, and never under reduced motion.
-    val pop = remember { Animatable(1f) }
+    // 93% while pressed, else 100%; and a pop from 93% on each change of
+    // `expanded`, not on the first composition, and never under reduced
+    // motion. Each animation takes over from the one before, with its speed.
+    val scale = remember { Animatable(1f) }
+    val held = pressed && enabled
     val lastExpanded = remember { booleanArrayOf(expanded) }
     LaunchedEffect(expanded) {
         if (lastExpanded[0] == expanded) return@LaunchedEffect
         lastExpanded[0] = expanded
-        if (reducedMotion) {
-            pop.snapTo(1f)
-            return@LaunchedEffect
-        }
-        pop.snapTo(0f)
-        pop.animateTo(1f, tween(260, easing = PopEasing))
+        if (reducedMotion) return@LaunchedEffect
+        scale.snapTo(POP_SCALE)
+        scale.animateTo(if (held) POP_SCALE else 1f, spatialSpec)
     }
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled) POP_SCALE else POP_SCALE + (1f - POP_SCALE) * pop.value,
-        animationSpec = tween(if (reducedMotion) 0 else 90, easing = M3ETokens.EASING_EASE_OUT_CUBIC),
-        label = "addFabScale",
-    )
+    LaunchedEffect(held) {
+        scale.animateTo(if (held) POP_SCALE else 1f, spatialSpec)
+    }
 
     val name = tooltip?.takeIf { it.isNotEmpty() }
     val click = {
@@ -163,7 +157,7 @@ fun M3EAddFab(
             onClick = click,
             enabled = enabled,
             size = size,
-            scale = { scale },
+            scale = { scale.value },
             turn = { turn },
             containerColor = bg,
             contentColor = fg,

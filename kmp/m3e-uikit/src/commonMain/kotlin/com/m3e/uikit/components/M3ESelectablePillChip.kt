@@ -1,7 +1,6 @@
 package com.m3e.uikit.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,7 +29,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
+import com.m3e.uikit.theme.M3EMotion
 import com.m3e.uikit.theme.M3EThemeTokens
+import com.m3e.uikit.theme.m3eMotionSpec
 
 /** How [M3ESelectablePillChip] draws its unselected state. */
 enum class M3ESelectablePillStyle {
@@ -52,7 +53,8 @@ enum class M3ESelectablePillStyle {
  * at the start when it has an [icon], drawn at 18dp, 7dp before [label]).
  * Selected it is `secondaryContainer` with `onSecondaryContainer` content;
  * otherwise as [style] says, with `onSurfaceVariant` content. Its colours
- * change over 160ms, or at once under reduced motion; it neither scales
+ * change with the theme's default effects spring
+ * (`MaterialTheme.motionScheme`), or at once under reduced motion; it neither scales
  * nor changes shape. Disabled, it is drawn at 50% opacity.
  *
  * To assistive tech it is a radio button that says whether it is selected,
@@ -118,12 +120,12 @@ fun M3ESelectablePillChip(
     val reducedMotion = rememberReducedMotionEnabled()
     val bg by animateColorAsState(
         targetValue = if (selected) selectedContainerColor else containerColor,
-        animationSpec = tween(if (reducedMotion) 0 else 160),
+        animationSpec = m3eMotionSpec(M3EMotion.DefaultEffects, reducedMotion),
         label = "pillChipBg",
     )
     val fg by animateColorAsState(
         targetValue = if (selected) selectedContentColor else contentColor,
-        animationSpec = tween(if (reducedMotion) 0 else 160),
+        animationSpec = m3eMotionSpec(M3EMotion.DefaultEffects, reducedMotion),
         label = "pillChipFg",
     )
 

@@ -64,6 +64,12 @@ void main() {
       expect(Theme.of(context).textTheme.bodyLarge!.letterSpacing, 0);
     });
 
+    testWidgets('the standard motion scheme', (tester) async {
+      await tester.pumpWidget(snippets.motionSchemeSnippet());
+      final context = tester.element(find.text('Themed'));
+      expect(M3EMotionScheme.of(context), M3EMotionScheme.standard);
+    });
+
     test('seed scheme', () {
       final scheme = snippets.seedSchemeSnippet();
       expect(scheme.brightness, Brightness.light);

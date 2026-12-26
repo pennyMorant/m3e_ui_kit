@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/springs.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const pluginChannel = MethodChannel('m3e_ui_kit/haptics');
@@ -226,9 +228,10 @@ void main() {
       Widget fab({required bool expanded}) =>
           M3EAddFab(onPressed: () {}, expanded: expanded, tooltip: 'Add');
       await show(tester, Center(child: fab(expanded: true)));
-      // Halfway through the 240ms morph back.
+      // Partway back, on the theme's default effects spring.
       await tester.pumpWidget(app(Center(child: fab(expanded: false))));
-      await tester.pump(const Duration(milliseconds: 120));
+      const elapsed = Duration(milliseconds: 40);
+      await tester.pump(elapsed);
 
       final cs = Theme.of(tester.element(find.byType(M3EAddFab))).colorScheme;
       final material = tester.widget<Material>(
@@ -238,9 +241,10 @@ void main() {
         ),
       );
       // Collapsing: from primary back to primaryContainer.
-      final t = 1 - M3EEasing.easeOutCubic.transform(0.5);
-      final oklab = M3EColorTween.lerpOklab(cs.primaryContainer, cs.primary, t);
-      final srgb = Color.lerp(cs.primaryContainer, cs.primary, t)!;
+      final t = springProgress(expressive.defaultEffects, elapsed);
+      expect(t, inExclusiveRange(0.2, 0.8));
+      final oklab = M3EColorTween.lerpOklab(cs.primary, cs.primaryContainer, t);
+      final srgb = Color.lerp(cs.primary, cs.primaryContainer, t)!;
       expect(
         oklab.toARGB32(),
         isNot(srgb.toARGB32()),

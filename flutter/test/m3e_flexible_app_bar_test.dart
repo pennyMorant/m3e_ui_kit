@@ -1686,6 +1686,37 @@ void main() {
     });
   });
 
+  testWidgets('snapAnimationSpring is the theme\'s default effects spring', (
+    tester,
+  ) async {
+    late SpringDescription byDefault;
+    late SpringDescription standard;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(useDynamicColor: false),
+        home: Builder(
+          builder: (context) {
+            byDefault = M3ETopAppBarDefaults.snapAnimationSpring(context);
+            return Theme(
+              data: M3ETheme.light(
+                useDynamicColor: false,
+                motionScheme: M3EMotionScheme.standard,
+              ),
+              child: Builder(
+                builder: (context) {
+                  standard = M3ETopAppBarDefaults.snapAnimationSpring(context);
+                  return const SizedBox();
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    expect(byDefault, Springs.expressiveDefaultEffects);
+    expect(standard, Springs.standardDefaultEffects);
+  });
+
   test('the defaults are the tokens', () {
     expect(M3ETopAppBarDefaults.topAppBarExpandedHeight, 64);
     expect(M3ETopAppBarDefaults.mediumAppBarCollapsedHeight, 64);
@@ -1705,10 +1736,6 @@ void main() {
     expect(
       M3ETopAppBarDefaults.largeFlexibleAppBarWithSubtitleExpandedHeight,
       152,
-    );
-    expect(
-      M3ETopAppBarDefaults.snapAnimationSpring,
-      Springs.expressiveDefaultEffects,
     );
     final colors = M3ETopAppBarDefaults.topAppBarColors(_scheme);
     expect(colors.containerColor, _scheme.surface);

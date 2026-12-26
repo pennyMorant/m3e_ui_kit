@@ -456,7 +456,7 @@ public final class com/m3e/uikit/theme/M3ERadius {
 }
 
 public final class com/m3e/uikit/theme/M3EThemeKt {
-	public static final fun M3ETheme-TgFrcIs (Lcom/m3e/uikit/theme/M3EThemeMode;ZJLcom/m3e/uikit/color/M3ESchemeVariant;Landroidx/compose/material3/Typography;Landroidx/compose/ui/text/font/FontFamily;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun M3ETheme-lVb_Clg (Lcom/m3e/uikit/theme/M3EThemeMode;ZJLcom/m3e/uikit/color/M3ESchemeVariant;Landroidx/compose/material3/Typography;Landroidx/compose/ui/text/font/FontFamily;Landroidx/compose/material3/MotionScheme;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/m3e/uikit/theme/M3EThemeMode : java/lang/Enum {
