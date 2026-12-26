@@ -109,6 +109,66 @@ void main() {
       ]);
     });
 
+    testWidgets('shrinks its last parts in a short space, as KMP\'s Column '
+        'gives each what height is left', (tester) async {
+      Future<List<Rect>> boxesIn(
+        double height, {
+        bool scrollable = true,
+      }) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _theme,
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 400,
+                  height: height,
+                  child: M3EPageSkeleton(scrollable: scrollable),
+                ),
+              ),
+            ),
+          ),
+        );
+        return [
+          for (final e
+              in find
+                  .descendant(
+                    of: find.byType(M3EPageSkeleton),
+                    matching: find.byType(DecoratedBox),
+                  )
+                  .evaluate())
+            tester.getRect(find.byWidget(e.widget)),
+        ];
+      }
+
+      // 420 high, as the samples' box: 396 inside the padding, 350 for the
+      // hero, the tiles, the first item and the gaps, 46 for the last item.
+      expect(await boxesIn(420), const [
+        Rect.fromLTWH(16, 12, 368, 148),
+        Rect.fromLTWH(16, 174, 178, 92),
+        Rect.fromLTWH(206, 174, 178, 92),
+        Rect.fromLTWH(16, 280, 368, 68),
+        Rect.fromLTWH(16, 362, 368, 46),
+      ]);
+      expect(tester.takeException(), isNull);
+
+      // 200 high: the tiles get the 28 left after the hero and its gap, and
+      // there is no room for the items or the gaps before them.
+      expect(await boxesIn(200), const [
+        Rect.fromLTWH(16, 12, 368, 148),
+        Rect.fromLTWH(16, 174, 178, 14),
+        Rect.fromLTWH(206, 174, 178, 14),
+        Rect.fromLTWH(16, 188, 368, 0),
+        Rect.fromLTWH(16, 188, 368, 0),
+      ]);
+      expect(tester.takeException(), isNull);
+
+      // So in a bounded space without filling it.
+      expect((await boxesIn(420, scrollable: false)).last.height, 46);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('holds still at 0.85 in a tab that is not showing, and '
         'pulses again from 0.55 when it shows', (tester) async {
       const tabs = [M3EPageSkeleton(), SizedBox()];

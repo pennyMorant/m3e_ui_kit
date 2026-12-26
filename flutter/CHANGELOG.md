@@ -178,6 +178,10 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   Compose `Row`, so a long label wraps instead of overflowing. A text
   field grows with its text, 16dp above and below, once its line is taller
   than 24dp, where it kept 4dp more below.
+- **`M3EPageSkeleton` in a short space, as KMP's column:** each part, and
+  each gap, gets at most the height left, so the last parts shrink, to
+  nothing if need be, where they ran past the bottom edge and were cut
+  off.
 - **Disabled pills and add button in Material's colours:** a disabled
   `M3ESelectablePillChip` keeps its fill, as Compose's `SegmentedButton`,
   so it still shows which pill is selected, with its label and icon in

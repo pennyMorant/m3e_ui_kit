@@ -38,7 +38,13 @@ class _WideNavigationRailDemoState extends State<WideNavigationRailDemo> {
             child: IconButton(
               tooltip: expanded ? 'Collapse rail' : 'Expand rail',
               onPressed: () => setState(() => expanded = !expanded),
-              icon: Icon(expanded ? Icons.menu_open : Icons.menu),
+              icon: expanded
+                  // Mirrored right to left, as Compose's AutoMirrored icon.
+                  ? Transform.flip(
+                      flipX: Directionality.of(context) == TextDirection.rtl,
+                      child: const Icon(Icons.menu_open),
+                    )
+                  : const Icon(Icons.menu),
             ),
           ),
           children: [
@@ -90,7 +96,13 @@ class _ModalWideNavigationRailDemoState
             child: IconButton(
               tooltip: expanded ? 'Collapse rail' : 'Expand rail',
               onPressed: () => setState(() => expanded = !expanded),
-              icon: Icon(expanded ? Icons.menu_open : Icons.menu),
+              icon: expanded
+                  // Mirrored right to left, as Compose's AutoMirrored icon.
+                  ? Transform.flip(
+                      flipX: Directionality.of(context) == TextDirection.rtl,
+                      child: const Icon(Icons.menu_open),
+                    )
+                  : const Icon(Icons.menu),
             ),
           ),
           children: [

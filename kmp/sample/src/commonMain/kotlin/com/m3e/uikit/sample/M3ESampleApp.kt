@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EAmountField
 import com.m3e.uikit.components.M3EBottomSheet
@@ -802,6 +803,40 @@ private fun ThemeShowcaseTab(
                             .background(swatchColor),
                     )
                 }
+            }
+        }
+
+        // The scheme's main roles, each on its own colour with its value, to
+        // check a device's dynamic colours against the Flutter example's.
+        item {
+            Text("Colour Roles", style = typography.sectionTitle, color = cs.onSurface)
+            Spacer(Modifier.height(8.dp))
+            val roles = listOf(
+                Triple("primary", cs.primary, cs.onPrimary),
+                Triple("primaryContainer", cs.primaryContainer, cs.onPrimaryContainer),
+                Triple("primaryFixed", cs.primaryFixed, cs.onPrimaryFixed),
+                Triple("secondary", cs.secondary, cs.onSecondary),
+                Triple("secondaryContainer", cs.secondaryContainer, cs.onSecondaryContainer),
+                Triple("tertiary", cs.tertiary, cs.onTertiary),
+                Triple("tertiaryContainer", cs.tertiaryContainer, cs.onTertiaryContainer),
+                Triple("error", cs.error, cs.onError),
+                Triple("surface", cs.surface, cs.onSurface),
+                Triple("surfaceContainer", cs.surfaceContainer, cs.onSurface),
+                Triple("surfaceContainerHighest", cs.surfaceContainerHighest, cs.onSurface),
+                Triple("inverseSurface", cs.inverseSurface, cs.inverseOnSurface),
+            )
+            M3ESegmentedCardList(itemCount = roles.size) { index ->
+                val (name, background, foreground) = roles[index]
+                val hex = (background.toArgb() and 0xFFFFFF).toString(16).padStart(6, '0').uppercase()
+                Text(
+                    "$name  #$hex",
+                    style = typography.listTitle,
+                    color = foreground,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(background)
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                )
             }
         }
     }

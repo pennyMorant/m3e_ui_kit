@@ -615,9 +615,10 @@ class M3ECurrencyText extends StatelessWidget {
 /// progress", or in Chinese "进行中" / "處理中"), as the KMP skeleton is one
 /// indeterminate progress indicator.
 ///
-/// When [scrollable] (the default) it fills its parent as KMP's does, and
-/// cuts off what does not fit; it never scrolls. Set it to false to place
-/// the skeleton in a scrolling parent, where it takes its content's height.
+/// When [scrollable] (the default) it fills its parent as KMP's does; it
+/// never scrolls. Set it to false to place the skeleton in a scrolling
+/// parent, where it takes its content's height. In a space too short for
+/// it, the last parts shrink, to nothing if need be, as in KMP's column.
 class M3EPageSkeleton extends StatelessWidget {
   /// Creates a page skeleton.
   const M3EPageSkeleton({
@@ -651,55 +652,73 @@ class M3EPageSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parts = <Widget>[
-      if (showHero) _M3EPulseBox(height: 148, radius: M3ERadius.card),
+    // Each part's height and how to draw it that high.
+    final parts = <(double, Widget Function(double))>[
+      if (showHero)
+        (148, (h) => _M3EPulseBox(height: h, radius: M3ERadius.card)),
       if (showBento)
-        Row(
-          children: [
-            Expanded(child: _M3EPulseBox(height: 92, radius: M3ERadius.card)),
-            const SizedBox(width: 12),
-            Expanded(child: _M3EPulseBox(height: 92, radius: M3ERadius.card)),
-          ],
+        (
+          92,
+          (h) => Row(
+            children: [
+              Expanded(
+                child: _M3EPulseBox(height: h, radius: M3ERadius.card),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _M3EPulseBox(height: h, radius: M3ERadius.card),
+              ),
+            ],
+          ),
         ),
       for (var i = 0; i < listItemCount; i++)
-        _M3EPulseBox(height: 68, radius: M3ERadius.tile),
-    ];
-    final children = <Widget>[
-      for (var i = 0; i < parts.length; i++) ...[
-        if (i > 0) const SizedBox(height: _gap),
-        parts[i],
-      ],
+        (68, (h) => _M3EPulseBox(height: h, radius: M3ERadius.tile)),
     ];
 
-    // One node that says it is in progress, as the KMP skeleton is one
-    // indeterminate progress indicator; its boxes are none.
-    Widget inProgress(Widget child) => Semantics(
-      container: true,
-      value: M3EString.inProgress.of(context),
-      child: ExcludeSemantics(child: child),
-    );
-
-    if (!scrollable) {
-      return inProgress(
-        M3EPulseShimmer(
-          child: Padding(
-            padding: padding,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
-            ),
-          ),
+    // As KMP's Column: each part, and each gap, gets at most the height
+    // left, so in a short space the last parts shrink, to nothing if need
+    // be, rather than run past the edge.
+    Widget column(double maxHeight) {
+      var left = math.max(0.0, maxHeight - padding.vertical);
+      final children = <Widget>[];
+      for (var i = 0; i < parts.length; i++) {
+        if (i > 0) {
+          final gap = math.min(_gap, left);
+          left -= gap;
+          children.add(SizedBox(height: gap));
+        }
+        final (height, part) = parts[i];
+        final shown = math.min(height, left);
+        left -= shown;
+        children.add(part(shown));
+      }
+      return Padding(
+        padding: padding,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
         ),
       );
     }
 
-    return inProgress(
-      M3EPulseShimmer(
-        child: ListView(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: padding,
-          children: children,
+    // One node that says it is in progress, as the KMP skeleton is one
+    // indeterminate progress indicator; its boxes are none.
+    return Semantics(
+      container: true,
+      value: M3EString.inProgress.of(context),
+      child: ExcludeSemantics(
+        child: M3EPulseShimmer(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final content = column(constraints.maxHeight);
+              if (!scrollable || !constraints.hasBoundedHeight) return content;
+              return SizedBox(
+                height: constraints.maxHeight,
+                child: Align(alignment: Alignment.topCenter, child: content),
+              );
+            },
+          ),
         ),
       ),
     );

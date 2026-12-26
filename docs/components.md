@@ -1028,6 +1028,10 @@ and borders; its `labelText` is Flutter's own floating label. A decoration
 cannot set the text style, so give the field `body`, or `amountInput` for
 an amount, yourself.
 
+Flutter keeps 3dp beside a field's text for its cursor, in any text field.
+Right to left, that space falls at the text's start, so typed text sits
+3dp further in than the hint, where Compose lines the two up.
+
 In SwiftUI they are components, drawn as iOS's text fields in a grouped
 row: no surface or outline, the label above in the secondary colour, and a
 red mark at the end in error, when VoiceOver also hears "Invalid input"
@@ -1512,7 +1516,13 @@ Widget build(BuildContext context) {
           child: IconButton(
             tooltip: expanded ? 'Collapse rail' : 'Expand rail',
             onPressed: () => setState(() => expanded = !expanded),
-            icon: Icon(expanded ? Icons.menu_open : Icons.menu),
+            icon: expanded
+                // Mirrored right to left, as Compose's AutoMirrored icon.
+                ? Transform.flip(
+                    flipX: Directionality.of(context) == TextDirection.rtl,
+                    child: const Icon(Icons.menu_open),
+                  )
+                : const Icon(Icons.menu),
           ),
         ),
         children: [
@@ -1607,7 +1617,13 @@ Widget build(BuildContext context) {
           child: IconButton(
             tooltip: expanded ? 'Collapse rail' : 'Expand rail',
             onPressed: () => setState(() => expanded = !expanded),
-            icon: Icon(expanded ? Icons.menu_open : Icons.menu),
+            icon: expanded
+                // Mirrored right to left, as Compose's AutoMirrored icon.
+                ? Transform.flip(
+                    flipX: Directionality.of(context) == TextDirection.rtl,
+                    child: const Icon(Icons.menu_open),
+                  )
+                : const Icon(Icons.menu),
           ),
         ),
         children: [
