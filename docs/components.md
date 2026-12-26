@@ -2265,7 +2265,10 @@ A floating message pill with an optional icon and action. Screen readers
 announce it when it appears. It sits 96dp up by default (`bottomClearance`)
 to clear the floating navigation bar. It does not hide by itself: remove it
 when its time is up, its action runs, or `onDismiss` is called. Place it
-at the bottom of a `Box` (Compose) or `Stack` (Flutter).
+at the bottom of a `Box` (Compose) or `Stack` (Flutter). It is drawn over
+whatever is under it, a floating action button too: unlike Material's
+`Scaffold`, it does not move the button up, so an app with both keeps them
+apart itself, or accepts the overlap while the message shows.
 
 <!-- snippet: kmp/floating_snack_bar -->
 ```kotlin
