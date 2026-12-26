@@ -21,6 +21,12 @@ import '../theme/m3e_typography.dart';
 /// placeholder colour) while the field is empty, is also the field's name
 /// for assistive tech, which it keeps once a query is typed. The clear
 /// button is a button named [clearSemanticLabel].
+///
+/// With [enabled] false, as the KMP bar's `enabled = false`, the field
+/// cannot be focused or edited nor the clear button tapped, and assistive
+/// tech hears that they are disabled. The capsule stays; its icon, text,
+/// hint and clear icon are in Compose's disabled colour, `onSurface` at 38%,
+/// as in Compose's disabled search field.
 class M3ESearchBar extends StatefulWidget {
   /// Creates a search bar that shows [query].
   const M3ESearchBar({
@@ -30,6 +36,7 @@ class M3ESearchBar extends StatefulWidget {
     this.hintText,
     this.clearSemanticLabel,
     this.onSearch,
+    this.enabled = true,
   });
 
   /// The text the field shows.
@@ -63,6 +70,10 @@ class M3ESearchBar extends StatefulWidget {
   /// The keyboard shows a search key whether it is given or not, and stays
   /// open when it is pressed, as Compose's search field's does.
   final ValueChanged<String>? onSearch;
+
+  /// Whether the field can be focused and edited, and the clear button
+  /// tapped: the KMP bar's `enabled`. Defaults to true.
+  final bool enabled;
 
   /// The bar's height, in logical pixels: 50.
   static const double height = 50;
@@ -129,6 +140,10 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
     final cs = Theme.of(context).colorScheme;
     final typography = context.m3eTypography;
     final hint = widget.hintText ?? M3EString.search.of(context);
+    final enabled = widget.enabled;
+    // Compose's search field's colours: disabled, `onSurface` at 38%.
+    final disabled = cs.onSurface.withValues(alpha: 0.38);
+    final iconColor = enabled ? cs.onSurfaceVariant : disabled;
     return SizedBox(
       width: double.infinity,
       height: M3ESearchBar.height,
@@ -143,7 +158,7 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
           child: Row(
             spacing: 10,
             children: [
-              Icon(Icons.search_rounded, size: 20, color: cs.onSurfaceVariant),
+              Icon(Icons.search_rounded, size: 20, color: iconColor),
               Expanded(
                 child: Stack(
                   alignment: AlignmentDirectional.centerStart,
@@ -159,7 +174,7 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: typography.body.copyWith(
-                                  color: cs.onSurfaceVariant,
+                                  color: iconColor,
                                 ),
                               ),
                             )
@@ -171,6 +186,7 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
                       label: hint,
                       child: TextField(
                         controller: _controller,
+                        enabled: enabled,
                         maxLines: 1,
                         // A search key, as Compose's search field; pressing it
                         // keeps the keyboard, as Compose's does not take the
@@ -178,7 +194,9 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
                         textInputAction: TextInputAction.search,
                         onSubmitted: widget.onSearch,
                         onEditingComplete: () {},
-                        style: typography.body.copyWith(color: cs.onSurface),
+                        style: typography.body.copyWith(
+                          color: enabled ? cs.onSurface : disabled,
+                        ),
                         cursorColor: cs.primary,
                         decoration: _fieldDecoration,
                       ),
@@ -190,10 +208,13 @@ class _M3ESearchBarState extends State<M3ESearchBar> {
                 _ClearButton(
                   semanticLabel:
                       widget.clearSemanticLabel ?? M3EString.clear.of(context),
-                  onPressed: () {
-                    M3EHaptics.selectionClick();
-                    widget.onChanged('');
-                  },
+                  iconColor: iconColor,
+                  onPressed: enabled
+                      ? () {
+                          M3EHaptics.selectionClick();
+                          widget.onChanged('');
+                        }
+                      : null,
                 ),
             ],
           ),
@@ -221,13 +242,19 @@ const InputDecoration _fieldDecoration = InputDecoration(
 );
 
 /// The search bar's clear button: a 28dp `surfaceContainerHighest` circle
-/// with a 16dp `onSurfaceVariant` close icon, in a 48dp touch target, as an
-/// IconButton's (IconButton.kt), which it takes in the row.
+/// with a 16dp close icon in [iconColor], in a 48dp touch target, as an
+/// IconButton's (IconButton.kt), which it takes in the row. A null
+/// [onPressed] disables it.
 class _ClearButton extends StatelessWidget {
-  const _ClearButton({required this.semanticLabel, required this.onPressed});
+  const _ClearButton({
+    required this.semanticLabel,
+    required this.iconColor,
+    required this.onPressed,
+  });
 
   final String semanticLabel;
-  final VoidCallback onPressed;
+  final Color iconColor;
+  final VoidCallback? onPressed;
 
   /// Compose's `StateTokens.PressedStateLayerOpacity`.
   static const double _pressedRippleAlpha = 0.10;
@@ -238,6 +265,7 @@ class _ClearButton extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
+      enabled: onPressed == null ? false : null,
       label: semanticLabel,
       child: M3ETouchTarget(
         minSize: M3ETouchTarget.minSizeOf(context),
@@ -259,11 +287,7 @@ class _ClearButton extends StatelessWidget {
             ),
             child: SizedBox.square(
               dimension: 28,
-              child: Icon(
-                Icons.close_rounded,
-                size: 16,
-                color: cs.onSurfaceVariant,
-              ),
+              child: Icon(Icons.close_rounded, size: 16, color: iconColor),
             ),
           ),
         ),

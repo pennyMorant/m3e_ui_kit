@@ -260,10 +260,17 @@ fun M3EFloatingSnackBar(
  * a search icon before it and, while [query] is not empty, a clear button
  * after it.
  *
+ * Disabled, the capsule stays and its icon, text, placeholder and clear
+ * icon are in Compose's disabled colour, `onSurface` at 38%, as in
+ * Compose's disabled search field (SearchBarDefaults.inputFieldColors).
+ *
  * @param query the text the field shows.
  * @param onQueryChange called with the field's new text on each edit, and
  *   with `""` when the clear button is clicked (after a selection haptic).
  * @param modifier the [Modifier] for the search bar.
+ * @param enabled whether the field can be focused and edited, and the clear
+ *   button clicked. When false they are drawn disabled, and assistive tech
+ *   hears that they are.
  * @param placeholder the hint shown while the field is empty, and the field's
  *   name: "Search..." by default, or in Chinese "搜索" / "搜尋" (the device's
  *   language picks it; pass the app's own translation for others).
@@ -278,6 +285,7 @@ fun M3ESearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     placeholder: String = m3eString(M3EString.Search),
     clearContentDescription: String = m3eString(M3EString.Clear),
     onSearch: (String) -> Unit = {},
@@ -326,7 +334,7 @@ fun M3ESearchBar(
             Icon(
                 imageVector = Icons.Rounded.Search,
                 contentDescription = null,
-                tint = cs.onSurfaceVariant,
+                tint = if (enabled) cs.onSurfaceVariant else disabledContentColor(cs),
                 modifier = Modifier.size(20.dp),
             )
             Box(modifier = Modifier.weight(1f)) {
@@ -335,7 +343,7 @@ fun M3ESearchBar(
                     Text(
                         text = placeholder,
                         style = typography.body,
-                        color = fieldPlaceholderColor(cs),
+                        color = fieldPlaceholderColor(cs, enabled),
                         // On the field's one line, as the field's own text:
                         // the capsule is 50dp high.
                         maxLines = 1,
@@ -346,11 +354,14 @@ fun M3ESearchBar(
                 }
                 BasicTextField(
                     state = fieldState,
+                    enabled = enabled,
                     lineLimits = TextFieldLineLimits.SingleLine,
                     // A search key, as Compose's search field (SearchBar.kt:2421-2422).
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     onKeyboardAction = { onSearch(fieldState.text.toString()) },
-                    textStyle = typography.body.copy(color = cs.onSurface),
+                    textStyle = typography.body.copy(
+                        color = if (enabled) cs.onSurface else disabledContentColor(cs),
+                    ),
                     cursorBrush = SolidColor(cs.primary),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -367,7 +378,7 @@ fun M3ESearchBar(
                         .size(28.dp)
                         .clip(CircleShape)
                         .background(cs.surfaceContainerHighest)
-                        .clickable(role = Role.Button) {
+                        .clickable(enabled = enabled, role = Role.Button) {
                             haptics.selectionClick()
                             onQueryChange("")
                         },
@@ -376,7 +387,7 @@ fun M3ESearchBar(
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = clearContentDescription,
-                        tint = cs.onSurfaceVariant,
+                        tint = if (enabled) cs.onSurfaceVariant else disabledContentColor(cs),
                         modifier = Modifier.size(16.dp),
                     )
                 }

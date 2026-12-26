@@ -291,7 +291,9 @@ class _QuickEntrySheetState extends State<_QuickEntrySheet> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                style: typography.amountInput.copyWith(color: cs.onSurface),
+                // No colour: the field colours its text, and dims it
+                // when disabled.
+                style: typography.amountInput,
                 decoration: M3EInputDecoration.amount(
                   context,
                   labelText: 'Amount',
@@ -300,7 +302,7 @@ class _QuickEntrySheetState extends State<_QuickEntrySheet> {
               const SizedBox(height: 12),
               TextField(
                 controller: _note,
-                style: typography.body.copyWith(color: cs.onSurface),
+                style: typography.body,
                 decoration: M3EInputDecoration.standard(
                   context,
                   labelText: 'Note',

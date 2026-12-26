@@ -17,6 +17,14 @@ import '../theme/m3e_typography.dart';
 /// for amounts, in `onSurface`) and draw their label above the field; a
 /// decoration can do neither, so give the [TextField] that style yourself.
 /// [standard]'s `labelText` is Flutter's own floating label.
+///
+/// In a disabled field (`TextField.enabled` false), as the KMP fields with
+/// `enabled = false`, the container stays and the hint, prefix, icons and
+/// helper text are in Compose's disabled colour, `onSurface` at 38%; so is
+/// the text, which Flutter's [TextField] colours itself when its style has
+/// no colour, as the kit's typography roles have none. Unlike the KMP
+/// fields, a disabled field in error keeps its error border and text: a
+/// decoration cannot change them by state.
 abstract final class M3EInputDecoration {
   /// Compose's OutlinedTextFieldDefaults.FocusedBorderThickness.
   static const double focusedBorderWidth = 2;
@@ -42,8 +50,10 @@ abstract final class M3EInputDecoration {
       accentColor: accentColor,
       labelText: labelText,
       hintText: hintText,
-      hintStyle: context.m3eTypography.body.copyWith(
-        color: cs.onSurfaceVariant,
+      hintStyle: _byState(
+        context.m3eTypography.body,
+        cs.onSurfaceVariant,
+        disabled: _disabled(cs),
       ),
       suffixText: suffixText,
       // Compose's OutlinedTextField pads its text 16dp all round
@@ -78,6 +88,7 @@ abstract final class M3EInputDecoration {
     final cs = Theme.of(context).colorScheme;
     final typography = context.m3eTypography;
     final accent = accentColor ?? cs.primary;
+    final disabled = _disabled(cs);
     return _outlined(
       context,
       accentColor: accentColor,
@@ -86,7 +97,11 @@ abstract final class M3EInputDecoration {
       // does in a field without a label in it (TextFieldImpl affixOpacity).
       floatingLabelBehavior: FloatingLabelBehavior.always,
       hintText: hintText ?? defaultAmountHint(context),
-      hintStyle: typography.amountInput.copyWith(color: cs.onSurfaceVariant),
+      hintStyle: _byState(
+        typography.amountInput,
+        cs.onSurfaceVariant,
+        disabled: disabled,
+      ),
       suffixText: suffixText,
       // 16dp all round, as Compose; the 44dp `amountInput` line needs no
       // minimum.
@@ -99,15 +114,23 @@ abstract final class M3EInputDecoration {
               // Compose's PrefixSuffixTextPadding (2dp) and the KMP
               // field's own 4dp.
               padding: const EdgeInsetsDirectional.only(end: 6),
-              child: Text(
-                currencySymbol,
-                style: typography.featuredMetric.copyWith(color: accent),
+              // In the prefix style's colour, which the field resolves for
+              // its state: the accent, or disabled.
+              child: Builder(
+                builder: (context) => Text(
+                  currencySymbol,
+                  style: typography.featuredMetric.copyWith(
+                    color: DefaultTextStyle.of(context).style.color,
+                  ),
+                ),
               ),
             )
           : null,
-      prefixIcon: prefixIcon == null
-          ? null
-          : Icon(prefixIcon, color: accent, size: 28),
+      prefixStyle: _byState(const TextStyle(), accent, disabled: disabled),
+      prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 28),
+      prefixIconColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.disabled) ? disabled : accent,
+      ),
     );
   }
 
@@ -125,6 +148,22 @@ abstract final class M3EInputDecoration {
   static String defaultAmountHint(BuildContext context) =>
       zeroAmountFor(appLocaleOf(context));
 
+  /// Compose's colour for a disabled field's content: `onSurface` at 38%
+  /// (`OutlinedTextFieldTokens.Disabled*Opacity`).
+  static Color _disabled(ColorScheme cs) =>
+      cs.onSurface.withValues(alpha: 0.38);
+
+  /// [style] in [color], or in [disabled] when the field is disabled.
+  static TextStyle _byState(
+    TextStyle style,
+    Color color, {
+    required Color disabled,
+  }) => WidgetStateTextStyle.resolveWith(
+    (states) => style.copyWith(
+      color: states.contains(WidgetState.disabled) ? disabled : color,
+    ),
+  );
+
   static InputDecoration _outlined(
     BuildContext context, {
     required Color? accentColor,
@@ -135,7 +174,9 @@ abstract final class M3EInputDecoration {
     required EdgeInsetsGeometry contentPadding,
     FloatingLabelBehavior? floatingLabelBehavior,
     Widget? prefix,
+    TextStyle? prefixStyle,
     Widget? prefixIcon,
+    Color? prefixIconColor,
   }) {
     final cs = Theme.of(context).colorScheme;
     final supporting = context.m3eTypography.supporting;
@@ -156,13 +197,20 @@ abstract final class M3EInputDecoration {
       hintStyle: hintStyle,
       suffixText: suffixText,
       prefix: prefix,
+      prefixStyle: prefixStyle,
       prefixIcon: prefixIcon,
+      prefixIconColor: prefixIconColor,
       contentPadding: contentPadding,
-      helperStyle: supporting.copyWith(color: cs.onSurfaceVariant),
+      helperStyle: _byState(
+        supporting,
+        cs.onSurfaceVariant,
+        disabled: _disabled(cs),
+      ),
       errorStyle: supporting.copyWith(color: cs.error),
       supportingTextPadding: const EdgeInsetsDirectional.only(top: 4),
       border: hidden,
       enabledBorder: hidden,
+      disabledBorder: hidden,
       focusedBorder: border(
         BorderSide(color: accentColor ?? cs.primary, width: focusedBorderWidth),
       ),

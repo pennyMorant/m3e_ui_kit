@@ -12,6 +12,12 @@ import '../theme/m3e_typography.dart';
 /// alpha on press (Ripple.kt).
 const double _pressedRippleAlpha = 0.10;
 
+/// The colour a row draws a part in: [color] while enabled; disabled, the
+/// KMP rows' colour for every part, Compose's for a disabled list item:
+/// `onSurface` at 38% (`ListTokens.ItemDisabled*`).
+Color _rowTone(ColorScheme cs, Color color, {required bool enabled}) =>
+    enabled ? color : cs.onSurface.withValues(alpha: 0.38);
+
 /// A settings or detail row that opens something, made for the items of
 /// `M3ESegmentedCardList` and the body of `showM3EBottomSheet`: the KMP
 /// kit's `M3ESettingRow`.
@@ -32,6 +38,12 @@ const double _pressedRippleAlpha = 0.10;
 /// (`onSurface` on the kit's cards and sheets) at 10%. To assistive tech it
 /// is one node that says its texts and can be tapped, without the button
 /// role, as Compose's `clickable` without a role.
+///
+/// With a null [onTap] it is disabled, as the KMP row with `enabled =
+/// false`: it takes no taps or focus, and every part is in Compose's colour
+/// for a disabled list item, `onSurface` at 38%, the badge too (its icon in
+/// that colour, on that colour at 9%). Assistive tech hears that it is
+/// disabled.
 class M3ESettingRow extends StatelessWidget {
   /// Creates a setting row titled [title].
   const M3ESettingRow({
@@ -50,7 +62,9 @@ class M3ESettingRow extends StatelessWidget {
 
   /// Called when the row is tapped, after a selection haptic: the KMP row's
   /// `onClick`.
-  final VoidCallback onTap;
+  ///
+  /// Null disables the row, as `enabled = false` does the KMP row's.
+  final VoidCallback? onTap;
 
   /// A line under [title]; none when null or blank.
   final String? subtitle;
@@ -76,52 +90,77 @@ class M3ESettingRow extends StatelessWidget {
     final subtitle = this.subtitle;
     final trailingText = this.trailingText;
     final icon = this.icon;
+    final onTap = this.onTap;
+    final enabled = onTap != null;
+    Color tone(Color color) => _rowTone(cs, color, enabled: enabled);
     return SizedBox(
       width: double.infinity,
-      // One node, as Compose's clickable merges its descendants.
+      // One node, as Compose's clickable merges its descendants; disabled,
+      // it says so, as Compose's disabled clickable.
       child: MergeSemantics(
-        child: InkWell(
-          onTap: () {
-            M3EHaptics.selectionClick();
-            onTap();
-          },
-          splashColor: cs.onSurface.withValues(alpha: _pressedRippleAlpha),
-          highlightColor: Colors.transparent,
-          hoverColor: cs.onSurface.withValues(alpha: m3eHoverStateLayerOpacity),
-          focusColor: cs.onSurface.withValues(alpha: m3eFocusStateLayerOpacity),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            child: Row(
-              children: [
-                if (icon != null) ...[
-                  M3EIconBadge(icon, iconColor: iconColor ?? cs.primary),
-                  const SizedBox(width: 14),
-                ],
-                Expanded(
-                  child: trailingText != null && trailingText.trim().isNotEmpty
-                      ? _TitleAndValue(
-                          title: _RowTexts(title: title, subtitle: subtitle),
-                          value: Text(
-                            trailingText,
-                            textAlign: TextAlign.end,
-                            style: typography.supportingLabel.copyWith(
-                              color: cs.primary,
+        child: Semantics(
+          enabled: enabled ? null : false,
+          child: InkWell(
+            onTap: onTap == null
+                ? null
+                : () {
+                    M3EHaptics.selectionClick();
+                    onTap();
+                  },
+            splashColor: cs.onSurface.withValues(alpha: _pressedRippleAlpha),
+            highlightColor: Colors.transparent,
+            hoverColor: cs.onSurface.withValues(
+              alpha: m3eHoverStateLayerOpacity,
+            ),
+            focusColor: cs.onSurface.withValues(
+              alpha: m3eFocusStateLayerOpacity,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    M3EIconBadge(
+                      icon,
+                      iconColor: tone(iconColor ?? cs.primary),
+                    ),
+                    const SizedBox(width: 14),
+                  ],
+                  Expanded(
+                    child:
+                        trailingText != null && trailingText.trim().isNotEmpty
+                        ? _TitleAndValue(
+                            title: _RowTexts(
+                              title: title,
+                              subtitle: subtitle,
+                              enabled: enabled,
                             ),
+                            value: Text(
+                              trailingText,
+                              textAlign: TextAlign.end,
+                              style: typography.supportingLabel.copyWith(
+                                color: tone(cs.primary),
+                              ),
+                            ),
+                          )
+                        : _RowTexts(
+                            title: title,
+                            subtitle: subtitle,
+                            enabled: enabled,
                           ),
-                        )
-                      : _RowTexts(title: title, subtitle: subtitle),
-                ),
-                if (showChevron) ...[
-                  const SizedBox(width: 6),
-                  // Compose's AutoMirrored KeyboardArrowRight: the same
-                  // glyph, turned round in a right-to-left layout.
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 20,
-                    color: cs.onSurfaceVariant,
                   ),
+                  if (showChevron) ...[
+                    const SizedBox(width: 6),
+                    // Compose's AutoMirrored KeyboardArrowRight: the same
+                    // glyph, turned round in a right-to-left layout.
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: tone(cs.onSurfaceVariant),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -144,7 +183,13 @@ class M3ESettingRow extends StatelessWidget {
 /// anywhere on it. A tap plays a selection haptic, then calls [onChanged]
 /// with the new state. The [Switch] itself takes no input and says nothing,
 /// as the KMP row's passive `Switch` (`onCheckedChange = null`); it keeps
-/// its enabled colours.
+/// its enabled colours while the row is enabled.
+///
+/// With a null [onChanged] it is disabled, as the KMP row with `enabled =
+/// false` and Material's [SwitchListTile]: it takes no taps or focus, its
+/// texts and badge are in Compose's colour for a disabled list item, as
+/// [M3ESettingRow]'s, and the switch is in its disabled colours. Assistive
+/// tech hears that it is disabled, and still whether it is on.
 class M3EToggleRow extends StatelessWidget {
   /// Creates a toggle row titled [title].
   const M3EToggleRow({
@@ -166,8 +211,9 @@ class M3EToggleRow extends StatelessWidget {
   /// Called with the new state when the row is tapped, after a selection
   /// haptic: the KMP row's `onCheckedChange`.
   ///
-  /// The row does not toggle itself: rebuild it with the new [value].
-  final ValueChanged<bool> onChanged;
+  /// The row does not toggle itself: rebuild it with the new [value]. Null
+  /// disables the row, as `enabled = false` does the KMP row's.
+  final ValueChanged<bool>? onChanged;
 
   /// A line under [title]; none when null or blank.
   final String? subtitle;
@@ -179,7 +225,7 @@ class M3EToggleRow extends StatelessWidget {
   /// `iconTint`; the scheme's primary when null.
   final Color? iconColor;
 
-  void _toggle() {
+  void _toggle(ValueChanged<bool> onChanged) {
     M3EHaptics.selectionClick();
     onChanged(!value);
   }
@@ -188,15 +234,20 @@ class M3EToggleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final icon = this.icon;
+    final onChanged = this.onChanged;
+    final toggle = onChanged == null ? null : () => _toggle(onChanged);
+    final enabled = toggle != null;
     return SizedBox(
       width: double.infinity,
       // As Compose's `toggleable` with the switch role (Switch.kt): the
-      // texts and the state merge into one node.
+      // texts and the state merge into one node, which says when it is
+      // disabled.
       child: MergeSemantics(
         child: Semantics(
           toggled: value,
+          enabled: enabled ? null : false,
           child: InkWell(
-            onTap: _toggle,
+            onTap: toggle,
             splashColor: cs.onSurface.withValues(alpha: _pressedRippleAlpha),
             highlightColor: Colors.transparent,
             hoverColor: cs.onSurface.withValues(
@@ -210,11 +261,22 @@ class M3EToggleRow extends StatelessWidget {
               child: Row(
                 children: [
                   if (icon != null) ...[
-                    M3EIconBadge(icon, iconColor: iconColor ?? cs.primary),
+                    M3EIconBadge(
+                      icon,
+                      iconColor: _rowTone(
+                        cs,
+                        iconColor ?? cs.primary,
+                        enabled: enabled,
+                      ),
+                    ),
                     const SizedBox(width: 14),
                   ],
                   Expanded(
-                    child: _RowTexts(title: title, subtitle: subtitle),
+                    child: _RowTexts(
+                      title: title,
+                      subtitle: subtitle,
+                      enabled: enabled,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   // Passive, as the KMP row's: the row takes the taps, the
@@ -224,7 +286,8 @@ class M3EToggleRow extends StatelessWidget {
                       child: IgnorePointer(
                         child: Switch(
                           value: value,
-                          onChanged: (_) => _toggle(),
+                          // Null disables it, in its disabled colours.
+                          onChanged: toggle == null ? null : (_) => toggle(),
                           // Compose's Switch is 52dp wide in its 48dp touch
                           // target; Flutter's pads it to 60 by default.
                           padding: EdgeInsets.zero,
@@ -248,12 +311,18 @@ class M3EToggleRow extends StatelessWidget {
 }
 
 /// The rows' [title] (`listTitle`, `onSurface`) over an optional
-/// [subtitle] (`supporting`, `onSurfaceVariant`), 2dp apart.
+/// [subtitle] (`supporting`, `onSurfaceVariant`), 2dp apart; both in the
+/// disabled colour unless [enabled].
 class _RowTexts extends StatelessWidget {
-  const _RowTexts({required this.title, required this.subtitle});
+  const _RowTexts({
+    required this.title,
+    required this.subtitle,
+    required this.enabled,
+  });
 
   final String title;
   final String? subtitle;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -264,12 +333,19 @@ class _RowTexts extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: typography.listTitle.copyWith(color: cs.onSurface)),
+        Text(
+          title,
+          style: typography.listTitle.copyWith(
+            color: _rowTone(cs, cs.onSurface, enabled: enabled),
+          ),
+        ),
         if (subtitle != null && subtitle.trim().isNotEmpty) ...[
           const SizedBox(height: 2),
           Text(
             subtitle,
-            style: typography.supporting.copyWith(color: cs.onSurfaceVariant),
+            style: typography.supporting.copyWith(
+              color: _rowTone(cs, cs.onSurfaceVariant, enabled: enabled),
+            ),
           ),
         ],
       ],

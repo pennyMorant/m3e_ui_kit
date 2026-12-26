@@ -26,6 +26,11 @@ import SwiftUI
 /// Where the other kits draw the field on an inset surface with an outline
 /// that thickens on focus and turns red in error, iOS draws a grouped
 /// row's field: no surface or outline, a red mark in error.
+///
+/// Disable it with SwiftUI's `disabled(_:)`, the other kits' `enabled`: it
+/// then cannot be edited, VoiceOver hears it as dimmed, and its label,
+/// icon, text, supporting line and mark are in the tertiary colour, in
+/// error too, as the other kits' disabled fields leave their error colour.
 public struct M3EInputField<Trailing: View>: View {
     private let title: Text
     @Binding private var text: String
@@ -40,6 +45,7 @@ public struct M3EInputField<Trailing: View>: View {
     @Environment(\.m3eColors) private var colors
     @Environment(\.labelsVisibility) private var labelsVisibility
     @Environment(\.locale) private var locale
+    @Environment(\.isEnabled) private var isEnabled
 
     /// A field labelled with a localized key, with a view at its end.
     ///
@@ -122,7 +128,9 @@ public struct M3EInputField<Trailing: View>: View {
     }
 
     public var body: some View {
-        let accent = isError ? AnyShapeStyle(colors.negativeAccent) : AnyShapeStyle(.secondary)
+        let accent = FormsDisabled.style(
+            isError ? AnyShapeStyle(colors.negativeAccent) : AnyShapeStyle(.secondary), isEnabled: isEnabled
+        )
         VStack(alignment: .leading, spacing: 0) {
             if labelsVisibility != .hidden {
                 title
@@ -135,13 +143,13 @@ public struct M3EInputField<Trailing: View>: View {
             HStack(spacing: 8) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FormsDisabled.style(.secondary, isEnabled: isEnabled))
                         .accessibilityHidden(true)
                 }
                 TextField(text: $text, prompt: fieldPrompt, axis: axis) { title }
                     .textFieldStyle(.plain)
                     .font(type.body)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(FormsDisabled.style(.primary, isEnabled: isEnabled))
                     .formsErrorHint(isError, locale: locale)
                 trailing
                     // In a list an automatic button would take taps anywhere
@@ -247,10 +255,11 @@ extension View {
 /// say why, so VoiceOver skips it.
 struct FormsErrorMark: View {
     @Environment(\.m3eColors) private var colors
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Image(systemName: "exclamationmark.circle.fill")
-            .foregroundStyle(colors.negativeAccent)
+            .foregroundStyle(FormsDisabled.style(colors.negativeAccent, isEnabled: isEnabled))
             .accessibilityHidden(true)
     }
 }

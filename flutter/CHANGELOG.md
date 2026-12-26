@@ -143,6 +143,14 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `showM3EBottomSheet` opens on the root navigator unless
   `useRootNavigator` is false. `M3EString` has `invalidInput`,
   `inProgress` and `snackBarPaneTitle`, Compose's own words.
+- **Disabled forms, as the KMP kit's `enabled = false`:** `M3ESettingRow`
+  with a null `onTap` and `M3EToggleRow` with a null `onChanged` are
+  disabled, as Material's `SwitchListTile`. They take no tap or focus, play
+  no haptic, and say they are disabled. Their texts, chevron and badge are
+  in Compose's disabled list item colour (onSurface at 38%), and the switch
+  is in its disabled colours. `M3ESearchBar` has `enabled`.
+  `M3EInputDecoration` dims its hint, helper text, currency symbol and
+  icons in a disabled `TextField`, and keeps its container with no border.
 - **Performance:** what animates on every frame repaints only itself, as
   Compose's draw phase would: `M3EShellNavBar` under a drag (on its own
   layer, its pill laid out without laying out the bar), the confirm

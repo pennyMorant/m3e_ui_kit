@@ -21,6 +21,10 @@ import SwiftUI
 /// it has room, as iOS's rows do. Where the other kits show the value as a
 /// small label in the brand colour, iOS shows it in body text in the
 /// secondary colour, as Settings does.
+///
+/// Disable it with SwiftUI's `disabled(_:)`, the other kits' `enabled`: it
+/// then takes no taps and plays no haptic, VoiceOver hears it as dimmed,
+/// its texts are in the tertiary colour and its badge at half opacity.
 public struct M3ESettingRow: View {
     private let title: Text
     private let subtitle: Text?
@@ -33,6 +37,7 @@ public struct M3ESettingRow: View {
     @Environment(\.formsInGroupedCard) private var inGroupedCard
     @Environment(\.m3eTypography) private var type
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 38
 
     /// A row titled with a localized key.
@@ -136,7 +141,7 @@ public struct M3ESettingRow: View {
             if let value, !valueBelow {
                 value
                     .font(type.body)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(FormsDisabled.style(.secondary, isEnabled: isEnabled))
                     .multilineTextAlignment(.trailing)
                     .padding(.leading, 8)
             }
@@ -173,20 +178,21 @@ struct FormsRowLabel: View {
         HStack(spacing: FormsRowMetrics.badgeSpacing) {
             if let systemImage {
                 M3EIconBadge(systemImage: systemImage, tint: iconTint)
+                    .opacity(isEnabled ? 1 : FormsDisabled.badgeOpacity)
             }
             VStack(alignment: .leading, spacing: 2) {
                 title
                     .font(type.listTitle)
-                    .foregroundStyle(isEnabled ? .primary : .tertiary)
+                    .foregroundStyle(FormsDisabled.style(.primary, isEnabled: isEnabled))
                 if let subtitle {
                     subtitle
                         .font(type.supporting)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FormsDisabled.style(.secondary, isEnabled: isEnabled))
                 }
                 if let valueBelow {
                     valueBelow
                         .font(type.body)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(FormsDisabled.style(.secondary, isEnabled: isEnabled))
                 }
             }
             .multilineTextAlignment(.leading)

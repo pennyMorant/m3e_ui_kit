@@ -46,6 +46,21 @@ extension ContainerValues {
     @Entry var formsSeparatorLeading: CGFloat? = nil
 }
 
+/// How the form components draw a part when disabled: in the tertiary
+/// colour, where iOS draws the text of a disabled control, whatever its
+/// colour enabled (a field's error red too, as the other kits' disabled
+/// fields leave their error colour); a row's icon badge at half opacity, as
+/// the kit's other disabled controls.
+enum FormsDisabled {
+    /// `style` while enabled; disabled, the tertiary colour.
+    static func style(_ style: some ShapeStyle, isEnabled: Bool) -> AnyShapeStyle {
+        isEnabled ? AnyShapeStyle(style) : AnyShapeStyle(.tertiary)
+    }
+
+    /// The opacity of a disabled row's icon badge.
+    static let badgeOpacity: Double = 0.5
+}
+
 /// The metrics of a row, in a grouped card as in a list.
 enum FormsRowMetrics {
     /// A row's leading and trailing inset: 16, as the other kits' rows and

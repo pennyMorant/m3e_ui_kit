@@ -647,10 +647,11 @@ class M3EScallopedBadge extends StatelessWidget
 class M3EScallopedStampPillBorder extends ShapeBorder
   const M3EScallopedStampPillBorder()
 class M3ESearchBar extends StatefulWidget
-  const M3ESearchBar({Key? key, required String query, required void Function(String) onChanged, String? hintText, String? clearSemanticLabel, void Function(String)? onSearch})
+  const M3ESearchBar({Key? key, required String query, required void Function(String) onChanged, String? hintText, String? clearSemanticLabel, void Function(String)? onSearch, bool enabled = true})
   final String query
   final String? clearSemanticLabel
   final String? hintText
+  final bool enabled
   final void Function(String) onChanged
   final void Function(String)? onSearch
   static const double height
@@ -701,14 +702,14 @@ enum M3ESelectablePillStyle
   static const M3ESelectablePillStyle filled
   static const M3ESelectablePillStyle filledSelectedOutlineRest
 class M3ESettingRow extends StatelessWidget
-  const M3ESettingRow({Key? key, required String title, required void Function() onTap, String? subtitle, IconData? icon, Color? iconColor, String? trailingText, bool showChevron = true})
+  const M3ESettingRow({Key? key, required String title, required void Function()? onTap, String? subtitle, IconData? icon, Color? iconColor, String? trailingText, bool showChevron = true})
   final Color? iconColor
   final IconData? icon
   final String title
   final String? subtitle
   final String? trailingText
   final bool showChevron
-  final void Function() onTap
+  final void Function()? onTap
 abstract final class M3EShape
   static BorderRadius segmentedListRadius(int index, int count)
   static const BorderRadius bottomConnected
@@ -1016,13 +1017,13 @@ abstract final class M3EToggleFabDefaults
   static double Function(double) iconSizeLarge()
   static double Function(double) iconSizeMedium()
 class M3EToggleRow extends StatelessWidget
-  const M3EToggleRow({Key? key, required String title, required bool value, required void Function(bool) onChanged, String? subtitle, IconData? icon, Color? iconColor})
+  const M3EToggleRow({Key? key, required String title, required bool value, required void Function(bool)? onChanged, String? subtitle, IconData? icon, Color? iconColor})
   final Color? iconColor
   final IconData? icon
   final String title
   final String? subtitle
   final bool value
-  final void Function(bool) onChanged
+  final void Function(bool)? onChanged
 class M3ETopAppBar extends StatefulWidget implements PreferredSizeWidget
   const M3ETopAppBar({Key? key, required Widget title, Widget? subtitle, Widget? navigationIcon, List<Widget> actions = const <Widget>[], CrossAxisAlignment titleHorizontalAlignment = CrossAxisAlignment.start, double expandedHeight = M3ETopAppBarDefaults.topAppBarExpandedHeight, EdgeInsets? windowInsets, M3ETopAppBarColors? colors, bool Function(ScrollNotification)? notificationPredicate})
   final CrossAxisAlignment titleHorizontalAlignment

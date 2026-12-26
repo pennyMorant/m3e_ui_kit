@@ -17,6 +17,11 @@ import SwiftUI
 /// mark on the switch's thumb, iOS's switch rows toggle on the switch, as
 /// in Settings, and the switch has no mark; with VoiceOver, the whole row
 /// is the switch.
+///
+/// Disable it with SwiftUI's `disabled(_:)`, the other kits' `enabled`: the
+/// switch then cannot be turned and is drawn dimmed, VoiceOver hears it as
+/// dimmed, and the row's texts and badge are drawn as a disabled
+/// ``M3ESettingRow``'s.
 public struct M3EToggleRow: View {
     private let title: Text
     private let subtitle: Text?

@@ -44,6 +44,12 @@ SwiftUI, in iOS's own style.
   4.5:1. The kit's own controls show iPadOS's pointer highlight.
   `M3ESearchBar`'s `onSearch` takes the keyboard's search key; only the
   floating nav bar plays a haptic on a tab change.
+- **Disabled forms:** under `disabled(_:)`, the other kits' `enabled`, the
+  setting and toggle rows, the fields and the search bar draw their texts
+  and icons in the tertiary colour. That includes a field's error red, as
+  in the other kits. The rows' badges are at half opacity, and the search
+  bar's glass no longer answers a touch. The pointer highlight is off on
+  every disabled control of the kit's own.
 - **Guide:** `docs/` shows a SwiftUI example beside the Flutter and KMP
   ones, for theming and for each component the kit has. Each is a test in
   `swift/Tests/M3EUIKitTests/Docs/` that `swift test` renders, and

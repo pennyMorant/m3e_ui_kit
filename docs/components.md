@@ -53,6 +53,17 @@ its content colour while a mouse hovers it (8%) or it has keyboard focus
 (10%), as Material's own components do. The pressable card, whose press is
 a scale and not a ripple, shows them too.
 
+Each kit disables a component in its own idiom:
+
+- Compose: pass `enabled = false`.
+- Flutter: pass a null callback, as Flutter's buttons and switches do, or
+  `enabled: false` where Flutter's own widget has that parameter (the text
+  fields, the search bar).
+- SwiftUI: apply `disabled(_:)`.
+
+A disabled component takes no input, plays no haptic and shows no hover
+layer, and assistive tech reports it as disabled.
+
 | Component | Compose (KMP) | Flutter | SwiftUI |
 |---|---|---|---|
 | Confirm button | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` |
@@ -878,6 +889,18 @@ switch: one tap target that screen readers hear as a switch named by its
 title) are made for it, and for the bottom sheet. Both play a selection
 haptic.
 
+To disable a row:
+
+- Compose: `enabled = false`.
+- Flutter: a null `onTap` (setting row) or `onChanged` (toggle row).
+- SwiftUI: `disabled(_:)`.
+
+Compose and Flutter then draw every part of the row in Material's disabled
+list-item colour (onSurface at 38%), badge included, and the switch in its
+own disabled colours. SwiftUI draws the row's text in the tertiary colour
+and its badge at half opacity. A disabled toggle row still reports whether
+it is on.
+
 <!-- snippet: kmp/segmented_card_list -->
 ```kotlin
 var reminders by remember { mutableStateOf(true) }
@@ -988,6 +1011,23 @@ words for a field in error. `M3EAmountField` opens the decimal keyboard;
 set another field's keyboard with SwiftUI's own modifiers
 (`keyboardType(_:)`).
 
+To disable a field:
+
+- Compose: `enabled = false`.
+- Flutter: `enabled: false` on the `TextField`.
+- SwiftUI: `disabled(_:)`.
+
+A disabled field can't be edited and keeps its container. Its text, label,
+placeholder, currency symbol, supporting text and icons are drawn in
+Material's disabled colour (onSurface at 38%); in SwiftUI they are drawn in
+the tertiary colour.
+
+In Compose and SwiftUI the disabled colour also replaces the error colour.
+In Flutter a disabled field keeps its error border and error text, because
+a decoration can't change those by state. In Flutter the text dims only
+when the field's style has no colour of its own. The kit's styles have
+none, so `body` and `amountInput` dim; a style with a colour doesn't.
+
 The amount's placeholder (in Flutter, `M3EInputDecoration.amount`'s
 `hintText`; in SwiftUI, `M3EAmountField`'s `prompt`) is by default a zero
 with two decimals as the locale writes numbers: "0.00" in English, "0,00"
@@ -1076,6 +1116,12 @@ Flutter `hintText`, SwiftUI `prompt`; by default "Search..." or 搜索, 搜尋)
 also names the field for assistive tech, and a clear button appears once
 there is a query. The keyboard's action key reads Search, and pressing it
 calls `onSearch` with the query.
+
+To disable the bar, pass `enabled = false` in Compose, `enabled: false` in
+Flutter, or apply `disabled(_:)` in SwiftUI. The field can't be edited and
+the clear button can't be tapped. The capsule stays, and the icons, text
+and placeholder are drawn in the disabled colour (tertiary in SwiftUI,
+where the glass also stops responding to touch).
 
 <!-- snippet: kmp/search_bar -->
 ```kotlin

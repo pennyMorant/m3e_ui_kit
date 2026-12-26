@@ -671,14 +671,19 @@ void main() {
           ),
         );
         final field = standard.fillColor!;
+        // The hints of an enabled field (a disabled one's need no contrast).
+        Color hint(InputDecoration decoration) => WidgetStateProperty.resolveAs(
+          decoration.hintStyle!,
+          const <WidgetState>{},
+        ).color!;
         // body (14sp) is small text: 4.5:1; amountInput (36sp) large: 3:1.
         expect(
-          _contrast(_over(standard.hintStyle!.color!, field), field),
+          _contrast(_over(hint(standard), field), field),
           greaterThanOrEqualTo(4.5),
           reason: name,
         );
         expect(
-          _contrast(_over(amount.hintStyle!.color!, amount.fillColor!), field),
+          _contrast(_over(hint(amount), amount.fillColor!), field),
           greaterThanOrEqualTo(3),
           reason: name,
         );

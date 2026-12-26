@@ -23,6 +23,10 @@ import SwiftUI
 /// `labelsHidden()`; it still names the field. Where the other kits draw
 /// the field on an inset surface with an outline, iOS draws a grouped
 /// row's field, with no surface or outline.
+///
+/// Disable it with SwiftUI's `disabled(_:)`, the other kits' `enabled`: it
+/// is then drawn as a disabled ``M3EInputField``, its currency symbol in
+/// the tertiary colour too.
 public struct M3EAmountField: View {
     private let title: Text
     @Binding private var text: String
@@ -34,6 +38,7 @@ public struct M3EAmountField: View {
     @Environment(\.m3eColors) private var colors
     @Environment(\.labelsVisibility) private var labelsVisibility
     @Environment(\.locale) private var locale
+    @Environment(\.isEnabled) private var isEnabled
 
     /// An amount field labelled with a localized key.
     ///
@@ -93,7 +98,9 @@ public struct M3EAmountField: View {
             if labelsVisibility != .hidden {
                 title
                     .font(type.supportingLabel)
-                    .foregroundStyle(isError ? AnyShapeStyle(colors.negativeAccent) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(FormsDisabled.style(
+                        isError ? AnyShapeStyle(colors.negativeAccent) : AnyShapeStyle(.secondary), isEnabled: isEnabled
+                    ))
                     // The field says it, as its name.
                     .accessibilityHidden(true)
                     .padding(.bottom, 6)
@@ -101,7 +108,7 @@ public struct M3EAmountField: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: currencySymbol)
                     .font(type.featuredMetric)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(FormsDisabled.style(.tint, isEnabled: isEnabled))
                     .accessibilityHidden(true)
                 field
                 if isError {
@@ -131,7 +138,7 @@ public struct M3EAmountField: View {
         return TextField(text: $text, prompt: prompt) { title }
             .textFieldStyle(.plain)
             .font(type.amountInput)
-            .foregroundStyle(.primary)
+            .foregroundStyle(FormsDisabled.style(.primary, isEnabled: isEnabled))
             #if os(iOS)
             .keyboardType(.decimalPad)
             #endif

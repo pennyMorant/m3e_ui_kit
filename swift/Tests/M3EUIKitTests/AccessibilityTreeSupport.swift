@@ -89,6 +89,13 @@ struct AccessibilityElement {
     /// What VoiceOver reads last, after a pause: the element's hint.
     var hint: String? { attribute("accessibilityHelp") as? String }
 
+    /// Whether the element is enabled: false for a control VoiceOver hears
+    /// as dimmed.
+    var isEnabled: Bool? {
+        object.responds(to: NSSelectorFromString("isAccessibilityEnabled"))
+            ? object.value(forKey: "accessibilityEnabled") as? Bool : nil
+    }
+
     /// The description of a chart, for its audio graph.
     var chartDescriptor: AXChartDescriptor? { attribute("accessibilityChartDescriptor") as? AXChartDescriptor }
 

@@ -552,6 +552,10 @@ private struct ShellGlassBackground<S: Shape>: ViewModifier {
 /// - The placeholder is also the field's name for VoiceOver, which hears it
 ///   as a search field.
 /// - It grows with Dynamic Type.
+/// - Disable it with SwiftUI's `disabled(_:)`, the other kits' `enabled`:
+///   the field cannot be edited nor the clear button tapped, VoiceOver
+///   hears them as dimmed, the glass no longer answers a touch, and the
+///   magnifying glass and the text are in the tertiary colour.
 public struct M3ESearchBar: View {
     @Binding private var text: String
     private let prompt: Text?
@@ -560,6 +564,7 @@ public struct M3ESearchBar: View {
 
     @Environment(\.locale) private var locale
     @Environment(\.m3eTypography) private var type
+    @Environment(\.isEnabled) private var isEnabled
     @ScaledMetric(relativeTo: .body) private var minHeight: CGFloat = ShellSearch.minHeight
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 17
 
@@ -594,10 +599,11 @@ public struct M3ESearchBar: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: iconSize, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(FormsDisabled.style(.secondary, isEnabled: isEnabled))
                 .accessibilityHidden(true)
             TextField(text: $text, prompt: placeholder) { placeholder }
                 .font(type.body)
+                .foregroundStyle(FormsDisabled.style(.primary, isEnabled: isEnabled))
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -634,7 +640,7 @@ public struct M3ESearchBar: View {
         .padding(.leading, 12)
         .padding(.trailing, 6)
         .frame(minHeight: minHeight)
-        .modifier(ShellSearchBackground())
+        .modifier(ShellSearchBackground(isInteractive: isEnabled))
     }
 
     /// The search key was pressed: hands `onSearch`, if any, the query.
@@ -665,10 +671,13 @@ enum ShellSearch {
     }
 }
 
-/// The search field's ground: a Liquid Glass capsule, as iOS's search bar.
+/// The search field's ground: a Liquid Glass capsule, as iOS's search bar,
+/// that answers a touch unless the field is disabled.
 private struct ShellSearchBackground: ViewModifier {
+    let isInteractive: Bool
+
     func body(content: Content) -> some View {
-        content.glassEffect(.regular.interactive(), in: .capsule)
+        content.glassEffect(.regular.interactive(isInteractive), in: .capsule)
     }
 }
 

@@ -775,7 +775,11 @@ void main() {
       // which it centres in the 56dp field: 18dp from the top.
       expect(input.top - field.top, 18);
       expect(input.height, 20);
-      final hint = decorationOf(tester).hintStyle!;
+      // The hint's style follows the field's state: enabled, here.
+      final hint = WidgetStateProperty.resolveAs(
+        decorationOf(tester).hintStyle!,
+        const <WidgetState>{},
+      );
       expect(hint.fontSize, _type.body.fontSize);
       expect(hint.color, _cs.onSurfaceVariant);
 
@@ -847,7 +851,11 @@ void main() {
       );
       expect(find.byIcon(Icons.attach_money_rounded), findsNothing);
 
-      final hint = decorationOf(tester).hintStyle!;
+      // The hint's style follows the field's state: enabled, here.
+      final hint = WidgetStateProperty.resolveAs(
+        decorationOf(tester).hintStyle!,
+        const <WidgetState>{},
+      );
       expect(decorationOf(tester).hintText, '0.00');
       expect(hint.fontSize, _type.amountInput.fontSize);
       expect(hint.color, _cs.onSurfaceVariant);

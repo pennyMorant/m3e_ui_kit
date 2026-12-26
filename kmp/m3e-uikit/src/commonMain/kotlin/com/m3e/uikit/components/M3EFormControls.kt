@@ -26,6 +26,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -69,10 +71,16 @@ import kotlin.math.floor
  * Material's `OutlinedTextField` in the kit's colours and `tileShape`, as
  * wide as it may be.
  *
+ * Disabled, it keeps its container and draws its text, label, placeholder,
+ * supporting text and icons in Compose's disabled colour, `onSurface` at
+ * 38%, in error or not, as `OutlinedTextField` does.
+ *
  * @param value the text the field shows.
  * @param onValueChange called with the field's new text on each edit.
  * @param modifier the [Modifier] for the field and its label and supporting
  *   text.
+ * @param enabled whether the field can be focused and edited. When false
+ *   it is drawn disabled, and assistive tech hears that it is.
  * @param label the label above the field and the field's name, or `null` (or
  *   blank) for none. It turns `error` when [isError].
  * @param placeholder the hint shown while the field is empty, or `null` for
@@ -94,6 +102,7 @@ fun M3EInputField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     label: String? = null,
     placeholder: String? = null,
     supportingText: String? = null,
@@ -104,7 +113,6 @@ fun M3EInputField(
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
-    val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -112,7 +120,7 @@ fun M3EInputField(
             Text(
                 text = label,
                 style = typography.supportingLabel,
-                color = if (isError) cs.error else cs.onSurfaceVariant,
+                color = fieldAccentColor(cs, enabled, isError),
                 // The field says it, as its name.
                 modifier = Modifier.clearAndSetSemantics {},
             )
@@ -124,15 +132,16 @@ fun M3EInputField(
             modifier = Modifier
                 .fillMaxWidth()
                 .fieldNameSemantics(label),
+            enabled = enabled,
             singleLine = singleLine,
             isError = isError,
-            textStyle = typography.body.copy(color = cs.onSurface),
+            textStyle = fieldTextStyle(typography.body),
             placeholder = placeholder?.let {
                 {
                     Text(
                         text = it,
                         style = typography.body,
-                        color = fieldPlaceholderColor(cs),
+                        color = fieldPlaceholderColor(cs, enabled),
                     )
                 }
             },
@@ -140,21 +149,14 @@ fun M3EInputField(
             trailingIcon = trailingIcon,
             keyboardOptions = keyboardOptions,
             shape = M3ERadius.tileShape,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = ext.insetSurfaceColor,
-                unfocusedContainerColor = ext.insetSurfaceColor,
-                errorContainerColor = ext.insetSurfaceColor,
-                unfocusedBorderColor = Color.Transparent,
-                focusedBorderColor = cs.primary,
-                errorBorderColor = cs.error,
-            ),
+            colors = fieldColors(cs),
         )
         if (!supportingText.isNullOrBlank()) {
             Spacer(Modifier.height(4.dp))
             Text(
                 text = supportingText,
                 style = typography.supporting,
-                color = if (isError) cs.error else cs.onSurfaceVariant,
+                color = fieldAccentColor(cs, enabled, isError),
             )
         }
     }
@@ -172,9 +174,15 @@ fun M3EInputField(
  * A single-line field with the decimal keyboard. It does not check or
  * format what is typed: the app does that in [onValueChange].
  *
+ * Disabled, it keeps its container and draws its amount, label,
+ * placeholder and currency symbol in Compose's disabled colour, `onSurface`
+ * at 38%, in error or not, as [M3EInputField] does.
+ *
  * @param value the text the field shows.
  * @param onValueChange called with the field's new text on each edit.
  * @param modifier the [Modifier] for the field and its label.
+ * @param enabled whether the field can be focused and edited. When false
+ *   it is drawn disabled, and assistive tech hears that it is.
  * @param label the label above the field and the field's name, or `null` (or
  *   blank) for none. It turns `error` when [isError].
  * @param currencySymbol the prefix before the amount, in `primary` and the
@@ -190,13 +198,13 @@ fun M3EAmountField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     label: String? = null,
     currencySymbol: String = "$",
     isError: Boolean = false,
     placeholder: String = M3EAmountFieldDefaults.placeholder(),
 ) {
     val cs = MaterialTheme.colorScheme
-    val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -204,7 +212,7 @@ fun M3EAmountField(
             Text(
                 text = label,
                 style = typography.supportingLabel,
-                color = if (isError) cs.error else cs.onSurfaceVariant,
+                color = fieldAccentColor(cs, enabled, isError),
                 // The field says it, as its name.
                 modifier = Modifier.clearAndSetSemantics {},
             )
@@ -216,34 +224,29 @@ fun M3EAmountField(
             modifier = Modifier
                 .fillMaxWidth()
                 .fieldNameSemantics(label),
+            enabled = enabled,
             singleLine = true,
             isError = isError,
-            textStyle = typography.amountInput.copy(color = cs.onSurface),
+            textStyle = fieldTextStyle(typography.amountInput),
             placeholder = {
                 Text(
                     text = placeholder,
                     style = typography.amountInput,
-                    color = fieldPlaceholderColor(cs),
+                    color = fieldPlaceholderColor(cs, enabled),
                 )
             },
             prefix = {
                 Text(
                     text = currencySymbol,
                     style = typography.featuredMetric,
-                    color = cs.primary,
+                    // Compose's disabled prefix colour, as its other parts'.
+                    color = if (enabled) cs.primary else disabledContentColor(cs),
                     modifier = Modifier.padding(end = 4.dp),
                 )
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             shape = M3ERadius.tileShape,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = ext.insetSurfaceColor,
-                unfocusedContainerColor = ext.insetSurfaceColor,
-                errorContainerColor = ext.insetSurfaceColor,
-                unfocusedBorderColor = Color.Transparent,
-                focusedBorderColor = cs.primary,
-                errorBorderColor = cs.error,
-            ),
+            colors = fieldColors(cs),
         )
     }
 }
@@ -284,9 +287,57 @@ internal fun Modifier.fieldNameSemantics(name: String?): Modifier =
  * The placeholder colour of the kit's fields: Compose's own for a text field
  * (OutlinedTextFieldTokens.InputPlaceholderColor, OutlinedTextFieldTokens.kt:165),
  * `onSurfaceVariant` at full alpha, which keeps WCAG AA's 4.5:1 on the
- * fields' `insetSurfaceColor`.
+ * fields' `insetSurfaceColor`; disabled, [disabledContentColor], as
+ * Compose's (OutlinedTextFieldTokens.DisabledInputColor).
  */
-internal fun fieldPlaceholderColor(cs: ColorScheme): Color = cs.onSurfaceVariant
+internal fun fieldPlaceholderColor(cs: ColorScheme, enabled: Boolean = true): Color =
+    if (enabled) cs.onSurfaceVariant else disabledContentColor(cs)
+
+/**
+ * Compose's colour for the content of a disabled list item or text field:
+ * `onSurface` at 38% (ListTokens.ItemDisabled*Opacity,
+ * OutlinedTextFieldTokens.Disabled*Opacity).
+ */
+internal fun disabledContentColor(cs: ColorScheme): Color = cs.onSurface.copy(alpha = 0.38f)
+
+/**
+ * The colour of a field's label and supporting text, drawn outside it: as
+ * Compose's for its own label and supporting text, disabled before in
+ * error (TextFieldColors.labelColor).
+ */
+private fun fieldAccentColor(cs: ColorScheme, enabled: Boolean, isError: Boolean): Color = when {
+    !enabled -> disabledContentColor(cs)
+    isError -> cs.error
+    else -> cs.onSurfaceVariant
+}
+
+/**
+ * A field's text style with no colour of its own, so `OutlinedTextField`
+ * colours the text from its colours (OutlinedTextField.kt:185-190):
+ * `onSurface`, and [disabledContentColor] disabled.
+ */
+private fun fieldTextStyle(style: TextStyle): TextStyle = style.copy(color = Color.Unspecified)
+
+/**
+ * The kit's field colours: Compose's outlined field's, on the recessed
+ * `insetSurfaceColor` in every state, with no border unless focused or in
+ * error. Disabled, the field keeps its container, where Compose's outlined
+ * field has none, and its border stays hidden.
+ */
+@Composable
+private fun fieldColors(cs: ColorScheme): TextFieldColors {
+    val inset = M3EThemeTokens.extendedColors.insetSurfaceColor
+    return OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = inset,
+        unfocusedContainerColor = inset,
+        disabledContainerColor = inset,
+        errorContainerColor = inset,
+        unfocusedBorderColor = Color.Transparent,
+        disabledBorderColor = Color.Transparent,
+        focusedBorderColor = cs.primary,
+        errorBorderColor = cs.error,
+    )
+}
 
 /**
  * Measures the element at most [fraction] of the width it is offered. In a
@@ -302,15 +353,29 @@ internal fun Modifier.atMostWidthShare(fraction: Float): Modifier = layout { mea
 }
 
 /**
+ * The colour a row draws a part in: its own [Color] while enabled; disabled,
+ * Compose's for every part of a disabled list item, [disabledContentColor].
+ */
+private fun rowTone(cs: ColorScheme, enabled: Boolean): (Color) -> Color =
+    { color -> if (enabled) color else disabledContentColor(cs) }
+
+/**
  * Standard settings / detail navigation row designed for [M3ESegmentedCardList].
  *
  * The whole row is clickable. From start to end: an optional
  * [M3EIconBadge], [title] over [subtitle], [trailingText], and a chevron.
  *
+ * Disabled, every part is in Compose's colour for a disabled list item,
+ * `onSurface` at 38% (ListTokens.ItemDisabled*), the badge too: its icon in
+ * that colour, on that colour at 9%.
+ *
  * @param title the row's title.
  * @param onClick called when the row is clicked, after a selection haptic.
  * @param modifier the [Modifier] for the row, which fills the width it is
  *   given.
+ * @param enabled whether the row takes clicks and focus. When false it is
+ *   drawn disabled, plays no haptic, and assistive tech hears that it is
+ *   disabled.
  * @param subtitle a line under [title], or `null` (or blank) for none.
  * @param icon the icon of a leading [M3EIconBadge], or `null` for none.
  * @param iconTint the badge's icon colour, and the tint of its container.
@@ -325,6 +390,7 @@ fun M3ESettingRow(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     subtitle: String? = null,
     icon: ImageVector? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
@@ -334,11 +400,12 @@ fun M3ESettingRow(
     val cs = MaterialTheme.colorScheme
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
+    val tone = rowTone(cs, enabled)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable {
+            .clickable(enabled = enabled) {
                 haptics.selectionClick()
                 onClick()
             }
@@ -346,7 +413,7 @@ fun M3ESettingRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            M3EIconBadge(icon = icon, tint = iconTint)
+            M3EIconBadge(icon = icon, tint = tone(iconTint))
             Spacer(Modifier.width(14.dp))
         }
         // The title and the value share what the badge and the chevron
@@ -355,10 +422,10 @@ fun M3ESettingRow(
         // and the value wraps, as in the Flutter kit's row.
         Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, style = typography.listTitle, color = cs.onSurface)
+                Text(text = title, style = typography.listTitle, color = tone(cs.onSurface))
                 if (!subtitle.isNullOrBlank()) {
                     Spacer(Modifier.height(2.dp))
-                    Text(text = subtitle, style = typography.supporting, color = cs.onSurfaceVariant)
+                    Text(text = subtitle, style = typography.supporting, color = tone(cs.onSurfaceVariant))
                 }
             }
             if (!trailingText.isNullOrBlank()) {
@@ -367,7 +434,7 @@ fun M3ESettingRow(
                     text = trailingText,
                     modifier = Modifier.atMostWidthShare(0.5f),
                     style = typography.supportingLabel,
-                    color = cs.primary,
+                    color = tone(cs.primary),
                     textAlign = TextAlign.End,
                 )
             }
@@ -377,7 +444,7 @@ fun M3ESettingRow(
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                 contentDescription = null,
-                tint = cs.onSurfaceVariant,
+                tint = tone(cs.onSurfaceVariant),
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -391,12 +458,18 @@ fun M3ESettingRow(
  * subtitle), the switch role and whether it is on, toggled by a tap
  * anywhere on it.
  *
+ * Disabled, its texts and badge are in Compose's colour for a disabled list
+ * item, as [M3ESettingRow]'s, and the switch in its own disabled colours.
+ *
  * @param title the row's title.
  * @param checked whether the switch is on.
  * @param onCheckedChange called with the new state when the row is tapped,
  *   after a selection haptic.
  * @param modifier the [Modifier] for the row, which fills the width it is
  *   given.
+ * @param enabled whether the row takes taps and focus. When false it is
+ *   drawn disabled, plays no haptic, and assistive tech hears that it is
+ *   disabled, and still whether it is on.
  * @param subtitle a line under [title], or `null` (or blank) for none.
  * @param icon the icon of a leading [M3EIconBadge], or `null` for none.
  * @param iconTint the badge's icon colour, and the tint of its container.
@@ -407,6 +480,7 @@ fun M3EToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     subtitle: String? = null,
     icon: ImageVector? = null,
     iconTint: Color = MaterialTheme.colorScheme.primary,
@@ -414,6 +488,7 @@ fun M3EToggleRow(
     val cs = MaterialTheme.colorScheme
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
+    val tone = rowTone(cs, enabled)
 
     Row(
         modifier = modifier
@@ -421,7 +496,7 @@ fun M3EToggleRow(
             // The row toggles as Switch itself does (Switch.kt:137-150): a
             // toggleable with the switch role, so its texts and the state
             // merge into one node.
-            .toggleable(value = checked, role = Role.Switch) {
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch) {
                 haptics.selectionClick()
                 onCheckedChange(it)
             }
@@ -429,14 +504,14 @@ fun M3EToggleRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            M3EIconBadge(icon = icon, tint = iconTint)
+            M3EIconBadge(icon = icon, tint = tone(iconTint))
             Spacer(Modifier.width(14.dp))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = typography.listTitle, color = cs.onSurface)
+            Text(text = title, style = typography.listTitle, color = tone(cs.onSurface))
             if (!subtitle.isNullOrBlank()) {
                 Spacer(Modifier.height(2.dp))
-                Text(text = subtitle, style = typography.supporting, color = cs.onSurfaceVariant)
+                Text(text = subtitle, style = typography.supporting, color = tone(cs.onSurfaceVariant))
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -448,6 +523,7 @@ fun M3EToggleRow(
             checked = checked,
             onCheckedChange = null,
             modifier = Modifier.minimumInteractiveComponentSize(),
+            enabled = enabled,
             thumbContent = if (checked) {
                 {
                     Icon(

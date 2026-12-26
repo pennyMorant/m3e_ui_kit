@@ -112,6 +112,16 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   placeholder stay readable at 200%. `M3ESearchBar`'s `onSearch` takes the
   keyboard's search key. `M3EString` has `InvalidInput`, `InProgress` and
   `SnackBarPaneTitle`, Compose's own words.
+- **Disabled forms:** `M3ESettingRow`, `M3EToggleRow`, `M3EInputField`,
+  `M3EAmountField` and `M3ESearchBar` take `enabled`. Disabled, they take
+  no input or focus, play no haptic, and say they are disabled; a toggle
+  row still says whether it is on. They are drawn in Compose's disabled
+  colours (onSurface at 38%, as `ListItem` and `OutlinedTextField`): the
+  rows' texts, chevron and badge, the switch, and the fields' text, label,
+  placeholder, currency symbol, supporting text and icons, in error too.
+  Disabled fields keep their recessed container and show no border. The
+  fields' text now takes its colour from the field's colours, as
+  `OutlinedTextField`'s does.
 - **Performance:** the AAR carries a Baseline Profile for all of the kit's
   code, so an app built with it compiles the kit ahead of time at install.
   Every composable is skippable (`-Pm3e.composeReports` writes the Compose
