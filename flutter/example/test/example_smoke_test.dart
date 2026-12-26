@@ -24,6 +24,18 @@ void main() {
         await tester.tap(find.text('Animate Metrics'));
         await tester.pumpAndSettle();
         expect(find.text(r'$4,820.50'), findsOneWidget);
+        // The ring follows the hero's progress.
+        expect(find.text('91%'), findsOneWidget);
+        _expectClean(tester);
+
+        // The stat cards and the bar chart, as the KMP tab's.
+        await tester.tap(find.text('WEEKLY NET'));
+        await tester.pump();
+        expect(find.text('Weekly net tapped'), findsOneWidget);
+        expect(find.text(r'$420.00'), findsOneWidget);
+        await tester.tap(find.text('Mon'));
+        await tester.pumpAndSettle();
+        expect(find.text(r'$180.00'), findsOneWidget);
         _expectClean(tester);
 
         await _scrollToEnd(tester, find.byType(OverviewPage));
@@ -32,7 +44,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         expect(
           find.descendant(
-            of: find.byType(SnackBar),
+            of: find.byType(M3EFloatingSnackBar),
             matching: find.text('Tabular Currency Text'),
           ),
           findsOneWidget,
@@ -41,7 +53,7 @@ void main() {
         // It goes by itself after 2.8s, as the KMP sample's.
         await tester.pump(const Duration(milliseconds: 2800));
         await tester.pumpAndSettle();
-        expect(find.byType(SnackBar), findsNothing);
+        expect(find.byType(M3EFloatingSnackBar), findsNothing);
         _expectClean(tester);
       });
 
@@ -50,15 +62,27 @@ void main() {
         await _goToTab(tester, 'Kit');
         expect(_appBarTitle('Kit'), findsOneWidget);
         expect(find.text('Selectable Pill Group'), findsOneWidget);
+        expect(find.text('Extra Deduction Simulator'), findsOneWidget);
+        expect(find.text(r'$2500'), findsOneWidget);
+
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(M3ESearchBar),
+            matching: find.byType(TextField),
+          ),
+          'chips',
+        );
+        await _settle(tester);
+        expect(find.text('chips'), findsOneWidget);
 
         await tester.tap(find.text('Q3'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
 
         await tester.tap(find.text('Show Loading State'));
         await tester.pump();
         expect(find.byType(CircularProgressIndicator), findsOneWidget);
         await tester.pump(const Duration(milliseconds: 1500));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('Show Loading State'), findsOneWidget);
         _expectClean(tester);
 
@@ -66,12 +90,20 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
         expect(find.text('Floating SnackBar clears NavBar!'), findsOneWidget);
+        // Shown again while it fades out, it comes back.
         await tester.tap(find.text('Dismiss'));
-        await tester.pumpAndSettle();
-        expect(find.byType(SnackBar), findsNothing);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tap(find.text('Preview Floating SnackBar'));
+        await tester.pump(const Duration(milliseconds: 50));
+        _expectClean(tester);
+        await _settle(tester);
+        expect(find.text('Floating SnackBar clears NavBar!'), findsOneWidget);
+        await tester.tap(find.text('Dismiss'));
+        await _settle(tester);
+        expect(find.byType(M3EFloatingSnackBar), findsNothing);
 
         await tester.tap(find.text('States'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('No Records Yet'), findsOneWidget);
         expect(find.text('Sync Interrupted'), findsOneWidget);
         expect(find.text('Selectable Pill Group'), findsNothing);
@@ -87,6 +119,7 @@ void main() {
 
         await _scrollToEnd(tester, find.byType(KitPage));
         expect(find.text('Standard Nav Bar'), findsOneWidget);
+        expect(find.byType(M3EAppLoadingScreen), findsOneWidget);
         final standardBar = find.byType(M3EShortNavigationBar);
         expect(standardBar, findsOneWidget);
         // In its card, the bar does not pad for the system navigation bar.
@@ -128,11 +161,8 @@ void main() {
         expect(_scheme(tester).primary, isNot(primaryBefore));
         expect(
           tester
-              .widget<SwitchListTile>(
-                find.widgetWithText(
-                  SwitchListTile,
-                  'Android 13+ Dynamic Color',
-                ),
+              .widget<M3EToggleRow>(
+                find.widgetWithText(M3EToggleRow, 'Android 13+ Dynamic Color'),
               )
               .value,
           isFalse,
@@ -162,23 +192,23 @@ void main() {
         await _goToTab(tester, 'Kit');
 
         await tester.tap(find.widgetWithText(FilledButton, 'Dialog'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('M3E Expressive Dialog'), findsOneWidget);
         _expectClean(tester);
         await tester.tap(find.text('Got it'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('M3E Expressive Dialog'), findsNothing);
 
         await tester.tap(find.byIcon(Icons.add_rounded));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('Confirm Dialog'), findsOneWidget);
         _expectClean(tester);
         await tester.tap(find.text('Destructive'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('Delete Snapshot?'), findsOneWidget);
         _expectClean(tester);
         await tester.tap(find.text('Delete'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('Delete Snapshot?'), findsNothing);
         expect(find.text('Snapshot deleted'), findsOneWidget);
         _expectClean(tester);
@@ -202,7 +232,7 @@ void main() {
         await _goToTab(tester, 'Kit');
 
         await tester.tap(find.widgetWithText(FilledButton, 'Bottom Sheet'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('Quick Entry Sheet'), findsOneWidget);
         expect(find.text('145.00'), findsOneWidget);
         _expectClean(tester);
@@ -212,9 +242,9 @@ void main() {
           find.widgetWithText(TextField, 'Amount'),
           '62.40',
         );
-        await tester.pumpAndSettle();
+        await _settle(tester);
         await tester.tap(find.text('Save Entry'));
-        await tester.pumpAndSettle();
+        await _settle(tester);
         expect(find.text('Quick Entry Sheet'), findsNothing);
         expect(find.text(r'Saved $62.40'), findsOneWidget);
         _expectClean(tester);
@@ -250,7 +280,16 @@ Future<void> _goToTab(WidgetTester tester, String label) async {
       matching: find.byTooltip(label),
     ),
   );
-  await tester.pumpAndSettle();
+  await _settle(tester);
+}
+
+/// Pumps two seconds of frames: long enough for the kit's springs and
+/// transitions, while the Kit tab's app loading screen, which never
+/// settles, keeps going.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 /// Drags the tab's list to its end, so every item has been built and laid

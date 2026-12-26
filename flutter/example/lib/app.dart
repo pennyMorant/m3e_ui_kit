@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -64,23 +66,34 @@ class _SampleShellState extends State<SampleShell> {
   int _currentIndex = 0;
   bool _fabExpanded = false;
 
-  /// Shows [message] at once, replacing any snackbar on screen, for 2.8s.
-  ///
-  /// The KMP sample shows the kit's `M3EFloatingSnackBar`, which the Flutter
-  /// kit does not have; Material's [SnackBar] stands in, floating as
-  /// [M3ETheme] makes it, 96dp up to clear the floating bar as the KMP one.
+  /// The floating snack bar's message, or null while it is hidden.
+  String? _snackMessage;
+  Timer? _snackTimer;
+
+  /// How many times the snack bar has appeared: its key, so one shown
+  /// again while the last fades out comes in beside it.
+  int _snackShows = 0;
+
+  @override
+  void dispose() {
+    _snackTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Shows [message] in the floating snack bar at once, replacing any
+  /// message on screen, for 2.8s, as the KMP sample's.
   void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..removeCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(milliseconds: 2800),
-          persist: false,
-          margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-          action: SnackBarAction(label: 'Dismiss', onPressed: () {}),
-        ),
-      );
+    setState(() {
+      if (_snackMessage == null) _snackShows++;
+      _snackMessage = message;
+    });
+    _snackTimer?.cancel();
+    _snackTimer = Timer(const Duration(milliseconds: 2800), _hideSnack);
+  }
+
+  void _hideSnack() {
+    _snackTimer?.cancel();
+    if (mounted) setState(() => _snackMessage = null);
   }
 
   Future<void> _showConfirm() async {
@@ -111,15 +124,13 @@ class _SampleShellState extends State<SampleShell> {
     if (deleted && mounted) _showSnack('Snapshot deleted');
   }
 
-  /// The KMP sample's quick entry sheet. The kit's `M3EBottomSheet` is not in
-  /// the Flutter kit; Material's modal bottom sheet stands in, with
-  /// [M3ETheme]'s sheet theme (a drag handle, as Compose's
-  /// `ModalBottomSheet` has by default).
+  /// The KMP sample's quick entry sheet.
   Future<void> _showSheet() async {
-    final saved = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => const _QuickEntrySheet(),
+    final saved = await showM3EBottomSheet<String>(
+      context,
+      title: 'Quick Entry Sheet',
+      subtitle: '28dp top corners, adaptive scrim & IME-safe padding.',
+      builder: (context) => const _QuickEntryForm(),
     );
     if (saved != null && mounted) _showSnack('Saved \$$saved');
   }
@@ -154,6 +165,65 @@ class _SampleShellState extends State<SampleShell> {
                 ),
                 ThemePage(settings: widget.settings),
               ],
+            ),
+          ),
+          // The floating snack bar above the floating bar: it rises half
+          // its height as it fades in (200ms and 180ms) and fades out
+          // (150ms), as the KMP sample's AnimatedVisibility.
+          SafeArea(
+            top: false,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                reverseDuration: const Duration(milliseconds: 150),
+                transitionBuilder: (child, animation) {
+                  final entering =
+                      _snackMessage != null &&
+                      child.key == ValueKey(_snackShows);
+                  if (!entering) {
+                    return FadeTransition(
+                      opacity: CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.fastOutSlowIn.flipped,
+                      ),
+                      child: child,
+                    );
+                  }
+                  return FadeTransition(
+                    opacity: CurvedAnimation(
+                      parent: animation,
+                      curve: const Interval(
+                        0,
+                        180 / 200,
+                        curve: Curves.fastOutSlowIn,
+                      ),
+                    ),
+                    child: SlideTransition(
+                      position:
+                          Tween<Offset>(
+                            begin: const Offset(0, 0.5),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.fastOutSlowIn,
+                            ),
+                          ),
+                      child: child,
+                    ),
+                  );
+                },
+                child: _snackMessage == null
+                    ? const SizedBox.shrink()
+                    : M3EFloatingSnackBar(
+                        key: ValueKey(_snackShows),
+                        message: _snackMessage!,
+                        icon: Icons.auto_awesome_rounded,
+                        actionLabel: 'Dismiss',
+                        onAction: _hideSnack,
+                      ),
+              ),
             ),
           ),
           // The scrim behind the open FAB menu: a tap on it closes the menu.
@@ -235,20 +305,20 @@ class _SampleShellState extends State<SampleShell> {
   }
 }
 
-/// The quick entry form: an amount and a note, saved with the kit's confirm
-/// button. Pops with the amount when saved.
+/// The quick entry sheet's form: an amount and a note, saved with the kit's
+/// confirm button. Pops with the amount when saved.
 ///
 /// The KMP sheet's `M3EAmountField` and `M3EInputField` are, in the Flutter
 /// kit, Material [TextField]s with the kit's [M3EInputDecoration], whose
 /// labels float in the field.
-class _QuickEntrySheet extends StatefulWidget {
-  const _QuickEntrySheet();
+class _QuickEntryForm extends StatefulWidget {
+  const _QuickEntryForm();
 
   @override
-  State<_QuickEntrySheet> createState() => _QuickEntrySheetState();
+  State<_QuickEntryForm> createState() => _QuickEntryFormState();
 }
 
-class _QuickEntrySheetState extends State<_QuickEntrySheet> {
+class _QuickEntryFormState extends State<_QuickEntryForm> {
   final TextEditingController _amount = TextEditingController(text: '145.00');
   final TextEditingController _note = TextEditingController();
 
@@ -261,63 +331,35 @@ class _QuickEntrySheetState extends State<_QuickEntrySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final typography = context.m3eTypography;
-    // Above the keyboard and the system navigation bar.
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Quick Entry Sheet',
-                style: typography.sectionTitle.copyWith(color: cs.onSurface),
-              ),
-              const SizedBox(height: 4),
-              // The KMP sheet's subtitle also names its adaptive scrim,
-              // which Material's sheet does not have.
-              Text(
-                '28dp top corners & IME-safe padding.',
-                style: typography.body.copyWith(color: cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _amount,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                // No colour: the field colours its text, and dims it
-                // when disabled.
-                style: typography.amountInput,
-                decoration: M3EInputDecoration.amount(
-                  context,
-                  labelText: 'Amount',
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _note,
-                style: typography.body,
-                decoration: M3EInputDecoration.standard(
-                  context,
-                  labelText: 'Note',
-                  hintText: 'e.g. Fuel or supplies',
-                ),
-              ),
-              const SizedBox(height: 18),
-              M3EConfirmButton(
-                label: 'Save Entry',
-                onPressed: () => Navigator.of(context).pop(_amount.text),
-              ),
-            ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _amount,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          // No colour: the field colours its text, and dims it when
+          // disabled.
+          style: typography.amountInput,
+          decoration: M3EInputDecoration.amount(context, labelText: 'Amount'),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _note,
+          style: typography.body,
+          decoration: M3EInputDecoration.standard(
+            context,
+            labelText: 'Note',
+            hintText: 'e.g. Fuel or supplies',
           ),
         ),
-      ),
+        const SizedBox(height: 18),
+        M3EConfirmButton(
+          label: 'Save Entry',
+          onPressed: () => Navigator.of(context).pop(_amount.text),
+        ),
+      ],
     );
   }
 }

@@ -43,14 +43,14 @@ class ThemePage extends StatelessWidget {
           ),
           M3ESegmentedCardList(
             children: [
-              SampleToggleTile(
+              M3EToggleRow(
                 title: 'Android 13+ Dynamic Color',
                 subtitle: 'Turn off to preview Expressive seed palettes',
                 icon: Icons.palette_rounded,
                 value: settings.useDynamicColor,
                 onChanged: (value) => settings.useDynamicColor = value,
               ),
-              SampleToggleTile(
+              M3EToggleRow(
                 title: 'Haptic Feedback',
                 subtitle: '55ms throttled native micro-ticks',
                 icon: Icons.vibration_rounded,

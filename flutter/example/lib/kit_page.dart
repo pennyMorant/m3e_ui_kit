@@ -5,13 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'shared.dart';
 
-/// The Kit tab, as the KMP sample's `ComponentsShowcaseTab`: a pill
-/// segmented control over three sub-tabs (forms, states, skeleton), then the
-/// standard navigation bar.
-///
-/// The KMP tab also shows the kit's search bar, step slider card and app
-/// loading screen. The Flutter kit has none of those components yet, so they
-/// are left out.
+/// The Kit tab, as the KMP sample's `ComponentsShowcaseTab`: the search
+/// bar, a pill segmented control over three sub-tabs (forms, states,
+/// skeleton), the standard navigation bar and the app loading screen.
 class KitPage extends StatefulWidget {
   const KitPage({
     super.key,
@@ -32,7 +28,9 @@ class KitPage extends StatefulWidget {
 
 class _KitPageState extends State<KitPage> {
   int _segment = 0;
+  String _query = '';
   String _selectedChip = 'Q1';
+  double _slider = 2500;
   bool _isSaving = false;
   int _standardIndex = 0;
 
@@ -59,6 +57,11 @@ class _KitPageState extends State<KitPage> {
     return SampleTabList(
       spacing: 16,
       children: [
+        M3ESearchBar(
+          query: _query,
+          onChanged: (value) => setState(() => _query = value),
+          hintText: 'Search components...',
+        ),
         M3EPillSegmentedControl<int>(
           value: _segment,
           items: const [
@@ -90,6 +93,19 @@ class _KitPageState extends State<KitPage> {
                 onDestinationSelected: (index) =>
                     setState(() => _standardIndex = index),
               ),
+            ),
+          ),
+        ),
+        SampleSection(
+          title: 'App Loading Screen',
+          gap: 10,
+          child: SizedBox(
+            height: 260,
+            child: Material(
+              color: cs.surface,
+              shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+              clipBehavior: Clip.antiAlias,
+              child: const M3EAppLoadingScreen(),
             ),
           ),
         ),
@@ -165,13 +181,23 @@ class _KitPageState extends State<KitPage> {
 
   Widget _forms(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final typography = context.m3eTypography;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
+        M3EStepSliderCard(
+          title: 'Extra Deduction Simulator',
+          subtitle: 'Triggers selectionClick() per step',
+          value: _slider,
+          onChanged: (value) => setState(() => _slider = value),
+          max: 10000,
+          divisions: 20,
+          valueFormatter: (value) => '\$${value.round()}',
+        ),
         Text(
           'Selectable Pill Group',
-          style: context.m3eTypography.cardTitle.copyWith(color: cs.onSurface),
+          style: typography.cardTitle.copyWith(color: cs.onSurface),
         ),
         M3ESelectablePillGroup<String>(
           items: const ['Q1', 'Q2', 'Q3', 'Q4', 'Annual'],
@@ -193,13 +219,13 @@ class _KitPageState extends State<KitPage> {
             Expanded(
               child: FilledButton.tonal(
                 onPressed: widget.onShowSheet,
-                child: const Text('Bottom Sheet'),
+                child: Text('Bottom Sheet', style: typography.actionLabel),
               ),
             ),
             Expanded(
               child: FilledButton.tonal(
                 onPressed: widget.onShowConfirm,
-                child: const Text('Dialog'),
+                child: Text('Dialog', style: typography.actionLabel),
               ),
             ),
           ],
@@ -207,7 +233,10 @@ class _KitPageState extends State<KitPage> {
         FilledButton.tonal(
           onPressed: () =>
               widget.onShowSnack('Floating SnackBar clears NavBar!'),
-          child: const Text('Preview Floating SnackBar'),
+          child: Text(
+            'Preview Floating SnackBar',
+            style: typography.actionLabel,
+          ),
         ),
       ],
     );
