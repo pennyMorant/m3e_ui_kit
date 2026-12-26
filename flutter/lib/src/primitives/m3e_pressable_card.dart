@@ -6,6 +6,7 @@ import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_springs.dart';
 import '../theme/m3e_tokens.g.dart';
+import 'm3e_state_layer.dart';
 
 /// Tactile M3 Expressive card that shrinks a little while pressed and springs
 /// back, as the KMP kit's `M3EPressableCard`.
@@ -13,9 +14,10 @@ import '../theme/m3e_tokens.g.dart';
 /// While a finger is down it scales to 97.5% about its centre with the
 /// theme's fast spatial spring ([M3EMotionScheme]), as the KMP card does,
 /// and springs back on release.
-/// The scale is its only press feedback: it has no ripple, nor hover or
-/// focus highlight. Under reduced motion it does not scale. A tap plays a
-/// selection haptic, then calls [onPressed].
+/// The scale is its only press feedback: it has no ripple. While a pointer
+/// hovers it, or it has keyboard focus, it shows Compose's ripple state
+/// layer in its content color: 8% hovered, 10% focused. Under reduced motion
+/// it does not scale. A tap plays a selection haptic, then calls [onPressed].
 ///
 /// Like Compose's `Surface`, it clips [child] to [shape], and gives it the
 /// content color Compose's `contentColorFor` gives [color] (onSurface on the
@@ -119,11 +121,15 @@ class _M3EPressableCardState extends State<M3EPressableCard>
             child: InkWell(
               onTap: _handleTap,
               onHighlightChanged: _setPressed,
-              // KMP's clickable(indication = null): no ripple, and no hover,
-              // focus or press overlay.
+              // KMP's card: no ripple, as the press is the scale, but the
+              // ripple's hover and focus state layers in the content colour.
               splashFactory: NoSplash.splashFactory,
-              overlayColor: const WidgetStatePropertyAll<Color>(
-                Colors.transparent,
+              highlightColor: Colors.transparent,
+              hoverColor: contentColor.withValues(
+                alpha: m3eHoverStateLayerOpacity,
+              ),
+              focusColor: contentColor.withValues(
+                alpha: m3eFocusStateLayerOpacity,
               ),
               child: widget.child,
             ),

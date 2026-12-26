@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../primitives/m3e_state_layer.dart';
 import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
@@ -288,6 +289,8 @@ class M3ESelectablePillChip<T> extends StatelessWidget {
                     // The label's colour, as the KMP pill's content colour.
                     splashColor: fg.withValues(alpha: _pressedRippleAlpha),
                     highlightColor: Colors.transparent,
+                    hoverColor: fg.withValues(alpha: m3eHoverStateLayerOpacity),
+                    focusColor: fg.withValues(alpha: m3eFocusStateLayerOpacity),
                     child: Padding(
                       padding: EdgeInsetsDirectional.fromSTEB(
                         icon == null ? 14 : 11,

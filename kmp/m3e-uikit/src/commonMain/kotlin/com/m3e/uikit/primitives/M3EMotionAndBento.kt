@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.contentColorFor
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -75,8 +78,10 @@ private val StaggerGlide = 12.dp
 /**
  * Tactile M3E pressable card with subtle `0.975f` press compression and spring release.
  *
- * The press scale is its only press feedback: it has no ripple. Under
- * reduced motion it does not scale.
+ * The press scale is its only press feedback: it has no ripple. While a
+ * pointer hovers it, or it has keyboard focus, it shows the ripple's state
+ * layer in its content colour, as any clickable Surface does. Under reduced
+ * motion it does not scale.
  *
  * @param onClick called when the card is clicked, after a selection haptic.
  * @param modifier the [Modifier] for the card.
@@ -98,6 +103,15 @@ fun M3EPressableCard(
     val haptics = rememberM3EHaptics()
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    // The ripple's hover and focus state layers, without its press ripple:
+    // the press is the scale. The ripple is drawn in the Surface's content
+    // colour, as it would be inside the Surface.
+    val stateLayerSource = remember { MutableInteractionSource() }
+    LaunchedEffect(interactionSource) {
+        interactionSource.interactions.collect {
+            if (it !is PressInteraction) stateLayerSource.emit(it)
+        }
+    }
 
     val scale by animateFloatAsState(
         targetValue = if (pressed && !reducedMotion) M3ETokens.MOTION_PRESS_SCALE else 1f,
@@ -112,6 +126,7 @@ fun M3EPressableCard(
                 scaleY = scale
             }
             .clip(shape)
+            .indication(stateLayerSource, ripple(color = contentColorFor(containerColor)))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

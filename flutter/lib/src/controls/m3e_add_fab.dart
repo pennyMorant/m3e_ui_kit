@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../primitives/m3e_state_layer.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_springs.dart';
 
@@ -165,6 +166,12 @@ class _M3EAddFabState extends State<M3EAddFab>
                       customBorder: const CircleBorder(),
                       splashColor: fg.withValues(alpha: _pressedRippleAlpha),
                       highlightColor: Colors.transparent,
+                      hoverColor: fg.withValues(
+                        alpha: m3eHoverStateLayerOpacity,
+                      ),
+                      focusColor: fg.withValues(
+                        alpha: m3eFocusStateLayerOpacity,
+                      ),
                       child: Center(
                         child: Transform.rotate(
                           angle: degrees * math.pi / 180,

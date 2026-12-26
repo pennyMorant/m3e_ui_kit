@@ -47,6 +47,12 @@ as SwiftUI's alerts, sheets and navigation bars are, for the confirm
 dialog, the bottom sheet, the snack bar and the app bars. It has none of
 the Material ports, nor Material's shapes.
 
+In the Compose and Flutter kits every tappable component is reached with
+Tab and activated with Enter, and shows Compose's ripple state layer in
+its content colour while a mouse hovers it (8%) or it has keyboard focus
+(10%), as Material's own components do. The pressable card, whose press is
+a scale and not a ripple, shows them too.
+
 | Component | Compose (KMP) | Flutter | SwiftUI |
 |---|---|---|---|
 | Confirm button | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` |

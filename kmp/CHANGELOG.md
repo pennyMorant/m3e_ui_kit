@@ -97,6 +97,11 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   (`Button(shapes = …)`, `IconButton(shapes = …)`): the confirm button, the
   confirm dialog's, the state cards' and the secondary app bar's back
   button squeeze their round corners in while pressed.
+- **Keyboard and pointer:** every tappable component is reached with Tab
+  and activated with Enter, and shows the ripple's state layer in its
+  content colour while a mouse hovers it (8%) or it has keyboard focus
+  (10%). `M3EPressableCard`, whose press is its scale, now shows those
+  layers too.
 - **Performance:** the AAR carries a Baseline Profile for all of the kit's
   code, so an app built with it compiles the kit ahead of time at install.
   Every composable is skippable (`-Pm3e.composeReports` writes the Compose

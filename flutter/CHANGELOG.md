@@ -121,6 +121,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   round corners in while pressed, as Compose's Expressive buttons
   (`Button(shapes = …)`) do: to 12dp for the 52dp confirm button, 8dp for
   the others.
+- **Keyboard and pointer:** every tappable component is reached with Tab
+  and activated with Enter or Space, and shows Compose's ripple state layer
+  in its content colour while a mouse hovers it (8%) or it has keyboard
+  focus (10%), not Flutter's 4% and 12% of black. `M3EPressableCard`, whose
+  press is its scale, now shows those layers too.
 - **Performance:** what animates on every frame repaints only itself, as
   Compose's draw phase would: `M3EShellNavBar` under a drag (on its own
   layer, its pill laid out without laying out the bar), the confirm

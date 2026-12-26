@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
 import '../platform/m3e_strings.dart';
+import '../primitives/m3e_state_layer.dart';
 import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_typography.dart';
@@ -236,6 +237,12 @@ class _ClearButton extends StatelessWidget {
             // The content colour of the bar's Surface, as Compose's ripple.
             splashColor: cs.onSurface.withValues(alpha: _pressedRippleAlpha),
             highlightColor: Colors.transparent,
+            hoverColor: cs.onSurface.withValues(
+              alpha: m3eHoverStateLayerOpacity,
+            ),
+            focusColor: cs.onSurface.withValues(
+              alpha: m3eFocusStateLayerOpacity,
+            ),
             child: SizedBox.square(
               dimension: 28,
               child: Icon(

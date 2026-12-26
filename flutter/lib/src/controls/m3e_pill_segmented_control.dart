@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../primitives/m3e_state_layer.dart';
 import '../primitives/m3e_touch_target.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
@@ -341,6 +342,12 @@ class _SegmentItemWidget extends StatelessWidget {
                       onTap: onTap,
                       splashColor: rippleColor,
                       highlightColor: Colors.transparent,
+                      hoverColor: fg.withValues(
+                        alpha: m3eHoverStateLayerOpacity,
+                      ),
+                      focusColor: fg.withValues(
+                        alpha: m3eFocusStateLayerOpacity,
+                      ),
                       child: Container(
                         height: double.infinity,
                         padding: padding,

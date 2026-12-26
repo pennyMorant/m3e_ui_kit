@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
 import '../primitives/m3e_icon_badge.dart';
+import '../primitives/m3e_state_layer.dart';
 import '../theme/m3e_typography.dart';
 
 /// Compose's `StateTokens.PressedStateLayerOpacity`: the theme ripple's
@@ -80,6 +81,8 @@ class M3ESettingRow extends StatelessWidget {
           },
           splashColor: cs.onSurface.withValues(alpha: _pressedRippleAlpha),
           highlightColor: Colors.transparent,
+          hoverColor: cs.onSurface.withValues(alpha: m3eHoverStateLayerOpacity),
+          focusColor: cs.onSurface.withValues(alpha: m3eFocusStateLayerOpacity),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(
@@ -188,6 +191,12 @@ class M3EToggleRow extends StatelessWidget {
             onTap: _toggle,
             splashColor: cs.onSurface.withValues(alpha: _pressedRippleAlpha),
             highlightColor: Colors.transparent,
+            hoverColor: cs.onSurface.withValues(
+              alpha: m3eHoverStateLayerOpacity,
+            ),
+            focusColor: cs.onSurface.withValues(
+              alpha: m3eFocusStateLayerOpacity,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(

@@ -217,9 +217,8 @@ void main() {
       expect(_scale(tester), 1);
     });
 
-    testWidgets('has no ripple, nor a press, hover or focus overlay', (
-      tester,
-    ) async {
+    testWidgets('has no ripple, nor a press overlay', (tester) async {
+      // Its hover and focus layers: m3e_state_layer_test.dart.
       await tester.pumpWidget(_app(_card()));
       final inkWell = tester.widget<InkWell>(
         find.descendant(
@@ -228,13 +227,7 @@ void main() {
         ),
       );
       expect(inkWell.splashFactory, NoSplash.splashFactory);
-      for (final state in [
-        WidgetState.pressed,
-        WidgetState.hovered,
-        WidgetState.focused,
-      ]) {
-        expect(inkWell.overlayColor!.resolve({state}), Colors.transparent);
-      }
+      expect(inkWell.highlightColor, Colors.transparent);
 
       final gesture = await tester.startGesture(
         tester.getCenter(find.byType(M3EPressableCard)),
