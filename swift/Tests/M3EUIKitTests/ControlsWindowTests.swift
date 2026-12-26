@@ -44,16 +44,40 @@ final class ControlsWindow {
     }
 
     /// A click at `point`, from the window's top left.
+    ///
+    /// An AppKit button (behind some of SwiftUI's button styles on the Mac)
+    /// tracks a press in a loop of its own, which runs the run loop in its
+    /// event-tracking mode until the mouse comes up: a timer in that mode
+    /// alone hands it the mouse-up, or the loop would wait for it for ever.
+    /// A view that tracks no press gets the mouse-up as it got the
+    /// mouse-down.
     func click(at point: CGPoint) {
         let height = window.contentView?.bounds.height ?? 0
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let event = NSEvent.mouseEvent(
-                with: type, location: CGPoint(x: point.x, y: height - point.y), modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+        let location = CGPoint(x: point.x, y: height - point.y)
+        let windowNumber = window.windowNumber
+        @Sendable func event(_ type: NSEvent.EventType) -> NSEvent? {
+            NSEvent.mouseEvent(
+                with: type, location: location, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: windowNumber,
                 context: nil, eventNumber: 0, clickCount: 1, pressure: 1
             )
-            event.map(window.sendEvent)
-            settle(0.05)
+        }
+        guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return }
+        let tracked = ControlsTapCount()
+        let release = Timer(timeInterval: 0.05, repeats: false) { _ in
+            MainActor.assumeIsolated {
+                tracked.value += 1
+                if let up = event(.leftMouseUp) {
+                    NSApplication.shared.postEvent(up, atStart: false)
+                }
+            }
+        }
+        RunLoop.main.add(release, forMode: .eventTracking)
+        window.sendEvent(down)
+        release.invalidate()
+        settle(0.05)
+        if tracked.value == 0 {
+            window.sendEvent(up)
         }
         settle(0.2)
     }

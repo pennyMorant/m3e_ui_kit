@@ -145,19 +145,40 @@ jobs:
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           echo "::notice::$(xcodebuild -version | head -1), $(swift --version 2>&1 | grep -o 'Swift version [0-9.]*')"
 
+      # The tests take a minute or two: a test that hangs fails the step
+      # instead of holding the runner for hours.
       - name: Build and test on the Mac
+        timeout-minutes: 15
         run: |
           set -o pipefail
           swift build 2>&1 | tee swift-build.log
           swift test 2>&1 | tee swift-test.log
 
       # A run's logs are for the repository's admins; what failed shows as
-      # the run's annotations too, for anyone.
+      # the run's annotations too, for anyone, with the tests that started
+      # and never finished when the step ran out of time.
       - name: Show what failed
-        if: failure()
-        run: >
-          cat swift-build.log swift-test.log 2>/dev/null
-          | grep -E "error:|✘" | head -40 | sed -E 's/^/::error::/'
+        if: failure() || cancelled()
+        run: |
+          cat swift-build.log swift-test.log 2>/dev/null \
+            | grep -E "error:|✘" | head -40 | sed -E 's/^/::error::/'
+          python3 - <<'PY'
+          import re
+          try:
+              lines = open("swift-test.log", errors="replace").read().splitlines()
+          except FileNotFoundError:
+              lines = []
+          started, finished = [], set()
+          for line in lines:
+              m = re.match(r'^◇ Test (".*?"|\S+) started', line)
+              if m:
+                  started.append(m.group(1))
+              m = re.match(r'^[✔✘] Test (".*?"|\S+) ', line)
+              if m:
+                  finished.add(m.group(1))
+          for name in [n for n in started if n not in finished and n != "run"][:20]:
+              print(f"::error::Never finished: {name}")
+          PY
 
       - name: Build for iOS
         run: >
