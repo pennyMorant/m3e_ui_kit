@@ -109,6 +109,7 @@ public struct M3EErrorStateCard: View {
     private let title: Text
     private let description: Text
     private let retryTitle: LocalizedStringKey?
+    private let retrySystemImage: String?
     private let retryAction: () -> Void
 
     @Environment(\.locale) private var locale
@@ -123,17 +124,21 @@ public struct M3EErrorStateCard: View {
     ///     "Retry", in English or in Chinese ("重试" / "重試") as the
     ///     environment's locale says. Pass the app's own for other
     ///     languages.
+    ///   - retrySystemImage: an SF Symbol before the retry button's title,
+    ///     or nil for none; decorative.
     ///   - retryAction: what the retry button does, called after a light
     ///     impact, as the kit's other buttons play.
     public init(
         _ titleKey: LocalizedStringKey,
         description: Text,
         retryTitle: LocalizedStringKey? = nil,
+        retrySystemImage: String? = nil,
         retryAction: @escaping () -> Void
     ) {
         self.title = Text(titleKey)
         self.description = description
         self.retryTitle = retryTitle
+        self.retrySystemImage = retrySystemImage
         self.retryAction = retryAction
     }
 
@@ -146,6 +151,8 @@ public struct M3EErrorStateCard: View {
     ///     "Retry", in English or in Chinese ("重试" / "重試") as the
     ///     environment's locale says. Pass the app's own for other
     ///     languages.
+    ///   - retrySystemImage: an SF Symbol before the retry button's title,
+    ///     or nil for none; decorative.
     ///   - retryAction: what the retry button does, called after a light
     ///     impact, as the kit's other buttons play.
     @_disfavoredOverload
@@ -153,11 +160,13 @@ public struct M3EErrorStateCard: View {
         _ title: S,
         description: Text,
         retryTitle: LocalizedStringKey? = nil,
+        retrySystemImage: String? = nil,
         retryAction: @escaping () -> Void
     ) {
         self.title = Text(title)
         self.description = description
         self.retryTitle = retryTitle
+        self.retrySystemImage = retrySystemImage
         self.retryAction = retryAction
     }
 
@@ -168,7 +177,7 @@ public struct M3EErrorStateCard: View {
             title: title,
             description: description
         ) {
-            ControlsCardButton(title: retryTitle.map { Text($0) } ?? Text(verbatim: ControlsLabels.retry(locale))) {
+            ControlsCardButton(title: retryTitle.map { Text($0) } ?? Text(verbatim: ControlsLabels.retry(locale)), systemImage: retrySystemImage) {
                 ControlsInteraction.cardAction(haptics: .shared, action: retryAction)
             }
         }
@@ -313,6 +322,7 @@ private struct ControlsUnavailableCard<Actions: View>: View {
 /// still finds the one button.
 struct ControlsCardButton: View {
     let title: Text
+    var systemImage: String?
     let action: () -> Void
 
     @Environment(\.m3eTypography) private var type
@@ -322,10 +332,16 @@ struct ControlsCardButton: View {
     var body: some View {
         M3ETapTarget {
             Button(action: action) {
-                title
-                    .font(type.actionLabel)
-                    .foregroundStyle(ControlsTinted.label(colorScheme))
-                    .multilineTextAlignment(.center)
+                HStack(spacing: 6) {
+                    if let systemImage {
+                        Image(systemName: systemImage)
+                            .accessibilityHidden(true)
+                    }
+                    title
+                        .multilineTextAlignment(.center)
+                }
+                .font(type.actionLabel)
+                .foregroundStyle(ControlsTinted.label(colorScheme))
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)

@@ -281,8 +281,9 @@ class M3EEmptyStateCard extends StatelessWidget
   final String? subtitle
   final void Function()? onAction
 class M3EErrorStateCard extends StatelessWidget
-  const M3EErrorStateCard({Key? key, String? title, required String message, String? retryLabel, required void Function() onRetry, IconData icon = Icons.error_outline_rounded})
+  const M3EErrorStateCard({Key? key, String? title, required String message, String? retryLabel, required void Function() onRetry, IconData icon = Icons.error_outline_rounded, IconData? retryIcon})
   final IconData icon
+  final IconData? retryIcon
   final String message
   final String? retryLabel
   final String? title
@@ -344,6 +345,8 @@ class M3EFabMenuItem extends StatefulWidget
   final Widget icon
   final Widget text
   final void Function() onPressed
+class M3EFabMenuLocation extends FloatingActionButtonLocation
+  const M3EFabMenuLocation()
 class M3EFilledTonalToggleButton extends M3EToggleButton
   const M3EFilledTonalToggleButton({Key? key, required bool value, required void Function(bool)? onChanged, M3EToggleButtonSize size = M3EToggleButtonDefaults.size, Widget? icon, M3EToggleButtonShapes? shapes, M3EToggleButtonColors? colors, M3EToggleButtonElevation? elevation, BorderSide? border, EdgeInsetsGeometry? contentPadding, bool inMutuallyExclusiveGroup = false, FocusNode? focusNode, bool autofocus = false, WidgetStatesController? statesController, required Widget child})
 abstract final class M3EFilledTonalToggleButtonDefaults

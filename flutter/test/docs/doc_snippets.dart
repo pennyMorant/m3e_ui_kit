@@ -455,31 +455,30 @@ class _FloatingFabMenuDemoState extends State<FloatingFabMenuDemo> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Align(
-        alignment: AlignmentDirectional.bottomEnd,
-        child: M3EExpandableFab(
-          expanded: fabOpen,
-          onToggle: () => setState(() => fabOpen = !fabOpen),
-          actions: [
-            M3EFabAction(
-              label: 'Expense',
-              icon: Icons.shopping_cart_rounded,
-              onTap: () {
-                setState(() => fabOpen = false);
-                widget.addExpense();
-              },
-            ),
-            M3EFabAction(
-              label: 'Income',
-              icon: Icons.savings_rounded,
-              onTap: () {
-                setState(() => fabOpen = false);
-                widget.addIncome();
-              },
-            ),
-          ],
-        ),
+    return Scaffold(
+      // Adds no margin: the menu keeps Material's own.
+      floatingActionButtonLocation: const M3EFabMenuLocation(),
+      floatingActionButton: M3EExpandableFab(
+        expanded: fabOpen,
+        onToggle: () => setState(() => fabOpen = !fabOpen),
+        actions: [
+          M3EFabAction(
+            label: 'Expense',
+            icon: Icons.shopping_cart_rounded,
+            onTap: () {
+              setState(() => fabOpen = false);
+              widget.addExpense();
+            },
+          ),
+          M3EFabAction(
+            label: 'Income',
+            icon: Icons.savings_rounded,
+            onTap: () {
+              setState(() => fabOpen = false);
+              widget.addIncome();
+            },
+          ),
+        ],
       ),
     );
   }

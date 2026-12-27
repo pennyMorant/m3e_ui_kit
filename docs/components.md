@@ -2071,7 +2071,8 @@ badges replay their pop on it.
 
 The FAB beside the floating bar, as tall as it (64dp). It opens its actions
 above it, as Material's FAB menu does. Close it yourself when an action is
-chosen.
+chosen. It keeps Material's 16dp margins itself, so add none; in Flutter,
+`M3EFabMenuLocation` lets it be a `Scaffold`'s floating action button.
 
 <!-- snippet: kmp/expandable_fab -->
 ```kotlin
@@ -2092,8 +2093,7 @@ Box(Modifier.fillMaxSize()) {
         ),
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .navigationBarsPadding()
-            .padding(16.dp),
+            .navigationBarsPadding(), // it keeps Material's FAB margins itself
     )
 }
 ```
@@ -2104,31 +2104,30 @@ bool fabOpen = false;
 
 @override
 Widget build(BuildContext context) {
-  return SafeArea(
-    child: Align(
-      alignment: AlignmentDirectional.bottomEnd,
-      child: M3EExpandableFab(
-        expanded: fabOpen,
-        onToggle: () => setState(() => fabOpen = !fabOpen),
-        actions: [
-          M3EFabAction(
-            label: 'Expense',
-            icon: Icons.shopping_cart_rounded,
-            onTap: () {
-              setState(() => fabOpen = false);
-              widget.addExpense();
-            },
-          ),
-          M3EFabAction(
-            label: 'Income',
-            icon: Icons.savings_rounded,
-            onTap: () {
-              setState(() => fabOpen = false);
-              widget.addIncome();
-            },
-          ),
-        ],
-      ),
+  return Scaffold(
+    // Adds no margin: the menu keeps Material's own.
+    floatingActionButtonLocation: const M3EFabMenuLocation(),
+    floatingActionButton: M3EExpandableFab(
+      expanded: fabOpen,
+      onToggle: () => setState(() => fabOpen = !fabOpen),
+      actions: [
+        M3EFabAction(
+          label: 'Expense',
+          icon: Icons.shopping_cart_rounded,
+          onTap: () {
+            setState(() => fabOpen = false);
+            widget.addExpense();
+          },
+        ),
+        M3EFabAction(
+          label: 'Income',
+          icon: Icons.savings_rounded,
+          onTap: () {
+            setState(() => fabOpen = false);
+            widget.addIncome();
+          },
+        ),
+      ],
     ),
   );
 }
@@ -3174,7 +3173,8 @@ A card for content that failed to load, with a retry button.
 `M3EErrorStateCard` stands for a whole page, and `M3EInlineErrorCard` for one
 section of a page that did load: a message on a light `errorContainer` wash
 with a tonal retry button. Both retry labels default to the kit's
-translated "Retry".
+translated "Retry". The page card's button takes an icon too (Compose and
+Flutter `retryIcon`, SwiftUI `retrySystemImage`).
 
 <!-- snippet: kmp/error_state -->
 ```kotlin

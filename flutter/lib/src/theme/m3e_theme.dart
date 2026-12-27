@@ -136,8 +136,15 @@ abstract final class M3ETheme {
       // Progress indicators in their 2024 (Expressive) look, which is what
       // Compose draws. The flag is deprecated only because that look will
       // become the default.
-      // ignore: deprecated_member_use
-      progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        // ignore: deprecated_member_use
+        year2023: false,
+        // PullToRefreshDefaults.indicatorContainerColor; Flutter's is the
+        // page's own `surface`. (Its arrow stays primary: Compose's
+        // onSurfaceVariant is RefreshIndicator's `color`, which no theme
+        // sets.)
+        refreshBackgroundColor: scheme.surfaceContainerHigh,
+      ),
       // Page transitions are Flutter's defaults: predictive back on Android,
       // as Compose apps have it, and Cupertino's on iOS and macOS, where the
       // KMP kit follows Apple's own style. (A map naming Android alone sent
@@ -192,6 +199,9 @@ abstract final class M3ETheme {
       // draw the filled field's indicator colours around it. As in Compose,
       // hovering does not change it.
       datePickerTheme: DatePickerThemeData(
+        // DatePickerDefaults' navigationContentColor, for the month's name
+        // and the arrows; Flutter's is onSurface at 60%.
+        subHeaderForegroundColor: scheme.onSurfaceVariant,
         inputDecorationTheme: InputDecorationThemeData(
           fillColor: Colors.transparent,
           hoverColor: Colors.transparent,
@@ -214,6 +224,22 @@ abstract final class M3ETheme {
             ),
           ),
         ),
+      ),
+      // TimePicker's AM and PM (TimePickerDefaults.colors() with Compose's
+      // updated toggle): filled, with no outline. Compose draws two pills;
+      // Flutter's are one shape, halved.
+      timePickerTheme: TimePickerThemeData(
+        dayPeriodColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerLowest,
+        ),
+        dayPeriodTextColor: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.onPrimaryContainer
+              : scheme.onSurfaceVariant,
+        ),
+        dayPeriodBorderSide: BorderSide.none,
       ),
       sliderTheme: SliderThemeData(
         // The 2024 (Expressive) slider, which is Compose's. The flag is

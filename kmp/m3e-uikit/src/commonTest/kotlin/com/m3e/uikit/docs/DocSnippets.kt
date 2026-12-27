@@ -512,8 +512,7 @@ fun ExpandableFabSnippet(addExpense: () -> Unit, addIncome: () -> Unit) {
             ),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .navigationBarsPadding()
-                .padding(16.dp),
+                .navigationBarsPadding(), // it keeps Material's FAB margins itself
         )
     }
     // [END expandable_fab]

@@ -770,6 +770,11 @@ void main() {
     expect(date.color, isSameColorAs(cs.surfaceContainerHigh));
     expect(radiusOf(date.shape), 28);
     expect(theme.datePickerTheme.headerBackgroundColor, isNull);
+    // The month's name: DatePickerDefaults' navigationContentColor.
+    expect(
+      tester.widget<Text>(find.text('December 2026')).style!.color,
+      isSameColorAs(cs.onSurfaceVariant),
+    );
 
     // Closes the date picker, so the button is not under its barrier.
     await tester.tap(find.text('Cancel'));
@@ -792,6 +797,23 @@ void main() {
     expect(timeDialog.color, isSameColorAs(cs.surfaceContainerHigh));
     expect(radiusOf(timeDialog.shape), 28);
     expect(theme.timePickerTheme.dialBackgroundColor, isNull);
+    // AM is selected: Compose's updated toggle.
+    expect(
+      tester.widget<Text>(find.text('AM')).style!.color,
+      isSameColorAs(cs.onPrimaryContainer),
+    );
+    expect(
+      tester.widget<Text>(find.text('PM')).style!.color,
+      isSameColorAs(cs.onSurfaceVariant),
+    );
+  });
+
+  testWidgets('a refresh indicator is on Compose\'s container', (tester) async {
+    await tester.pumpWidget(app(const RefreshProgressIndicator()));
+    expect(
+      materialIn(tester, find.byType(RefreshProgressIndicator)).color,
+      isSameColorAs(cs.surfaceContainerHigh),
+    );
   });
 
   testWidgets('a tooltip is Compose\'s PlainTooltip', (tester) async {

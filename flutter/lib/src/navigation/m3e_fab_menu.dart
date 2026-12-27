@@ -123,6 +123,46 @@ double _alignHorizontally(
 // FloatingActionButtonMenu
 // ---------------------------------------------------------------------------
 
+/// Where a [Scaffold] puts an [M3EFabMenu] or an `M3EExpandableFab` as its
+/// floating action button: at the bottom end, flush with the content's
+/// edges, as the menu keeps Material's 16dp margins itself.
+///
+/// ```dart
+/// Scaffold(
+///   floatingActionButtonLocation: const M3EFabMenuLocation(),
+///   floatingActionButton: M3EExpandableFab(...),
+/// )
+/// ```
+///
+/// It stays above the navigation bar, the system's bars, the keyboard, a
+/// snack bar and a bottom sheet, as [FloatingActionButtonLocation.endFloat].
+class M3EFabMenuLocation extends FloatingActionButtonLocation {
+  /// Creates the location.
+  const M3EFabMenuLocation();
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) {
+    final g = scaffoldGeometry;
+    final fab = g.floatingActionButtonSize;
+    final x = switch (g.textDirection) {
+      TextDirection.ltr => g.scaffoldSize.width - g.minInsets.right - fab.width,
+      TextDirection.rtl => g.minInsets.left,
+    };
+    // The system's navigation bar, less what a bottom bar already covers.
+    final covered = g.scaffoldSize.height - g.contentBottom;
+    final systemBar = math.max(0.0, g.minViewPadding.bottom - covered);
+    final obstacle = [
+      systemBar,
+      g.snackBarSize.height,
+      g.bottomSheetSize.height,
+    ].reduce(math.max);
+    return Offset(x, g.contentBottom - obstacle - fab.height);
+  }
+
+  @override
+  String toString() => 'M3EFabMenuLocation';
+}
+
 /// Material 3 Expressive FAB menu: [children] (typically [M3EFabMenuItem]s)
 /// open above [button] (typically an [M3EToggleFab]) when [expanded].
 ///
@@ -135,11 +175,11 @@ double _alignHorizontally(
 /// they scroll.
 ///
 /// Place it at the bottom end of the screen over the content, with no margin
-/// of its own: for example as the last child of a [Stack] that fills the
-/// screen, in an [Align] with [AlignmentDirectional.bottomEnd] (inside a
-/// [SafeArea] to keep clear of the system bars). Do not use
-/// [Scaffold.floatingActionButton]: it adds its own 16dp margin around the
-/// menu.
+/// of its own: as a [Scaffold.floatingActionButton] with
+/// [M3EFabMenuLocation], as Scaffold's own locations would add another 16dp
+/// around it; or as the last child of a [Stack] that fills the screen, in an
+/// [Align] with [AlignmentDirectional.bottomEnd] (inside a [SafeArea] to
+/// keep clear of the system bars).
 class M3EFabMenu extends StatefulWidget {
   /// Creates a FAB menu of [children] above [button].
   ///

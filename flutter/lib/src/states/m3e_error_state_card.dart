@@ -28,6 +28,7 @@ class M3EErrorStateCard extends StatelessWidget {
     this.retryLabel,
     required this.onRetry,
     this.icon = Icons.error_outline_rounded,
+    this.retryIcon,
   });
 
   /// The card's title, in the [M3ETypography.cardTitle] style; none when null
@@ -48,6 +49,10 @@ class M3EErrorStateCard extends StatelessWidget {
 
   /// The icon in the circle. Defaults to [Icons.error_outline_rounded].
   final IconData icon;
+
+  /// An 18dp icon before the retry button's label, such as
+  /// [Icons.refresh_rounded]; none when null. Decorative.
+  final IconData? retryIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -97,9 +102,12 @@ class M3EErrorStateCard extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     // Compose's ButtonDefaults.ContentPadding, which, unlike
                     // Flutter's, keeps its size at large text sizes.
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 8,
+                    // With an icon, ButtonWithIconContentPadding.
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      retryIcon == null ? 24 : 16,
+                      8,
+                      24,
+                      8,
                     ),
                     shape: shape,
                     animationDuration: Duration.zero,
@@ -109,7 +117,16 @@ class M3EErrorStateCard extends StatelessWidget {
                     M3EHaptics.lightImpact();
                     onRetry();
                   },
-                  child: Text(retryLabel ?? M3EString.retry.of(context)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      if (retryIcon != null) Icon(retryIcon, size: 18),
+                      Flexible(
+                        child: Text(retryLabel ?? M3EString.retry.of(context)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

@@ -367,6 +367,7 @@ struct ControlsRenderingTests {
                 "No transactions", description: Text("Transactions you add appear here."), actionTitle: "Add"
             ) {})),
             ("error state card", AnyView(M3EErrorStateCard("Couldn't load", description: Text("Try again.")) {})),
+            ("error state card, icon", AnyView(M3EErrorStateCard("Couldn't load", description: Text("Try again."), retrySystemImage: "arrow.clockwise") {})),
             ("inline error card", AnyView(M3EInlineErrorCard("Rates couldn't refresh.") {})),
             ("confirm dialog's host", AnyView(Text("Budget").padding().m3eConfirmDialog(
                 "Delete?", isPresented: .constant(false), confirmTitle: "Delete", isDestructive: true

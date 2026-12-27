@@ -49,9 +49,10 @@ class M3EFabAction {
 /// instead of Material's 56dp/16dp, to match the floating bar's height.
 ///
 /// Like Material's FAB menu, it keeps Material's FAB margins itself (16dp at
-/// the sides and below the button), so put it at the bottom end of the
-/// screen over the content, without margins of its own. For example, as the
-/// last child of a [Stack] that fills the screen:
+/// the sides and below the button). As a [Scaffold.floatingActionButton],
+/// give the scaffold an [M3EFabMenuLocation], which adds none. Otherwise put
+/// it at the bottom end of the screen over the content, without margins of
+/// its own, such as in the last child of a [Stack] that fills the screen:
 ///
 /// ```dart
 /// Align(
@@ -65,9 +66,6 @@ class M3EFabAction {
 ///   ),
 /// )
 /// ```
-///
-/// [Scaffold.floatingActionButton] is the wrong slot: it adds another 16dp
-/// margin around the menu.
 class M3EExpandableFab extends StatelessWidget {
   /// Creates a FAB menu of [actions].
   const M3EExpandableFab({

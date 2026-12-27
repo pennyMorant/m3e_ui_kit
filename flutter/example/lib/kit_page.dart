@@ -177,6 +177,7 @@ class _KitPageState extends State<KitPage> {
                   'Unified error retry card with errorContainer tonal badge.',
               retryLabel: 'Retry',
               onRetry: widget.onShowDestructive,
+              retryIcon: Icons.refresh_rounded,
             ),
           ],
         );

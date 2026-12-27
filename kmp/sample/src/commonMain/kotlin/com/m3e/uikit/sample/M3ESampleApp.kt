@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Tune
@@ -684,6 +685,7 @@ private fun ComponentsShowcaseTab(
                             title = "Sync Interrupted",
                             message = "Unified error retry card with errorContainer tonal badge.",
                             onRetry = onShowDestructive,
+                            retryIcon = Icons.Rounded.Refresh,
                         )
                     }
 

@@ -292,4 +292,63 @@ void main() {
       await tester.pumpAndSettle();
     });
   }
+
+  group('M3EFabMenuLocation', () {
+    Future<Rect> button(
+      WidgetTester tester, {
+      TextDirection direction = TextDirection.ltr,
+      bool expanded = false,
+      double systemBar = 0,
+      Widget? bottomBar,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: M3ETheme.light(useDynamicColor: false),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              padding: EdgeInsets.only(bottom: systemBar),
+              viewPadding: EdgeInsets.only(bottom: systemBar),
+            ),
+            child: Directionality(textDirection: direction, child: child!),
+          ),
+          home: Scaffold(
+            bottomNavigationBar: bottomBar,
+            floatingActionButtonLocation: const M3EFabMenuLocation(),
+            floatingActionButton: M3EExpandableFab(
+              expanded: expanded,
+              onToggle: () {},
+              actions: [
+                M3EFabAction(label: 'A', icon: Icons.add, onTap: () {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getRect(find.byType(M3EToggleFab));
+    }
+
+    testWidgets('keeps one margin of 16dp, open or closed', (tester) async {
+      expect(
+        (await button(tester)).bottomRight,
+        offsetMoreOrLessEquals(const Offset(784, 584)),
+      );
+      final open = await button(tester, expanded: true);
+      expect(open.right, 784);
+      expect(find.text('A').hitTestable(), findsOneWidget);
+      expect(
+        (await button(tester, direction: TextDirection.rtl)).bottomLeft,
+        offsetMoreOrLessEquals(const Offset(16, 584)),
+      );
+    });
+
+    testWidgets('stays above the bars at the bottom', (tester) async {
+      expect((await button(tester, systemBar: 24)).bottom, 600 - 24 - 16);
+      const bar = SizedBox(height: 80);
+      expect(
+        (await button(tester, systemBar: 24, bottomBar: bar)).bottom,
+        600 - 80 - 16,
+      );
+    });
+  });
 }

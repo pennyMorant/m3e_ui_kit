@@ -292,6 +292,8 @@ fun M3EEmptyStateCard(
  * @param retryLabel the retry button's text: "Retry" by default, or in
  *   Chinese "重试" / "重試" (the device's language picks it; pass the app's
  *   own translation for others).
+ * @param retryIcon an 18dp icon before the retry button's text, or `null` for
+ *   none; decorative.
  */
 @Composable
 fun M3EErrorStateCard(
@@ -300,6 +302,7 @@ fun M3EErrorStateCard(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     retryLabel: String = m3eString(M3EString.Retry),
+    retryIcon: ImageVector? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
@@ -349,8 +352,16 @@ fun M3EErrorStateCard(
                     onRetry()
                 },
                 shapes = ButtonDefaults.shapes(),
-                contentPadding = ButtonDefaults.ContentPadding,
+                contentPadding = if (retryIcon == null) {
+                    ButtonDefaults.ContentPadding
+                } else {
+                    ButtonDefaults.ButtonWithIconContentPadding
+                },
             ) {
+                if (retryIcon != null) {
+                    Icon(retryIcon, contentDescription = null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
                 Text(text = retryLabel, style = typography.actionLabel)
             }
         }

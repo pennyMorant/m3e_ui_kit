@@ -125,4 +125,32 @@ void main() {
     // 320 wide, 16 padding each side, a 24dp icon and gaps of 12 and 8.
     expect(tester.getSize(find.byType(FilledButton)).width, 320 - 32 - 44);
   });
+
+  testWidgets('retryIcon is 18dp, 8dp before the label', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        M3EErrorStateCard(
+          message: 'Failed',
+          onRetry: () {},
+          retryIcon: Icons.refresh_rounded,
+        ),
+      ),
+    );
+    final icon = tester.getRect(find.byIcon(Icons.refresh_rounded));
+    expect(icon.size, const Size.square(18));
+    expect(tester.getRect(find.text('Retry')).left - icon.right, 8);
+    // ButtonWithIconContentPadding: 16 before the icon.
+    expect(
+      icon.left -
+          tester
+              .getRect(
+                find.descendant(
+                  of: find.byType(FilledButton),
+                  matching: find.byType(Material),
+                ),
+              )
+              .left,
+      16,
+    );
+  });
 }

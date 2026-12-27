@@ -57,6 +57,8 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3EDropdownMenuItem` and `M3EDropdownMenuLabel`, ports of Compose's
   Expressive menus: groups, selectable and checkable items, the vibrant
   colours, and Compose's placement and springs.
+- **`M3EFabMenuLocation`** puts the FAB menu in a `Scaffold`'s floating
+  action button slot without a second margin.
 - **List items:** `M3EListItem` and `M3ESegmentedListItem`, ports of
   Compose's Expressive `ListItem` and `SegmentedListItem`: plain,
   clickable, selectable and checkable, with their shapes, colours, heights
