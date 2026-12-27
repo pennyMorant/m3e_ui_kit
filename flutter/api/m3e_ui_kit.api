@@ -216,6 +216,47 @@ class M3EDragHandleSizes
   final Size draggedSize
   final Size pressedSize
   final Size size
+class M3EDropdownMenu extends StatefulWidget
+  const M3EDropdownMenu({Key? key, required MenuController controller, required List<Widget> groups, M3EMenuAnchorPosition position = M3EMenuAnchorPosition.below, Offset offset = Offset.zero, bool vibrant = false, bool useRootOverlay = false, void Function()? onOpen, void Function()? onClose, required Widget child})
+  final List<Widget> groups
+  final M3EMenuAnchorPosition position
+  final MenuController controller
+  final Offset offset
+  final Widget child
+  final bool useRootOverlay
+  final bool vibrant
+  final void Function()? onClose
+  final void Function()? onOpen
+abstract final class M3EDropdownMenuDefaults
+  static Color groupContainerColor(ColorScheme scheme, {bool vibrant = false})
+  static M3EMenuGroupShapes groupShapes(int index, int count)
+  static M3EMenuItemColors itemColors(ColorScheme scheme, {bool vibrant = false})
+  static M3EMenuItemShapes itemShapes(int index, int count)
+  static const EdgeInsetsGeometry dividerPadding
+  static const double groupSpacing
+class M3EDropdownMenuGroup extends StatefulWidget
+  const M3EDropdownMenuGroup({Key? key, M3EMenuGroupShapes? shapes, Color? containerColor, double elevation = 3, required List<Widget> children})
+  final Color? containerColor
+  final List<Widget> children
+  final M3EMenuGroupShapes? shapes
+  final double elevation
+class M3EDropdownMenuItem extends StatefulWidget
+  M3EDropdownMenuItem.checkable({Key? key, required bool checked, required void Function(bool)? onCheckedChange, Widget? leadingIcon, Widget? checkedLeadingIcon, Widget? trailing, Widget? supportingText, M3EMenuItemShapes? shapes, M3EMenuItemColors? colors, bool closeOnActivate = false, required Widget child})
+  const M3EDropdownMenuItem({Key? key, required void Function()? onPressed, Widget? leadingIcon, Widget? trailing, Widget? supportingText, M3EMenuItemShapes? shapes, M3EMenuItemColors? colors, bool closeOnActivate = true, required Widget child})
+  const M3EDropdownMenuItem.selectable({Key? key, required bool selected, required void Function()? onPressed, Widget? leadingIcon, Widget? selectedLeadingIcon, Widget? trailing, Widget? supportingText, M3EMenuItemShapes? shapes, M3EMenuItemColors? colors, bool closeOnActivate = true, required Widget child})
+  final M3EMenuItemColors? colors
+  final M3EMenuItemShapes? shapes
+  final Widget child
+  final Widget? leadingIcon
+  final Widget? selectedLeadingIcon
+  final Widget? supportingText
+  final Widget? trailing
+  final bool closeOnActivate
+  final bool selected
+  final void Function()? onPressed
+class M3EDropdownMenuLabel extends StatelessWidget
+  const M3EDropdownMenuLabel({Key? key, required Widget child})
+  final Widget child
 abstract final class M3EDynamicColor
   static ColorScheme? get dark
   static ColorScheme? get light
@@ -555,6 +596,28 @@ class M3EMediumFlexibleTopAppBar extends StatelessWidget
   final bool snap
   final double collapsedHeight
   final double? expandedHeight
+enum M3EMenuAnchorPosition
+  static const M3EMenuAnchorPosition above
+  static const M3EMenuAnchorPosition below
+  static const M3EMenuAnchorPosition end
+  static const M3EMenuAnchorPosition start
+class M3EMenuGroupShapes
+  const M3EMenuGroupShapes({M3ERoundedCornerShape shape = const M3ERoundedCornerShape.all(_large), M3ERoundedCornerShape inactiveShape = const M3ERoundedCornerShape.all(_small)})
+  final M3ERoundedCornerShape inactiveShape
+  final M3ERoundedCornerShape shape
+class M3EMenuItemColors
+  M3EMenuItemColors copyWith({Color? containerColor, Color? textColor, Color? iconColor, Color? disabledColor, Color? selectedContainerColor, Color? selectedColor})
+  const M3EMenuItemColors({required Color containerColor, required Color textColor, required Color iconColor, required Color disabledColor, required Color selectedContainerColor, required Color selectedColor})
+  final Color containerColor
+  final Color disabledColor
+  final Color iconColor
+  final Color selectedColor
+  final Color selectedContainerColor
+  final Color textColor
+class M3EMenuItemShapes
+  const M3EMenuItemShapes({M3ERoundedCornerShape shape = const M3ERoundedCornerShape.all(_extraSmall), M3ERoundedCornerShape selectedShape = const M3ERoundedCornerShape.all(_medium)})
+  final M3ERoundedCornerShape selectedShape
+  final M3ERoundedCornerShape shape
 enum M3EMetricTone
   static const M3EMetricTone neutral
   static const M3EMetricTone positive

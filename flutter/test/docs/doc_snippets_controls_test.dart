@@ -130,6 +130,29 @@ void main() {
     );
   });
 
+  testWidgets('dropdown menu', (tester) async {
+    var shared = 0;
+    await _show(tester, snippets.MenuDemo(onShare: () => shared++));
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byIcon(Icons.more_vert_rounded));
+    await tap(find.text('Show totals'));
+    await tap(find.text('Amount'));
+    expect(find.text('Share'), findsNothing);
+    await tap(find.byIcon(Icons.more_vert_rounded));
+    expect(
+      tester
+          .widgetList<M3EDropdownMenuItem>(find.byType(M3EDropdownMenuItem))
+          .map((item) => item.selected),
+      [false, false, true, false],
+    );
+    await tap(find.text('Share'));
+    expect(shared, 1);
+  });
+
   testWidgets('option sheet', (tester) async {
     await _show(tester, const snippets.OptionSheetDemo());
     await tester.tap(find.text('Sort by Date'));

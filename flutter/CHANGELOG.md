@@ -53,6 +53,10 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   to its end under reduced motion. Their few labels are Compose's own, in
   English and Chinese. Where Compose's floating toolbar settles a drag or a
   fling the wrong way, the port settles it the way the user moved it.
+- **Menus:** `M3EDropdownMenu`, `M3EDropdownMenuGroup`,
+  `M3EDropdownMenuItem` and `M3EDropdownMenuLabel`, ports of Compose's
+  Expressive menus: groups, selectable and checkable items, the vibrant
+  colours, and Compose's placement and springs.
 - **List items:** `M3EListItem` and `M3ESegmentedListItem`, ports of
   Compose's Expressive `ListItem` and `SegmentedListItem`: plain,
   clickable, selectable and checkable, with their shapes, colours, heights

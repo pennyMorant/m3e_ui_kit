@@ -46,12 +46,17 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.CheckableDropdownMenuItem
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -83,12 +88,12 @@ import com.m3e.uikit.components.M3EPillSegmentItem
 import com.m3e.uikit.components.M3EPillSegmentedControl
 import com.m3e.uikit.components.M3ESearchBar
 import com.m3e.uikit.components.M3ESegmentedCardList
-import com.m3e.uikit.components.M3ESnackBarHost
-import com.m3e.uikit.components.showM3ESnackBar
 import com.m3e.uikit.components.M3ESelectablePillGroup
 import com.m3e.uikit.components.M3ESettingRow
+import com.m3e.uikit.components.M3ESnackBarHost
 import com.m3e.uikit.components.M3EStepSliderCard
 import com.m3e.uikit.components.M3EToggleRow
+import com.m3e.uikit.components.showM3ESnackBar
 import com.m3e.uikit.platform.M3EHapticsConfig
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.primitives.M3EAnimatedRingProgress
@@ -647,12 +652,15 @@ private fun ComponentsShowcaseTab(
                                 Text("Dialog", style = typography.actionLabel)
                             }
                         }
-                        FilledTonalButton(
-                            onClick = onShowOptions,
-                            shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("Option Sheet", style = typography.actionLabel)
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FilledTonalButton(
+                                onClick = onShowOptions,
+                                shape = CircleShape,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Option Sheet", style = typography.actionLabel)
+                            }
+                            MenuShowcase(Modifier.weight(1f))
                         }
                         FilledTonalButton(
                             onClick = { onShowSnack("Floating SnackBar clears NavBar!") },
@@ -887,6 +895,54 @@ private fun ListItemsShowcase() {
                 supportingContent = { Text("Account ${index + 1}") },
             ) {
                 Text(account)
+            }
+        }
+    }
+}
+
+/** Material's Expressive menu, in groups. */
+@Composable
+private fun MenuShowcase(modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    var sort by remember { mutableStateOf("Date") }
+    var totals by remember { mutableStateOf(true) }
+    val check: @Composable () -> Unit = {
+        Icon(Icons.Rounded.Check, contentDescription = null, Modifier.size(MenuDefaults.LeadingIconSize))
+    }
+    Box(modifier) {
+        FilledTonalButton(
+            onClick = { open = true },
+            shape = CircleShape,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Menu", style = M3EThemeTokens.typography.actionLabel)
+        }
+        DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2)) {
+                MenuDefaults.DropdownMenuGroupLabel { Text("Sort by") }
+                val orders = listOf("Date", "Amount", "Category")
+                orders.forEachIndexed { index, order ->
+                    SelectableDropdownMenuItem(
+                        selected = sort == order,
+                        onClick = {
+                            sort = order
+                            open = false
+                        },
+                        text = { Text(order) },
+                        shapes = MenuDefaults.itemShape(index, orders.size),
+                        selectedLeadingIcon = check,
+                    )
+                }
+            }
+            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 2)) {
+                CheckableDropdownMenuItem(
+                    checked = totals,
+                    onCheckedChange = { totals = it },
+                    text = { Text("Show totals") },
+                    shapes = MenuDefaults.itemShape(0, 1),
+                    checkedLeadingIcon = check,
+                )
             }
         }
     }

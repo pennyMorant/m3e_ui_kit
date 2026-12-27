@@ -36,6 +36,9 @@ class _KitPageState extends State<KitPage> {
   bool _isSaving = false;
   int _standardIndex = 0;
   int _account = 0;
+  final MenuController _menu = MenuController();
+  String _menuSort = 'Date';
+  bool _menuTotals = true;
 
   /// Ends the loading demo: the button takes no presses while loading.
   Timer? _savingTimer;
@@ -233,9 +236,17 @@ class _KitPageState extends State<KitPage> {
             ),
           ],
         ),
-        FilledButton.tonal(
-          onPressed: widget.onShowOptions,
-          child: Text('Option Sheet', style: typography.actionLabel),
+        Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: FilledButton.tonal(
+                onPressed: widget.onShowOptions,
+                child: Text('Option Sheet', style: typography.actionLabel),
+              ),
+            ),
+            Expanded(child: _menuButton(context)),
+          ],
         ),
         FilledButton.tonal(
           onPressed: () =>
@@ -253,6 +264,40 @@ class _KitPageState extends State<KitPage> {
       ],
     );
   }
+
+  /// Material's Expressive menu, in groups.
+  Widget _menuButton(BuildContext context) => M3EDropdownMenu(
+    controller: _menu,
+    useRootOverlay: true,
+    groups: [
+      M3EDropdownMenuGroup(
+        children: [
+          const M3EDropdownMenuLabel(child: Text('Sort by')),
+          for (final item in const ['Date', 'Amount', 'Category'])
+            M3EDropdownMenuItem.selectable(
+              selected: _menuSort == item,
+              onPressed: () => setState(() => _menuSort = item),
+              selectedLeadingIcon: const Icon(Icons.check_rounded),
+              child: Text(item),
+            ),
+        ],
+      ),
+      M3EDropdownMenuGroup(
+        children: [
+          M3EDropdownMenuItem.checkable(
+            checked: _menuTotals,
+            onCheckedChange: (value) => setState(() => _menuTotals = value),
+            checkedLeadingIcon: const Icon(Icons.check_rounded),
+            child: const Text('Show totals'),
+          ),
+        ],
+      ),
+    ],
+    child: FilledButton.tonal(
+      onPressed: _menu.open,
+      child: Text('Menu', style: context.m3eTypography.actionLabel),
+    ),
+  );
 
   /// Material's segmented list items, one of which may be selected.
   Widget _listItems() {

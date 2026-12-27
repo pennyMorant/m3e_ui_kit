@@ -194,6 +194,70 @@ class _ListItemDemoState extends State<ListItemDemo> {
   // [END list_item]
 }
 
+class MenuDemo extends StatefulWidget {
+  const MenuDemo({super.key, required this.onShare});
+
+  final VoidCallback onShare;
+
+  @override
+  State<MenuDemo> createState() => _MenuDemoState();
+}
+
+class _MenuDemoState extends State<MenuDemo> {
+  // [START dropdown_menu]
+  final MenuController menu = MenuController();
+  String order = 'Date';
+  bool totals = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return M3EDropdownMenu(
+      controller: menu,
+      // Each group is a card; the corners follow from the places.
+      groups: [
+        M3EDropdownMenuGroup(
+          children: [
+            M3EDropdownMenuItem(
+              onPressed: widget.onShare,
+              leadingIcon: const Icon(Icons.share_rounded),
+              child: const Text('Share'),
+            ),
+          ],
+        ),
+        M3EDropdownMenuGroup(
+          children: [
+            const M3EDropdownMenuLabel(child: Text('Sort by')),
+            for (final item in const ['Date', 'Amount'])
+              M3EDropdownMenuItem.selectable(
+                selected: order == item,
+                onPressed: () => setState(() => order = item),
+                selectedLeadingIcon: const Icon(Icons.check_rounded),
+                child: Text(item),
+              ),
+          ],
+        ),
+        M3EDropdownMenuGroup(
+          children: [
+            // Stays open, so several can be changed in one go.
+            M3EDropdownMenuItem.checkable(
+              checked: totals,
+              onCheckedChange: (value) => setState(() => totals = value),
+              checkedLeadingIcon: const Icon(Icons.check_rounded),
+              child: const Text('Show totals'),
+            ),
+          ],
+        ),
+      ],
+      child: IconButton(
+        onPressed: menu.open,
+        tooltip: 'More',
+        icon: const Icon(Icons.more_vert_rounded),
+      ),
+    );
+  }
+  // [END dropdown_menu]
+}
+
 class OptionSheetDemo extends StatefulWidget {
   const OptionSheetDemo({super.key});
 

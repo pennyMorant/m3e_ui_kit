@@ -111,6 +111,21 @@ class DocSnippetsExpressiveUiTest : UiTest() {
     }
 
     @Test
+    fun dropdownMenu() = runComposeUiTest {
+        var shared = 0
+        show { DropdownMenuSnippet(onShare = { shared++ }) }
+        onNodeWithContentDescription("More").performClick()
+        onNodeWithText("Show totals").performClick()
+        onNodeWithText("Amount").performClick()
+        waitForIdle()
+        onNodeWithText("Share").assertDoesNotExist()
+        onNodeWithContentDescription("More").performClick()
+        onNodeWithText("Share").performClick()
+        waitForIdle()
+        assertEquals(1, shared)
+    }
+
+    @Test
     fun buttonGroup() = runComposeUiTest {
         val done = mutableListOf<String>()
         show {

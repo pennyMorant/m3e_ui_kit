@@ -38,8 +38,10 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.AppBarColumn
@@ -47,9 +49,12 @@ import androidx.compose.material3.AppBarRow
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarDefaults.floatingToolbarVerticalNestedScroll
 import androidx.compose.material3.FloatingToolbarExitDirection
@@ -60,7 +65,9 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MediumFlexibleTopAppBar
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
@@ -225,6 +232,64 @@ fun SplitButtonSnippet(onSend: () -> Unit, onSchedule: () -> Unit, onSaveDraft: 
         }
     }
     // [END split_button]
+}
+
+@Composable
+fun DropdownMenuSnippet(onShare: () -> Unit) {
+    // [START dropdown_menu]
+    var open by remember { mutableStateOf(false) }
+    var order by remember { mutableStateOf("Date") }
+    var totals by remember { mutableStateOf(true) }
+    val check: @Composable () -> Unit = {
+        Icon(Icons.Rounded.Check, contentDescription = null, Modifier.size(MenuDefaults.LeadingIconSize))
+    }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Rounded.MoreVert, contentDescription = "More")
+        }
+        DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
+            // Each group is a card, shaped for its place in the menu, as
+            // each item is for its place in the group.
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 3)) {
+                DropdownMenuItem(
+                    onClick = {
+                        open = false
+                        onShare()
+                    },
+                    text = { Text("Share") },
+                    shape = MenuDefaults.standaloneItemShape,
+                )
+            }
+            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 3)) {
+                MenuDefaults.DropdownMenuGroupLabel { Text("Sort by") }
+                val orders = listOf("Date", "Amount")
+                orders.forEachIndexed { index, item ->
+                    SelectableDropdownMenuItem(
+                        selected = order == item,
+                        onClick = {
+                            order = item
+                            open = false
+                        },
+                        text = { Text(item) },
+                        shapes = MenuDefaults.itemShape(index, orders.size),
+                        selectedLeadingIcon = check,
+                    )
+                }
+            }
+            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(2, 3)) {
+                CheckableDropdownMenuItem(
+                    checked = totals,
+                    onCheckedChange = { totals = it },
+                    text = { Text("Show totals") },
+                    shapes = MenuDefaults.itemShape(0, 1),
+                    checkedLeadingIcon = check,
+                )
+            }
+        }
+    }
+    // [END dropdown_menu]
 }
 
 @Composable

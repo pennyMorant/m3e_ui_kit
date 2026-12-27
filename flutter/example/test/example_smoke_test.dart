@@ -102,6 +102,15 @@ void main() {
         await _settle(tester);
         expect(find.byType(M3EFloatingSnackBar), findsNothing);
 
+        await tester.tap(find.text('Menu'));
+        await _settle(tester);
+        await tester.tap(find.text('Show totals'));
+        await _settle(tester);
+        await tester.tap(find.text('Category'));
+        await _settle(tester);
+        expect(find.text('Show totals'), findsNothing);
+        _expectClean(tester);
+
         await tester.tap(find.text('Option Sheet'));
         await _settle(tester);
         await tester.tap(find.text('Amount'));

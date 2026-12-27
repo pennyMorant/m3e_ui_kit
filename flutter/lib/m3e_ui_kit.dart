@@ -30,6 +30,7 @@ export 'src/controls/m3e_button_group.dart';
 export 'src/controls/m3e_confirm_button.dart';
 export 'src/controls/m3e_corner_shape.dart'
     show M3ECornerSize, M3ERoundedCornerShape;
+export 'src/controls/m3e_dropdown_menu.dart';
 export 'src/controls/m3e_list_item.dart';
 export 'src/controls/m3e_pill_segmented_control.dart';
 export 'src/controls/m3e_segmented_card_list.dart';

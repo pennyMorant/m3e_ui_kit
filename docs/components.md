@@ -85,6 +85,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — |
 | Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — |
 | Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — |
+| Menu | Compose's `DropdownMenuPopup`, `DropdownMenuGroup` | `M3EDropdownMenu`, `M3EDropdownMenuGroup` | — (iOS's `Menu`) |
 | List items | Compose's `ListItem`, `SegmentedListItem` | `M3EListItem`, `M3ESegmentedListItem` | — (iOS's `List`) |
 | Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
 | Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
@@ -896,6 +897,135 @@ Widget build(BuildContext context) {
   );
 }
 ```
+
+### Menu
+
+Material's Expressive menu: one or more cards of items, 2dp apart, that
+grow out of the button that opened them. An item does something, is one
+choice of several, or turns on and off; a selected one is on
+`tertiaryContainer` with rounder corners, and may show a check mark. A
+group may have a label. For a stronger look, a vibrant menu is on
+`tertiaryContainer` as a whole: `vibrant` in Flutter, the vibrant colours
+of `MenuDefaults` in Compose.
+
+In Compose it is Material's own, and you give each group and item the
+shapes for its place. The Flutter kit has a port, where they follow from
+the lists; picking an item closes it, but for a checkable one, unless
+`closeOnActivate` says otherwise. It closes with a tap outside, the back
+button or the escape key, and the arrow keys move through it.
+
+<!-- snippet: kmp/dropdown_menu -->
+```kotlin
+var open by remember { mutableStateOf(false) }
+var order by remember { mutableStateOf("Date") }
+var totals by remember { mutableStateOf(true) }
+val check: @Composable () -> Unit = {
+    Icon(Icons.Rounded.Check, contentDescription = null, Modifier.size(MenuDefaults.LeadingIconSize))
+}
+Box {
+    IconButton(onClick = { open = true }) {
+        Icon(Icons.Rounded.MoreVert, contentDescription = "More")
+    }
+    DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
+        // Each group is a card, shaped for its place in the menu, as
+        // each item is for its place in the group.
+        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 3)) {
+            DropdownMenuItem(
+                onClick = {
+                    open = false
+                    onShare()
+                },
+                text = { Text("Share") },
+                shape = MenuDefaults.standaloneItemShape,
+            )
+        }
+        Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+        DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 3)) {
+            MenuDefaults.DropdownMenuGroupLabel { Text("Sort by") }
+            val orders = listOf("Date", "Amount")
+            orders.forEachIndexed { index, item ->
+                SelectableDropdownMenuItem(
+                    selected = order == item,
+                    onClick = {
+                        order = item
+                        open = false
+                    },
+                    text = { Text(item) },
+                    shapes = MenuDefaults.itemShape(index, orders.size),
+                    selectedLeadingIcon = check,
+                )
+            }
+        }
+        Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+        DropdownMenuGroup(shapes = MenuDefaults.groupShape(2, 3)) {
+            CheckableDropdownMenuItem(
+                checked = totals,
+                onCheckedChange = { totals = it },
+                text = { Text("Show totals") },
+                shapes = MenuDefaults.itemShape(0, 1),
+                checkedLeadingIcon = check,
+            )
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/dropdown_menu -->
+```dart
+final MenuController menu = MenuController();
+String order = 'Date';
+bool totals = true;
+
+@override
+Widget build(BuildContext context) {
+  return M3EDropdownMenu(
+    controller: menu,
+    // Each group is a card; the corners follow from the places.
+    groups: [
+      M3EDropdownMenuGroup(
+        children: [
+          M3EDropdownMenuItem(
+            onPressed: widget.onShare,
+            leadingIcon: const Icon(Icons.share_rounded),
+            child: const Text('Share'),
+          ),
+        ],
+      ),
+      M3EDropdownMenuGroup(
+        children: [
+          const M3EDropdownMenuLabel(child: Text('Sort by')),
+          for (final item in const ['Date', 'Amount'])
+            M3EDropdownMenuItem.selectable(
+              selected: order == item,
+              onPressed: () => setState(() => order = item),
+              selectedLeadingIcon: const Icon(Icons.check_rounded),
+              child: Text(item),
+            ),
+        ],
+      ),
+      M3EDropdownMenuGroup(
+        children: [
+          // Stays open, so several can be changed in one go.
+          M3EDropdownMenuItem.checkable(
+            checked: totals,
+            onCheckedChange: (value) => setState(() => totals = value),
+            checkedLeadingIcon: const Icon(Icons.check_rounded),
+            child: const Text('Show totals'),
+          ),
+        ],
+      ),
+    ],
+    child: IconButton(
+      onPressed: menu.open,
+      tooltip: 'More',
+      icon: const Icon(Icons.more_vert_rounded),
+    ),
+  );
+}
+```
+
+In SwiftUI use iOS's `Menu`, with a `Section` for each group and a `Picker`
+or `Toggle` for choices.
 
 ## Lists and forms
 
