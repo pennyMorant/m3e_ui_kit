@@ -25,7 +25,7 @@ If parts of your app (or its dependencies) still import
 An app that cannot migrate yet can still take the kit page by page: put
 `M3ELegacyMaterialBridge` (from `package:m3e_ui_kit/legacy_material.dart`) in
 its `MaterialApp.builder`, and leave `material_ui` out of its pubspec. See
-[Theming](../docs/theming.md#an-app-still-on-fluttermaterialdart).
+[Theming](https://github.com/pennyMorant/m3e_ui_kit/blob/main/docs/theming.md#an-app-still-on-fluttermaterialdart).
 
 ## What's Included
 

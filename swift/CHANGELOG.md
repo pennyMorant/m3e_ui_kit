@@ -16,7 +16,8 @@ SwiftUI, in iOS's own style.
   sidebar on iPad; `M3ESpringSlideTabStack` keeps visited pages alive and
   slides between them. The app bars, the add and expandable FABs, the
   bottom sheet, the floating snack bar and the search bar are there too, as
-  views or as modifiers where SwiftUI presents.
+  views or as modifiers where SwiftUI presents. `m3eOptionSheet` chooses
+  one of a list from the bottom sheet.
 - **Forms and rows:** `M3EFormCard`, `M3ESegmentedCardList`,
   `M3ESettingRow`, `M3EToggleRow`, `M3EInputField`, `M3EAmountField` and
   `M3EStepSliderCard`, as inset grouped rows, in a `List` or on a page.

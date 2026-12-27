@@ -2,7 +2,7 @@ name: Release
 
 # Pushing a tag vX.Y.Z releases both kits at version X.Y.Z: the Flutter kit
 # to pub.dev, the KMP kit to Maven Central, and a GitHub release with the
-# changelogs. Nothing is published unless CI passes on the tag and the tag
+# changelogs. The tag alone releases the SwiftUI kit. Nothing is published unless CI passes on the tag and the tag
 # matches both kits' versions.
 #
 # Before the first release, once:
@@ -107,5 +107,8 @@ jobs:
             echo
             echo "# KMP kit (Maven Central: io.github.pennymorant:m3e-uikit:$version)"
             section kmp/CHANGELOG.md | tail -n +2
+            echo
+            echo "# SwiftUI kit (Swift Package Manager: $version)"
+            section swift/CHANGELOG.md | tail -n +2
           } > notes.md
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
