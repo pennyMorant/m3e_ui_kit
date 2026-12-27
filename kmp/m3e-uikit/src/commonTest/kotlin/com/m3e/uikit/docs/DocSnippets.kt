@@ -40,10 +40,15 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +59,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -76,6 +82,7 @@ import com.m3e.uikit.components.M3EFloatingSnackBar
 import com.m3e.uikit.components.M3EFormCard
 import com.m3e.uikit.components.M3EInlineErrorCard
 import com.m3e.uikit.components.M3EInputField
+import com.m3e.uikit.components.M3EOptionSheet
 import com.m3e.uikit.components.M3EPillSegmentItem
 import com.m3e.uikit.components.M3EPillSegmentedControl
 import com.m3e.uikit.components.M3ESearchBar
@@ -84,8 +91,10 @@ import com.m3e.uikit.components.M3ESelectablePillChip
 import com.m3e.uikit.components.M3ESelectablePillGroup
 import com.m3e.uikit.components.M3ESelectablePillStyle
 import com.m3e.uikit.components.M3ESettingRow
+import com.m3e.uikit.components.M3ESnackBarHost
 import com.m3e.uikit.components.M3EStepSliderCard
 import com.m3e.uikit.components.M3EToggleRow
+import com.m3e.uikit.components.showM3ESnackBar
 import com.m3e.uikit.platform.M3EHapticsConfig
 import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
@@ -122,6 +131,7 @@ import com.m3e.uikit.theme.M3ETheme
 import com.m3e.uikit.theme.M3EThemeMode
 import com.m3e.uikit.theme.M3EThemeTokens
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 // The examples in docs/*.md, each between its [START name] and [END name]
 // (tools/check_docs.py keeps the guide word for word in step with them).
@@ -580,6 +590,75 @@ fun BottomSheetSnippet() {
         }
     }
     // [END bottom_sheet]
+}
+
+@Composable
+fun OptionSheetSnippet() {
+    // [START option_sheet]
+    var order by remember { mutableStateOf("Date") }
+    var choosing by remember { mutableStateOf(false) }
+    TextButton(onClick = { choosing = true }) { Text("Sort by $order") }
+    if (choosing) {
+        M3EOptionSheet(
+            title = "Sort by",
+            items = listOf("Date", "Amount", "Category"),
+            selected = order,
+            labelOf = { it },
+            onSelect = { order = it },
+            onDismissRequest = { choosing = false }, // also after a choice
+        )
+    }
+    // [END option_sheet]
+}
+
+@Composable
+fun ListItemSnippet() {
+    // [START list_item]
+    val accounts = listOf("Checking", "Savings", "Cash")
+    var account by remember { mutableStateOf(accounts.first()) }
+    Column(
+        modifier = Modifier.selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+    ) {
+        accounts.forEachIndexed { index, name ->
+            SegmentedListItem(
+                selected = account == name,
+                onClick = { account = name },
+                shapes = ListItemDefaults.segmentedShapes(index, accounts.size),
+                leadingContent = { Icon(Icons.Rounded.Star, contentDescription = null) },
+                supportingContent = { Text("Account ${index + 1}") },
+            ) {
+                Text(name)
+            }
+        }
+    }
+    // [END list_item]
+}
+
+@Composable
+fun SnackBarHostSnippet(restore: () -> Unit) {
+    // [START snack_bar_host]
+    val snackBars = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    Box(Modifier.fillMaxSize()) {
+        TextButton(
+            onClick = {
+                scope.launch {
+                    val result = snackBars.showM3ESnackBar(
+                        message = "Entry deleted",
+                        icon = Icons.Rounded.CheckCircle,
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) restore()
+                }
+            },
+        ) {
+            Text("Delete")
+        }
+        M3ESnackBarHost(snackBars, Modifier.align(Alignment.BottomCenter))
+    }
+    // [END snack_bar_host]
 }
 
 @Composable

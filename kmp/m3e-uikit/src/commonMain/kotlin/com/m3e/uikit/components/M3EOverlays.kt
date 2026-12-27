@@ -30,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -93,13 +94,31 @@ fun M3EBottomSheet(
     subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    M3EBottomSheet(title, onDismissRequest, rememberM3ESheetState(), modifier, subtitle, content)
+}
+
+/** The kit's sheet state: hidden or fully expanded, with no stop between. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun rememberM3ESheetState(): SheetState = rememberBottomSheetState(
+    initialValue = SheetValue.Hidden,
+    enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+)
+
+/** [M3EBottomSheet] with its [sheetState], for a sheet that closes itself. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun M3EBottomSheet(
+    title: String,
+    onDismissRequest: () -> Unit,
+    sheetState: SheetState,
+    modifier: Modifier,
+    subtitle: String?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val cs = MaterialTheme.colorScheme
     val ext = M3EThemeTokens.extendedColors
     val typography = M3EThemeTokens.typography
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-    )
 
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -177,12 +196,13 @@ fun M3EFloatingSnackBar(
     bottomClearance: Dp = 96.dp,
     onDismiss: (() -> Unit)? = null,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val typography = M3EThemeTokens.typography
-    val haptics = rememberM3EHaptics()
     val snackBarPaneTitle = m3eString(M3EString.SnackBarPaneTitle)
 
-    Surface(
+    M3ESnackBarCard(
+        message = message,
+        icon = icon,
+        actionLabel = actionLabel,
+        onAction = onAction,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
@@ -200,6 +220,24 @@ fun M3EFloatingSnackBar(
                     }
                 }
             },
+    )
+}
+
+/** The snack bar's card, without the semantics a host gives it. */
+@Composable
+internal fun M3ESnackBarCard(
+    message: String,
+    icon: ImageVector?,
+    actionLabel: String?,
+    onAction: (() -> Unit)?,
+    modifier: Modifier,
+) {
+    val cs = MaterialTheme.colorScheme
+    val typography = M3EThemeTokens.typography
+    val haptics = rememberM3EHaptics()
+
+    Surface(
+        modifier = modifier,
         shape = RoundedCornerShape(20.dp),
         color = cs.inverseSurface,
         shadowElevation = 4.dp,

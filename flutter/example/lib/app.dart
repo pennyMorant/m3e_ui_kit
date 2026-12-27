@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,34 +64,34 @@ class _SampleShellState extends State<SampleShell> {
   int _currentIndex = 0;
   bool _fabExpanded = false;
 
-  /// The floating snack bar's message, or null while it is hidden.
-  String? _snackMessage;
-  Timer? _snackTimer;
+  final GlobalKey<M3ESnackBarHostState> _snackBars = GlobalKey();
+  String _sort = 'Date';
 
-  /// How many times the snack bar has appeared: its key, so one shown
-  /// again while the last fades out comes in beside it.
-  int _snackShows = 0;
-
-  @override
-  void dispose() {
-    _snackTimer?.cancel();
-    super.dispose();
-  }
-
-  /// Shows [message] in the floating snack bar at once, replacing any
-  /// message on screen, for 2.8s, as the KMP sample's.
+  /// Shows [message] at once, in place of any on screen, as the KMP
+  /// sample's.
   void _showSnack(String message) {
-    setState(() {
-      if (_snackMessage == null) _snackShows++;
-      _snackMessage = message;
-    });
-    _snackTimer?.cancel();
-    _snackTimer = Timer(const Duration(milliseconds: 2800), _hideSnack);
+    _snackBars.currentState!
+      ..dismissCurrent()
+      ..show(
+        message: message,
+        icon: Icons.auto_awesome_rounded,
+        actionLabel: 'Dismiss',
+        duration: const Duration(seconds: 4),
+      );
   }
 
-  void _hideSnack() {
-    _snackTimer?.cancel();
-    if (mounted) setState(() => _snackMessage = null);
+  Future<void> _showOptions() async {
+    final sort = await showM3EOptionSheet<String>(
+      context,
+      title: 'Sort by',
+      items: const ['Date', 'Amount', 'Category'],
+      selectedValue: _sort,
+      labelBuilder: (item) => item,
+      supportingBuilder: (item) => item == 'Date' ? 'Newest first' : null,
+    );
+    if (sort == null || !mounted) return;
+    setState(() => _sort = sort);
+    _showSnack('Sorted by $sort');
   }
 
   Future<void> _showConfirm() async {
@@ -149,80 +147,26 @@ class _SampleShellState extends State<SampleShell> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Scaffold(
-            appBar: M3EShellAppBar(
-              title: sampleDestinations[_currentIndex].label,
-            ),
-            body: M3ESpringSlideTabStack(
-              currentIndex: _currentIndex,
-              children: [
-                OverviewPage(onShowSnack: _showSnack),
-                KitPage(
-                  onShowConfirm: _showConfirm,
-                  onShowDestructive: _showDestructive,
-                  onShowSheet: _showSheet,
-                  onShowSnack: _showSnack,
-                ),
-                ThemePage(settings: widget.settings),
-              ],
-            ),
-          ),
-          // The floating snack bar above the floating bar: it rises half
-          // its height as it fades in (200ms and 180ms) and fades out
-          // (150ms), as the KMP sample's AnimatedVisibility.
-          SafeArea(
-            top: false,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                reverseDuration: const Duration(milliseconds: 150),
-                transitionBuilder: (child, animation) {
-                  final entering =
-                      _snackMessage != null &&
-                      child.key == ValueKey(_snackShows);
-                  if (!entering) {
-                    return FadeTransition(
-                      opacity: CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.fastOutSlowIn.flipped,
-                      ),
-                      child: child,
-                    );
-                  }
-                  return FadeTransition(
-                    opacity: CurvedAnimation(
-                      parent: animation,
-                      curve: const Interval(
-                        0,
-                        180 / 200,
-                        curve: Curves.fastOutSlowIn,
-                      ),
-                    ),
-                    child: SlideTransition(
-                      position:
-                          Tween<Offset>(
-                            begin: const Offset(0, 0.5),
-                            end: Offset.zero,
-                          ).animate(
-                            CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.fastOutSlowIn,
-                            ),
-                          ),
-                      child: child,
-                    ),
-                  );
-                },
-                child: _snackMessage == null
-                    ? const SizedBox.shrink()
-                    : M3EFloatingSnackBar(
-                        key: ValueKey(_snackShows),
-                        message: _snackMessage!,
-                        icon: Icons.auto_awesome_rounded,
-                        actionLabel: 'Dismiss',
-                        onAction: _hideSnack,
-                      ),
+          // Its snack bars show above the floating bar.
+          M3ESnackBarHost(
+            key: _snackBars,
+            child: Scaffold(
+              appBar: M3EShellAppBar(
+                title: sampleDestinations[_currentIndex].label,
+              ),
+              body: M3ESpringSlideTabStack(
+                currentIndex: _currentIndex,
+                children: [
+                  OverviewPage(onShowSnack: _showSnack),
+                  KitPage(
+                    onShowConfirm: _showConfirm,
+                    onShowDestructive: _showDestructive,
+                    onShowSheet: _showSheet,
+                    onShowOptions: _showOptions,
+                    onShowSnack: _showSnack,
+                  ),
+                  ThemePage(settings: widget.settings),
+                ],
               ),
             ),
           ),

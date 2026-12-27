@@ -44,6 +44,7 @@ struct DocSnippetsTests {
         // Dialogs, sheets and messages
         ("confirm_dialog", AnyView(ConfirmDialogExample())),
         ("bottom_sheet", AnyView(BottomSheetExample())),
+        ("option_sheet", AnyView(OptionSheetExample())),
         ("floating_snack_bar", AnyView(FloatingSnackBarExample())),
         // Empty, error and loading states
         ("empty_state", AnyView(EmptyStateExample())),

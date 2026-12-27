@@ -284,6 +284,29 @@ final componentCases = <ComponentCase>[
     ),
   ),
   ComponentCase(
+    'M3EListItem',
+    (w) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        M3EListItem(
+          onPressed: () {},
+          leading: const Icon(Icons.star),
+          overline: Text(w[4]),
+          supporting: Text(w[1]),
+          trailing: Text(w[2]),
+          content: Text(w[0]),
+        ),
+        for (final i in [0, 1, 2])
+          M3ESegmentedListItem.selectable(
+            shapes: M3EListItemDefaults.segmentedShapes(i, 3),
+            selected: i == 1,
+            onPressed: () {},
+            content: Text(w[i]),
+          ),
+      ],
+    ),
+  ),
+  ComponentCase(
     'M3EFloatingSnackBar',
     (w) => M3EFloatingSnackBar(
       message: w[3],

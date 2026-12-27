@@ -30,6 +30,7 @@ export 'src/controls/m3e_button_group.dart';
 export 'src/controls/m3e_confirm_button.dart';
 export 'src/controls/m3e_corner_shape.dart'
     show M3ECornerSize, M3ERoundedCornerShape;
+export 'src/controls/m3e_list_item.dart';
 export 'src/controls/m3e_pill_segmented_control.dart';
 export 'src/controls/m3e_segmented_card_list.dart';
 export 'src/controls/m3e_expandable_pill_tile.dart';
@@ -63,8 +64,10 @@ export 'src/surfaces/m3e_input_field.dart';
 export 'src/surfaces/m3e_search_bar.dart';
 
 // Overlays
-export 'src/overlays/m3e_bottom_sheet.dart';
+export 'src/overlays/m3e_bottom_sheet.dart' show showM3EBottomSheet;
 export 'src/overlays/m3e_floating_snack_bar.dart';
+export 'src/overlays/m3e_option_sheet.dart';
+export 'src/overlays/m3e_snack_bar_host.dart';
 
 // States & Dialogs
 export 'src/states/m3e_confirm_dialog.dart';

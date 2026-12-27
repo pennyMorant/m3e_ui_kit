@@ -50,8 +50,8 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Dismiss'), findsOneWidget);
-        // It goes by itself after 2.8s, as the KMP sample's.
-        await tester.pump(const Duration(milliseconds: 2800));
+        // It goes by itself after 4s, as the KMP sample's.
+        await tester.pump(const Duration(seconds: 4));
         await tester.pumpAndSettle();
         expect(find.byType(M3EFloatingSnackBar), findsNothing);
         _expectClean(tester);
@@ -101,6 +101,16 @@ void main() {
         await tester.tap(find.text('Dismiss'));
         await _settle(tester);
         expect(find.byType(M3EFloatingSnackBar), findsNothing);
+
+        await tester.tap(find.text('Option Sheet'));
+        await _settle(tester);
+        await tester.tap(find.text('Amount'));
+        await _settle(tester);
+        expect(find.text('Sort by'), findsNothing);
+        expect(find.text('Sorted by Amount'), findsOneWidget);
+        await tester.tap(find.text('Dismiss'));
+        await _settle(tester);
+        _expectClean(tester);
 
         await tester.tap(find.text('States'));
         await _settle(tester);

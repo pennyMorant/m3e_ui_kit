@@ -38,6 +38,23 @@ Future<T?> showM3EBottomSheet<T>(
   String? subtitle,
   required WidgetBuilder builder,
   bool useRootNavigator = true,
+}) => m3eShowSheet<T>(
+  context,
+  title: title,
+  subtitle: subtitle,
+  builder: builder,
+  useRootNavigator: useRootNavigator,
+);
+
+/// [showM3EBottomSheet], whose content may instead be [flexible]: given the
+/// height the header leaves, to scroll in.
+Future<T?> m3eShowSheet<T>(
+  BuildContext context, {
+  required String title,
+  String? subtitle,
+  required WidgetBuilder builder,
+  bool useRootNavigator = true,
+  bool flexible = false,
 }) {
   final theme = Theme.of(context);
   final cs = theme.colorScheme;
@@ -55,6 +72,7 @@ Future<T?> showM3EBottomSheet<T>(
       builder: (sheetContext) => _M3EBottomSheetBody(
         title: title,
         subtitle: subtitle,
+        flexible: flexible,
         child: builder(sheetContext),
       ),
       barrierLabel: localizations.scrimLabel,
@@ -122,11 +140,13 @@ class _M3EBottomSheetBody extends StatelessWidget {
   const _M3EBottomSheetBody({
     required this.title,
     required this.subtitle,
+    required this.flexible,
     required this.child,
   });
 
   final String title;
   final String? subtitle;
+  final bool flexible;
   final Widget child;
 
   @override
@@ -164,7 +184,7 @@ class _M3EBottomSheetBody extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          child,
+          if (flexible) Flexible(child: child) else child,
         ],
       ),
     );

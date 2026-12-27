@@ -117,4 +117,46 @@ void main() {
     expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
     expect(find.byType(LoadingIndicator), findsOneWidget);
   });
+
+  testWidgets('list items', (tester) async {
+    await _show(tester, const snippets.ListItemDemo());
+    await tester.tap(find.text('Savings'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<M3ESegmentedListItem>(find.byType(M3ESegmentedListItem))
+          .map((item) => item.selected),
+      [false, true, false],
+    );
+  });
+
+  testWidgets('option sheet', (tester) async {
+    await _show(tester, const snippets.OptionSheetDemo());
+    await tester.tap(find.text('Sort by Date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Category'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sort by Category'), findsOneWidget);
+  });
+
+  testWidgets('snack bar host', (tester) async {
+    var restored = 0;
+    await tester.pumpWidget(
+      snippets.HostedApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => snippets.deleteEntry(context, () => restored++),
+            child: const Text('Delete'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Entry deleted'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(restored, 1);
+    expect(find.text('Entry deleted'), findsNothing);
+  });
 }

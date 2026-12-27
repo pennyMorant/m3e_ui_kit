@@ -303,6 +303,37 @@ class DocSnippetsUiTest : UiTest() {
     }
 
     @Test
+    fun optionSheet() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { OptionSheetSnippet() } }
+        onNodeWithText("Sort by Date").performClick()
+        waitForIdle()
+        onNodeWithText("Category").performClick()
+        waitForIdle()
+        onNodeWithText("Sort by Category").assertExists()
+        onNodeWithText("Amount").assertDoesNotExist()
+    }
+
+    @Test
+    fun listItem() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { ListItemSnippet() } }
+        onNodeWithText("Savings").assertIsNotSelected().performClick()
+        onNodeWithText("Savings").assertIsSelected()
+        onNodeWithText("Checking").assertIsNotSelected()
+    }
+
+    @Test
+    fun snackBarHost() = runComposeUiTest {
+        var restored = 0
+        setContent { M3ETheme(useDynamicColor = false) { SnackBarHostSnippet(restore = { restored++ }) } }
+        onNodeWithText("Delete").performClick()
+        onNodeWithText("Entry deleted").assertExists()
+        onNodeWithText("Undo").performClick()
+        waitForIdle()
+        assertEquals(1, restored)
+        onNodeWithText("Entry deleted").assertDoesNotExist()
+    }
+
+    @Test
     fun floatingSnackBar() = runComposeUiTest {
         var undone = 0
         setContent { M3ETheme(useDynamicColor = false) { FloatingSnackBarSnippet(undo = { undone++ }) } }

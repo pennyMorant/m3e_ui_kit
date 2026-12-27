@@ -553,6 +553,37 @@ struct ShellOverlayTests {
         #expect(withSubtitle.subtitle == Text(LocalizedStringKey("Details")))
     }
 
+    @Test("Choosing an option sets the selection and closes the sheet, the selected one too")
+    func optionSheetChooses() {
+        var order = "Date"
+        var isPresented = true
+        let list = ShellOptionList(
+            isPresented: Binding { isPresented } set: { isPresented = $0 },
+            items: ["Date", "Amount"],
+            selection: Binding { order } set: { order = $0 },
+            subtitle: { _ in nil }, systemImage: { _ in nil }, label: { Text(verbatim: $0) }
+        )
+        list.choose("Amount")
+        #expect(order == "Amount")
+        #expect(!isPresented)
+        isPresented = true
+        list.choose("Amount")
+        #expect(order == "Amount")
+        #expect(!isPresented)
+    }
+
+    @Test("The option list lays out, light and dark", arguments: [ColorScheme.light, .dark])
+    func renderOptionList(scheme: ColorScheme) throws {
+        let list = ShellOptionList(
+            isPresented: .constant(true), items: ["Date", "Amount"], selection: .constant("Date"),
+            subtitle: { $0 == "Date" ? Text(verbatim: "Newest first") : nil },
+            systemImage: { _ in "calendar" }, label: { Text(verbatim: $0) }
+        )
+        let size = try shellRenderedSize(list, scheme: scheme, proposal: ProposedViewSize(width: 350, height: nil))
+        #expect(size.width == 350)
+        #expect(size.height >= 2 * FormsRowMetrics.minimumHeight)
+    }
+
     @Test("The sheet starts afresh: its rows and buttons are not drawn as in the kit's card it was opened from")
     func sheetFreshContext() throws {
         let log = SheetContextLog()

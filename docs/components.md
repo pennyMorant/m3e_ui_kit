@@ -85,6 +85,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — |
 | Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — |
 | Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — |
+| List items | Compose's `ListItem`, `SegmentedListItem` | `M3EListItem`, `M3ESegmentedListItem` | — (iOS's `List`) |
 | Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
 | Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
 | Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` (or `M3EInputDecoration` on a `TextField`) | `M3EInputField`, `M3EAmountField` |
@@ -104,7 +105,9 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | App bar actions | Compose's `AppBarRow`, `AppBarColumn` | `M3EAppBarRow`, `M3EAppBarColumn` | — |
 | Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` | `m3eConfirmDialog` (an alert) |
 | Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` | `m3eBottomSheet` |
+| Option sheet | `M3EOptionSheet` | `showM3EOptionSheet` | `m3eOptionSheet` |
 | Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` | `m3eFloatingSnackBar` |
+| Snack bar host | `M3ESnackBarHost`, `showM3ESnackBar` | `M3ESnackBarHost`, `showM3ESnackBar` | `m3eFloatingSnackBar` (it times itself) |
 | Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
 | Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
 | Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
@@ -1006,6 +1009,71 @@ return M3ESegmentedCardList(
   ],
 );
 ```
+
+### List items
+
+Material's Expressive list item: a headline with an optional overline,
+supporting text, and content at the start and the end. It is 56, 72 or 88dp
+tall by its lines, and may be plain, clickable, one choice of several or
+checkable. Its corners round from 4dp to 16 while it is pressed, focused or
+selected, and to 12 under a mouse. In Compose it is Material's own; the
+Flutter kit has a port, with a constructor for each kind (`M3EListItem`,
+`.selectable`, `.checkable`).
+
+A segmented item is one of a list of connected cards, 2dp apart, whose
+outer corners are 16dp: give it `segmentedShapes` for its place in the
+list. Its fill is `surface`, for a page or sheet in `surfaceContainer`; on
+a `surface` page, give it another container colour. This is Material's
+design; `M3ESegmentedCardList` above is the kit's own.
+
+<!-- snippet: kmp/list_item -->
+```kotlin
+val accounts = listOf("Checking", "Savings", "Cash")
+var account by remember { mutableStateOf(accounts.first()) }
+Column(
+    modifier = Modifier.selectableGroup(),
+    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+) {
+    accounts.forEachIndexed { index, name ->
+        SegmentedListItem(
+            selected = account == name,
+            onClick = { account = name },
+            shapes = ListItemDefaults.segmentedShapes(index, accounts.size),
+            leadingContent = { Icon(Icons.Rounded.Star, contentDescription = null) },
+            supportingContent = { Text("Account ${index + 1}") },
+        ) {
+            Text(name)
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/list_item -->
+```dart
+static const accounts = ['Checking', 'Savings', 'Cash'];
+String account = accounts.first;
+
+@override
+Widget build(BuildContext context) {
+  return Column(
+    spacing: M3EListItemDefaults.segmentedGap,
+    children: [
+      for (final (index, name) in accounts.indexed)
+        M3ESegmentedListItem.selectable(
+          shapes: M3EListItemDefaults.segmentedShapes(index, accounts.length),
+          selected: account == name,
+          onPressed: () => setState(() => account = name),
+          leading: const Icon(Icons.account_balance_wallet_rounded),
+          supporting: Text('Account ${index + 1}'),
+          content: Text(name),
+        ),
+    ],
+  );
+}
+```
+
+In SwiftUI use iOS's `List`, or the kit's `M3ESegmentedCardList` with its
+rows.
 
 ### Text fields
 
@@ -2710,12 +2778,75 @@ var body: some View {
 }
 ```
 
+### Option sheet
+
+A bottom sheet to choose one of a list from, in place of a dropdown. The
+options are segmented list items, each with an optional line under it and
+an icon; the selected one has a check mark. Choosing plays a selection
+haptic and closes the sheet, also for the option already selected. A long
+list scrolls, and in Compose and Flutter opens at the selected option. In
+SwiftUI the options are rows on one card, with iOS's checkmark in the tint.
+
+<!-- snippet: kmp/option_sheet -->
+```kotlin
+var order by remember { mutableStateOf("Date") }
+var choosing by remember { mutableStateOf(false) }
+TextButton(onClick = { choosing = true }) { Text("Sort by $order") }
+if (choosing) {
+    M3EOptionSheet(
+        title = "Sort by",
+        items = listOf("Date", "Amount", "Category"),
+        selected = order,
+        labelOf = { it },
+        onSelect = { order = it },
+        onDismissRequest = { choosing = false }, // also after a choice
+    )
+}
+```
+
+<!-- snippet: flutter/option_sheet -->
+```dart
+String order = 'Date';
+
+Future<void> chooseOrder() async {
+  final chosen = await showM3EOptionSheet<String>(
+    context,
+    title: 'Sort by',
+    items: const ['Date', 'Amount', 'Category'],
+    selectedValue: order,
+    labelBuilder: (item) => item,
+  );
+  if (chosen != null) setState(() => order = chosen); // null: dismissed
+}
+
+@override
+Widget build(BuildContext context) {
+  return TextButton(onPressed: chooseOrder, child: Text('Sort by $order'));
+}
+```
+
+<!-- snippet: swift/option_sheet -->
+```swift
+private let orders = ["Date", "Amount", "Category"]
+@State private var order = "Date"
+@State private var isChoosing = false
+
+var body: some View {
+    Button("Sort by \(order)") { isChoosing = true }
+        .m3eOptionSheet("Sort by", isPresented: $isChoosing, items: orders, selection: $order) {
+            Text($0)
+        }
+}
+```
+
 ### Floating snack bar
 
 A floating message pill with an optional icon and action. Screen readers
 announce it when it appears. It sits 96dp up by default (`bottomClearance`)
-to clear the floating navigation bar. It does not hide by itself: remove it
-when its time is up, its action runs, or `onDismiss` is called. Place it
+to clear the floating navigation bar. In Compose and Flutter it does not
+hide by itself: remove it when its time is up, its action runs, or
+`onDismiss` is called, or let a [snack bar host](#snack-bar-host) do so.
+Place it
 at the bottom of a `Box` (Compose) or `Stack` (Flutter). It is drawn over
 whatever is under it, a floating action button too: unlike Material's
 `Scaffold`, it does not move the button up, so an app with both keeps them
@@ -2793,6 +2924,77 @@ var body: some View {
         )
 }
 ```
+
+### Snack bar host
+
+Shows floating snack bars for you, one at a time: `showM3ESnackBar` shows
+or queues one, and tells whether its action was pressed or it was
+dismissed. As in Material, one without an action leaves after 4 seconds,
+and one with an action stays until it is pressed or dismissed, unless you
+give a duration. It fades in as it grows, and sits above the navigation bar
+or the keyboard.
+
+In Compose the host is Material's `SnackbarHost` drawing the kit's snack
+bar, over a `SnackbarHostState`:
+
+<!-- snippet: kmp/snack_bar_host -->
+```kotlin
+val snackBars = remember { SnackbarHostState() }
+val scope = rememberCoroutineScope()
+Box(Modifier.fillMaxSize()) {
+    TextButton(
+        onClick = {
+            scope.launch {
+                val result = snackBars.showM3ESnackBar(
+                    message = "Entry deleted",
+                    icon = Icons.Rounded.CheckCircle,
+                    actionLabel = "Undo",
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) restore()
+            }
+        },
+    ) {
+        Text("Delete")
+    }
+    M3ESnackBarHost(snackBars, Modifier.align(Alignment.BottomCenter))
+}
+```
+
+In Flutter the host wraps the page or the whole app, and any context under
+it can show one:
+
+<!-- snippet: flutter/snack_bar_host -->
+```dart
+class HostedApp extends StatelessWidget {
+  const HostedApp({super.key, required this.home});
+
+  final Widget home;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: M3ETheme.light(),
+      // One host for the whole app: snack bars stay while pages change.
+      builder: (context, child) => M3ESnackBarHost(child: child!),
+      home: home,
+    );
+  }
+}
+
+Future<void> deleteEntry(BuildContext context, VoidCallback restore) async {
+  final result = await showM3ESnackBar(
+    context,
+    message: 'Entry deleted',
+    icon: Icons.delete_rounded,
+    actionLabel: 'Undo',
+    duration: const Duration(seconds: 10),
+  );
+  if (result == M3ESnackBarResult.actionPerformed) restore();
+}
+```
+
+In SwiftUI, `m3eFloatingSnackBar` above times itself.
 
 ## Empty, error and loading states
 

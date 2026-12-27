@@ -14,12 +14,14 @@ class KitPage extends StatefulWidget {
     required this.onShowConfirm,
     required this.onShowDestructive,
     required this.onShowSheet,
+    required this.onShowOptions,
     required this.onShowSnack,
   });
 
   final VoidCallback onShowConfirm;
   final VoidCallback onShowDestructive;
   final VoidCallback onShowSheet;
+  final VoidCallback onShowOptions;
   final ValueChanged<String> onShowSnack;
 
   @override
@@ -33,6 +35,7 @@ class _KitPageState extends State<KitPage> {
   double _slider = 2500;
   bool _isSaving = false;
   int _standardIndex = 0;
+  int _account = 0;
 
   /// Ends the loading demo: the button takes no presses while loading.
   Timer? _savingTimer;
@@ -231,6 +234,10 @@ class _KitPageState extends State<KitPage> {
           ],
         ),
         FilledButton.tonal(
+          onPressed: widget.onShowOptions,
+          child: Text('Option Sheet', style: typography.actionLabel),
+        ),
+        FilledButton.tonal(
           onPressed: () =>
               widget.onShowSnack('Floating SnackBar clears NavBar!'),
           child: Text(
@@ -238,6 +245,38 @@ class _KitPageState extends State<KitPage> {
             style: typography.actionLabel,
           ),
         ),
+        Text(
+          'List Items',
+          style: typography.cardTitle.copyWith(color: cs.onSurface),
+        ),
+        _listItems(),
+      ],
+    );
+  }
+
+  /// Material's segmented list items, one of which may be selected.
+  Widget _listItems() {
+    const accounts = ['Checking', 'Savings', 'Cash'];
+    // The default fill is `surface`, as this page is.
+    final cs = Theme.of(context).colorScheme;
+    final defaults = M3EListItemDefaults.colors(cs);
+    final colors = defaults.copyWith(
+      enabled: defaults.enabled.copyWith(container: cs.surfaceContainer),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: M3EListItemDefaults.segmentedGap,
+      children: [
+        for (final (index, account) in accounts.indexed)
+          M3ESegmentedListItem.selectable(
+            shapes: M3EListItemDefaults.segmentedShapes(index, accounts.length),
+            selected: _account == index,
+            onPressed: () => setState(() => _account = index),
+            colors: colors,
+            leading: const Icon(Icons.savings_rounded),
+            supporting: Text('Account ${index + 1}'),
+            content: Text(account),
+          ),
       ],
     );
   }

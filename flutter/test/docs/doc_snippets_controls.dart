@@ -162,6 +162,96 @@ class _FloatingSnackBarDemoState extends State<FloatingSnackBarDemo> {
   // [END floating_snack_bar]
 }
 
+class ListItemDemo extends StatefulWidget {
+  const ListItemDemo({super.key});
+
+  @override
+  State<ListItemDemo> createState() => _ListItemDemoState();
+}
+
+class _ListItemDemoState extends State<ListItemDemo> {
+  // [START list_item]
+  static const accounts = ['Checking', 'Savings', 'Cash'];
+  String account = accounts.first;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: M3EListItemDefaults.segmentedGap,
+      children: [
+        for (final (index, name) in accounts.indexed)
+          M3ESegmentedListItem.selectable(
+            shapes: M3EListItemDefaults.segmentedShapes(index, accounts.length),
+            selected: account == name,
+            onPressed: () => setState(() => account = name),
+            leading: const Icon(Icons.account_balance_wallet_rounded),
+            supporting: Text('Account ${index + 1}'),
+            content: Text(name),
+          ),
+      ],
+    );
+  }
+  // [END list_item]
+}
+
+class OptionSheetDemo extends StatefulWidget {
+  const OptionSheetDemo({super.key});
+
+  @override
+  State<OptionSheetDemo> createState() => _OptionSheetDemoState();
+}
+
+class _OptionSheetDemoState extends State<OptionSheetDemo> {
+  // [START option_sheet]
+  String order = 'Date';
+
+  Future<void> chooseOrder() async {
+    final chosen = await showM3EOptionSheet<String>(
+      context,
+      title: 'Sort by',
+      items: const ['Date', 'Amount', 'Category'],
+      selectedValue: order,
+      labelBuilder: (item) => item,
+    );
+    if (chosen != null) setState(() => order = chosen); // null: dismissed
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(onPressed: chooseOrder, child: Text('Sort by $order'));
+  }
+  // [END option_sheet]
+}
+
+// [START snack_bar_host]
+class HostedApp extends StatelessWidget {
+  const HostedApp({super.key, required this.home});
+
+  final Widget home;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: M3ETheme.light(),
+      // One host for the whole app: snack bars stay while pages change.
+      builder: (context, child) => M3ESnackBarHost(child: child!),
+      home: home,
+    );
+  }
+}
+
+Future<void> deleteEntry(BuildContext context, VoidCallback restore) async {
+  final result = await showM3ESnackBar(
+    context,
+    message: 'Entry deleted',
+    icon: Icons.delete_rounded,
+    actionLabel: 'Undo',
+    duration: const Duration(seconds: 10),
+  );
+  if (result == M3ESnackBarResult.actionPerformed) restore();
+}
+// [END snack_bar_host]
+
 // -------------------------------------------------------------- loading
 
 Widget appLoadingSnippet() {

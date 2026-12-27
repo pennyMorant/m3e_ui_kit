@@ -490,6 +490,58 @@ class M3ELinearWavyProgressIndicator extends StatefulWidget
   final double? indeterminateAmplitude
   final double? value
   final double? waveSpeed
+class M3EListItem extends StatefulWidget
+  M3EListItem.checkable({Key? key, required bool checked, required void Function(bool) onCheckedChange, void Function()? onLongPress, bool enabled = true, bool dragged = false, Widget? leading, Widget? trailing, Widget? overline, Widget? supporting, M3EListItemShapes shapes = const M3EListItemShapes(), M3EListItemColors? colors, double elevation = 0, double draggedElevation = M3EListItemDefaults.draggedElevation, EdgeInsetsGeometry contentPadding = M3EListItemDefaults.contentPadding, FocusNode? focusNode, bool autofocus = false, required Widget content})
+  const M3EListItem({Key? key, void Function()? onPressed, void Function()? onLongPress, bool enabled = true, bool dragged = false, Widget? leading, Widget? trailing, Widget? overline, Widget? supporting, M3EListItemShapes shapes = const M3EListItemShapes(), M3EListItemColors? colors, double elevation = 0, double draggedElevation = M3EListItemDefaults.draggedElevation, EdgeInsetsGeometry contentPadding = M3EListItemDefaults.contentPadding, FocusNode? focusNode, bool autofocus = false, required Widget content})
+  const M3EListItem.selectable({Key? key, required bool selected, required void Function() onPressed, void Function()? onLongPress, bool enabled = true, bool dragged = false, Widget? leading, Widget? trailing, Widget? overline, Widget? supporting, M3EListItemShapes shapes = const M3EListItemShapes(), M3EListItemColors? colors, double elevation = 0, double draggedElevation = M3EListItemDefaults.draggedElevation, EdgeInsetsGeometry contentPadding = M3EListItemDefaults.contentPadding, FocusNode? focusNode, bool autofocus = false, required Widget content})
+  final EdgeInsetsGeometry contentPadding
+  final FocusNode? focusNode
+  final M3EListItemColors? colors
+  final M3EListItemShapes shapes
+  final Widget content
+  final Widget? leading
+  final Widget? overline
+  final Widget? supporting
+  final Widget? trailing
+  final bool autofocus
+  final bool dragged
+  final bool enabled
+  final bool selected
+  final double draggedElevation
+  final double elevation
+  final void Function()? onLongPress
+  final void Function()? onPressed
+class M3EListItemColorSet
+  M3EListItemColorSet copyWith({Color? container, Color? content, Color? leading, Color? trailing, Color? overline, Color? supporting})
+  const M3EListItemColorSet({required Color container, required Color content, required Color leading, required Color trailing, required Color overline, required Color supporting})
+  final Color container
+  final Color content
+  final Color leading
+  final Color overline
+  final Color supporting
+  final Color trailing
+class M3EListItemColors
+  M3EListItemColors copyWith({M3EListItemColorSet? enabled, M3EListItemColorSet? disabled, M3EListItemColorSet? selected, M3EListItemColorSet? dragged})
+  const M3EListItemColors({required M3EListItemColorSet enabled, required M3EListItemColorSet disabled, required M3EListItemColorSet selected, required M3EListItemColorSet dragged})
+  final M3EListItemColorSet disabled
+  final M3EListItemColorSet dragged
+  final M3EListItemColorSet enabled
+  final M3EListItemColorSet selected
+abstract final class M3EListItemDefaults
+  static M3EListItemColors colors(ColorScheme scheme)
+  static M3EListItemShapes segmentedShapes(int index, int count, {M3EListItemShapes defaultShapes = const M3EListItemShapes()})
+  static const EdgeInsetsGeometry contentPadding
+  static const double draggedElevation
+  static const double segmentedGap
+class M3EListItemShapes
+  M3EListItemShapes copyWith({M3ERoundedCornerShape? shape, M3ERoundedCornerShape? selectedShape, M3ERoundedCornerShape? pressedShape, M3ERoundedCornerShape? focusedShape, M3ERoundedCornerShape? hoveredShape, M3ERoundedCornerShape? draggedShape})
+  const M3EListItemShapes({M3ERoundedCornerShape shape = m3eListItemShape, M3ERoundedCornerShape selectedShape = m3eListItemActiveShape, M3ERoundedCornerShape pressedShape = m3eListItemActiveShape, M3ERoundedCornerShape focusedShape = m3eListItemActiveShape, M3ERoundedCornerShape hoveredShape = m3eListItemHoveredShape, M3ERoundedCornerShape draggedShape = m3eListItemActiveShape})
+  final M3ERoundedCornerShape draggedShape
+  final M3ERoundedCornerShape focusedShape
+  final M3ERoundedCornerShape hoveredShape
+  final M3ERoundedCornerShape pressedShape
+  final M3ERoundedCornerShape selectedShape
+  final M3ERoundedCornerShape shape
 class M3EMediumFlexibleTopAppBar extends StatelessWidget
   const M3EMediumFlexibleTopAppBar({Key? key, required Widget title, Widget? subtitle, Widget? navigationIcon, List<Widget> actions = const <Widget>[], CrossAxisAlignment titleHorizontalAlignment = CrossAxisAlignment.start, double collapsedHeight = M3ETopAppBarDefaults.mediumAppBarCollapsedHeight, double? expandedHeight, EdgeInsets? windowInsets, M3ETopAppBarColors? colors, M3ETopAppBarScrollBehavior scrollBehavior = M3ETopAppBarScrollBehavior.exitUntilCollapsed, bool snap = true})
   final CrossAxisAlignment titleHorizontalAlignment
@@ -692,6 +744,10 @@ class M3ESegmentedCardList extends StatelessWidget
   final String? title
   final double gap
   final double outerCornerRadius
+class M3ESegmentedListItem extends M3EListItem
+  M3ESegmentedListItem.checkable({Key? key, required M3EListItemShapes shapes, required bool checked, required void Function(bool) onCheckedChange, void Function()? onLongPress, bool enabled = true, bool dragged = false, Widget? leading, Widget? trailing, Widget? overline, Widget? supporting, M3EListItemColors? colors, double elevation = 0, double draggedElevation = M3EListItemDefaults.draggedElevation, EdgeInsetsGeometry contentPadding = M3EListItemDefaults.contentPadding, FocusNode? focusNode, bool autofocus = false, required Widget content})
+  const M3ESegmentedListItem({Key? key, required M3EListItemShapes shapes, void Function()? onPressed, void Function()? onLongPress, bool enabled = true, bool dragged = false, Widget? leading, Widget? trailing, Widget? overline, Widget? supporting, M3EListItemColors? colors, double elevation = 0, double draggedElevation = M3EListItemDefaults.draggedElevation, EdgeInsetsGeometry contentPadding = M3EListItemDefaults.contentPadding, FocusNode? focusNode, bool autofocus = false, required Widget content})
+  const M3ESegmentedListItem.selectable({Key? key, required M3EListItemShapes shapes, required bool selected, required void Function() onPressed, void Function()? onLongPress, bool enabled = true, bool dragged = false, Widget? leading, Widget? trailing, Widget? overline, Widget? supporting, M3EListItemColors? colors, double elevation = 0, double draggedElevation = M3EListItemDefaults.draggedElevation, EdgeInsetsGeometry contentPadding = M3EListItemDefaults.contentPadding, FocusNode? focusNode, bool autofocus = false, required Widget content})
 class M3ESelectablePillChip<T> extends StatelessWidget
   const M3ESelectablePillChip<T>({Key? key, required T item, required bool selected, required String label, required void Function()? onSelected, void Function()? onReselected, IconData? icon, M3ESelectablePillStyle style = M3ESelectablePillStyle.filled, BorderSide Function(bool, ColorScheme)? sideBuilder, Color? selectedBackgroundColor, Color? selectedForegroundColor, Color? unselectedBackgroundColor, Color? unselectedForegroundColor, bool enableHaptics = true})
   final BorderSide Function(bool, ColorScheme)? sideBuilder
@@ -801,6 +857,19 @@ class M3EShortNavigationBarItem extends StatefulWidget
   final bool enabled
   final bool selected
   final void Function() onTap
+class M3ESnackBarHost extends StatefulWidget
+  const M3ESnackBarHost({Key? key, double bottomClearance = 96, required Widget child})
+  final Widget child
+  final double bottomClearance
+  static M3ESnackBarHostState of(BuildContext context)
+  static M3ESnackBarHostState? maybeOf(BuildContext context)
+class M3ESnackBarHostState extends State<M3ESnackBarHost>
+  Future<M3ESnackBarResult> show({required String message, IconData? icon, String? actionLabel, Duration? duration})
+  M3ESnackBarHostState()
+  void dismissCurrent()
+enum M3ESnackBarResult
+  static const M3ESnackBarResult actionPerformed
+  static const M3ESnackBarResult dismissed
 class M3ESoftPolygonBorder extends ShapeBorder
   const M3ESoftPolygonBorder({int sides = 6})
   final int sides
@@ -1216,6 +1285,8 @@ bool m3eReducedMotionOf(BuildContext context)
 ColorScheme seedColorScheme({required Color seedColor, required Brightness brightness, DynamicSchemeVariant variant = DynamicSchemeVariant.expressive})
 Future<T?> showM3EBottomSheet<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder, bool useRootNavigator = true})
 Future<bool> showM3EConfirmDialog(BuildContext context, {required String title, required String message, required String? cancelLabel, required String confirmLabel, bool isDestructive = false, IconData? icon})
+Future<T?> showM3EOptionSheet<T extends Object>(BuildContext context, {required String title, String? subtitle, required List<T> items, required T? selectedValue, required String Function(T) labelBuilder, String? Function(T)? supportingBuilder, IconData? Function(T)? iconBuilder, bool useRootNavigator = true})
+Future<M3ESnackBarResult> showM3ESnackBar(BuildContext context, {required String message, IconData? icon, String? actionLabel, Duration? duration})
 // package:m3e_ui_kit/legacy_material.dart
 class M3ELegacyMaterialBridge extends StatelessWidget
   const M3ELegacyMaterialBridge({Key? key, String? fontFamily, required Widget child})

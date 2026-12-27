@@ -56,6 +56,10 @@ public final class com/m3e/uikit/components/M3EFormControlsKt {
 	public static final fun M3EToggleRow-88mDfTA (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;JLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/m3e/uikit/components/M3EOptionSheetKt {
+	public static final fun M3EOptionSheet (Ljava/lang/String;Ljava/util/List;Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/m3e/uikit/components/M3EOverlaysKt {
 	public static final fun M3EBottomSheet (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun M3EFloatingSnackBar-PfoAEA0 (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;FLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
@@ -97,6 +101,12 @@ public final class com/m3e/uikit/components/M3ESelectablePillStyle : java/lang/E
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/m3e/uikit/components/M3ESelectablePillStyle;
 	public static fun values ()[Lcom/m3e/uikit/components/M3ESelectablePillStyle;
+}
+
+public final class com/m3e/uikit/components/M3ESnackBarHostKt {
+	public static final fun M3ESnackBarHost-6a0pyJM (Landroidx/compose/material3/SnackbarHostState;Landroidx/compose/ui/Modifier;FLandroidx/compose/runtime/Composer;II)V
+	public static final fun showM3ESnackBar (Landroidx/compose/material3/SnackbarHostState;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/material3/SnackbarDuration;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun showM3ESnackBar$default (Landroidx/compose/material3/SnackbarHostState;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/material3/SnackbarDuration;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public abstract interface class com/m3e/uikit/platform/M3EHapticFeedback {

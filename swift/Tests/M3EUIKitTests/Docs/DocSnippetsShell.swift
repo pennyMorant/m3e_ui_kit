@@ -139,6 +139,21 @@ struct BottomSheetExample: View {
     // [END bottom_sheet]
 }
 
+struct OptionSheetExample: View {
+    // [START option_sheet]
+    private let orders = ["Date", "Amount", "Category"]
+    @State private var order = "Date"
+    @State private var isChoosing = false
+
+    var body: some View {
+        Button("Sort by \(order)") { isChoosing = true }
+            .m3eOptionSheet("Sort by", isPresented: $isChoosing, items: orders, selection: $order) {
+                Text($0)
+            }
+    }
+    // [END option_sheet]
+}
+
 struct FloatingSnackBarExample: View {
     var undo: () -> Void = {}
 

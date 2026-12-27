@@ -29,6 +29,11 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   `LoadingIndicator`; `M3EGappedLinearProgress` and `M3EAnimatedRingProgress`
   are Material's progress indicators; `M3EScallopedBadge` takes one of
   `MaterialShapes`.
+- **Choosing and telling:** `M3EOptionSheet` chooses one of a list, of
+  Material's `SegmentedListItem`s, from the kit's bottom sheet, and
+  `M3ESnackBarHost` with `SnackbarHostState.showM3ESnackBar` shows the kit's
+  snack bars through Material's `SnackbarHost`, which queues, times and
+  animates them.
 - **Large screens:** `M3ENavigationSuiteScaffold` is Material's
   `NavigationSuiteScaffold` (from `material3-adaptive-navigation-suite`,
   which the kit now brings), with the kit's floating bar in place of

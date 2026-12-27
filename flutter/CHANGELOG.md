@@ -53,6 +53,12 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   to its end under reduced motion. Their few labels are Compose's own, in
   English and Chinese. Where Compose's floating toolbar settles a drag or a
   fling the wrong way, the port settles it the way the user moved it.
+- **List items:** `M3EListItem` and `M3ESegmentedListItem`, ports of
+  Compose's Expressive `ListItem` and `SegmentedListItem`: plain,
+  clickable, selectable and checkable, with their shapes, colours, heights
+  and springs. `showM3EOptionSheet` chooses one of a list from the kit's
+  bottom sheet, and `M3ESnackBarHost` with `showM3ESnackBar` queues, times
+  and animates the kit's snack bars as Compose's `SnackbarHost`.
 - **Large screens:** `M3ENavigationSuiteScaffold` chooses the navigation
   for the window as Compose's `NavigationSuiteScaffold` does: the floating
   bar (or Material's, with the standard variant) on a phone, a bar with

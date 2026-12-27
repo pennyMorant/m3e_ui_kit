@@ -63,6 +63,7 @@ does, `@ViewBuilder` content, SF Symbol names for icons.
 | `M3EShellAppBar`, `M3ESecondaryAppBar` | the navigation bar: a large title, or an inline one with a back button |
 | `M3EAddFab`, `M3EExpandableFab` | a round glass button over the content; its actions in a menu |
 | `M3EBottomSheet` | a sheet with detents |
+| `M3EOptionSheet` | a sheet of rows, a checkmark after the selected one |
 | `M3EConfirmDialog` | an alert, its confirming action destructive when asked |
 | `M3EFloatingSnackBar` | a glass capsule at the bottom that leaves by itself |
 | `M3ESearchBar` | iOS's search field |

@@ -48,8 +48,12 @@ import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +63,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,12 +77,14 @@ import com.m3e.uikit.components.M3EConfirmButton
 import com.m3e.uikit.components.M3EConfirmDialog
 import com.m3e.uikit.components.M3EEmptyStateCard
 import com.m3e.uikit.components.M3EErrorStateCard
-import com.m3e.uikit.components.M3EFloatingSnackBar
 import com.m3e.uikit.components.M3EInputField
+import com.m3e.uikit.components.M3EOptionSheet
 import com.m3e.uikit.components.M3EPillSegmentItem
 import com.m3e.uikit.components.M3EPillSegmentedControl
 import com.m3e.uikit.components.M3ESearchBar
 import com.m3e.uikit.components.M3ESegmentedCardList
+import com.m3e.uikit.components.M3ESnackBarHost
+import com.m3e.uikit.components.showM3ESnackBar
 import com.m3e.uikit.components.M3ESelectablePillGroup
 import com.m3e.uikit.components.M3ESettingRow
 import com.m3e.uikit.components.M3EStepSliderCard
@@ -110,6 +117,7 @@ import com.m3e.uikit.theme.M3EThemeMode
 import com.m3e.uikit.theme.M3EThemeTokens
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Padding for a tab's list: the last item clears the floating bar (64.dp,
@@ -153,12 +161,20 @@ fun M3ESampleApp() {
         var showConfirmDialog by remember { mutableStateOf(false) }
         var showDestructiveDialog by remember { mutableStateOf(false) }
         var showQuickSheet by remember { mutableStateOf(false) }
-        var snackMessage by remember { mutableStateOf<String?>(null) }
-
-        LaunchedEffect(snackMessage) {
-            if (snackMessage != null) {
-                delay(2800)
-                snackMessage = null
+        var showOptionSheet by remember { mutableStateOf(false) }
+        var sort by remember { mutableStateOf("Date") }
+        val snackBars = remember { SnackbarHostState() }
+        val scope = rememberCoroutineScope()
+        // Shown at once, in place of any on screen.
+        val showSnack: (String) -> Unit = { message ->
+            snackBars.currentSnackbarData?.dismiss()
+            scope.launch {
+                snackBars.showM3ESnackBar(
+                    message = message,
+                    icon = Icons.Rounded.AutoAwesome,
+                    actionLabel = "Dismiss",
+                    duration = SnackbarDuration.Short,
+                )
             }
         }
 
@@ -179,13 +195,14 @@ fun M3ESampleApp() {
                 ) { tabIndex ->
                     when (tabIndex) {
                         0 -> OverviewShowcaseTab(
-                            onShowSnack = { snackMessage = it },
+                            onShowSnack = showSnack,
                         )
                         1 -> ComponentsShowcaseTab(
                             onShowConfirm = { showConfirmDialog = true },
                             onShowDestructive = { showDestructiveDialog = true },
                             onShowSheet = { showQuickSheet = true },
-                            onShowSnack = { snackMessage = it },
+                            onShowOptions = { showOptionSheet = true },
+                            onShowSnack = showSnack,
                         )
                         else -> ThemeShowcaseTab(
                             themeMode = themeMode,
@@ -205,23 +222,7 @@ fun M3ESampleApp() {
             }
 
             // Floating SnackBar above the bottom NavBar dock
-            AnimatedVisibility(
-                visible = snackMessage != null,
-                enter = fadeIn(tween(180)) + slideInVertically(tween(200)) { it / 2 },
-                exit = fadeOut(tween(150)),
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding(),
-            ) {
-                snackMessage?.let { msg ->
-                    M3EFloatingSnackBar(
-                        message = msg,
-                        icon = Icons.Rounded.AutoAwesome,
-                        actionLabel = "Dismiss",
-                        onAction = { snackMessage = null },
-                    )
-                }
-            }
+            M3ESnackBarHost(snackBars, Modifier.align(Alignment.BottomCenter))
 
             AnimatedVisibility(
                 visible = fabExpanded,
@@ -311,10 +312,25 @@ fun M3ESampleApp() {
                     label = "Save Entry",
                     onClick = {
                         showQuickSheet = false
-                        snackMessage = "Saved $$amount"
+                        showSnack("Saved $$amount")
                     },
                 )
             }
+        }
+
+        if (showOptionSheet) {
+            M3EOptionSheet(
+                title = "Sort by",
+                items = listOf("Date", "Amount", "Category"),
+                selected = sort,
+                labelOf = { it },
+                onSelect = {
+                    sort = it
+                    showSnack("Sorted by $it")
+                },
+                onDismissRequest = { showOptionSheet = false },
+                supportingOf = { if (it == "Date") "Newest first" else null },
+            )
         }
 
         if (showConfirmDialog) {
@@ -337,7 +353,7 @@ fun M3ESampleApp() {
                 isDestructive = true,
                 onConfirm = {
                     showDestructiveDialog = false
-                    snackMessage = "Snapshot deleted"
+                    showSnack("Snapshot deleted")
                 },
                 onDismiss = { showDestructiveDialog = false },
             )
@@ -531,6 +547,7 @@ private fun ComponentsShowcaseTab(
     onShowConfirm: () -> Unit,
     onShowDestructive: () -> Unit,
     onShowSheet: () -> Unit,
+    onShowOptions: () -> Unit,
     onShowSnack: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -631,12 +648,21 @@ private fun ComponentsShowcaseTab(
                             }
                         }
                         FilledTonalButton(
+                            onClick = onShowOptions,
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Option Sheet", style = typography.actionLabel)
+                        }
+                        FilledTonalButton(
                             onClick = { onShowSnack("Floating SnackBar clears NavBar!") },
                             shape = CircleShape,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text("Preview Floating SnackBar", style = typography.actionLabel)
                         }
+                        Text("List Items", style = typography.cardTitle, color = cs.onSurface)
+                        ListItemsShowcase()
                     }
 
                     1 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -837,6 +863,30 @@ private fun ThemeShowcaseTab(
                         .background(background)
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                 )
+            }
+        }
+    }
+}
+
+/** Material's segmented list items, one of which is selected. */
+@Composable
+private fun ListItemsShowcase() {
+    val accounts = listOf("Checking", "Savings", "Cash")
+    var selected by remember { mutableIntStateOf(0) }
+    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        accounts.forEachIndexed { index, account ->
+            SegmentedListItem(
+                selected = selected == index,
+                onClick = { selected = index },
+                shapes = ListItemDefaults.segmentedShapes(index, accounts.size),
+                // The default fill is `surface`, as this page is.
+                colors = ListItemDefaults.segmentedColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
+                leadingContent = { Icon(Icons.Rounded.Savings, contentDescription = null) },
+                supportingContent = { Text("Account ${index + 1}") },
+            ) {
+                Text(account)
             }
         }
     }
