@@ -37,6 +37,9 @@ class _KitPageState extends State<KitPage> {
   int _standardIndex = 0;
   int _account = 0;
   String _period = 'Monthly';
+  double _balance = 0;
+  final _swipe = GlobalKey<M3ESwipeToDismissBoxState>();
+  final _tooltip = GlobalKey<M3ERichTooltipState>();
   final MenuController _menu = MenuController();
   String _menuSort = 'Date';
   bool _menuTotals = true;
@@ -285,6 +288,28 @@ class _KitPageState extends State<KitPage> {
           style: typography.cardTitle.copyWith(color: cs.onSurface),
         ),
         _radioButtons(),
+        Text(
+          'Swipe to Dismiss',
+          style: typography.cardTitle.copyWith(color: cs.onSurface),
+        ),
+        _swipeItem(cs),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Centred Slider',
+                style: typography.cardTitle.copyWith(color: cs.onSurface),
+              ),
+            ),
+            _balanceTooltip(),
+          ],
+        ),
+        M3ESlider(
+          value: _balance,
+          min: -1,
+          centered: true,
+          onChanged: (value) => setState(() => _balance = value),
+        ),
       ],
     );
   }
@@ -320,6 +345,45 @@ class _KitPageState extends State<KitPage> {
     child: FilledButton.tonal(
       onPressed: _menu.open,
       child: Text('Menu', style: context.m3eTypography.actionLabel),
+    ),
+  );
+
+  /// Swiped to either side, and brought back, as nothing is deleted here.
+  Widget _swipeItem(ColorScheme cs) => M3ESwipeToDismissBox(
+    key: _swipe,
+    onDismiss: (_) => _swipe.currentState?.reset(),
+    backgroundBuilder: (context, direction, target) => ColoredBox(
+      color: target == M3ESwipeToDismissValue.settled
+          ? cs.surfaceContainerHighest
+          : cs.tertiaryContainer,
+      child: Align(
+        alignment: direction == M3ESwipeToDismissValue.startToEnd
+            ? AlignmentDirectional.centerStart
+            : AlignmentDirectional.centerEnd,
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: Icon(Icons.archive_rounded),
+        ),
+      ),
+    ),
+    child: const M3EListItem(
+      leading: Icon(Icons.swipe_rounded),
+      content: Text('Swipe me'),
+    ),
+  );
+
+  Widget _balanceTooltip() => M3ERichTooltip(
+    key: _tooltip,
+    title: const Text('Centred slider'),
+    text: const Text('For a value that goes both ways from a neutral one.'),
+    caret: true,
+    persistent: true,
+    child: IconButton(
+      onPressed: () => _tooltip.currentState?.show(),
+      icon: const Icon(
+        Icons.info_outline_rounded,
+        semanticLabel: 'About the slider',
+      ),
     ),
   );
 

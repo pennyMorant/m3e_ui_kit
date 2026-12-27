@@ -37,15 +37,18 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Widgets
@@ -56,22 +59,35 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -710,6 +726,9 @@ private fun ComponentsShowcaseTab(
                             TabsShowcase()
                             Text("Radio Buttons", style = typography.cardTitle, color = cs.onSurface)
                             RadioButtonsShowcase()
+                            Text("Swipe to Dismiss", style = typography.cardTitle, color = cs.onSurface)
+                            SwipeShowcase()
+                            CentredSliderShowcase()
                         }
 
                         1 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1019,5 +1038,87 @@ private fun RadioButtonsShowcase() {
                 Text(item)
             }
         }
+    }
+}
+
+/** Swiped to either side, and brought back, as nothing is deleted here. */
+@Composable
+private fun SwipeShowcase() {
+    val cs = MaterialTheme.colorScheme
+    val state = rememberSwipeToDismissBoxState()
+    val scope = rememberCoroutineScope()
+    SwipeToDismissBox(
+        state = state,
+        onDismiss = { scope.launch { state.reset() } },
+        backgroundContent = {
+            if (state.dismissDirection != SwipeToDismissBoxValue.Settled) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            if (state.targetValue == SwipeToDismissBoxValue.Settled) {
+                                cs.surfaceContainerHighest
+                            } else {
+                                cs.tertiaryContainer
+                            },
+                        )
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = if (state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) {
+                        Alignment.CenterStart
+                    } else {
+                        Alignment.CenterEnd
+                    },
+                ) {
+                    Icon(Icons.Rounded.Archive, contentDescription = null)
+                }
+            }
+        },
+    ) {
+        ListItem(
+            Modifier.fillMaxWidth(),
+            leadingContent = { Icon(Icons.Rounded.Swipe, contentDescription = null) },
+        ) {
+            Text("Swipe me")
+        }
+    }
+}
+
+/** A slider with its bar from the middle, and a rich tooltip about it. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun CentredSliderShowcase() {
+    val balance = remember { SliderState(value = 0f, trackRange = -1f..1f) }
+    val tooltip = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Centred Slider",
+                style = M3EThemeTokens.typography.cardTitle,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                tooltip = {
+                    RichTooltip(
+                        title = { Text("Centred slider") },
+                        caretShape = TooltipDefaults.caretShape(),
+                    ) {
+                        Text("For a value that goes both ways from a neutral one.")
+                    }
+                },
+                state = tooltip,
+            ) {
+                IconButton(onClick = { scope.launch { tooltip.show() } }) {
+                    Icon(Icons.Rounded.Info, contentDescription = "About the slider")
+                }
+            }
+        }
+        Slider(
+            state = balance,
+            onValueChange = { balance.value = it },
+            track = { SliderDefaults.CenteredTrack(it) },
+        )
     }
 }

@@ -62,6 +62,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   that works with a `TabController`; `M3EPullToRefreshBox`, a port of
   `PullToRefreshBox` with its arrow or the Expressive loading indicator;
   and `M3ERadioButton`, a `Radio` at Compose's size.
+- **Swipe to dismiss, sliders and rich tooltips:** `M3ESwipeToDismissBox`,
+  a port of Compose's `SwipeToDismissBox` that can also close the gap it
+  leaves; `M3ESlider`, centred or vertical and in any of Material's track
+  sizes, which Flutter's `Slider` can't be; and `M3ERichTooltip`, a port of
+  `RichTooltip` with its caret and placement.
 - **`M3EFabMenuLocation`** puts the FAB menu in a `Scaffold`'s floating
   action button slot without a second margin.
 - **List items:** `M3EListItem` and `M3ESegmentedListItem`, ports of

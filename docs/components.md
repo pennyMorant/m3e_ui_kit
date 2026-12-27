@@ -81,6 +81,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
 | Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
 | Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` |
+| Slider, centred or vertical | Compose's `CenteredTrack`, `VerticalSlider` | `M3ESlider` | — (iOS's `Slider`) |
 | Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
 | Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — |
 | Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — |
@@ -88,6 +89,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Menu | Compose's `DropdownMenuPopup`, `DropdownMenuGroup` | `M3EDropdownMenu`, `M3EDropdownMenuGroup` | — (iOS's `Menu`) |
 | Radio button | Compose's `RadioButton` | `M3ERadioButton` | — (a `Picker`) |
 | List items | Compose's `ListItem`, `SegmentedListItem` | `M3EListItem`, `M3ESegmentedListItem` | — (iOS's `List`) |
+| Swipe to dismiss | Compose's `SwipeToDismissBox` | `M3ESwipeToDismissBox` | — (iOS's `swipeActions`) |
 | Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
 | Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
 | Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` (or `M3EInputDecoration` on a `TextField`) | `M3EInputField`, `M3EAmountField` |
@@ -111,6 +113,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Option sheet | `M3EOptionSheet` | `showM3EOptionSheet` | `m3eOptionSheet` |
 | Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` | `m3eFloatingSnackBar` |
 | Snack bar host | `M3ESnackBarHost`, `showM3ESnackBar` | `M3ESnackBarHost`, `showM3ESnackBar` | `m3eFloatingSnackBar` (it times itself) |
+| Rich tooltip | Compose's `TooltipBox`, `RichTooltip` | `M3ERichTooltip` | — (a `popover`) |
 | Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
 | Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
 | Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
@@ -476,6 +479,69 @@ var body: some View {
     ) { "$\(Int($0))" }
 }
 ```
+
+### Slider
+
+A plain slider is Material's own in both kits: Compose's `Slider`, and
+Flutter's in the kit's theme. Two more forms are here. A centred slider's
+bar grows from the middle to either side, for a value that goes both ways
+from a neutral one, such as a balance. A vertical one runs down, or up from
+the bottom, as a volume does.
+
+In Compose they are Material's own. The Flutter kit has a port, `M3ESlider`
+with `centered`, and `M3ESlider.vertical`. Its `trackSize` can be any of
+Material's five, 16, 24, 40, 56 and 96, and the handle follows.
+
+<!-- snippet: kmp/slider -->
+```kotlin
+val balance = remember { SliderState(value = 0f, trackRange = -1f..1f) }
+val volume = remember { SliderState(value = 0.4f) }
+Column {
+    // The bar grows from the middle to either side.
+    Slider(
+        state = balance,
+        onValueChange = { balance.value = it },
+        track = { SliderDefaults.CenteredTrack(it) },
+    )
+    VerticalSlider(
+        state = volume,
+        onValueChange = { volume.value = it },
+        modifier = Modifier.height(200.dp),
+        topToBottom = false, // louder is up
+    )
+}
+```
+
+<!-- snippet: flutter/slider -->
+```dart
+double balance = 0;
+double volume = 0.4;
+
+@override
+Widget build(BuildContext context) {
+  return Column(
+    children: [
+      // The bar grows from the middle to either side.
+      M3ESlider(
+        value: balance,
+        min: -1,
+        centered: true,
+        onChanged: (value) => setState(() => balance = value),
+      ),
+      SizedBox(
+        height: 200,
+        child: M3ESlider.vertical(
+          value: volume,
+          topToBottom: false, // louder is up
+          onChanged: (value) => setState(() => volume = value),
+        ),
+      ),
+    ],
+  );
+}
+```
+
+In SwiftUI use iOS's `Slider`, which can start its bar at a `neutralValue`.
 
 ### Add button
 
@@ -1268,6 +1334,88 @@ Widget build(BuildContext context) {
 
 In SwiftUI use iOS's `List`, or the kit's `M3ESegmentedCardList` with its
 rows.
+
+### Swipe to dismiss
+
+A list item that is swiped sideways to delete or archive it, with an icon
+behind it. Let go far enough, or flung, it slides out and the app is told;
+otherwise it slides back.
+
+In Compose it is Material's own, and the list closes the gap with
+`animateItem`. The Flutter kit's port can do that itself with `collapse`.
+When the swipe only did something to the item, bring it back with `reset()`,
+on the state in Compose and on `M3ESwipeToDismissBoxState` in Flutter.
+
+Someone on a screen reader can't swipe: offer the same action another way
+too, such as from a menu.
+
+<!-- snippet: kmp/swipe_to_dismiss -->
+```kotlin
+val entries = remember { mutableStateListOf("Coffee", "Lunch", "Taxi") }
+LazyColumn {
+    items(entries, key = { it }) { entry ->
+        val state = rememberSwipeToDismissBoxState()
+        SwipeToDismissBox(
+            state = state,
+            enableDismissFromStartToEnd = false,
+            onDismiss = { entries -= entry },
+            backgroundContent = {
+                // Coloured once letting go would delete.
+                val color = when (state.targetValue) {
+                    SwipeToDismissBoxValue.Settled -> MaterialTheme.colorScheme.surfaceContainerHighest
+                    else -> MaterialTheme.colorScheme.errorContainer
+                }
+                Box(
+                    Modifier.fillMaxSize().background(color).padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    Icon(Icons.Rounded.Delete, contentDescription = null)
+                }
+            },
+            modifier = Modifier.animateItem(), // the rest of the list moves up
+        ) {
+            ListItem(Modifier.fillMaxWidth()) { Text(entry) }
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/swipe_to_dismiss -->
+```dart
+final List<String> entries = ['Coffee', 'Lunch', 'Taxi'];
+
+@override
+Widget build(BuildContext context) {
+  final cs = Theme.of(context).colorScheme;
+  return ListView(
+    children: [
+      for (final entry in entries)
+        M3ESwipeToDismissBox(
+          key: ValueKey(entry), // the item's own, not its place
+          enableStartToEnd: false,
+          collapse: true,
+          onDismiss: (_) => setState(() => entries.remove(entry)),
+          backgroundBuilder: (context, direction, target) => ColoredBox(
+            // Coloured once letting go would delete.
+            color: target == M3ESwipeToDismissValue.settled
+                ? cs.surfaceContainerHighest
+                : cs.errorContainer,
+            child: const Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                child: Icon(Icons.delete_rounded),
+              ),
+            ),
+          ),
+          child: M3EListItem(content: Text(entry)),
+        ),
+    ],
+  );
+}
+```
+
+In SwiftUI use iOS's `swipeActions` on a row of a `List`.
 
 ### Text fields
 
@@ -3260,6 +3408,76 @@ Future<void> deleteEntry(BuildContext context, VoidCallback restore) async {
 ```
 
 In SwiftUI, `m3eFloatingSnackBar` above times itself.
+
+### Rich tooltip
+
+A small card that explains the thing it is beside, with a title and an
+action if you like. It shows on a long press or under a mouse, and goes
+after a moment; a persistent one stays until a tap elsewhere. For a name
+alone, use the plain tooltip, Compose's `PlainTooltip` or Flutter's
+`Tooltip`, which has its look in the kit's theme.
+
+<!-- snippet: kmp/rich_tooltip -->
+```kotlin
+val state = rememberTooltipState(isPersistent = true) // time to reach the action
+val scope = rememberCoroutineScope()
+TooltipBox(
+    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+    tooltip = {
+        RichTooltip(
+            title = { Text("Budget left") },
+            action = {
+                TextButton(
+                    onClick = {
+                        state.dismiss()
+                        onLearnMore()
+                    },
+                ) {
+                    Text("Learn more")
+                }
+            },
+        ) {
+            Text("What is left of this month's budget.")
+        }
+    },
+    state = state,
+    hasAction = true,
+) {
+    // A tap shows it too, not only a long press.
+    IconButton(onClick = { scope.launch { state.show() } }) {
+        Icon(Icons.Rounded.Info, contentDescription = "About")
+    }
+}
+```
+
+<!-- snippet: flutter/rich_tooltip -->
+```dart
+final tooltip = GlobalKey<M3ERichTooltipState>();
+
+@override
+Widget build(BuildContext context) {
+  return M3ERichTooltip(
+    key: tooltip,
+    title: const Text('Budget left'),
+    text: const Text("What is left of this month's budget."),
+    action: TextButton(
+      onPressed: () {
+        tooltip.currentState?.hide();
+        widget.onLearnMore();
+      },
+      child: const Text('Learn more'),
+    ),
+    persistent: true, // time to reach the action
+    child: IconButton(
+      // A tap shows it too, not only a long press.
+      onPressed: () => tooltip.currentState?.show(),
+      icon: const Icon(Icons.info_outline_rounded, semanticLabel: 'About'),
+    ),
+  );
+}
+```
+
+In SwiftUI use a `popover`.
 
 ## Empty, error and loading states
 

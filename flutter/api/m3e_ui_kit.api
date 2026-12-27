@@ -791,6 +791,23 @@ abstract final class M3ERadius
   static const double pill
   static const double subCard
   static const double tile
+class M3ERichTooltip extends StatefulWidget
+  const M3ERichTooltip({Key? key, Widget? title, required Widget text, Widget? action, bool persistent = false, bool caret = false, M3ETooltipPosition position = M3ETooltipPosition.above, TooltipTriggerMode triggerMode = TooltipTriggerMode.longPress, double maxWidth = 320, Color? containerColor, String? semanticsLabel, required Widget child})
+  final Color? containerColor
+  final M3ETooltipPosition position
+  final String? semanticsLabel
+  final TooltipTriggerMode triggerMode
+  final Widget child
+  final Widget text
+  final Widget? action
+  final Widget? title
+  final bool caret
+  final bool persistent
+  final double maxWidth
+class M3ERichTooltipState extends State<M3ERichTooltip>
+  M3ERichTooltipState()
+  void hide()
+  void show()
 class M3ERoundedCornerShape extends OutlinedBorder
   BorderRadius resolveRadii(Rect rect, [TextDirection? textDirection])
   M3ERoundedCornerShape.circular(double radius, {BorderSide side = BorderSide.none})
@@ -948,6 +965,26 @@ class M3EShortNavigationBarItem extends StatefulWidget
   final bool enabled
   final bool selected
   final void Function() onTap
+class M3ESlider extends StatefulWidget
+  const M3ESlider({Key? key, required double value, required void Function(double)? onChanged, void Function(double)? onChangeEnd, double min = 0, double max = 1, int? divisions, bool centered = false, double trackSize = 16, double? trackCornerSize, Color? activeColor, Color? inactiveColor, Color? thumbColor, String Function(double)? semanticFormatter, FocusNode? focusNode, bool autofocus = false})
+  const M3ESlider.vertical({Key? key, required double value, required void Function(double)? onChanged, void Function(double)? onChangeEnd, double min = 0, double max = 1, int? divisions, bool topToBottom = true, bool centered = false, double trackSize = 16, double? trackCornerSize, Color? activeColor, Color? inactiveColor, Color? thumbColor, String Function(double)? semanticFormatter, FocusNode? focusNode, bool autofocus = false})
+  final Axis axis
+  final Color? activeColor
+  final Color? inactiveColor
+  final Color? thumbColor
+  final FocusNode? focusNode
+  final String Function(double)? semanticFormatter
+  final bool autofocus
+  final bool centered
+  final bool topToBottom
+  final double max
+  final double min
+  final double trackSize
+  final double value
+  final double? trackCornerSize
+  final int? divisions
+  final void Function(double)? onChangeEnd
+  final void Function(double)? onChanged
 class M3ESnackBarHost extends StatefulWidget
   const M3ESnackBarHost({Key? key, double bottomClearance = 96, required Widget child})
   final Widget child
@@ -1100,6 +1137,26 @@ class M3EStepSliderCard extends StatefulWidget
   final double value
   final int? divisions
   final void Function(double) onChanged
+typedef M3ESwipeBackgroundBuilder = Widget Function(BuildContext, M3ESwipeToDismissValue, M3ESwipeToDismissValue)
+class M3ESwipeToDismissBox extends StatefulWidget
+  const M3ESwipeToDismissBox({Key? key, required void Function(M3ESwipeToDismissValue) onDismiss, required Widget Function(BuildContext, M3ESwipeToDismissValue, M3ESwipeToDismissValue) backgroundBuilder, bool enableStartToEnd = true, bool enableEndToStart = true, bool enabled = true, double threshold = 56, bool collapse = false, required Widget child})
+  final Widget Function(BuildContext, M3ESwipeToDismissValue, M3ESwipeToDismissValue) backgroundBuilder
+  final Widget child
+  final bool collapse
+  final bool enableEndToStart
+  final bool enableStartToEnd
+  final bool enabled
+  final double threshold
+  final void Function(M3ESwipeToDismissValue) onDismiss
+class M3ESwipeToDismissBoxState extends State<M3ESwipeToDismissBox> with TickerProviderStateMixin<M3ESwipeToDismissBox>
+  Future<void> dismiss(M3ESwipeToDismissValue direction)
+  Future<void> reset()
+  M3ESwipeToDismissBoxState()
+  M3ESwipeToDismissValue get value
+enum M3ESwipeToDismissValue
+  static const M3ESwipeToDismissValue endToStart
+  static const M3ESwipeToDismissValue settled
+  static const M3ESwipeToDismissValue startToEnd
 class M3ETab
   const M3ETab({Widget? text, Widget? icon, bool enabled = true})
   const M3ETab.leadingIcon({required Widget text, required Widget icon, bool enabled = true})
@@ -1231,6 +1288,13 @@ class M3EToggleRow extends StatelessWidget
   final String? subtitle
   final bool value
   final void Function(bool)? onChanged
+enum M3ETooltipPosition
+  static const M3ETooltipPosition above
+  static const M3ETooltipPosition below
+  static const M3ETooltipPosition end
+  static const M3ETooltipPosition left
+  static const M3ETooltipPosition right
+  static const M3ETooltipPosition start
 class M3ETopAppBar extends StatefulWidget implements PreferredSizeWidget
   const M3ETopAppBar({Key? key, required Widget title, Widget? subtitle, Widget? navigationIcon, List<Widget> actions = const <Widget>[], CrossAxisAlignment titleHorizontalAlignment = CrossAxisAlignment.start, double expandedHeight = M3ETopAppBarDefaults.topAppBarExpandedHeight, EdgeInsets? windowInsets, M3ETopAppBarColors? colors, bool Function(ScrollNotification)? notificationPredicate})
   final CrossAxisAlignment titleHorizontalAlignment

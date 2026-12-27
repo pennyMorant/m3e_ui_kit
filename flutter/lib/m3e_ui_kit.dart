@@ -38,8 +38,10 @@ export 'src/controls/m3e_segmented_card_list.dart';
 export 'src/controls/m3e_expandable_pill_tile.dart';
 export 'src/controls/m3e_selectable_pill_group.dart';
 export 'src/controls/m3e_setting_rows.dart';
+export 'src/controls/m3e_slider.dart';
 export 'src/controls/m3e_split_button.dart';
 export 'src/controls/m3e_step_slider_card.dart' show M3EStepSliderCard;
+export 'src/controls/m3e_swipe_to_dismiss_box.dart';
 export 'src/controls/m3e_toggle_button.dart';
 
 // Navigation
@@ -70,6 +72,7 @@ export 'src/surfaces/m3e_search_bar.dart';
 export 'src/overlays/m3e_bottom_sheet.dart' show showM3EBottomSheet;
 export 'src/overlays/m3e_floating_snack_bar.dart';
 export 'src/overlays/m3e_option_sheet.dart';
+export 'src/overlays/m3e_rich_tooltip.dart';
 export 'src/overlays/m3e_snack_bar_host.dart';
 
 // States & Dialogs

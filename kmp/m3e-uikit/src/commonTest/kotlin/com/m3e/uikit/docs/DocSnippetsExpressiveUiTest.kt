@@ -21,12 +21,14 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -45,6 +47,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
@@ -118,6 +121,37 @@ class DocSnippetsExpressiveUiTest : UiTest() {
         onNodeWithText("Monthly").assertIsSelected()
         onNodeWithText("Yearly").performClick()
         onNodeWithText("Yearly").assertIsSelected()
+    }
+
+    @Test
+    fun swipeToDismiss() = runComposeUiTest {
+        show { SwipeToDismissSnippet() }
+        onNodeWithText("Lunch").performTouchInput { swipeLeft(startX = right, endX = left - 400f) }
+        waitForIdle()
+        onNodeWithText("Lunch").assertDoesNotExist()
+        onNodeWithText("Taxi").assertIsDisplayed()
+    }
+
+    @Test
+    fun slider() = runComposeUiTest {
+        show { SliderSnippet() }
+        val sliders = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+        sliders.assertCountEquals(2)
+        sliders[0].performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
+        waitForIdle()
+        sliders[0].assertRangeInfoEquals(ProgressBarRangeInfo(0.5f, -1f..1f, 0))
+    }
+
+    @Test
+    fun richTooltip() = runComposeUiTest {
+        var opened = 0
+        show { RichTooltipSnippet(onLearnMore = { opened++ }) }
+        onNodeWithContentDescription("About").performClick()
+        waitForIdle()
+        onNodeWithText("Learn more").performClick()
+        waitForIdle()
+        assertEquals(1, opened)
+        onNodeWithText("Budget left").assertDoesNotExist()
     }
 
     @Test

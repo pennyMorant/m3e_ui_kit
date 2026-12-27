@@ -1,6 +1,7 @@
 package com.m3e.uikit.docs
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -47,6 +48,8 @@ import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -72,28 +75,43 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RichTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDropdownMenuItem
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDragHandle
+import androidx.compose.material3.VerticalSlider
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -330,6 +348,98 @@ fun RadioButtonSnippet() {
         }
     }
     // [END radio_button]
+}
+
+@Composable
+fun SwipeToDismissSnippet() {
+    // [START swipe_to_dismiss]
+    val entries = remember { mutableStateListOf("Coffee", "Lunch", "Taxi") }
+    LazyColumn {
+        items(entries, key = { it }) { entry ->
+            val state = rememberSwipeToDismissBoxState()
+            SwipeToDismissBox(
+                state = state,
+                enableDismissFromStartToEnd = false,
+                onDismiss = { entries -= entry },
+                backgroundContent = {
+                    // Coloured once letting go would delete.
+                    val color = when (state.targetValue) {
+                        SwipeToDismissBoxValue.Settled -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        else -> MaterialTheme.colorScheme.errorContainer
+                    }
+                    Box(
+                        Modifier.fillMaxSize().background(color).padding(horizontal = 24.dp),
+                        contentAlignment = Alignment.CenterEnd,
+                    ) {
+                        Icon(Icons.Rounded.Delete, contentDescription = null)
+                    }
+                },
+                modifier = Modifier.animateItem(), // the rest of the list moves up
+            ) {
+                ListItem(Modifier.fillMaxWidth()) { Text(entry) }
+            }
+        }
+    }
+    // [END swipe_to_dismiss]
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun SliderSnippet() {
+    // [START slider]
+    val balance = remember { SliderState(value = 0f, trackRange = -1f..1f) }
+    val volume = remember { SliderState(value = 0.4f) }
+    Column {
+        // The bar grows from the middle to either side.
+        Slider(
+            state = balance,
+            onValueChange = { balance.value = it },
+            track = { SliderDefaults.CenteredTrack(it) },
+        )
+        VerticalSlider(
+            state = volume,
+            onValueChange = { volume.value = it },
+            modifier = Modifier.height(200.dp),
+            topToBottom = false, // louder is up
+        )
+    }
+    // [END slider]
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RichTooltipSnippet(onLearnMore: () -> Unit) {
+    // [START rich_tooltip]
+    val state = rememberTooltipState(isPersistent = true) // time to reach the action
+    val scope = rememberCoroutineScope()
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = {
+            RichTooltip(
+                title = { Text("Budget left") },
+                action = {
+                    TextButton(
+                        onClick = {
+                            state.dismiss()
+                            onLearnMore()
+                        },
+                    ) {
+                        Text("Learn more")
+                    }
+                },
+            ) {
+                Text("What is left of this month's budget.")
+            }
+        },
+        state = state,
+        hasAction = true,
+    ) {
+        // A tap shows it too, not only a long press.
+        IconButton(onClick = { scope.launch { state.show() } }) {
+            Icon(Icons.Rounded.Info, contentDescription = "About")
+        }
+    }
+    // [END rich_tooltip]
 }
 
 @Composable

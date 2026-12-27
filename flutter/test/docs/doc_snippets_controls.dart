@@ -296,6 +296,123 @@ class _RadioButtonDemoState extends State<RadioButtonDemo> {
   // [END radio_button]
 }
 
+class SwipeDemo extends StatefulWidget {
+  const SwipeDemo({super.key});
+
+  @override
+  State<SwipeDemo> createState() => _SwipeDemoState();
+}
+
+class _SwipeDemoState extends State<SwipeDemo> {
+  // [START swipe_to_dismiss]
+  final List<String> entries = ['Coffee', 'Lunch', 'Taxi'];
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListView(
+      children: [
+        for (final entry in entries)
+          M3ESwipeToDismissBox(
+            key: ValueKey(entry), // the item's own, not its place
+            enableStartToEnd: false,
+            collapse: true,
+            onDismiss: (_) => setState(() => entries.remove(entry)),
+            backgroundBuilder: (context, direction, target) => ColoredBox(
+              // Coloured once letting go would delete.
+              color: target == M3ESwipeToDismissValue.settled
+                  ? cs.surfaceContainerHighest
+                  : cs.errorContainer,
+              child: const Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Icon(Icons.delete_rounded),
+                ),
+              ),
+            ),
+            child: M3EListItem(content: Text(entry)),
+          ),
+      ],
+    );
+  }
+  // [END swipe_to_dismiss]
+}
+
+class SlidersDemo extends StatefulWidget {
+  const SlidersDemo({super.key});
+
+  @override
+  State<SlidersDemo> createState() => _SlidersDemoState();
+}
+
+class _SlidersDemoState extends State<SlidersDemo> {
+  // [START slider]
+  double balance = 0;
+  double volume = 0.4;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // The bar grows from the middle to either side.
+        M3ESlider(
+          value: balance,
+          min: -1,
+          centered: true,
+          onChanged: (value) => setState(() => balance = value),
+        ),
+        SizedBox(
+          height: 200,
+          child: M3ESlider.vertical(
+            value: volume,
+            topToBottom: false, // louder is up
+            onChanged: (value) => setState(() => volume = value),
+          ),
+        ),
+      ],
+    );
+  }
+  // [END slider]
+}
+
+class RichTooltipDemo extends StatefulWidget {
+  const RichTooltipDemo({super.key, required this.onLearnMore});
+
+  final VoidCallback onLearnMore;
+
+  @override
+  State<RichTooltipDemo> createState() => _RichTooltipDemoState();
+}
+
+class _RichTooltipDemoState extends State<RichTooltipDemo> {
+  // [START rich_tooltip]
+  final tooltip = GlobalKey<M3ERichTooltipState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return M3ERichTooltip(
+      key: tooltip,
+      title: const Text('Budget left'),
+      text: const Text("What is left of this month's budget."),
+      action: TextButton(
+        onPressed: () {
+          tooltip.currentState?.hide();
+          widget.onLearnMore();
+        },
+        child: const Text('Learn more'),
+      ),
+      persistent: true, // time to reach the action
+      child: IconButton(
+        // A tap shows it too, not only a long press.
+        onPressed: () => tooltip.currentState?.show(),
+        icon: const Icon(Icons.info_outline_rounded, semanticLabel: 'About'),
+      ),
+    );
+  }
+  // [END rich_tooltip]
+}
+
 Widget tabsSnippet() {
   // [START tabs]
   return const DefaultTabController(

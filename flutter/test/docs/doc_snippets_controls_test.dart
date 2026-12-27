@@ -166,6 +166,42 @@ void main() {
     expect(group(), 'Weekly');
   });
 
+  testWidgets('swipe to dismiss', (tester) async {
+    await _show(
+      tester,
+      const SizedBox(height: 300, child: snippets.SwipeDemo()),
+    );
+    await tester.drag(find.text('Lunch'), const Offset(-300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Lunch'), findsNothing);
+    expect(find.text('Taxi'), findsOneWidget);
+    await tester.drag(find.text('Taxi'), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Taxi'), findsOneWidget);
+  });
+
+  testWidgets('slider', (tester) async {
+    await _show(tester, const snippets.SlidersDemo());
+    M3ESlider slider(int index) =>
+        tester.widgetList<M3ESlider>(find.byType(M3ESlider)).elementAt(index);
+    await tester.drag(find.byType(M3ESlider).first, const Offset(100, 0));
+    await tester.drag(find.byType(M3ESlider).last, const Offset(0, -60));
+    await tester.pump();
+    expect(slider(0).value, greaterThan(0));
+    expect(slider(1).value, greaterThan(0.5));
+  });
+
+  testWidgets('rich tooltip', (tester) async {
+    var opened = 0;
+    await _show(tester, snippets.RichTooltipDemo(onLearnMore: () => opened++));
+    await tester.tap(find.byType(IconButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Learn more'));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    expect(find.text('Budget left'), findsNothing);
+  });
+
   testWidgets('tabs', (tester) async {
     await _show(tester, SizedBox(height: 300, child: snippets.tabsSnippet()));
     await tester.tap(find.text('Income'));
