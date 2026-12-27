@@ -86,6 +86,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — |
 | Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — |
 | Menu | Compose's `DropdownMenuPopup`, `DropdownMenuGroup` | `M3EDropdownMenu`, `M3EDropdownMenuGroup` | — (iOS's `Menu`) |
+| Radio button | Compose's `RadioButton` | `M3ERadioButton` | — (a `Picker`) |
 | List items | Compose's `ListItem`, `SegmentedListItem` | `M3EListItem`, `M3ESegmentedListItem` | — (iOS's `List`) |
 | Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
 | Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
@@ -99,6 +100,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Wide navigation rail | Compose's `WideNavigationRail`, `ModalWideNavigationRail` | `M3EWideNavigationRail`, `M3EModalWideNavigationRail` | — |
 | Floating toolbar | Compose's `HorizontalFloatingToolbar`, `VerticalFloatingToolbar` | `M3EHorizontalFloatingToolbar`, `M3EVerticalFloatingToolbar` | — |
 | Drag handle | Compose's `VerticalDragHandle` | `M3EVerticalDragHandle` | — |
+| Tabs | Compose's `PrimaryTabRow`, `SecondaryTabRow` and scrollable forms | `M3ETabRow` | — (a segmented `Picker`) |
 | Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
 | FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) | `M3EExpandableFab` (its actions in a menu) |
 | App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` | `m3eShellAppBar`, `m3eSecondaryAppBar` (the navigation bar) |
@@ -113,6 +115,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
 | Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
 | App loading screen | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` |
+| Pull to refresh | Compose's `PullToRefreshBox` | `M3EPullToRefreshBox` | — (iOS's `refreshable`) |
 | Staggered entrance | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` |
 | Currency text | `M3ECurrencyText` | `M3ECurrencyText` | `M3ECurrencyText` |
 | Linear progress | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` |
@@ -1026,6 +1029,67 @@ Widget build(BuildContext context) {
 
 In SwiftUI use iOS's `Menu`, with a `Section` for each group and a `Picker`
 or `Toggle` for choices.
+
+### Radio button
+
+One choice of a few that are all in sight. In Compose it is Material's own.
+Flutter's `Radio` is drawn 2 smaller than Compose's, so the Flutter kit has
+`M3ERadioButton`, which is a `Radio` at Compose's size; the `RadioGroup`
+above it holds the choice.
+
+<!-- snippet: kmp/radio_button -->
+```kotlin
+var period by remember { mutableStateOf("Monthly") }
+Column(Modifier.selectableGroup()) {
+    listOf("Weekly", "Monthly", "Yearly").forEach { item ->
+        // The whole row selects, and is read as one.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .selectable(selected = period == item, role = Role.RadioButton) { period = item }
+                .padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RadioButton(selected = period == item, onClick = null)
+            Text(item)
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/radio_button -->
+```dart
+String period = 'Monthly';
+
+@override
+Widget build(BuildContext context) {
+  return RadioGroup<String>(
+    groupValue: period,
+    onChanged: (value) => setState(() => period = value ?? period),
+    child: Column(
+      children: [
+        for (final item in const ['Weekly', 'Monthly', 'Yearly'])
+          // The label selects too, and is read with the button.
+          MergeSemantics(
+            child: InkWell(
+              onTap: () => setState(() => period = item),
+              child: Row(
+                children: [
+                  M3ERadioButton<String>(value: item),
+                  Text(item),
+                ],
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+```
+
+In SwiftUI use a `Picker`, inline in a `List`.
 
 ## Lists and forms
 
@@ -2016,6 +2080,78 @@ Widget build(BuildContext context) {
   );
 }
 ```
+
+### Tabs
+
+Material's tabs, for the sections of a page. In a primary row the indicator
+is as wide as the label; a secondary row, for parts of a section, has it as
+wide as the tab. Either springs to the tab that is selected. When the tabs
+don't fit, a scrollable row keeps the selected one in the middle.
+
+In Compose they are Material's own: `PrimaryTabRow`, `SecondaryTabRow`,
+`PrimaryScrollableTabRow` and `SecondaryScrollableTabRow`, with `Tab` or
+`LeadingIconTab`. The Flutter kit has a port with the same four forms,
+`M3ETabRow`, `.secondary`, `.scrollable` and `.secondaryScrollable`. It takes
+a `TabController` where Flutter's `TabBar` does, so it works with a
+`TabBarView`, and as an app bar's `bottom`.
+
+As in Compose, a tab that isn't selected has the selected one's colour. For
+the quieter `onSurfaceVariant` of Material's guidelines, pass
+`unselectedContentColor` to Compose's `Tab`, or `unselectedColor` to
+`M3ETabRow`.
+
+<!-- snippet: kmp/tabs -->
+```kotlin
+val tabs = listOf("Expenses", "Income", "Transfers")
+val pager = rememberPagerState { tabs.size }
+val scope = rememberCoroutineScope()
+Column {
+    PrimaryTabRow(selectedTabIndex = pager.currentPage) {
+        tabs.forEachIndexed { index, tab ->
+            Tab(
+                selected = pager.currentPage == index,
+                onClick = { scope.launch { pager.animateScrollToPage(index) } },
+                text = { Text(tab) },
+            )
+        }
+    }
+    HorizontalPager(pager, Modifier.weight(1f)) { page ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("No ${tabs[page].lowercase()}")
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/tabs -->
+```dart
+return const DefaultTabController(
+  length: 3,
+  child: Column(
+    children: [
+      M3ETabRow(
+        tabs: [
+          M3ETab(text: Text('Expenses')),
+          M3ETab(text: Text('Income')),
+          M3ETab(text: Text('Transfers')),
+        ],
+      ),
+      Expanded(
+        child: TabBarView(
+          children: [
+            Center(child: Text('No expenses')),
+            Center(child: Text('No income')),
+            Center(child: Text('No transfers')),
+          ],
+        ),
+      ),
+    ],
+  ),
+);
+```
+
+In SwiftUI use a segmented `Picker`, or the kit's
+[pill segmented control](#pill-segmented-control).
 
 ### Tab stack
 
@@ -3304,6 +3440,67 @@ In SwiftUI the indicator is iOS's large activity indicator.
 ```swift
 M3EAppLoadingScreen(systemImage: "wallet.bifold.fill")
 ```
+
+### Pull to refresh
+
+Pulling a list down past its top brings out an indicator, and letting go
+once it is far enough refreshes. There are two: Compose's default, an arrow
+that becomes a spinner, and the Expressive loading indicator, which takes
+shape as it is pulled.
+
+In Compose it is Material's own, and you say when the refresh is running;
+the loading indicator is still experimental there. In the Flutter kit's port
+the refresh is a `Future`, as with Flutter's `RefreshIndicator`, and
+`M3EPullToRefreshBoxState.show` starts one without a pull.
+
+<!-- snippet: kmp/pull_to_refresh -->
+```kotlin
+var refreshing by remember { mutableStateOf(false) }
+val state = rememberPullToRefreshState()
+val scope = rememberCoroutineScope()
+PullToRefreshBox(
+    isRefreshing = refreshing,
+    onRefresh = {
+        scope.launch {
+            refreshing = true
+            try {
+                reload()
+            } finally {
+                refreshing = false
+            }
+        }
+    },
+    state = state,
+    indicator = {
+        // Leave this out for the arrow and spinner.
+        PullToRefreshDefaults.LoadingIndicator(
+            state = state,
+            isRefreshing = refreshing,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
+    },
+) {
+    LazyColumn(Modifier.fillMaxSize()) {
+        items(entries) { entry -> ListItem { Text(entry) } }
+    }
+}
+```
+
+<!-- snippet: flutter/pull_to_refresh -->
+```dart
+return M3EPullToRefreshBox.loadingIndicator(
+  onRefresh: reload, // the indicator stays until it completes
+  child: ListView(
+    // So that a short list can be pulled too.
+    physics: const AlwaysScrollableScrollPhysics(),
+    children: [
+      for (final entry in entries) M3EListItem(content: Text(entry)),
+    ],
+  ),
+);
+```
+
+In SwiftUI use iOS's `refreshable`.
 
 ### Staggered entrance
 

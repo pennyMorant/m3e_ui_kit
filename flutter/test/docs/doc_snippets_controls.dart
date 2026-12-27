@@ -258,6 +258,90 @@ class _MenuDemoState extends State<MenuDemo> {
   // [END dropdown_menu]
 }
 
+class RadioButtonDemo extends StatefulWidget {
+  const RadioButtonDemo({super.key});
+
+  @override
+  State<RadioButtonDemo> createState() => _RadioButtonDemoState();
+}
+
+class _RadioButtonDemoState extends State<RadioButtonDemo> {
+  // [START radio_button]
+  String period = 'Monthly';
+
+  @override
+  Widget build(BuildContext context) {
+    return RadioGroup<String>(
+      groupValue: period,
+      onChanged: (value) => setState(() => period = value ?? period),
+      child: Column(
+        children: [
+          for (final item in const ['Weekly', 'Monthly', 'Yearly'])
+            // The label selects too, and is read with the button.
+            MergeSemantics(
+              child: InkWell(
+                onTap: () => setState(() => period = item),
+                child: Row(
+                  children: [
+                    M3ERadioButton<String>(value: item),
+                    Text(item),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+  // [END radio_button]
+}
+
+Widget tabsSnippet() {
+  // [START tabs]
+  return const DefaultTabController(
+    length: 3,
+    child: Column(
+      children: [
+        M3ETabRow(
+          tabs: [
+            M3ETab(text: Text('Expenses')),
+            M3ETab(text: Text('Income')),
+            M3ETab(text: Text('Transfers')),
+          ],
+        ),
+        Expanded(
+          child: TabBarView(
+            children: [
+              Center(child: Text('No expenses')),
+              Center(child: Text('No income')),
+              Center(child: Text('No transfers')),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  // [END tabs]
+}
+
+Widget pullToRefreshSnippet(
+  List<String> entries,
+  Future<void> Function() reload,
+) {
+  // [START pull_to_refresh]
+  return M3EPullToRefreshBox.loadingIndicator(
+    onRefresh: reload, // the indicator stays until it completes
+    child: ListView(
+      // So that a short list can be pulled too.
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        for (final entry in entries) M3EListItem(content: Text(entry)),
+      ],
+    ),
+  );
+  // [END pull_to_refresh]
+}
+
 class OptionSheetDemo extends StatefulWidget {
   const OptionSheetDemo({super.key});
 

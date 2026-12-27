@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
@@ -50,18 +52,26 @@ import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,6 +86,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EAmountField
 import com.m3e.uikit.components.M3EBottomSheet
@@ -548,6 +559,7 @@ private fun OverviewShowcaseTab(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ComponentsShowcaseTab(
     onShowConfirm: () -> Unit,
@@ -573,154 +585,181 @@ private fun ComponentsShowcaseTab(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = tabListPadding(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    var refreshing by remember { mutableStateOf(false) }
+    val refreshState = rememberPullToRefreshState()
+    val scope = rememberCoroutineScope()
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            // Nothing to load here: a wait to show the indicator.
+            scope.launch {
+                refreshing = true
+                delay(1500)
+                refreshing = false
+            }
+        },
+        state = refreshState,
+        indicator = {
+            PullToRefreshDefaults.LoadingIndicator(
+                state = refreshState,
+                isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        },
     ) {
-        item {
-            M3ESearchBar(
-                query = query,
-                onQueryChange = { query = it },
-                placeholder = "Search components...",
-            )
-        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = tabListPadding(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item {
+                M3ESearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "Search components...",
+                )
+            }
 
-        item {
-            M3EPillSegmentedControl(
-                value = selectedSegment,
-                items = listOf(
-                    M3EPillSegmentItem(0, "Forms"),
-                    M3EPillSegmentItem(1, "States"),
-                    M3EPillSegmentItem(2, "Skeleton"),
-                ),
-                onValueChange = { selectedSegment = it },
-            )
-        }
+            item {
+                M3EPillSegmentedControl(
+                    value = selectedSegment,
+                    items = listOf(
+                        M3EPillSegmentItem(0, "Forms"),
+                        M3EPillSegmentItem(1, "States"),
+                        M3EPillSegmentItem(2, "Skeleton"),
+                    ),
+                    onValueChange = { selectedSegment = it },
+                )
+            }
 
-        item {
-            AnimatedContent(
-                targetState = selectedSegment,
-                transitionSpec = {
-                    if (reducedMotion) {
-                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    } else {
-                        val easeOut = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
-                        val easeIn = CubicBezierEasing(0.32f, 0f, 0.67f, 0f)
-                        (fadeIn(tween(190, easing = easeOut)) +
-                            slideInVertically(tween(190, easing = easeOut)) { (it * 0.018f).toInt() }) togetherWith
-                            fadeOut(tween(190, easing = easeIn))
-                    }
-                },
-                label = "kitSubTab",
-            ) { tab ->
-                when (tab) {
-                    0 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        M3EStepSliderCard(
-                            title = "Extra Deduction Simulator",
-                            subtitle = "Triggers selectionClick() per step",
-                            value = sliderVal,
-                            onValueChange = { sliderVal = it },
-                            valueRange = 0f..10000f,
-                            steps = 19,
-                            valueFormatter = { "$${it.roundToInt()}" },
-                        )
-                        Text("Selectable Pill Group", style = typography.cardTitle, color = cs.onSurface)
-                        M3ESelectablePillGroup(
-                            items = listOf("Q1", "Q2", "Q3", "Q4", "Annual"),
-                            selected = selectedChip,
-                            labelOf = { it },
-                            onSelect = { selectedChip = it },
-                        )
-                        M3EConfirmButton(
-                            label = "Show Loading State",
-                            loading = isSaving,
-                            onClick = { isSaving = true },
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            FilledTonalButton(
-                                onClick = onShowSheet,
-                                shape = CircleShape,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text("Bottom Sheet", style = typography.actionLabel)
+            item {
+                AnimatedContent(
+                    targetState = selectedSegment,
+                    transitionSpec = {
+                        if (reducedMotion) {
+                            fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                        } else {
+                            val easeOut = CubicBezierEasing(0.33f, 1f, 0.68f, 1f)
+                            val easeIn = CubicBezierEasing(0.32f, 0f, 0.67f, 0f)
+                            (fadeIn(tween(190, easing = easeOut)) +
+                                slideInVertically(tween(190, easing = easeOut)) { (it * 0.018f).toInt() }) togetherWith
+                                fadeOut(tween(190, easing = easeIn))
+                        }
+                    },
+                    label = "kitSubTab",
+                ) { tab ->
+                    when (tab) {
+                        0 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            M3EStepSliderCard(
+                                title = "Extra Deduction Simulator",
+                                subtitle = "Triggers selectionClick() per step",
+                                value = sliderVal,
+                                onValueChange = { sliderVal = it },
+                                valueRange = 0f..10000f,
+                                steps = 19,
+                                valueFormatter = { "$${it.roundToInt()}" },
+                            )
+                            Text("Selectable Pill Group", style = typography.cardTitle, color = cs.onSurface)
+                            M3ESelectablePillGroup(
+                                items = listOf("Q1", "Q2", "Q3", "Q4", "Annual"),
+                                selected = selectedChip,
+                                labelOf = { it },
+                                onSelect = { selectedChip = it },
+                            )
+                            M3EConfirmButton(
+                                label = "Show Loading State",
+                                loading = isSaving,
+                                onClick = { isSaving = true },
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                FilledTonalButton(
+                                    onClick = onShowSheet,
+                                    shape = CircleShape,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text("Bottom Sheet", style = typography.actionLabel)
+                                }
+                                FilledTonalButton(
+                                    onClick = onShowConfirm,
+                                    shape = CircleShape,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text("Dialog", style = typography.actionLabel)
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                FilledTonalButton(
+                                    onClick = onShowOptions,
+                                    shape = CircleShape,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text("Option Sheet", style = typography.actionLabel)
+                                }
+                                MenuShowcase(Modifier.weight(1f))
                             }
                             FilledTonalButton(
-                                onClick = onShowConfirm,
+                                onClick = { onShowSnack("Floating SnackBar clears NavBar!") },
                                 shape = CircleShape,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text("Dialog", style = typography.actionLabel)
+                                Text("Preview Floating SnackBar", style = typography.actionLabel)
                             }
+                            Text("List Items", style = typography.cardTitle, color = cs.onSurface)
+                            ListItemsShowcase()
+                            Text("Tabs", style = typography.cardTitle, color = cs.onSurface)
+                            TabsShowcase()
+                            Text("Radio Buttons", style = typography.cardTitle, color = cs.onSurface)
+                            RadioButtonsShowcase()
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            FilledTonalButton(
-                                onClick = onShowOptions,
-                                shape = CircleShape,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text("Option Sheet", style = typography.actionLabel)
-                            }
-                            MenuShowcase(Modifier.weight(1f))
-                        }
-                        FilledTonalButton(
-                            onClick = { onShowSnack("Floating SnackBar clears NavBar!") },
-                            shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("Preview Floating SnackBar", style = typography.actionLabel)
-                        }
-                        Text("List Items", style = typography.cardTitle, color = cs.onSurface)
-                        ListItemsShowcase()
-                    }
 
-                    1 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        M3EEmptyStateCard(
-                            title = "No Records Yet",
-                            subtitle = "Unified borderless empty state card using surfaceContainer.",
-                            actionLabel = "Add First Item",
-                            onAction = onShowSheet,
-                        )
-                        M3EErrorStateCard(
-                            title = "Sync Interrupted",
-                            message = "Unified error retry card with errorContainer tonal badge.",
-                            onRetry = onShowDestructive,
-                            retryIcon = Icons.Rounded.Refresh,
-                        )
-                    }
+                        1 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            M3EEmptyStateCard(
+                                title = "No Records Yet",
+                                subtitle = "Unified borderless empty state card using surfaceContainer.",
+                                actionLabel = "Add First Item",
+                                onAction = onShowSheet,
+                            )
+                            M3EErrorStateCard(
+                                title = "Sync Interrupted",
+                                message = "Unified error retry card with errorContainer tonal badge.",
+                                onRetry = onShowDestructive,
+                                retryIcon = Icons.Rounded.Refresh,
+                            )
+                        }
 
-                    else -> Box(modifier = Modifier.height(420.dp)) {
-                        M3EPageSkeleton()
+                        else -> Box(modifier = Modifier.height(420.dp)) {
+                            M3EPageSkeleton()
+                        }
                     }
                 }
             }
-        }
 
-        item {
-            Text("Standard Nav Bar", style = typography.sectionTitle, color = cs.onSurface)
-            Spacer(Modifier.height(10.dp))
-            var standardIndex by remember { mutableIntStateOf(0) }
-            // In a card here, not at the screen's bottom edge: take the
-            // navigation bar inset away so the bar does not pad for it.
-            Surface(
-                shape = M3ERadius.cardShape,
-                color = cs.surfaceContainer,
-                modifier = Modifier.consumeWindowInsets(WindowInsets.navigationBars),
-            ) {
-                M3ENavBar(
-                    currentIndex = standardIndex,
-                    destinations = sampleDestinations,
-                    onDestinationSelected = { standardIndex = it },
-                    variant = M3ENavBarVariant.Standard,
-                )
+            item {
+                Text("Standard Nav Bar", style = typography.sectionTitle, color = cs.onSurface)
+                Spacer(Modifier.height(10.dp))
+                var standardIndex by remember { mutableIntStateOf(0) }
+                // In a card here, not at the screen's bottom edge: take the
+                // navigation bar inset away so the bar does not pad for it.
+                Surface(
+                    shape = M3ERadius.cardShape,
+                    color = cs.surfaceContainer,
+                    modifier = Modifier.consumeWindowInsets(WindowInsets.navigationBars),
+                ) {
+                    M3ENavBar(
+                        currentIndex = standardIndex,
+                        destinations = sampleDestinations,
+                        onDestinationSelected = { standardIndex = it },
+                        variant = M3ENavBarVariant.Standard,
+                    )
+                }
             }
-        }
 
-        item {
-            Text("App Loading Screen", style = typography.sectionTitle, color = cs.onSurface)
-            Spacer(Modifier.height(10.dp))
-            Surface(shape = M3ERadius.cardShape, modifier = Modifier.height(260.dp)) {
-                M3EAppLoadingScreen()
+            item {
+                Text("App Loading Screen", style = typography.sectionTitle, color = cs.onSurface)
+                Spacer(Modifier.height(10.dp))
+                Surface(shape = M3ERadius.cardShape, modifier = Modifier.height(260.dp)) {
+                    M3EAppLoadingScreen()
+                }
             }
         }
     }
@@ -945,6 +984,39 @@ private fun MenuShowcase(modifier: Modifier = Modifier) {
                     shapes = MenuDefaults.itemShape(0, 1),
                     checkedLeadingIcon = check,
                 )
+            }
+        }
+    }
+}
+
+/** Material's primary tabs. */
+@Composable
+private fun TabsShowcase() {
+    var selected by remember { mutableIntStateOf(0) }
+    PrimaryTabRow(selectedTabIndex = selected) {
+        listOf("Expenses", "Income", "Transfers").forEachIndexed { index, tab ->
+            Tab(selected = selected == index, onClick = { selected = index }, text = { Text(tab) })
+        }
+    }
+}
+
+/** Material's radio buttons. */
+@Composable
+private fun RadioButtonsShowcase() {
+    var period by remember { mutableStateOf("Monthly") }
+    Row(Modifier.selectableGroup()) {
+        listOf("Weekly", "Monthly", "Yearly").forEach { item ->
+            Row(
+                Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .selectable(selected = period == item, role = Role.RadioButton) { period = item }
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = period == item, onClick = null)
+                Text(item)
             }
         }
     }

@@ -749,10 +749,35 @@ class M3EPressableCard extends StatefulWidget
   final ShapeBorder? shape
   final Widget child
   final void Function() onPressed
+class M3EPullToRefreshBox extends StatefulWidget
+  const M3EPullToRefreshBox({Key? key, required Future<void> Function() onRefresh, bool enabled = true, double threshold = 80, double maxDistance = 80, double edgeOffset = 0, Color? containerColor, Color? color, String? semanticsLabel, bool Function(ScrollNotification) notificationPredicate = defaultScrollNotificationPredicate, required Widget child})
+  const M3EPullToRefreshBox.loadingIndicator({Key? key, required Future<void> Function() onRefresh, bool enabled = true, double threshold = 80, double maxDistance = 80, double edgeOffset = 0, Color? containerColor, Color? color, String? semanticsLabel, bool Function(ScrollNotification) notificationPredicate = defaultScrollNotificationPredicate, required Widget child})
+  final Color? color
+  final Color? containerColor
+  final Future<void> Function() onRefresh
+  final String? semanticsLabel
+  final Widget child
+  final bool Function(ScrollNotification) notificationPredicate
+  final bool enabled
+  final double edgeOffset
+  final double maxDistance
+  final double threshold
+class M3EPullToRefreshBoxState extends State<M3EPullToRefreshBox> with SingleTickerProviderStateMixin<M3EPullToRefreshBox>
+  Future<void> show()
+  M3EPullToRefreshBoxState()
+  bool get isRefreshing
 class M3EPulseBox extends StatelessWidget
   const M3EPulseBox({Key? key, required double height, ShapeBorder? shape})
   final ShapeBorder? shape
   final double height
+class M3ERadioButton<T> extends StatelessWidget
+  const M3ERadioButton<T>({Key? key, required T value, bool enabled = true, Color? selectedColor, Color? unselectedColor, FocusNode? focusNode, bool autofocus = false})
+  final Color? selectedColor
+  final Color? unselectedColor
+  final FocusNode? focusNode
+  final T value
+  final bool autofocus
+  final bool enabled
 abstract final class M3ERadius
   static BorderRadius get cardBorder
   static BorderRadius get controlBorder
@@ -1075,10 +1100,34 @@ class M3EStepSliderCard extends StatefulWidget
   final double value
   final int? divisions
   final void Function(double) onChanged
+class M3ETab
+  const M3ETab({Widget? text, Widget? icon, bool enabled = true})
+  const M3ETab.leadingIcon({required Widget text, required Widget icon, bool enabled = true})
+  final Widget? icon
+  final Widget? text
+  final bool enabled
+  final bool leading
 class M3ETabActivationScope extends InheritedWidget
   const M3ETabActivationScope({Key? key, required int activationTick, required Widget child})
   final int activationTick
   static int? maybeTickOf(BuildContext context)
+class M3ETabRow extends StatefulWidget implements PreferredSizeWidget
+  const M3ETabRow({Key? key, required List<M3ETab> tabs, TabController? controller, void Function(int)? onTap, Color? containerColor, Color? selectedColor, Color? unselectedColor, Color? indicatorColor, bool showDivider = true})
+  const M3ETabRow.scrollable({Key? key, required List<M3ETab> tabs, TabController? controller, void Function(int)? onTap, Color? containerColor, Color? selectedColor, Color? unselectedColor, Color? indicatorColor, bool showDivider = true, double edgePadding = 52, double minTabWidth = 90})
+  const M3ETabRow.secondary({Key? key, required List<M3ETab> tabs, TabController? controller, void Function(int)? onTap, Color? containerColor, Color? selectedColor, Color? unselectedColor, Color? indicatorColor, bool showDivider = true})
+  const M3ETabRow.secondaryScrollable({Key? key, required List<M3ETab> tabs, TabController? controller, void Function(int)? onTap, Color? containerColor, Color? selectedColor, Color? unselectedColor, Color? indicatorColor, bool showDivider = true, double edgePadding = 52, double minTabWidth = 90})
+  final Color? containerColor
+  final Color? indicatorColor
+  final Color? selectedColor
+  final Color? unselectedColor
+  final List<M3ETab> tabs
+  final TabController? controller
+  final bool primary
+  final bool scrollable
+  final bool showDivider
+  final double edgePadding
+  final double minTabWidth
+  final void Function(int)? onTap
 abstract final class M3ETextTheme
   static TextTheme build()
 abstract final class M3ETheme

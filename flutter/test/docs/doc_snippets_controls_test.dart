@@ -153,6 +153,44 @@ void main() {
     expect(shared, 1);
   });
 
+  testWidgets('radio button', (tester) async {
+    await _show(tester, const snippets.RadioButtonDemo());
+    String? group() => tester
+        .widget<RadioGroup<String>>(find.byType(RadioGroup<String>))
+        .groupValue;
+    await tester.tap(find.text('Yearly'));
+    await tester.pumpAndSettle();
+    expect(group(), 'Yearly');
+    await tester.tap(find.byType(M3ERadioButton<String>).first);
+    await tester.pumpAndSettle();
+    expect(group(), 'Weekly');
+  });
+
+  testWidgets('tabs', (tester) async {
+    await _show(tester, SizedBox(height: 300, child: snippets.tabsSnippet()));
+    await tester.tap(find.text('Income'));
+    await tester.pumpAndSettle();
+    expect(find.text('No income'), findsOneWidget);
+    expect(find.text('No expenses'), findsNothing);
+  });
+
+  testWidgets('pull to refresh', (tester) async {
+    var reloads = 0;
+    await _show(
+      tester,
+      SizedBox(
+        height: 400,
+        child: snippets.pullToRefreshSnippet([
+          'Coffee',
+          'Lunch',
+        ], () async => reloads++),
+      ),
+    );
+    await tester.drag(find.text('Coffee'), const Offset(0, 250));
+    await tester.pumpAndSettle();
+    expect(reloads, 1);
+  });
+
   testWidgets('option sheet', (tester) async {
     await _show(tester, const snippets.OptionSheetDemo());
     await tester.tap(find.text('Sort by Date'));

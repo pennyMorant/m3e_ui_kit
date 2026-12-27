@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -19,7 +20,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -55,6 +61,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarDefaults.floatingToolbarVerticalNestedScroll
 import androidx.compose.material3.FloatingToolbarExitDirection
@@ -66,22 +74,29 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.WavyProgressIndicatorDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -94,6 +109,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 // Examples for the guide in docs/ of Material's own Expressive components
 // (buttons, split buttons, floating toolbars, the drag handle, the wavy
@@ -290,6 +306,91 @@ fun DropdownMenuSnippet(onShare: () -> Unit) {
         }
     }
     // [END dropdown_menu]
+}
+
+@Composable
+fun RadioButtonSnippet() {
+    // [START radio_button]
+    var period by remember { mutableStateOf("Monthly") }
+    Column(Modifier.selectableGroup()) {
+        listOf("Weekly", "Monthly", "Yearly").forEach { item ->
+            // The whole row selects, and is read as one.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .selectable(selected = period == item, role = Role.RadioButton) { period = item }
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = period == item, onClick = null)
+                Text(item)
+            }
+        }
+    }
+    // [END radio_button]
+}
+
+@Composable
+fun TabsSnippet() {
+    // [START tabs]
+    val tabs = listOf("Expenses", "Income", "Transfers")
+    val pager = rememberPagerState { tabs.size }
+    val scope = rememberCoroutineScope()
+    Column {
+        PrimaryTabRow(selectedTabIndex = pager.currentPage) {
+            tabs.forEachIndexed { index, tab ->
+                Tab(
+                    selected = pager.currentPage == index,
+                    onClick = { scope.launch { pager.animateScrollToPage(index) } },
+                    text = { Text(tab) },
+                )
+            }
+        }
+        HorizontalPager(pager, Modifier.weight(1f)) { page ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("No ${tabs[page].lowercase()}")
+            }
+        }
+    }
+    // [END tabs]
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun PullToRefreshSnippet(entries: List<String>, reload: suspend () -> Unit) {
+    // [START pull_to_refresh]
+    var refreshing by remember { mutableStateOf(false) }
+    val state = rememberPullToRefreshState()
+    val scope = rememberCoroutineScope()
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            scope.launch {
+                refreshing = true
+                try {
+                    reload()
+                } finally {
+                    refreshing = false
+                }
+            }
+        },
+        state = state,
+        indicator = {
+            // Leave this out for the arrow and spinner.
+            PullToRefreshDefaults.LoadingIndicator(
+                state = state,
+                isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+            )
+        },
+    ) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(entries) { entry -> ListItem { Text(entry) } }
+        }
+    }
+    // [END pull_to_refresh]
 }
 
 @Composable

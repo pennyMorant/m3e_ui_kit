@@ -36,6 +36,7 @@ class _KitPageState extends State<KitPage> {
   bool _isSaving = false;
   int _standardIndex = 0;
   int _account = 0;
+  String _period = 'Monthly';
   final MenuController _menu = MenuController();
   String _menuSort = 'Date';
   bool _menuTotals = true;
@@ -60,62 +61,68 @@ class _KitPageState extends State<KitPage> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return SampleTabList(
-      spacing: 16,
-      children: [
-        M3ESearchBar(
-          query: _query,
-          onChanged: (value) => setState(() => _query = value),
-          hintText: 'Search components...',
-        ),
-        M3EPillSegmentedControl<int>(
-          value: _segment,
-          items: const [
-            M3EPillSegmentItem(value: 0, label: 'Forms'),
-            M3EPillSegmentItem(value: 1, label: 'States'),
-            M3EPillSegmentItem(value: 2, label: 'Skeleton'),
-          ],
-          onChanged: (value) => setState(() => _segment = value),
-        ),
-        _subTabSwitcher(context),
-        SampleSection(
-          title: 'Standard Nav Bar',
-          gap: 10,
-          // In a card here, not at the screen's bottom edge: take the
-          // system insets away so the bar does not pad for them.
-          child: Material(
-            color: cs.surfaceContainer,
-            shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
-            clipBehavior: Clip.antiAlias,
-            child: MediaQuery.removePadding(
-              context: context,
-              removeLeft: true,
-              removeRight: true,
-              removeBottom: true,
-              child: M3ENavBar(
-                variant: M3ENavBarVariant.standard,
-                currentIndex: _standardIndex,
-                destinations: sampleDestinations,
-                onDestinationSelected: (index) =>
-                    setState(() => _standardIndex = index),
+    return M3EPullToRefreshBox.loadingIndicator(
+      // Nothing to load here: a wait to show the indicator.
+      onRefresh: () => Future.delayed(const Duration(milliseconds: 1500)),
+      child: SampleTabList(
+        spacing: 16,
+        children: [
+          M3ESearchBar(
+            query: _query,
+            onChanged: (value) => setState(() => _query = value),
+            hintText: 'Search components...',
+          ),
+          M3EPillSegmentedControl<int>(
+            value: _segment,
+            items: const [
+              M3EPillSegmentItem(value: 0, label: 'Forms'),
+              M3EPillSegmentItem(value: 1, label: 'States'),
+              M3EPillSegmentItem(value: 2, label: 'Skeleton'),
+            ],
+            onChanged: (value) => setState(() => _segment = value),
+          ),
+          _subTabSwitcher(context),
+          SampleSection(
+            title: 'Standard Nav Bar',
+            gap: 10,
+            // In a card here, not at the screen's bottom edge: take the
+            // system insets away so the bar does not pad for them.
+            child: Material(
+              color: cs.surfaceContainer,
+              shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
+              clipBehavior: Clip.antiAlias,
+              child: MediaQuery.removePadding(
+                context: context,
+                removeLeft: true,
+                removeRight: true,
+                removeBottom: true,
+                child: M3ENavBar(
+                  variant: M3ENavBarVariant.standard,
+                  currentIndex: _standardIndex,
+                  destinations: sampleDestinations,
+                  onDestinationSelected: (index) =>
+                      setState(() => _standardIndex = index),
+                ),
               ),
             ),
           ),
-        ),
-        SampleSection(
-          title: 'App Loading Screen',
-          gap: 10,
-          child: SizedBox(
-            height: 260,
-            child: Material(
-              color: cs.surface,
-              shape: RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
-              clipBehavior: Clip.antiAlias,
-              child: const M3EAppLoadingScreen(),
+          SampleSection(
+            title: 'App Loading Screen',
+            gap: 10,
+            child: SizedBox(
+              height: 260,
+              child: Material(
+                color: cs.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: M3ERadius.cardBorder,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: const M3EAppLoadingScreen(),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -262,6 +269,22 @@ class _KitPageState extends State<KitPage> {
           style: typography.cardTitle.copyWith(color: cs.onSurface),
         ),
         _listItems(),
+        Text('Tabs', style: typography.cardTitle.copyWith(color: cs.onSurface)),
+        const DefaultTabController(
+          length: 3,
+          child: M3ETabRow(
+            tabs: [
+              M3ETab(text: Text('Expenses')),
+              M3ETab(text: Text('Income')),
+              M3ETab(text: Text('Transfers')),
+            ],
+          ),
+        ),
+        Text(
+          'Radio Buttons',
+          style: typography.cardTitle.copyWith(color: cs.onSurface),
+        ),
+        _radioButtons(),
       ],
     );
   }
@@ -297,6 +320,30 @@ class _KitPageState extends State<KitPage> {
     child: FilledButton.tonal(
       onPressed: _menu.open,
       child: Text('Menu', style: context.m3eTypography.actionLabel),
+    ),
+  );
+
+  /// Material's radio buttons, at Compose's size.
+  Widget _radioButtons() => RadioGroup<String>(
+    groupValue: _period,
+    onChanged: (value) => setState(() => _period = value ?? _period),
+    child: Row(
+      children: [
+        for (final item in const ['Weekly', 'Monthly', 'Yearly'])
+          Expanded(
+            child: MergeSemantics(
+              child: InkWell(
+                onTap: () => setState(() => _period = item),
+                child: Row(
+                  children: [
+                    M3ERadioButton<String>(value: item),
+                    Flexible(child: Text(item)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
     ),
   );
 

@@ -57,6 +57,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   `M3EDropdownMenuItem` and `M3EDropdownMenuLabel`, ports of Compose's
   Expressive menus: groups, selectable and checkable items, the vibrant
   colours, and Compose's placement and springs.
+- **Tabs, pull to refresh and radio buttons:** `M3ETabRow`, a port of
+  Compose's `PrimaryTabRow`, `SecondaryTabRow` and their scrollable forms
+  that works with a `TabController`; `M3EPullToRefreshBox`, a port of
+  `PullToRefreshBox` with its arrow or the Expressive loading indicator;
+  and `M3ERadioButton`, a `Radio` at Compose's size.
 - **`M3EFabMenuLocation`** puts the FAB menu in a `Scaffold`'s floating
   action button slot without a second margin.
 - **List items:** `M3EListItem` and `M3ESegmentedListItem`, ports of

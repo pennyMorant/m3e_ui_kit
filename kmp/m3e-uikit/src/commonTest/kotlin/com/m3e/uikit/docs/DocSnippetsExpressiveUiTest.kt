@@ -22,9 +22,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -108,6 +110,32 @@ class DocSnippetsExpressiveUiTest : UiTest() {
         onNodeWithText("Starred").assertIsOn()
         onNodeWithText("Starred").performClick()
         onNodeWithText("Starred").assertIsOff()
+    }
+
+    @Test
+    fun radioButton() = runComposeUiTest {
+        show { RadioButtonSnippet() }
+        onNodeWithText("Monthly").assertIsSelected()
+        onNodeWithText("Yearly").performClick()
+        onNodeWithText("Yearly").assertIsSelected()
+    }
+
+    @Test
+    fun tabs() = runComposeUiTest {
+        show { TabsSnippet() }
+        onNodeWithText("Income").performClick()
+        waitForIdle()
+        onNodeWithText("Income").assertIsSelected()
+        onNodeWithText("No income").assertIsDisplayed()
+    }
+
+    @Test
+    fun pullToRefresh() = runComposeUiTest {
+        var reloads = 0
+        show { PullToRefreshSnippet(listOf("Coffee", "Lunch"), reload = { reloads++ }) }
+        onRoot().performTouchInput { swipeDown(startY = 20f, endY = height - 20f) }
+        waitForIdle()
+        assertEquals(1, reloads)
     }
 
     @Test
