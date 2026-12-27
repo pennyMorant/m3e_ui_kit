@@ -10,6 +10,7 @@ for each kit that has it; the Compose ones are for the KMP kit
 the Swift ones for the SwiftUI kit (`import M3EUIKit`).
 
 - [Set up the theme](#set-up-the-theme)
+- [An app still on `flutter/material.dart`](#an-app-still-on-fluttermaterialdart)
 - [Colours](#colours)
 - [The kit's extra colour roles](#the-kits-extra-colour-roles)
 - [Type](#type)
@@ -83,6 +84,49 @@ struct ContentView: View {
     }
 }
 ```
+
+## An app still on `flutter/material.dart`
+
+Flutter only. The kit is built on `package:material_ui`, whose `ThemeData`
+and `MaterialLocalizations` are other types than those of
+`package:flutter/material.dart`. An app that has not migrated can still use
+the kit's widgets, page by page: `M3ELegacyMaterialBridge` gives them a kit
+theme in the app's own colour scheme, and Material's strings in the app's
+language. Put it in `MaterialApp.builder`, above the navigator, so dialogs
+and sheets find it too.
+
+<!-- snippet: flutter/legacy_bridge -->
+```dart
+import 'package:flutter/material.dart';
+import 'package:m3e_ui_kit/legacy_material.dart';
+import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+
+class MyLegacyApp extends StatelessWidget {
+  const MyLegacyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4)),
+      builder: (context, child) => M3ELegacyMaterialBridge(child: child!),
+      home: const Scaffold(
+        appBar: M3ESecondaryAppBar(title: 'Budgets'),
+        body: Text('Hello'),
+      ),
+    );
+  }
+}
+```
+
+- Leave `material_ui` out of the app's pubspec until it migrates. With it as
+  a direct dependency, `flutter gen-l10n` writes `material_ui`'s delegates
+  into `AppLocalizations.localizationsDelegates`, and the app's own widgets
+  lose their translations and date formats.
+- Widget tests that pump a page alone need the bridge around it as well:
+  some of the kit's widgets need its localizations.
+- An `InkWell` of the old library in one of the kit's cards needs a
+  `Material(type: MaterialType.transparency)` of the old library around it,
+  or its ripple is drawn behind the card.
 
 ## Colours
 

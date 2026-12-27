@@ -22,6 +22,11 @@ If parts of your app (or its dependencies) still import
 `package:flutter/material.dart`, wrap them in `MaterialUiCompatibilityBridge`
 (from `material_ui`) so they resolve the same theme.
 
+An app that cannot migrate yet can still take the kit page by page: put
+`M3ELegacyMaterialBridge` (from `package:m3e_ui_kit/legacy_material.dart`) in
+its `MaterialApp.builder`, and leave `material_ui` out of its pubspec. See
+[Theming](../docs/theming.md#an-app-still-on-fluttermaterialdart).
+
 ## What's Included
 
 - **Theme & Tokens**: `M3ETheme.build/light/dark`, `M3EDynamicColor` (the system's dynamic colours on Android 12+, read the way Jetpack Compose's `dynamicLightColorScheme`/`dynamicDarkColorScheme` read them), `M3EColorSchemeX` (`insetSurfaceColor`, `heroSurface`, `accentCardSurface`), `M3ETypography` (`context.m3eTypography`), `M3ETextTheme` (the kit's type scale, as the KMP kit's `M3EBaseTypography`), `M3ERadius`, `M3EShape`, `M3EColorTween` (colour animation in Oklab, as Compose's), `m3eReducedMotionOf` (Android's Remove animations or iOS's Reduce Motion). Material's own widgets take Compose material3 1.5.0's colours, shapes and sizes by default; where a Flutter default differs (ripple, app bar height, button, dialog, slider, snackbar and tooltip details), the theme sets Compose's. Their text takes the kit's type scale (0 letter spacing, for mixed CJK and Latin text), in both kits.

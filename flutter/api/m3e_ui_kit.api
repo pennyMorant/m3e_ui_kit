@@ -1216,3 +1216,8 @@ bool m3eReducedMotionOf(BuildContext context)
 ColorScheme seedColorScheme({required Color seedColor, required Brightness brightness, DynamicSchemeVariant variant = DynamicSchemeVariant.expressive})
 Future<T?> showM3EBottomSheet<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder, bool useRootNavigator = true})
 Future<bool> showM3EConfirmDialog(BuildContext context, {required String title, required String message, required String? cancelLabel, required String confirmLabel, bool isDestructive = false, IconData? icon})
+// package:m3e_ui_kit/legacy_material.dart
+class M3ELegacyMaterialBridge extends StatelessWidget
+  const M3ELegacyMaterialBridge({Key? key, String? fontFamily, required Widget child})
+  final String? fontFamily
+  final Widget child

@@ -25,6 +25,10 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   Progress indicators take their Expressive look. App bars draw the system
   bars edge to edge, as `enableEdgeToEdge()` does, with icons for the
   theme. A seed's scheme is built once and reused.
+- **Apps still on `package:flutter/material.dart`:**
+  `M3ELegacyMaterialBridge`, in the library
+  `package:m3e_ui_kit/legacy_material.dart`, gives the kit's widgets such an
+  app's colours and language, so it can take the kit page by page.
 - **Official Expressive components, ported from Compose:**
   `M3EShortNavigationBar` (`ShortNavigationBar`, the `standard` variant of
   `M3ENavBar`) and `M3EFabMenu`, `M3EFabMenuItem` and `M3EToggleFab`
