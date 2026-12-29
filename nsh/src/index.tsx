@@ -13,8 +13,18 @@
 // limitations under the License.
 
 export { M3EButton, type M3EButtonProps, type M3EButtonVariant, M3EConfirmButton } from "./components/button";
-export { M3EAddFab } from "./components/fab";
+export { M3ECard, type M3ECardVariant } from "./components/card";
+export { M3EChip, type M3EChipVariant } from "./components/chip";
+export { M3EAddFab, M3EFab, type M3EFabSize } from "./components/fab";
 export { M3EAmountField, M3EInputField, M3ESearchBar } from "./components/field";
+export {
+  type M3EDateLimits,
+  M3EDatePicker,
+  M3EDatePickerDialog,
+  type M3EDateRange,
+  M3EDateRangePickerDialog,
+} from "./components/date-picker";
+export { M3ETimePickerDialog } from "./components/time-picker";
 export { M3EIconButton, type M3EIconButtonVariant } from "./components/icon-button";
 export { M3EListItem, type M3EListItemProps, M3ESegmentedList } from "./components/list-item";
 export { M3EFormCard, M3ESegmentedCardList, M3ESettingRow, M3EToggleRow } from "./components/lists";
@@ -53,7 +63,7 @@ export {
   M3ESelectablePillChip,
   M3ESelectablePillGroup,
 } from "./components/pills";
-export { M3ESlider, type M3ESliderProps, M3EStepSliderCard } from "./components/slider";
+export { M3ERangeSlider, M3ESlider, type M3ESliderProps, M3EStepSliderCard } from "./components/slider";
 export { type M3ESwipeAction, M3ESwipeToDismissBox } from "./components/swipe";
 export {
   M3EButtonGroup,

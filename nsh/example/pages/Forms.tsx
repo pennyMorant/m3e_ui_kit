@@ -4,12 +4,19 @@ import {
   M3EAmountField,
   M3ECheckbox,
   M3EConfirmButton,
+  M3EDatePickerDialog,
+  type M3EDateRange,
+  M3EDateRangePickerDialog,
   M3EFormCard,
   M3EInputField,
   M3EPillSegmentedControl,
+  M3ERangeSlider,
   M3ESearchBar,
+  M3ESegmentedCardList,
+  M3ESettingRow,
   M3ESlider,
   M3EStepSliderCard,
+  M3ETimePickerDialog,
 } from "m3e-ui-kit";
 import { Section } from "./Section";
 
@@ -23,6 +30,11 @@ export function Forms() {
   const budget = signal(500);
   const balance = signal(0.3);
   const volume = signal(0.4);
+  const price = signal<[number, number]>([100, 350]);
+  const picking = signal<"due" | "trip" | "at" | null>(null);
+  const due = signal<string | null>("2026-12-31");
+  const trip = signal<M3EDateRange | null>(["2026-12-10", "2026-12-23"]);
+  const at = signal("18:30");
   const wrong = () => (Number(amount()) > 0 ? null : "Enter an amount greater than 0.");
   return (
     <>
@@ -68,7 +80,33 @@ export function Forms() {
         divisions={10}
         format={(value) => `$${Math.round(value)}`}
       />
+      <Section title="Dates and times">
+        <M3ESegmentedCardList>
+          <M3ESettingRow title="Due" value={due() ?? "None"} onPress={() => picking.set("due")} />
+          <M3ESettingRow title="Trip" value={trip()?.join(" – ") ?? "None"} onPress={() => picking.set("trip")} />
+          <M3ESettingRow title="Reminder at" value={at()} onPress={() => picking.set("at")} />
+        </M3ESegmentedCardList>
+        <M3EDatePickerDialog
+          open={picking() === "due"}
+          onOpenChange={() => picking.set(null)}
+          value={due()}
+          onChange={due.set}
+        />
+        <M3EDateRangePickerDialog
+          open={picking() === "trip"}
+          onOpenChange={() => picking.set(null)}
+          value={trip()}
+          onChange={trip.set}
+        />
+        <M3ETimePickerDialog
+          open={picking() === "at"}
+          onOpenChange={() => picking.set(null)}
+          value={at()}
+          onChange={at.set}
+        />
+      </Section>
       <Section title="Sliders">
+        <M3ERangeSlider accessibilityLabel="Price" max={500} divisions={10} value={price()} onChange={price.set} />
         <M3ESlider accessibilityLabel="Balance" centered min={-1} value={balance()} onChange={balance.set} />
         <M3ESlider accessibilityLabel="Large" trackSize={40} value={volume()} onChange={volume.set} />
         <View style={{ height: 160 }}>

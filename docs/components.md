@@ -81,7 +81,12 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
 | Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
 | Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` |
+| Range slider | Compose's `RangeSlider` | Flutter's `RangeSlider` | — | `M3ERangeSlider` |
 | Slider, centred or vertical | Compose's `CenteredTrack`, `VerticalSlider` | `M3ESlider` | — (iOS's `Slider`) | `M3ESlider` |
+| Chips | Compose's `AssistChip`, `FilterChip`, `InputChip`, `SuggestionChip` | Flutter's `ActionChip`, `FilterChip`, `InputChip`, `ChoiceChip` | — | `M3EChip` |
+| Cards | Compose's `Card`, `ElevatedCard`, `OutlinedCard` | Flutter's `Card`, `Card.outlined`, `Card.filled` | — | `M3ECard` |
+| Date and time pickers | Compose's `DatePickerDialog`, `DateRangePicker`, `TimePickerDialog` | Flutter's `showDatePicker`, `showDateRangePicker`, `showTimePicker` | — (iOS's `DatePicker`) | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3ETimePickerDialog` |
+| Floating action button | Compose's `FloatingActionButton`, its sizes and extended forms | Flutter's `FloatingActionButton` | — | `M3EFab` |
 | Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
 | Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — | `M3EToggleButton` |
 | Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — | `M3EButtonGroup` |

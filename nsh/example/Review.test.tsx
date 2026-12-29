@@ -138,3 +138,17 @@ test("a long list of options opens at the chosen one", async () => {
     await app.waitFor("Number 30", { state: "gone" });
   }
 });
+
+test("a slider is moved along itself, or by a tap, and not by a drag across it", async () => {
+  const app = await open("./App.tsx", { reducedMotion: true, height: 2400, width: 412 });
+  await app.press("role:tab[Forms]");
+  const slider = "label:Monthly budget";
+  await app.drag(slider, { x: 6, y: -120 });
+  await app.wait(300);
+  expect(app.shows("$500")).toBe(true);
+  await app.drag(slider, { x: 80, y: 6 });
+  await app.waitFor("$700");
+  // The first of the page's: a tap near its start.
+  await app.press("id:m3e-slider >> nth=0", { position: { x: 40, y: 24 } });
+  await app.waitFor("$100");
+});

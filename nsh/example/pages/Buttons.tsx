@@ -4,8 +4,10 @@ import {
   M3EAddFab,
   M3EButton,
   M3EButtonGroup,
+  M3EChip,
   type M3EButtonVariant,
   M3EDropdownMenu,
+  M3EFab,
   M3EIcon,
   M3EIconButton,
   type M3EIconButtonVariant,
@@ -51,6 +53,8 @@ export function Buttons() {
       ],
     },
   ];
+  const people = signal(["Ann", "Ben"]);
+  const composing = signal(true);
   return (
     <>
       <Section title="Buttons">
@@ -166,6 +170,58 @@ export function Buttons() {
             />
           </M3ERichTooltip>
           <M3EText role="supporting">{ended()}</M3EText>
+        </View>
+      </Section>
+      <Section title="Chips">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <M3EChip
+            label="Assist"
+            icon={(color) => <M3EIcon name="search" size={18} color={color} />}
+            onPress={() => {}}
+          />
+          <M3EChip label="Elevated" elevated onPress={() => {}} />
+          <M3EChip label="Suggestion" variant="suggestion" onPress={() => {}} />
+          <M3EChip label="Off" disabled onPress={() => {}} />
+          <Each of={["Food", "Travel", "Rent"]}>
+            {(name) => (
+              <M3EChip variant="filter" label={name()} selected={on()[name()] ?? false} onPress={() => flip(name())} />
+            )}
+          </Each>
+          <Each of={people()} key={(name) => name}>
+            {(name) => (
+              <M3EChip
+                variant="input"
+                label={name()}
+                selected={on()[name()] ?? false}
+                onPress={() => flip(name())}
+                onRemove={() => people.update((all) => all.filter((one) => one !== name()))}
+              />
+            )}
+          </Each>
+        </View>
+      </Section>
+      <Section title="Floating action buttons">
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
+          <M3EFab
+            icon={(color) => <M3EIcon name="add" color={color} />}
+            label="Compose"
+            expanded={composing()}
+            onPress={() => composing.update((open) => !open)}
+          />
+          <M3EFab
+            size="medium"
+            color="tertiaryContainer"
+            accessibilityLabel="Add, medium"
+            icon={(color) => <M3EIcon name="add" size={28} color={color} />}
+            onPress={() => {}}
+          />
+          <M3EFab
+            size="large"
+            color="secondaryContainer"
+            accessibilityLabel="Add, large"
+            icon={(color) => <M3EIcon name="add" size={32} color={color} />}
+            onPress={() => {}}
+          />
         </View>
       </Section>
       <Section title="Pills and the add button">

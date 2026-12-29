@@ -99,3 +99,26 @@ test("figures and progress", async () => {
   await app.wait(1500);
   expect(app.shows("80%")).toBe(true);
 });
+
+test("a date and a time", async () => {
+  const app = await at("Forms");
+  await reach(app, "text:Due", "text:Save entry");
+  await app.press("text:Due");
+  await app.waitFor("role:button[OK]");
+  // A flick goes a month on.
+  await app.drag("role:button[Wednesday, December 16, 2026]", { x: -120, y: 0 });
+  await app.waitFor("role:button[Friday, January 15, 2027]");
+  await app.wait(600);
+  await app.press("role:button[Friday, January 15, 2027]");
+  await app.press("role:button[OK]");
+  await app.waitFor("2027-01-15");
+  await reach(app, "text:Reminder at", "text:Save entry");
+  await app.press("text:Reminder at");
+  await app.waitFor("Select Time");
+  await app.wait(600);
+  // From the middle to the right: three, in the afternoon as it was, and on to the minutes.
+  await app.drag("label:Select hour", { x: 100, y: 0 });
+  await app.waitFor("label:Select minutes");
+  await app.press("role:button[OK]");
+  await app.waitFor("15:30");
+});

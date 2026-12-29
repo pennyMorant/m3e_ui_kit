@@ -47,14 +47,15 @@ mount(() => <Window id="main">{App}</Window>);
 
 | | |
 |---|---|
-| Buttons | `M3EButton` (filled, tonal, elevated, outlined, text), `M3EConfirmButton`, `M3EIconButton`, `M3EToggleButton`, `M3EButtonGroup`, `M3ESplitButton`, `M3EAddFab`, `M3EDropdownMenu` |
-| Selection | `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl`, `M3ESelectablePillGroup`, `M3EExpandablePillTile`, `M3ESlider` (centred, vertical, five sizes), `M3EStepSliderCard` |
+| Buttons | `M3EButton` (filled, tonal, elevated, outlined, text), `M3EConfirmButton`, `M3EIconButton`, `M3EToggleButton`, `M3EButtonGroup`, `M3ESplitButton`, `M3EFab` (three sizes, and with a label), `M3EAddFab`, `M3EDropdownMenu` |
+| Selection | `M3EChip` (assist, filter, input, suggestion), `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl`, `M3ESelectablePillGroup`, `M3EExpandablePillTile`, `M3ESlider` (centred, vertical, five sizes), `M3ERangeSlider`, `M3EStepSliderCard` |
 | Lists | `M3ESegmentedCardList` with `M3ESettingRow` and `M3EToggleRow`, `M3EListItem`, `M3ESegmentedList`, `M3ESwipeToDismissBox` |
 | Forms | `M3EFormCard`, `M3EInputField`, `M3EAmountField`, `M3ESearchBar` |
+| Dates and times | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3EDatePicker` (on the page), `M3ETimePickerDialog` (a dial, or typed) |
 | Navigation | `M3ENavigationSuiteScaffold`, `M3ENavBar` (`M3EShellNavBar`, `M3EShortNavigationBar`), `M3EWideNavigationRail`, `M3EModalWideNavigationRail`, `M3ESpringSlideTabStack`, `M3ETabRow`, `M3EExpandableFab`, `M3EFloatingToolbar`, `M3EVerticalDragHandle` |
 | App bars | `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3ETopAppBar`, `M3EFlexibleAppBarPage` (medium and large), `M3EAppBarActions` |
 | Overlays | `M3EConfirmDialog`, `M3EBottomSheet`, `M3EOptionSheet`, `M3EBottomSheetScaffold`, `M3ESnackBarHost` with `showM3ESnackBar`, `M3ERichTooltip` |
-| Figures | `M3ECurrencyText`, `M3EStatBentoCard`, `M3ECapsuleBarChart`, `M3EPressableCard` |
+| Cards and figures | `M3ECard` (filled, elevated, outlined), `M3ECurrencyText`, `M3EStatBentoCard`, `M3ECapsuleBarChart`, `M3EPressableCard` |
 | Progress and states | `M3ELinearProgress`, `M3ERingProgress`, `M3ELinearWavyProgress`, `M3ECircularWavyProgress`, `M3ELoadingIndicator`, `M3EPageSkeleton`, `M3EPulseBox`, `M3EAppLoadingScreen`, `M3EStaggeredEntrance`, `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInlineErrorCard` |
 | Parts | `M3EText` (the kit's text styles), `M3EIcon`, `M3EIconBadge`, `M3EExpressiveBadge` and `M3EShape` (Material's 35 shapes and the kit's), `M3EDashedVerticalLine`, `M3EHaptics` |
 
@@ -65,6 +66,7 @@ Differences from the other kits:
 - In `M3EBottomSheetScaffold` a list shares its drags with the sheet once it
   takes what `sheet` is given: `sheet={(list) => <Scroll {...list}>…</Scroll>}`.
   A drag that expands the sheet ends there: the list scrolls with the next one.
+- The date pickers show a month at a time, and have no mode to type a date in.
 - A flexible app bar is part of a page that scrolls, `M3EFlexibleAppBarPage`.
 
 They follow the light and the dark appearance, right-to-left layouts and
@@ -79,6 +81,10 @@ it the first press while a phone's keyboard is up only puts the keyboard away.
 `M3EShellNavBarStyle`, the `style` of the floating bar (`floatingStyle` of
 `M3ENavBar` and `M3ENavigationSuiteScaffold`), changes its colours, sizes and
 shadow, and turns off its drag, its haptics or its label.
+
+Dates are ISO ones, `"2026-12-31"`, and times of 24 hours, `"18:30"`. The
+pickers write them in the app's language, whose names of months NSH takes
+along when the app's `nsh.json` lists it: `"locales": ["zh-CN", "zh-TW"]`.
 
 Beside the table: `M3ESelectablePillChip` is one pill of a group,
 `M3EFloatingSnackBar` the snack bar without its host, and
@@ -128,7 +134,7 @@ setM3EScheme(scheme);
 cd nsh/example
 nsh check && nsh build && nsh test
 nsh test Device.test.tsx --target ios --headless      # or android
-nsh test Sheet.test.tsx --target ios --headless
+nsh test Phone.test.tsx --target ios --headless
 ```
 
 The package's manifest is `nsh.json` at the repository's root, where NSH

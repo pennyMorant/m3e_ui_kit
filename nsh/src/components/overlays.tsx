@@ -48,6 +48,7 @@ export function M3EConfirmDialog(props: {
       accessibilityLabel={props.title}
       accessibilityDescription={props.message}
       animation="fade"
+      android={{ statusBarTranslucent: true }}
       backdropStyle={{ backgroundColor: scrim() }}
       style={{
         margin: "auto",

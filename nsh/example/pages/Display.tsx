@@ -1,6 +1,7 @@
 // Figures, progress, and what a page shows in place of its content.
 import { signal, View } from "nsh";
 import {
+  M3ECard,
   M3EButton,
   M3ECapsuleBarChart,
   M3ECircularWavyProgress,
@@ -66,6 +67,19 @@ export function Display() {
         </Each>
       </View>
       <M3ECapsuleBarChart accessibilityLabel="Month" data={months} index={month()} onSelect={month.set} />
+      <Section title="Cards">
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <M3ECard style={{ flex: 1, padding: 16 }}>
+            <M3EText role="listTitle">Filled</M3EText>
+          </M3ECard>
+          <M3ECard variant="elevated" onPress={() => {}} style={{ flex: 1, padding: 16 }}>
+            <M3EText role="listTitle">Elevated</M3EText>
+          </M3ECard>
+          <M3ECard variant="outlined" onPress={() => {}} style={{ flex: 1, padding: 16 }}>
+            <M3EText role="listTitle">Outlined</M3EText>
+          </M3ECard>
+        </View>
+      </Section>
       <Section title="Progress">
         <M3ELinearProgress accessibilityLabel="Budget used" progress={progress()} />
         <M3ELinearWavyProgress accessibilityLabel="Download" progress={progress()} />

@@ -1,14 +1,15 @@
-// The drags that a sheet and its list share, on a phone alone (`--target ios`
-// or `android`): headless, a drag scrolls a list that may not scroll.
+// Drags that a scroll view shares with something else, on a phone alone
+// (`--target ios` or `android`): headless, a drag scrolls a list that may not
+// scroll, and a view is where it is without the scrolling.
 import { type App, expect, open, test } from "nsh/test";
 
 /** The app on a phone; `null` headless, where alone modules can be faked. */
-const start = async (): Promise<App | null> => {
-  const headless = await open("./fixtures/Sheet.tsx", { modules: { none: {} } }).then(
+const start = async (file = "./fixtures/Sheet.tsx"): Promise<App | null> => {
+  const headless = await open(file, { modules: { none: {} } }).then(
     () => true,
     () => false,
   );
-  return headless ? null : open("./fixtures/Sheet.tsx", { colorScheme: "light" });
+  return headless ? null : open(file, { colorScheme: "light" });
 };
 /** Where a row is, scrolled or not. */
 const y = (app: App, row: string) => app.layout(`text:${row}`)?.y ?? null;
@@ -42,4 +43,20 @@ test("a drag down at the list's top brings the sheet back", async () => {
   // Its rows take their presses still.
   await app.press("text:Track 1");
   await app.waitFor("Pressed Track 1");
+});
+
+test("a page scrolls from its sliders, whose values stay", async () => {
+  const app = await start("./App.tsx");
+  if (!app) return;
+  await app.press("role:tab[Forms]");
+  await app.wait(900);
+  await app.scroll("Save entry", 240);
+  await app.wait(600);
+  const before = y(app, "Monthly budget")!;
+  await app.drag("label:Monthly budget", { x: 4, y: -120 });
+  await app.wait(700);
+  expect(app.shows("$500")).toBe(true);
+  expect(y(app, "Monthly budget")!).toBeLessThan(before - 60);
+  await app.drag("label:Monthly budget", { x: 60, y: 0 });
+  await app.waitFor("$500", { state: "gone" });
 });
