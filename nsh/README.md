@@ -1,0 +1,101 @@
+# M3E UI Kit for NSH
+
+The kit's components in TSX, for [Native Shell](https://nsh.dev) apps:
+Material 3 Expressive on iOS, Android, macOS, Windows, Linux and the web,
+drawn by each platform's own views. Its colours, sizes and springs are the
+[KMP kit](../kmp/README.md)'s, which on Android is Jetpack Compose's.
+
+**It is a first set of components, not yet the whole kit**, and NSH itself
+is before 1.0: this version works with NSH 0.11.1 and later 0.11 releases.
+Its tests pass headless, in macOS windows and in a browser; it has not been
+run on iOS, Android, Windows or Linux yet.
+
+## Install
+
+In the app's folder:
+
+```sh
+nsh add github:pennyMorant/m3e_ui_kit
+```
+
+The package is TSX alone, so the app needs no Rust. `nsh.lock` records the
+commit; `nsh update m3e-ui-kit` moves to the newest.
+
+```tsx
+import { mount, signal, View } from "nsh";
+import { Window } from "nsh/desktop";
+import { M3EButton, m3eColors, M3ESegmentedCardList, M3ESettingRow, M3EToggleRow } from "m3e-ui-kit";
+
+function App() {
+  const reminder = signal(true);
+  return (
+    <View style={{ flex: 1, padding: 16, gap: 16, backgroundColor: m3eColors().surface }}>
+      <M3ESegmentedCardList>
+        <M3ESettingRow title="Currency" value="USD" onPress={() => {}} />
+        <M3EToggleRow title="Daily reminder" checked={reminder()} onChange={reminder.set} />
+      </M3ESegmentedCardList>
+      <M3EButton label="Done" onPress={() => {}} />
+    </View>
+  );
+}
+
+mount(() => <Window id="main">{App}</Window>);
+```
+
+## Components
+
+| | |
+|---|---|
+| Buttons | `M3EButton` (filled, tonal, elevated, outlined, text; its corners squeeze while pressed), `M3EConfirmButton` |
+| Selection | `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl` |
+| Lists and forms | `M3ESegmentedCardList`, `M3ESettingRow`, `M3EToggleRow`, `M3EFormCard`, `M3EInputField` |
+| Overlays | `M3EConfirmDialog`, `M3EBottomSheet` |
+| States | `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInlineErrorCard` |
+| Parts | `M3EText` (the kit's text styles), `M3EIcon`, `M3EIconBadge`, `M3EHaptics` |
+
+They follow the light and the dark appearance and reduced motion, play the
+kit's haptics on phones, and have their own words in English and Chinese.
+An icon is a function of the colour it should have, so that it dims with
+its control: `icon={(color) => <MyIcon color={color} />}`.
+
+[`example/`](example/App.tsx) shows them all: `nsh run` in that folder.
+
+## Theme
+
+The components take their colours from `m3eColors()`, which is reactive:
+read it in JSX. `M3ETypography`, `M3ERadius` and `M3EMotion` (Material's
+expressive springs) are there for an app's own components, with
+`m3eTransition(property, spring)` to animate a style.
+
+For a colour of the app's own, make a scheme from it with the Flutter kit's
+tool, in `flutter/`, and set it before `mount`:
+
+```sh
+dart run tool/nsh_scheme.dart '#6750A4' > my-app/scheme.ts
+```
+
+```tsx
+import { setM3EScheme } from "m3e-ui-kit";
+import { scheme } from "./scheme";
+
+setM3EScheme(scheme);
+```
+
+[`theme.json`](theme.json) has the kit's colours as NSH's own tokens
+(`bg-primary`, `text-muted-foreground`): copy it into the app and name it in
+`nsh.json` as `"theme"` for other packages and the app's classes to match.
+
+Unlike the Flutter and KMP kits, this one does not take Android's dynamic
+colours from the wallpaper yet.
+
+## Working on it
+
+```sh
+cd nsh/example
+nsh check && nsh build && nsh test
+```
+
+The package's manifest is `nsh.json` at the repository's root, where NSH
+looks for it. `src/theme/tokens.g.ts` comes from `tools/gen_tokens.py`;
+`src/theme/scheme.g.ts` and `theme.json` from `dart run tool/nsh_scheme.dart`
+in `flutter/`, with the same colour algorithm as the other kits.

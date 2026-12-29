@@ -1,12 +1,13 @@
 # M3E UI Kit
 
-One Material 3 Expressive design system, in three kits:
+One Material 3 Expressive design system, in four kits:
 
 | Folder | Stack | Package / module |
 |---|---|---|
 | [`flutter/`](flutter/) | Flutter 3.50+, `material_ui` | Dart package `m3e_ui_kit` |
 | [`kmp/`](kmp/) | Kotlin Multiplatform / Compose Multiplatform (Android 13+, iOS 18+) | Gradle module `:m3e-uikit` |
 | [`swift/`](swift/) | SwiftUI (iOS 26+), in iOS's own style | Swift package `M3EUIKit` (manifest at the root) |
+| [`nsh/`](nsh/) | [Native Shell](https://nsh.dev) 0.11, TSX; a first set of components | nshm `m3e-ui-kit` (manifest at the root) |
 | [`tokens/`](tokens/) | Shared design tokens (`m3e-tokens.json`) | — |
 
 The reference is native Android: the KMP kit on Android is Jetpack Compose
@@ -21,7 +22,8 @@ kit still draws its Compose UI on iOS too, for apps that share their UI.
 Shared design values live in `tokens/m3e-tokens.json`. After changing one, run
 `python3 tools/gen_tokens.py`: it writes the constants the kits read
 (`M3ETokens` in `flutter/lib/src/theme/m3e_tokens.g.dart`, in
-`kmp/.../theme/M3ETokens.kt` and in `swift/.../Theme/M3ETokens.g.swift`) for the brand seed colour, corner radii, motion,
+`kmp/.../theme/M3ETokens.kt`, in `swift/.../Theme/M3ETokens.g.swift` and in
+`nsh/src/theme/tokens.g.ts`) for the brand seed colour, corner radii, motion,
 easing and haptics. CI fails if the generated files are out of date.
 The rest is not generated, so a change there must be mirrored by hand:
 - `navbar`: the two floating bars keep those values in their own code.
@@ -48,7 +50,8 @@ moves it to the newest one on `ref`. The kit needs Dart 3.14 and Flutter
 For a local checkout, use `path: ../m3e_ui_kit/flutter` instead of `git:`.
 
 Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md). SwiftUI: see
-[`swift/README.md`](swift/README.md).
+[`swift/README.md`](swift/README.md). NSH: `nsh add github:pennyMorant/m3e_ui_kit`,
+see [`nsh/README.md`](nsh/README.md).
 
 Then see [the guide](docs/README.md): [theming](docs/theming.md) and
 [every component](docs/components.md), with an example in each kit.
@@ -69,6 +72,10 @@ cd kmp && ./gradlew :m3e-uikit:allTests :androidApp:assembleDebug :m3e-uikit:com
 swift build && swift test
 xcodebuild -scheme M3EUIKit -destination 'generic/platform=iOS Simulator' build
 tools/swift_gallery.sh build
+
+# NSH
+(cd flutter && dart run tool/nsh_scheme.dart --check)
+cd nsh/example && nsh check && nsh build && nsh test
 ```
 
 ## License

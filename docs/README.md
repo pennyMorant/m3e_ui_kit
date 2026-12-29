@@ -4,7 +4,8 @@ How to use the three kits: the Flutter kit (`flutter/`), the Kotlin
 Multiplatform kit (`kmp/`) and the SwiftUI kit (`swift/`, iOS 26 and
 later). For how to add a kit to an app, see the
 [Flutter README](../flutter/README.md), the [KMP README](../kmp/README.md)
-or the [SwiftUI README](../swift/README.md).
+or the [SwiftUI README](../swift/README.md). The NSH kit is newer and has
+fewer components: [its README](../nsh/README.md) is its guide.
 
 - [Theming](theming.md): setting up the theme, colours (dynamic and from a
   seed), the kit's extra colour roles, type, corner radii, motion and

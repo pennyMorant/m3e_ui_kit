@@ -12,7 +12,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Generates both kits' token constants from tokens/m3e-tokens.json.
+"""Generates the kits' token constants from tokens/m3e-tokens.json.
 
     python3 tools/gen_tokens.py          # write the generated files
     python3 tools/gen_tokens.py --check  # exit 1 if they are out of date
@@ -52,6 +52,7 @@ KOTLIN_OUT = (
     / "uikit" / "theme" / "M3ETokens.kt"
 )
 SWIFT_OUT = ROOT / "swift" / "Sources" / "M3EUIKit" / "Theme" / "M3ETokens.g.swift"
+TYPESCRIPT_OUT = ROOT / "nsh" / "src" / "theme" / "tokens.g.ts"
 
 # The sections the kits read. "navbar" is left out: the two floating bars
 # keep those values in their own code, mirrored by hand.
@@ -246,13 +247,33 @@ def swift(tokens):
     return "\n".join(lines) + "\n"
 
 
+def typescript(tokens):
+    lines = [
+        f"// {HEADER}",
+        "",
+        "/** Design tokens shared with the other kits (`M3ETokens` there). */",
+        "export const M3ETokens = {",
+    ]
+    for path, value in tokens:
+        lines.append(f"  /** `{'.'.join(path)}` */")
+        if is_color(value):
+            text = f'"{value.lower()}"'
+        elif is_cubic(value):
+            text = f'"cubic-bezier({", ".join(f"{v:g}" for v in value)})"'
+        else:
+            text = f"{value:g}"
+        lines.append(f"  {camel(path)}: {text},")
+    lines.append("} as const;")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     try:
         tokens = collect()
     except TokenError as error:
         print(f"tokens/m3e-tokens.json: {error}", file=sys.stderr)
         sys.exit(2)
-    outputs = {DART_OUT: dart(tokens), KOTLIN_OUT: kotlin(tokens), SWIFT_OUT: swift(tokens)}
+    outputs = {DART_OUT: dart(tokens), KOTLIN_OUT: kotlin(tokens), SWIFT_OUT: swift(tokens), TYPESCRIPT_OUT: typescript(tokens)}
     if "--check" in sys.argv[1:]:
         stale = [p for p, text in outputs.items() if not p.exists() or p.read_text() != text]
         for path in stale:

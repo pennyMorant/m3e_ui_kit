@@ -46,6 +46,13 @@ The KMP kit, from `kmp/`:
   :sample:linkDebugFrameworkIosSimulatorArm64 :m3e-uikit:checkKotlinAbi
 ```
 
+The NSH kit, from `nsh/example/`, with NSH 0.11.1:
+
+```sh
+nsh check && nsh build && nsh test
+(cd ../../flutter && dart run tool/nsh_scheme.dart --check)   # its colours
+```
+
 CI runs all of these on every pull request.
 
 ## Public API

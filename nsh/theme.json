@@ -1,0 +1,49 @@
+{
+  "name": "M3E UI Kit",
+  "cssVars": {
+    "theme": {
+      "radius": "12px",
+      "radius-card": "24px"
+    },
+    "light": {
+      "background": "#f3faff",
+      "foreground": "#003748",
+      "card": "#d8f2ff",
+      "card-foreground": "#003748",
+      "popover": "#d8f2ff",
+      "popover-foreground": "#003748",
+      "primary": "#00697a",
+      "primary-foreground": "#effbff",
+      "secondary": "#f2daff",
+      "secondary-foreground": "#5d4a6b",
+      "muted": "#caeeff",
+      "muted-foreground": "#326579",
+      "accent": "#bbe9ff",
+      "accent-foreground": "#003748",
+      "destructive": "#ac3434",
+      "border": "#87b9cf",
+      "input": "#4f8196",
+      "ring": "#6b5879"
+    },
+    "dark": {
+      "background": "#011017",
+      "foreground": "#c7ebfc",
+      "card": "#011d26",
+      "card-foreground": "#c7ebfc",
+      "popover": "#011d26",
+      "popover-foreground": "#c7ebfc",
+      "primary": "#98e6fb",
+      "primary-foreground": "#005463",
+      "secondary": "#2c2234",
+      "secondary-foreground": "#ae9fb6",
+      "muted": "#01232e",
+      "muted-foreground": "#8db0c1",
+      "accent": "#002a37",
+      "accent-foreground": "#c7ebfc",
+      "destructive": "#ff716c",
+      "border": "#2a4c5a",
+      "input": "#587a8a",
+      "ring": "#d1c1d9"
+    }
+  }
+}

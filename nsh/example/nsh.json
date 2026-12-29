@@ -1,0 +1,8 @@
+{
+  "name": "M3E UI Kit",
+  "id": "com.m3e.uikit.nsh",
+  "version": "0.1.0",
+  "build": 1,
+  "theme": "../theme.json",
+  "dependencies": { "m3e-ui-kit": { "path": "../.." } }
+}

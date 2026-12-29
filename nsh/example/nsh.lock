@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "m3e-ui-kit",
+      "version": "0.1.0",
+      "path": "../..",
+      "exports": {
+        "m3e-ui-kit": "nsh/src/index.tsx"
+      }
+    }
+  ]
+}

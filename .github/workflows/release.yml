@@ -26,7 +26,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   versions:
-    name: The tag is both kits' version
+    name: The tag is the kits' version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -34,8 +34,9 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           dart=$(sed -n 's/^version: *//p' flutter/pubspec.yaml)
           kmp=$(sed -n 's/^version = "\(.*\)"/\1/p' kmp/m3e-uikit/build.gradle.kts)
-          echo "tag $tag, Flutter $dart, KMP $kmp"
-          test "$tag" = "$dart" && test "$tag" = "$kmp"
+          nsh=$(sed -n 's/^  "version": "\(.*\)",/\1/p' nsh.json)
+          echo "tag $tag, Flutter $dart, KMP $kmp, NSH $nsh"
+          test "$tag" = "$dart" && test "$tag" = "$kmp" && test "$tag" = "$nsh"
 
   pub-dev:
     name: Flutter kit to pub.dev
@@ -110,5 +111,8 @@ jobs:
             echo
             echo "# SwiftUI kit (Swift Package Manager: $version)"
             section swift/CHANGELOG.md | tail -n +2
+            echo
+            echo "# NSH kit (nsh add github:pennyMorant/m3e_ui_kit)"
+            section nsh/CHANGELOG.md | tail -n +2
           } > notes.md
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md
