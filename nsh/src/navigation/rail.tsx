@@ -14,6 +14,7 @@
 
 import { type JSX, safeArea, Scroll, View, type ViewStyle, windowSize } from "nsh";
 import { Sheet, Tabs } from "nsh/base";
+import { direction } from "../primitives/direction";
 import { animateNextLayout } from "../primitives/look";
 import { m3eColors, M3EMotion, withAlpha } from "../theme/theme";
 import type { M3ENavigationProps } from "./destination";
@@ -82,19 +83,20 @@ export function M3EModalWideNavigationRail(
     accessibilityLabel: string;
   },
 ): JSX.Element {
-  return (
+  const { rtl, probe } = direction();
+  const sheet = (
     <Sheet
       open={props.open}
       onOpenChange={({ open }) => props.onOpenChange(open)}
-      side="left"
+      side={rtl() ? "right" : "left"}
       accessibilityLabel={props.accessibilityLabel}
       backdropStyle={{ backgroundColor: withAlpha(m3eColors().scrim, 0.32) }}
       popupStyle={{
         height: "100%",
         minWidth: 220,
         maxWidth: 360,
-        borderTopRightRadius: 16,
-        borderBottomRightRadius: 16,
+        borderTopEndRadius: 16,
+        borderBottomEndRadius: 16,
         backgroundColor: m3eColors().surfaceContainer,
       }}
     >
@@ -107,6 +109,12 @@ export function M3EModalWideNavigationRail(
         }}
       />
     </Sheet>
+  );
+  return (
+    <>
+      {probe}
+      {sheet}
+    </>
   );
 }
 

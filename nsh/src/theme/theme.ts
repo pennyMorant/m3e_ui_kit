@@ -106,17 +106,35 @@ export const M3ETypography = {
   actionLabel: style(14, 20, 600),
 } as const;
 
-const channels = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
-
-/** `color` at `alpha`. */
-export function withAlpha(color: string, alpha: number): string {
-  return `rgba(${channels(color).join(",")},${alpha})`;
+/** The red, green, blue and opacity of `#rgb`, `#rrggbb` or `rgb()`, with an opacity or without; `null` for another colour. */
+function channels(color: string): [number, number, number, number] | null {
+  const text = color.trim();
+  if (/^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(text)) {
+    const digits = text.length <= 5 ? [...text.slice(1)].map((digit) => digit + digit).join("") : text.slice(1);
+    const [r, g, b, a = 255] = digits.match(/../g)!.map((pair) => Number.parseInt(pair, 16));
+    return [r!, g!, b!, a / 255];
+  }
+  const found = /^rgba?\(([^)%]*)\)$/i.exec(text);
+  if (!found) return null;
+  const [r, g, b, a = 1] = found[1]!
+    .split(/[\s,/]+/)
+    .filter(Boolean)
+    .map(Number);
+  return [r, g, b, a].every((part) => Number.isFinite(part)) ? [r!, g!, b!, a] : null;
 }
 
-/** `over` at `alpha` drawn on `under`: a state layer on a container, as one opaque colour. */
+/** `color` at `alpha` of its opacity. A colour given by name stays as it is. */
+export function withAlpha(color: string, alpha: number): string {
+  const parts = channels(color);
+  return parts ? `rgba(${parts.slice(0, 3).join(",")},${+(parts[3] * alpha).toFixed(4)})` : color;
+}
+
+/** `over` at `alpha` drawn on `under`: a state layer on a container, as one colour. */
 export function blend(under: string, over: string, alpha: number): string {
-  const top = channels(over);
-  const mixed = channels(under).map((value, i) => Math.round(value + (top[i]! - value) * alpha));
+  const [below, top] = [channels(under), channels(over)];
+  if (!below || !top) return under;
+  const mixed = below.slice(0, 3).map((value, i) => Math.round(value + (top[i]! - value) * alpha));
+  if (below[3] < 1) return `rgba(${mixed.join(",")},${below[3]})`;
   return `#${mixed.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 }
 

@@ -148,6 +148,13 @@ class _M3ESliderState extends State<M3ESlider> {
   /// The value last reported in this move; the parent may not have rebuilt.
   double? _last;
 
+  @override
+  void didUpdateWidget(M3ESlider oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Its recognizers go, and with them the end of the press or the drag.
+    if (!_enabled) _pressed = _dragging = false;
+  }
+
   bool get _enabled => widget.onChanged != null;
   bool get _vertical => widget.axis == Axis.vertical;
 

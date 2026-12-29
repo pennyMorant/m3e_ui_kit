@@ -16,6 +16,7 @@ import { type JSX, View, type ViewStyle } from "nsh";
 import { Checkbox, Radio, RadioGroup, Switch, type SwitchProps, Tab, Tabs } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
+import { StateLayer } from "../primitives/state-layer";
 import { M3EText } from "../primitives/text";
 import { blend, disabledContent, m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
 
@@ -69,13 +70,17 @@ export function switchParts(props: {
       };
     },
     get thumb() {
-      return (
-        <If when={props.checked}>
-          <M3EIcon name="check" size={14} color={props.disabled ? disabledContent() : m3eColors().onPrimaryContainer} />
-        </If>
-      );
+      return <SwitchCheck {...props} />;
     },
   };
+}
+
+function SwitchCheck(props: { checked: boolean; disabled?: boolean }): JSX.Element {
+  return (
+    <If when={props.checked}>
+      <M3EIcon name="check" size={14} color={props.disabled ? disabledContent() : m3eColors().onPrimaryContainer} />
+    </If>
+  );
 }
 
 /** Material's switch, alone. With a title beside it, use `M3EToggleRow`. */
@@ -98,6 +103,13 @@ export function M3ESwitch(props: {
       hitSlop={8}
       class="group self-start"
       {...switchParts(props)}
+      thumb={
+        <>
+          {/* The handle's own scale shrinks it. */}
+          <StateLayer inside={24} size={props.checked ? 40 : 60} />
+          <SwitchCheck {...props} />
+        </>
+      }
     />
   );
 }
@@ -119,6 +131,7 @@ export function M3ECheckbox(props: {
         M3EHaptics.selection();
         props.onChange(checked);
       }}
+      class="group"
       style={{ flexDirection: "row", alignItems: "center", gap: 15, minHeight: 48, paddingStart: 15 }}
       indicatorStyle={{
         width: 18,
@@ -133,15 +146,18 @@ export function M3ECheckbox(props: {
         ...m3eTransition("background-color, border-color", M3EMotion.defaultEffects),
       }}
       indicator={
-        <View
-          style={{
-            opacity: props.checked ? 1 : 0,
-            scale: props.checked ? 1 : 0.4,
-            ...m3eTransition("opacity, transform", M3EMotion.defaultEffects),
-          }}
-        >
-          <M3EIcon name="check" size={16} color={props.disabled ? colors().surface : colors().onPrimary} />
-        </View>
+        <>
+          <StateLayer inside={14} />
+          <View
+            style={{
+              opacity: props.checked ? 1 : 0,
+              scale: props.checked ? 1 : 0.4,
+              ...m3eTransition("opacity, transform", M3EMotion.defaultEffects),
+            }}
+          >
+            <M3EIcon name="check" size={16} color={props.disabled ? colors().surface : colors().onPrimary} />
+          </View>
+        </>
       }
     >
       <M3EText role="prominentBody" color={props.disabled ? disabledContent() : undefined} style={{ flexShrink: 1 }}>
@@ -181,6 +197,7 @@ export function M3ERadioGroup<T extends string | number>(props: {
                 M3EHaptics.selection();
                 props.onChange(choice().value);
               }}
+              class="group"
               style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 48, paddingStart: 14 }}
             >
               <View
@@ -196,6 +213,7 @@ export function M3ERadioGroup<T extends string | number>(props: {
                   ...m3eTransition("border-color", M3EMotion.defaultEffects),
                 }}
               >
+                <StateLayer inside={16} />
                 <View
                   style={{
                     width: 10,

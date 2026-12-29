@@ -14,6 +14,7 @@
 
 import { createAnimatedValue, type JSX, reduceMotion, signal, View } from "nsh";
 import { M3EHaptics } from "../primitives/haptics";
+import { direction } from "../primitives/direction";
 import { animateNextLayout, type M3ETinted } from "../primitives/look";
 import { m3eColors, M3EMotion } from "../theme/theme";
 
@@ -49,7 +50,10 @@ export function M3ESwipeToDismissBox(props: {
   const x = createAnimatedValue(0);
   const width = signal(0);
   const gone = signal(false);
-  const actions = () => [props.start, props.end].filter((action) => action !== undefined);
+  const { rtl, probe } = direction();
+  // What shows at the left edge, as the content goes right, and at the right one.
+  const left = () => (rtl() ? props.end : props.start);
+  const right = () => (rtl() ? props.start : props.end);
   const settle = async (to: number, velocity: number) => {
     if (reduceMotion()) x.set(to);
     else if (to === 0) await x.spring(0, { ...M3EMotion.defaultSpatial, velocity });
@@ -71,7 +75,7 @@ export function M3ESwipeToDismissBox(props: {
   // Where nothing is to do, the content stays put.
   const shown = () => {
     const w = Math.max(1, width());
-    return x.interpolate({ inputRange: [-w, 0, w], outputRange: [props.end ? -w : 0, 0, props.start ? w : 0] });
+    return x.interpolate({ inputRange: [-w, 0, w], outputRange: [right() ? -w : 0, 0, left() ? w : 0] });
   };
   const background = (action: () => M3ESwipeAction | undefined, side: 1 | -1) => (
     <If when={action()}>
@@ -88,7 +92,7 @@ export function M3ESwipeToDismissBox(props: {
               bottom: 0,
               flexDirection: "row",
               alignItems: "center",
-              justifyContent: side === 1 ? "flex-start" : "flex-end",
+              justifyContent: (side === 1) !== rtl() ? "flex-start" : "flex-end",
               paddingHorizontal: 24,
               opacity: x.interpolate(
                 side === 1 ? { inputRange: [0, 1], outputRange: [0, 1] } : { inputRange: [-1, 0], outputRange: [1, 0] },
@@ -110,20 +114,25 @@ export function M3ESwipeToDismissBox(props: {
     <View
       onLayout={({ bounds }) => width.set(bounds.size.width)}
       style={{ overflow: "hidden" }}
-      accessibilityActions={actions().map((action) => ({ name: action.label, label: action.label }))}
+      accessibilityActions={[
+        ...(props.start ? [{ name: "start", label: props.start.label }] : []),
+        ...(props.end ? [{ name: "end", label: props.end.label }] : []),
+      ]}
       onAccessibilityAction={({ actionName }) => {
-        const action = actions().find((action) => action.label === actionName);
-        if (action) act(action, action === props.start ? 1 : -1);
+        const action = actionName === "start" ? props.start : props.end;
+        if (action) act(action, (actionName === "start") !== rtl() ? 1 : -1);
       }}
     >
-      {background(() => props.start, 1)}
-      {background(() => props.end, -1)}
+      {probe}
+      {background(left, 1)}
+      {background(right, -1)}
       <View
         pan={{ x }}
         onPanEnd={(e) => {
+          if (gone()) return;
           const at = e.value?.x ?? e.translation.x;
           const side = at > 0 ? 1 : -1;
-          const action = side === 1 ? props.start : props.end;
+          const action = side === 1 ? left() : right();
           const flung = Math.abs(e.velocity.x) >= FLING;
           const goes = flung ? Math.sign(e.velocity.x) === side : Math.abs(at) > THRESHOLD;
           if (action && goes && !e.cancelled) act(action, side, e.velocity.x);

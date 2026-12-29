@@ -230,8 +230,13 @@ class M3EBottomSheetScaffoldState extends State<M3EBottomSheetScaffold>
   @override
   void didUpdateWidget(M3EBottomSheetScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Its recognizer goes, and with it the end of the drag.
-    if (!widget.swipeEnabled && _dragging) _settle(0);
+    // Its recognizer goes, and with it the end of the drag. After the build,
+    // as onValueChanged may be called at once.
+    if (!widget.swipeEnabled && _dragging) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !widget.swipeEnabled && _dragging) _settle(0);
+      });
+    }
   }
 
   @override

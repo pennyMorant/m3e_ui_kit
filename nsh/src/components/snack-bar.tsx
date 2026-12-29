@@ -15,7 +15,7 @@
 import { cleanup, type JSX, keyboardFrame, reduceMotion, safeArea, signal, untracked, View } from "nsh";
 import { Button } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
-import { elevation, follow, type M3ETinted } from "../primitives/look";
+import { elevation, follow, type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eColors, M3EMotion } from "../theme/theme";
 
@@ -58,7 +58,7 @@ export function M3EFloatingSnackBar(props: M3ESnackBar & { onAction?: () => void
           }}
           hitSlop={4}
           style={{ minHeight: 40, justifyContent: "center", paddingHorizontal: 12, borderRadius: 20 }}
-          activeStyle={{ opacity: 0.6 }}
+          {...stateStyles(null, m3eColors().inversePrimary)}
         >
           <M3EText role="actionLabel" color={m3eColors().inversePrimary}>
             {props.actionLabel}

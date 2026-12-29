@@ -13,7 +13,9 @@
 // limitations under the License.
 
 import {
+  Canvas,
   createAnimatedValue,
+  effect,
   type JSX,
   PanResponder,
   reduceMotion,
@@ -31,11 +33,15 @@ import { M3EText } from "../primitives/text";
 import { m3eColors, M3EMotion, m3eTransition, withAlpha } from "../theme/theme";
 import { DestinationIcon, type M3ENavigationProps } from "./destination";
 
-/** The floating bar's own spring, for its pill: the other kits' `snapSpring`. */
+/** The floating bar's own spring, for its pill and its items: the other kits' `snapSpring`. */
 const SNAP = { stiffness: 520, damping: 32 } as const;
 /** A flick goes one destination on. */
 const FLING = 450;
+/** A finger that has been still for so many milliseconds is not flicking. */
+const STILL = 60;
 const OVERSHOOT = 4;
+/** Around the items. */
+const PADDING = 8;
 
 /**
  * The kit's floating navigation bar: a capsule whose pill slides to the
@@ -43,16 +49,37 @@ const OVERSHOOT = 4;
  * the destination under it is chosen when it is let go.
  */
 export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
-  const x = createAnimatedValue(0);
+  // The pill, along the items.
+  const left = createAnimatedValue(0);
+  const width = createAnimatedValue(0);
+  let placed = false;
   const dragging = signal(false);
   const preview = signal<number | null>(null);
   const slots: { x: number; width: number }[] = [];
+  let moved = 0;
   const lit = () => preview() ?? props.index;
   const select = (index: number) => {
     if (index === props.index) return;
     animateNextLayout(SNAP);
     props.onSelect(index);
   };
+  /** Springs the pill to the current item: at once the first time. */
+  const settle = (velocity?: number) =>
+    untracked(() => {
+      const slot = slots[props.index];
+      if (!slot || dragging()) return;
+      if (!placed || reduceMotion()) {
+        placed = true;
+        left.set(slot.x);
+        width.set(slot.width);
+      } else {
+        left.spring(slot.x, velocity === undefined ? SNAP : { ...SNAP, velocity });
+        width.spring(slot.width, SNAP);
+      }
+    });
+  effect(() => {
+    if (props.index >= 0) settle();
+  });
   /** How far the pill can go, with a little give at the ends. */
   const reach = (dx: number) => {
     const from = slots[props.index];
@@ -75,7 +102,7 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
     });
     return best;
   };
-  const finish = (dx: number, velocity: number, commit: boolean) => {
+  const finish = (velocity: number, commit: boolean) => {
     const from = props.index;
     let target = commit ? (preview() ?? from) : from;
     if (commit && target === from && Math.abs(velocity) >= FLING) {
@@ -87,13 +114,8 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
     }
     dragging.set(false);
     preview.set(null);
-    // The pill goes on from where it was let go to its new place.
-    const start = slots[from];
-    const end = slots[target];
-    x.set(start && end ? start.x + reach(dx) - end.x : 0);
-    if (target !== from) props.onSelect(target);
-    if (reduceMotion()) x.set(0);
-    else x.spring(0, { ...SNAP, velocity });
+    select(target);
+    settle(velocity);
   };
   const pan = PanResponder.create({
     onMoveShouldSetPanResponder: (_, gesture) =>
@@ -101,19 +123,21 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
     onPanResponderGrant: () => {
       dragging.set(true);
       preview.set(props.index);
+      moved = Date.now();
       M3EHaptics.selection();
     },
     onPanResponderMove: (_, gesture) => {
       const dx = reach(gesture.dx);
-      x.set(dx);
+      moved = Date.now();
+      left.set((slots[props.index]?.x ?? 0) + dx);
       const over = nearest(dx);
       if (over !== untracked(preview)) {
         M3EHaptics.selection();
         preview.set(over);
       }
     },
-    onPanResponderRelease: (_, gesture) => finish(gesture.dx, gesture.vx * 1000, true),
-    onPanResponderTerminate: (_, gesture) => finish(gesture.dx, 0, false),
+    onPanResponderRelease: (_, gesture) => finish(Date.now() - moved < STILL ? gesture.vx : 0, true),
+    onPanResponderTerminate: () => finish(0, false),
   });
   return (
     <View
@@ -121,7 +145,7 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
       style={{
         alignSelf: "center",
         minHeight: 64,
-        padding: 8,
+        padding: PADDING,
         borderRadius: 999,
         borderWidth: 0.6,
         borderColor: withAlpha(m3eColors().outlineVariant, 0.3),
@@ -129,19 +153,32 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
         boxShadow: elevation[3],
       }}
     >
-      <Tabs
-        orientation="horizontal"
-        style={{ flexDirection: "row", gap: 4 }}
-        indicatorStyle={{
-          top: 0,
-          bottom: 0,
-          borderRadius: 999,
-          backgroundColor: m3eColors().secondaryContainer,
-          translate: [x, 0],
-          scale: dragging() ? 1.02 : 1,
-          boxShadow: dragging() ? `0 3px 12px ${withAlpha(m3eColors().scrim, 0.2)}` : "none",
+      <Canvas
+        accessible={false}
+        style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
+        draw={(cx, { height }) => {
+          if (!props.destinations[props.index]) return;
+          // Held, it is a little larger, over a shadow.
+          const grown = dragging() ? 0.01 : 0;
+          const tall = (height - PADDING * 2) * (1 + grown * 2);
+          if (dragging()) {
+            cx.shadowColor = withAlpha(m3eColors().scrim, 0.2);
+            cx.shadowBlur = 12;
+            cx.shadowOffsetY = 3;
+          }
+          cx.fillStyle = m3eColors().secondaryContainer;
+          cx.beginPath();
+          cx.roundRect(
+            left.sub(width.mul(grown)).add(PADDING),
+            (height - tall) / 2,
+            width.mul(1 + grown * 2),
+            tall,
+            tall / 2,
+          );
+          cx.fill();
         }}
-      >
+      />
+      <Tabs orientation="horizontal" style={{ flexDirection: "row", gap: 4 }}>
         <Each of={props.destinations} key={(_, index) => index}>
           {(destination, index) => {
             const selected = () => index() === props.index;
@@ -156,6 +193,7 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
                 }}
                 onLayout={({ bounds }) => {
                   slots[index()] = { x: bounds.origin.x, width: bounds.size.width };
+                  if (selected()) settle();
                 }}
                 style={{
                   flexDirection: "row",
@@ -281,7 +319,14 @@ export function NavigationItem(
 export function M3EShortNavigationBar(props: M3ENavigationProps): JSX.Element {
   const wide = () => windowSize().width >= 600;
   return (
-    <View style={{ backgroundColor: m3eColors().surfaceContainer, paddingBottom: safeArea().bottom }}>
+    <View
+      style={{
+        backgroundColor: m3eColors().surfaceContainer,
+        paddingBottom: safeArea().bottom,
+        paddingLeft: safeArea().left,
+        paddingRight: safeArea().right,
+      }}
+    >
       <Tabs orientation="horizontal" style={{ flexDirection: "row", minHeight: 64, justifyContent: "center" }}>
         <Each of={props.destinations} key={(_, index) => index}>
           {(_, index) => (

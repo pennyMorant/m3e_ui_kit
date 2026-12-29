@@ -20,15 +20,17 @@ import {
   type JSX,
   reduceMotion,
   Scroll,
+  type ScrollRef,
   signal,
   untracked,
   View,
 } from "nsh";
 import { Tab, Tabs } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
+import { direction } from "../primitives/direction";
 import { type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
-import { disabledContent, m3eColors } from "../theme/theme";
+import { m3eColors } from "../theme/theme";
 import { M3ETokens } from "../theme/tokens.g";
 
 export interface M3ETab {
@@ -40,53 +42,56 @@ export interface M3ETab {
 
 /**
  * Material's tabs, along the top of what they switch. The primary ones are
- * a page's; `secondary` ones divide a part of it.
+ * a page's; `secondary` ones divide a part of it. As Compose's, all the
+ * labels have the selected one's colour.
  */
 export function M3ETabRow(props: {
   tabs: readonly M3ETab[];
   index: number;
   onSelect: (index: number) => void;
   secondary?: boolean;
-  /** As wide as their labels, scrolling sideways, rather than sharing the width. */
+  /** As wide as their labels, 90 at least, and scrolling sideways to keep the selected one in the middle, rather than sharing the width. */
   scrollable?: boolean;
   /** What the tabs switch, for screen readers. */
   accessibilityLabel?: string;
 }): JSX.Element {
   // A primary tab's indicator is as wide as its label, 24 at least.
-  const insets = signal<Record<number, { tab?: number; label?: number }>>({});
-  const measured = (index: number, part: "tab" | "label", width: number) =>
-    insets.update((all) => ({ ...all, [index]: { ...all[index], [part]: width } }));
+  const insets = signal<Record<number, { x?: number; tab?: number; label?: number }>>({});
+  const measured = (index: number, found: { x?: number; tab?: number; label?: number }) =>
+    insets.update((all) => ({ ...all, [index]: { ...all[index], ...found } }));
   const inset = () => {
     const { tab, label } = insets()[props.index] ?? {};
     return props.secondary || !tab || !label ? 0 : Math.max(0, (tab - Math.max(24, label)) / 2);
   };
   const tall = () => props.tabs.some((tab) => tab.icon);
+  let scroller: ScrollRef | undefined;
+  const room = signal(0);
+  let scrolledTo: number | null = null;
+  effect(() => {
+    const { x, tab } = insets()[props.index] ?? {};
+    if (!props.scrollable || !room() || x === undefined || !tab || scrolledTo === props.index) return;
+    const animated = scrolledTo !== null && !reduceMotion();
+    scrolledTo = props.index;
+    scroller?.scrollTo({ x: Math.max(0, x + tab / 2 - room() / 2), animated });
+  });
   const row = () => (
     <Tabs
       orientation="horizontal"
       accessibilityLabel={props.accessibilityLabel}
-      style={{ flexDirection: "row", ...(props.scrollable ? { paddingStart: 52, paddingEnd: 16 } : {}) }}
+      style={{ flexDirection: "row", ...(props.scrollable ? { paddingHorizontal: 52 } : {}) }}
       indicatorStyle={{
         bottom: 0,
-        height: props.secondary ? 2 : 3,
+        height: 3,
         marginHorizontal: inset(),
-        borderTopLeftRadius: props.secondary ? 0 : 3,
-        borderTopRightRadius: props.secondary ? 0 : 3,
+        borderRadius: props.secondary ? 0 : 1.5,
         backgroundColor: m3eColors().primary,
       }}
     >
       <Each of={props.tabs} key={(_, index) => index}>
         {(tab, index) => {
           const selected = () => index() === props.index;
-          const color = () =>
-            tab().disabled
-              ? disabledContent()
-              : selected()
-                ? props.secondary
-                  ? m3eColors().onSurface
-                  : m3eColors().primary
-                : m3eColors().onSurfaceVariant;
-          const states = () => stateStyles(null, props.secondary ? m3eColors().onSurface : m3eColors().primary);
+          const color = () => (props.secondary ? m3eColors().onSurface : m3eColors().primary);
+          const states = () => stateStyles(null, color());
           return (
             <Tab
               selected={selected()}
@@ -95,10 +100,10 @@ export function M3ETabRow(props: {
                 if (!selected()) M3EHaptics.selection();
                 props.onSelect(index());
               }}
-              onLayout={({ bounds }) => measured(index(), "tab", bounds.size.width)}
+              onLayout={({ bounds }) => measured(index(), { x: bounds.origin.x, tab: bounds.size.width })}
               style={{
                 ...(props.scrollable ? { minWidth: 90 } : { flex: 1 }),
-                height: tall() ? 64 : 48,
+                height: tall() ? 72 : 48,
                 alignItems: "center",
                 justifyContent: "center",
                 paddingHorizontal: 16,
@@ -108,8 +113,8 @@ export function M3ETabRow(props: {
               activeStyle={states().activeStyle}
             >
               <View
-                onLayout={({ bounds }) => measured(index(), "label", bounds.size.width)}
-                style={{ alignItems: "center", gap: 2 }}
+                onLayout={({ bounds }) => measured(index(), { label: bounds.size.width })}
+                style={{ alignItems: "center", gap: 5 }}
               >
                 {tab().icon ? tab().icon!(color()) : null}
                 <M3EText role="listTitle" color={color()} lines={1}>
@@ -125,7 +130,7 @@ export function M3ETabRow(props: {
   return (
     <View style={{ backgroundColor: m3eColors().surface }}>
       <If when={props.scrollable} else={row()}>
-        <Scroll horizontal scrollbar={false}>
+        <Scroll ref={scroller} horizontal scrollbar={false} onLayout={({ bounds }) => room.set(bounds.size.width)}>
           {row()}
         </Scroll>
       </If>
@@ -137,7 +142,7 @@ export function M3ETabRow(props: {
           bottom: 0,
           height: 1,
           zIndex: -1,
-          backgroundColor: m3eColors().surfaceContainerHighest,
+          backgroundColor: m3eColors().outlineVariant,
         }}
       />
     </View>
@@ -169,6 +174,7 @@ export function M3ESpringSlideTabStack(props: {
   const fades: AnimatedValue[] = [];
   const offset = (index: number) => (offsets[index] ??= createAnimatedValue(0));
   const fade = (index: number) => (fades[index] ??= createAnimatedValue(1));
+  const { rtl, probe } = direction();
   let shown = props.index;
   let turn = 0;
   effect(() => {
@@ -184,7 +190,8 @@ export function M3ESpringSlideTabStack(props: {
         offset(next).set(0);
         return;
       }
-      const side = next > from ? 1 : -1;
+      // Later pages come from the end side, where the bar's later items are.
+      const side = next > from !== rtl() ? 1 : -1;
       const w = width();
       leaving.set(from);
       offset(next).set(side * w);
@@ -199,6 +206,7 @@ export function M3ESpringSlideTabStack(props: {
   });
   return (
     <View onLayout={({ bounds }) => width.set(bounds.size.width)} style={{ flex: 1, overflow: "hidden" }}>
+      {probe}
       <Each of={props.pages} key={(_, index) => index}>
         {(page, index) => {
           const current = () => index() === props.index;

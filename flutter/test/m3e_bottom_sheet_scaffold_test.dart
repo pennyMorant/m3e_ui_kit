@@ -350,4 +350,45 @@ void main() {
     expect(key.currentState!.value, M3ESheetValue.partiallyExpanded);
     semantics.dispose();
   });
+
+  testWidgets('an app that rebuilds on a value may stop the swipe in a drag', (
+    tester,
+  ) async {
+    var swipe = true;
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(useDynamicColor: false),
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(800, 600),
+            disableAnimations: true,
+          ),
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              return M3EBottomSheetScaffold(
+                key: key,
+                swipeEnabled: swipe,
+                onValueChanged: (value) => setState(() => values.add(value)),
+                sheetBuilder: (_, _) =>
+                    const SizedBox(height: 352, width: double.infinity),
+                body: const SizedBox.expand(),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await gesture.moveBy(const Offset(0, -30));
+    await gesture.moveBy(const Offset(0, -270));
+    await tester.pump();
+    rebuild(() => swipe = false);
+    await tester.pumpAndSettle();
+    await gesture.up();
+    expect(tester.takeException(), isNull);
+    expect(key.currentState!.value, M3ESheetValue.expanded);
+    expect(values, [M3ESheetValue.expanded]);
+  });
 }

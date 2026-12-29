@@ -22,7 +22,6 @@ const strings = {
   moreOptions: ["More options", "更多选项", "更多選項"],
   quickActions: ["Quick actions", "快捷操作", "快捷操作"],
   closeActions: ["Close actions", "关闭操作", "關閉操作"],
-  alert: ["Alert", "提醒", "快訊"],
   retry: ["Retry", "重试", "重試"],
   inProgress: ["In progress", "进行中", "處理中"],
   dragHandle: ["Drag handle", "拖动手柄", "拖曳控點"],
@@ -31,7 +30,7 @@ const strings = {
 /** The kit's own labels in the app's language, English, simplified or traditional Chinese: the other kits' `M3EString`. */
 export function m3eString(name: keyof typeof strings): string {
   const [english, simplified, traditional] = strings[name];
-  const parts = locale().toLowerCase().split("-");
+  const parts = locale().toLowerCase().split(/[-_]/);
   if (parts[0] !== "zh") return english;
   if (parts.includes("hant")) return traditional;
   if (parts.includes("hans")) return simplified;

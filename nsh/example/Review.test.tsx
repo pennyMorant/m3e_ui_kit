@@ -1,0 +1,100 @@
+// What reviews of the kit have found, so that it stays found.
+import { type App, expect, open, test } from "nsh/test";
+import { brandScheme } from "../src/theme/scheme.g";
+
+const start = (options: Parameters<typeof open>[1] = {}): Promise<App> =>
+  open("./fixtures/Review.tsx", {
+    colorScheme: "light",
+    reducedMotion: true,
+    width: 412,
+    height: 1000,
+    ...options,
+  });
+
+test("a swipe does what shows at the edge it uncovers, in both directions", async () => {
+  const app = await start();
+  await app.drag("text:Row", { x: 150, y: 0 });
+  await app.waitFor("Did start");
+  await app.drag("text:Row", { x: -150, y: 0 });
+  await app.waitFor("Did end");
+  await app.press("Turn around");
+  await app.drag("text:Row", { x: -150, y: 0 });
+  await app.waitFor("Did start");
+  await app.drag("text:Row", { x: 150, y: 0 });
+  await app.waitFor("Did end");
+  expect(app.layout("text:start icon")!.x).toBeGreaterThan(app.layout("text:end icon")!.x);
+});
+
+test("the modal rail comes from the start side", async () => {
+  const app = await start();
+  await app.press("Open the rail");
+  await app.waitFor("role:tab[Two]");
+  expect(app.layout("role:tab[Two]")!.x).toBeLessThan(100);
+  await app.press("role:tab[Two]");
+  await app.waitFor("Second page");
+  await app.press("Turn around");
+  await app.press("Open the rail");
+  await app.waitFor("role:tab[Two]");
+  const two = app.layout("role:tab[Two]")!;
+  expect(two.x + two.width).toBeGreaterThan(312);
+});
+
+test("a sheet the app keeps where it is goes back", async () => {
+  const app = await start();
+  const handle = "role:button[Drag handle]";
+  const before = app.layout(handle)!.y;
+  await app.drag(handle, { x: 0, y: -120 });
+  await app.waitFor("Did asked");
+  await app.wait(100);
+  expect(app.layout(handle)!.y).toBe(before);
+  // Within reach still.
+  await app.press(handle);
+});
+
+test("a scrollable tab row brings the selected tab to the middle", async () => {
+  const app = await start();
+  await app.press("Last month");
+  await app.wait(300);
+  const tab = app.layout("role:tab[August]")!;
+  expect(tab.x).toBeGreaterThan(0);
+  expect(tab.x + tab.width).toBeLessThan(413);
+  expect(tab.width).toBeGreaterThan(89);
+});
+
+test("a tooltip the app has opened goes after a moment", async () => {
+  const app = await start();
+  await app.press("Show the tip");
+  await app.waitFor("A tip from the app");
+  await app.waitFor("A tip from the app", { state: "gone" });
+});
+
+test("the selected pill closes its tile too", async () => {
+  const app = await start();
+  await app.press("text:Currency");
+  await app.press("role:radio[USD]");
+  await app.waitFor("role:radio[EUR]", { state: "gone" });
+});
+
+test("colours in CSS's other forms work", async () => {
+  const app = await start();
+  expect(app.viewStyle("role:button[Short]")?.backgroundColor).toBe("#aabbccff");
+  expect(app.spanStyle("text:named").color).toBe("#ff6347ff");
+});
+
+test("a sheet's list scrolls in a window too low for it", async () => {
+  const app = await open("./App.tsx", { reducedMotion: true, width: 800, height: 240 });
+  await app.press("role:tab[Lists]");
+  await app.press("Sort by");
+  await app.waitFor("How the entries are ordered");
+  expect(app.layout("How the entries are ordered")!.y).toBeGreaterThan(0);
+  // Fails where there is nothing to scroll.
+  await app.scroll("role:radio[Amount]", 40);
+  await app.press("role:radio[Amount]");
+  await app.waitFor("How the entries are ordered", { state: "gone" });
+});
+
+test("tabs have Compose's sizes and colours", async () => {
+  const app = await start();
+  expect(app.layout("role:tab[March]")!.height).toBe(48);
+  expect(app.spanStyle("text:March").color).toBe(`${brandScheme.light.primary}ff`);
+});

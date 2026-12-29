@@ -237,4 +237,31 @@ void main() {
     expect(changes, isEmpty);
     expect(ends, isEmpty);
   });
+
+  testWidgets('disabled in a drag, its handle is whole again after', (
+    tester,
+  ) async {
+    Finder painted() => find.descendant(
+      of: find.byType(M3ESlider),
+      matching: find.byType(CustomPaint),
+    );
+    PaintPattern handle(double width) => paints
+      ..something(
+        (method, arguments) =>
+            method == #drawRRect &&
+            (arguments[0] as RRect).height == 44 &&
+            (arguments[0] as RRect).width == width,
+      );
+    await show(tester);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(M3ESlider)),
+    );
+    await gesture.moveBy(const Offset(40, 0));
+    await tester.pump();
+    expect(painted(), handle(2));
+    await show(tester, enabled: false);
+    await gesture.up();
+    await show(tester);
+    expect(painted(), handle(4));
+  });
 }

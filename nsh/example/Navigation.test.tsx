@@ -30,6 +30,17 @@ test("dragging the bar's pill chooses what it is let go over", async () => {
   expect(selected(app, "Lists") || selected(app, "Forms")).toBe(true);
 });
 
+test("a pill held still a little way off goes back; a flick goes one on", async () => {
+  const app = await start();
+  await app.dragAndHold("role:tab[Buttons]", { x: 20, y: 0 });
+  await app.wait(300);
+  await app.drop();
+  await app.wait(100);
+  expect(selected(app, "Buttons")).toBe(true);
+  await app.drag("role:tab[Buttons]", { x: 30, y: 0 });
+  await app.waitUntil(() => selected(app, "Lists") === true);
+});
+
 test("pages keep their state while others show", async () => {
   const app = await start();
   await app.press("role:radio[Q3]");

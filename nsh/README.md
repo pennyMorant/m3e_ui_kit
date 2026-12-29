@@ -67,13 +67,22 @@ Differences from the other kits:
 - A flexible app bar is part of a page that scrolls, `M3EFlexibleAppBarPage`.
 - The floating bar's pill follows a drag; its style can't be changed yet.
 
-They follow the light and the dark appearance and reduced motion, play the
-kit's haptics on phones, and have their own words in English and Chinese.
+They follow the light and the dark appearance, right-to-left layouts and
+reduced motion, play the kit's haptics on phones, and have their own words in
+English and Chinese.
 An icon is a function of the colour it should have, so that it dims with
 its control: `icon={(color) => <MyIcon color={color} />}`.
 
 Around a form, give NSH's `Scroll` `keyboardShouldPersistTaps="handled"`: without
 it the first press while a phone's keyboard is up only puts the keyboard away.
+
+Beside the table: `M3ESelectablePillChip` is one pill of a group,
+`M3EFloatingSnackBar` the snack bar without its host, and
+`dismissM3ESnackBar()` puts away the one that shows. Call `animateM3ERail()`
+or `animateM3EToolbar()` right before changing `expanded`, for the change to
+spring. In a page of `M3ESpringSlideTabStack`, `M3ETabActive()` gives a
+function that says whether the page is the one shown, to stop an animation of
+your own.
 
 [`example/`](example/App.tsx) shows them all: `nsh run` in that folder.
 

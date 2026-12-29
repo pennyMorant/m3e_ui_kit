@@ -310,6 +310,7 @@ export function M3ESplitButton(props: {
               borderTopStartRadius: open() ? 20 : 12,
               borderBottomStartRadius: open() ? 20 : 12,
             }}
+            focusVisibleStyle={states().focusVisibleStyle}
             activeStyle={{
               ...states().activeStyle,
               borderTopStartRadius: open() ? 20 : 12,

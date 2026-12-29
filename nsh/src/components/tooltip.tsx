@@ -15,13 +15,16 @@
 import {
   type Bounds,
   cleanup,
+  effect,
   type JSX,
   Overlay,
   type OverlayPosition,
   platform,
   signal,
+  untracked,
   View,
   type ViewRef,
+  type ViewStyle,
 } from "nsh";
 import { elevation, follow } from "../primitives/look";
 import { M3EText } from "../primitives/text";
@@ -47,21 +50,28 @@ export function M3ERichTooltip(props: {
   onOpenChange?: (open: boolean) => void;
   /** `"top"` by default. */
   placement?: "top" | "bottom" | "left" | "right";
+  /** Where `children` sit in what is around: at the start by default, `{ alignSelf: "center" }`, say. */
+  style?: ViewStyle;
   children?: JSX.Element;
 }): JSX.Element {
   const anchor = signal<ViewRef>();
   const own = signal(false);
+  const stays = () => props.persistent || !!props.action;
   const open = () => props.open ?? own();
   const place = signal<OverlayPosition | null>(null);
   const middle = signal<{ x: number; y: number } | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const change = (next: boolean) => {
-    clearTimeout(timer);
-    if (next === open()) return;
+    if (next === untracked(open)) return;
     own.set(next);
     props.onOpenChange?.(next);
-    if (next && !props.persistent && !props.action) timer = setTimeout(() => change(false), DURATION);
   };
+  // Opened by the app too, it goes after a moment.
+  effect(() => {
+    clearTimeout(timer);
+    if (!open()) place.set(null);
+    else if (!stays()) timer = setTimeout(() => change(false), DURATION);
+  });
   cleanup(() => clearTimeout(timer));
   const opacity = follow(() => (open() && place() ? 1 : 0), M3EMotion.fastEffects);
   const scale = follow(() => (open() && place() ? 1 : 0.8), M3EMotion.fastSpatial);
@@ -81,7 +91,7 @@ export function M3ERichTooltip(props: {
     const to = middle();
     if (!at || !to) return null;
     const { width, height } = at.bounds.size;
-    const along = (value: number, size: number) => Math.min(size - 20, Math.max(20, value));
+    const along = (value: number, size: number) => (size < 40 ? size / 2 : Math.min(size - 20, Math.max(20, value)));
     switch (at.placement) {
       case "top":
         return { left: along(to.x, width) - 6, top: height - 6 };
@@ -99,8 +109,8 @@ export function M3ERichTooltip(props: {
         ref={anchor}
         onLongPress={() => change(true)}
         onMouseEnter={platform.desktop ? () => change(true) : undefined}
-        onMouseLeave={platform.desktop && !props.persistent && !props.action ? () => change(false) : undefined}
-        style={{ alignSelf: "flex-start" }}
+        onMouseLeave={platform.desktop && !stays() ? () => change(false) : undefined}
+        style={{ alignSelf: "flex-start", ...props.style }}
       >
         {props.children}
       </View>
@@ -119,8 +129,10 @@ export function M3ERichTooltip(props: {
             style={{
               borderRadius: 12,
               paddingHorizontal: 16,
-              paddingTop: 12,
-              paddingBottom: props.action ? 8 : 12,
+              minHeight: 24,
+              // Compose places the first lines by their baselines.
+              paddingTop: props.title ? 12 : props.action ? 9 : 4,
+              paddingBottom: props.action ? 8 : props.title ? 16 : 4,
               backgroundColor: m3eColors().surfaceContainer,
               boxShadow: elevation[2],
             }}
@@ -132,7 +144,7 @@ export function M3ERichTooltip(props: {
             </If>
             <M3EText color={m3eColors().onSurfaceVariant}>{props.text}</M3EText>
             <If when={props.action}>
-              <View style={{ marginTop: 8, marginHorizontal: -12, alignItems: "flex-start" }}>{props.action}</View>
+              <View style={{ marginTop: 16, marginHorizontal: -12, alignItems: "flex-start" }}>{props.action}</View>
             </If>
           </View>
           {/* Over the card, so that its shadow does not darken it. */}

@@ -103,7 +103,7 @@ function ItemBody(props: M3EListItemProps & { top: number; bottom: number }): JS
         accessibilityState={props.selected === undefined ? {} : { checked: props.selected }}
         style={style()}
         hoverStyle={{ ...states().hoverStyle, ...(props.selected ? {} : corners(12, 12)) }}
-        focusVisibleStyle={states().focusVisibleStyle}
+        focusVisibleStyle={{ ...states().focusVisibleStyle, ...corners(ACTIVE, ACTIVE) }}
         activeStyle={{ ...states().activeStyle, ...corners(ACTIVE, ACTIVE) }}
       >
         {content()}

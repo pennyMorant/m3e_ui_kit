@@ -16,16 +16,18 @@ import {
   type AnimatedNode,
   type AnimatedValue,
   createAnimatedValue,
+  Easing,
   type JSX,
   safeArea,
   Scroll,
   signal,
   View,
+  type ViewStyle,
 } from "nsh";
 import { M3EIconButton } from "../components/icon-button";
 import { M3EDropdownMenu } from "../components/menu";
 import { M3EIcon } from "../primitives/icons";
-import { type M3ETinted } from "../primitives/look";
+import { type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { m3eColors } from "../theme/theme";
@@ -97,7 +99,16 @@ export function M3EAppBarActions(props: {
             <View
               role="button"
               accessibilityLabel={m3eString("moreOptions")}
-              style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}
+              hitSlop={4}
+              style={{
+                width: 40,
+                height: 40,
+                margin: 4,
+                borderRadius: 20,
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+              {...stateStyles(null, m3eColors().onSurfaceVariant)}
             >
               <M3EIcon name="moreVert" color={m3eColors().onSurfaceVariant} />
             </View>
@@ -126,13 +137,16 @@ function Actions(props: AppBarProps): JSX.Element {
   );
 }
 
-/** Whether a bar leaves the status bar's room at its top. */
+/** Whether a bar keeps clear of the status bar and of a cutout. */
 interface InsetProps {
   /** `true` by default; `false` for a bar that is not at the window's top. */
   inset?: boolean;
 }
 
-const topInset = (props: InsetProps) => ((props.inset ?? true) ? safeArea().top : 0);
+/** The status bar's room, and a cutout's at the sides of a phone on its side. */
+const insets = (props: InsetProps): ViewStyle =>
+  (props.inset ?? true) ? { paddingTop: safeArea().top, ...sides() } : {};
+const sides = (): ViewStyle => ({ paddingLeft: safeArea().left, paddingRight: safeArea().right });
 
 /** The bar's colour once what is under it has scrolled. */
 const barColor = (scroll: AnimatedValue | undefined): string | AnimatedNode =>
@@ -145,7 +159,7 @@ export function M3ETopAppBar(
   props: AppBarProps & InsetProps & { centered?: boolean; scroll?: AnimatedValue },
 ): JSX.Element {
   return (
-    <View style={{ paddingTop: topInset(props), backgroundColor: barColor(props.scroll) }}>
+    <View style={{ ...insets(props), backgroundColor: barColor(props.scroll) }}>
       <View style={{ height: HEIGHT, flexDirection: "row", alignItems: "center", paddingHorizontal: 4 }}>
         <If when={props.navigationIcon}>
           <View style={{ margin: 4 }}>{props.navigationIcon}</View>
@@ -169,7 +183,7 @@ export function M3ETopAppBar(
 /** The kit's bar over a tab of the app: a large title at the start, with actions. */
 export function M3EShellAppBar(props: Pick<AppBarProps, "title" | "actions" | "maxActions"> & InsetProps): JSX.Element {
   return (
-    <View style={{ paddingTop: topInset(props), backgroundColor: m3eColors().surface }}>
+    <View style={{ ...insets(props), backgroundColor: m3eColors().surface }}>
       <View style={{ height: HEIGHT, flexDirection: "row", alignItems: "center", paddingStart: 16, paddingEnd: 4 }}>
         <M3EText role="pageTitle" heading lines={1} style={{ flex: 1 }}>
           {props.title}
@@ -189,7 +203,7 @@ export function M3ESecondaryAppBar(
   // As much room on both sides, so that the title is in the window's middle.
   const side = () => Math.max(start(), end(), 16);
   return (
-    <View style={{ paddingTop: topInset(props), backgroundColor: m3eColors().surface }}>
+    <View style={{ ...insets(props), backgroundColor: m3eColors().surface }}>
       <View style={{ height: HEIGHT, justifyContent: "center" }}>
         <M3EText role="secondaryPageTitle" heading lines={1} style={{ textAlign: "center", marginHorizontal: side() }}>
           {props.title}
@@ -237,11 +251,19 @@ export function M3EFlexibleAppBarPage(
   const expanded = () => (large() ? (props.subtitle ? 152 : 120) : props.subtitle ? 136 : 112);
   const range = () => expanded() - HEIGHT;
   const up = () => scroll.interpolate({ inputRange: [0, range()], outputRange: [0, -range()] });
-  const title = (inputRange: number[], outputRange: number[]) => scroll.interpolate({ inputRange, outputRange });
+  // Compose's `TopTitleAlphaEasing`, and what its bar's colour comes in by.
+  const small = () =>
+    scroll.interpolate({ inputRange: [0, range()], outputRange: [0, 1], easing: Easing.bezier(0.8, 0, 0.8, 0.15) });
+  const color = () =>
+    scroll.interpolate({
+      inputRange: [0, range()],
+      outputRange: [m3eColors().surface, m3eColors().surfaceContainer],
+      easing: Easing.bezier(0.4, 0, 1, 1),
+    });
   return (
     <View style={{ flex: 1, backgroundColor: m3eColors().surface }}>
       <Scroll style={{ flex: 1 }} scrollValue={scroll} keyboardShouldPersistTaps="handled">
-        <View style={{ paddingTop: expanded() + safeArea().top, paddingBottom: safeArea().bottom }}>
+        <View style={{ ...sides(), paddingTop: expanded() + safeArea().top, paddingBottom: safeArea().bottom }}>
           {props.children}
         </View>
       </Scroll>
@@ -254,13 +276,15 @@ export function M3EFlexibleAppBarPage(
           top: 0,
           height: expanded() + safeArea().top,
           justifyContent: "flex-end",
-          paddingHorizontal: 16,
-          paddingBottom: large() ? 12 : 8,
-          backgroundColor: barColor(scroll),
+          paddingLeft: 16 + safeArea().left,
+          paddingRight: 16 + safeArea().right,
+          // So that the title starts where the small bar ends, as Compose's.
+          paddingBottom: props.subtitle ? (large() ? 20 : 16) : 12,
+          backgroundColor: color(),
           translate: [0, up()],
         }}
       >
-        <View style={{ opacity: title([0, range() * 0.6], [1, 0]) }}>
+        <View style={{ opacity: scroll.interpolate({ inputRange: [0, range()], outputRange: [1, 0] }) }}>
           <M3EText role={large() ? "amountInput" : "pageTitle"} heading lines={1}>
             {props.title}
           </M3EText>
@@ -278,8 +302,8 @@ export function M3EFlexibleAppBarPage(
           left: 0,
           right: 0,
           top: 0,
-          paddingTop: safeArea().top,
-          backgroundColor: barColor(scroll),
+          ...insets({}),
+          backgroundColor: color(),
         }}
       >
         <View
@@ -302,7 +326,7 @@ export function M3EFlexibleAppBarPage(
               pointerEvents: "none",
               flex: 1,
               marginHorizontal: 12,
-              opacity: title([range() * 0.6, range()], [0, 1]),
+              opacity: small(),
             }}
           >
             <M3EText role="secondaryPageTitle" lines={1}>

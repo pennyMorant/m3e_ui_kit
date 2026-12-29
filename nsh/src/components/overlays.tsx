@@ -153,7 +153,8 @@ export function M3EBottomSheet(props: {
           {props.subtitle}
         </M3EText>
       </If>
-      <View style={{ marginTop: 16 }}>{props.children}</View>
+      {/* Content taller than the sheet: a `Scroll` in it takes what room there is. */}
+      <View style={{ marginTop: 16, flexShrink: 1 }}>{props.children}</View>
     </Sheet>
   );
 }

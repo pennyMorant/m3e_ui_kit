@@ -241,7 +241,10 @@ export function M3EStepSliderCard(props: {
     >
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <View style={{ flex: 1 }}>
-          <M3EText role="cardTitle">{props.title}</M3EText>
+          {/* The slider says it, as its name. */}
+          <View accessible={false} importantForAccessibility="no-hide-descendants">
+            <M3EText role="cardTitle">{props.title}</M3EText>
+          </View>
           <If when={props.subtitle}>
             <M3EText role="supporting" color={m3eColors().onSurfaceVariant}>
               {props.subtitle}

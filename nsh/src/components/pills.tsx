@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { type JSX, signal, View } from "nsh";
+import { type JSX, signal, View, type ViewStyle } from "nsh";
 import { Button, Radio, RadioGroup } from "nsh/base";
 import { M3EIconBadge } from "../primitives/badge";
 import { M3EHaptics } from "../primitives/haptics";
@@ -38,10 +38,12 @@ export function M3ESelectablePillChip(props: {
   /** Outlined while it is not selected, in place of a fill. */
   outlined?: boolean;
   disabled?: boolean;
+  /** Pressed while it is selected already. */
+  onReselect?: () => void;
 }): JSX.Element {
   const container = () =>
     props.selected ? m3eColors().secondaryContainer : props.outlined ? null : m3eColors().surfaceContainerHigh;
-  const content = () =>
+  const tone = () =>
     props.disabled
       ? disabledContent()
       : props.selected
@@ -49,42 +51,64 @@ export function M3ESelectablePillChip(props: {
         : m3eColors().onSurfaceVariant;
   const states = () =>
     stateStyles(container(), props.selected ? m3eColors().onSecondaryContainer : m3eColors().onSurfaceVariant);
-  return (
-    <Radio
-      checked={props.selected}
-      disabled={props.disabled}
-      onChange={() => {
-        M3EHaptics.selection();
-        props.onSelect();
-      }}
-      hitSlop={{ top: 8, bottom: 8 }}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 7,
-        paddingStart: props.icon ? 11 : 14,
-        paddingEnd: 14,
-        paddingVertical: 8,
-        borderRadius: 999,
-        // Always there, so that the label stays put.
-        borderWidth: props.outlined ? 1 : 0,
-        borderColor: props.selected
-          ? "transparent"
-          : props.disabled
-            ? withAlpha(m3eColors().onSurface, 0.12)
-            : m3eColors().outlineVariant,
-        backgroundColor: container() ?? "transparent",
-        ...m3eTransition("background-color, border-color", M3EMotion.defaultEffects),
-      }}
-      hoverStyle={states().hoverStyle}
-      focusVisibleStyle={states().focusVisibleStyle}
-      activeStyle={states().activeStyle}
-    >
-      {props.icon ? props.icon(content()) : null}
-      <M3EText role="chipLabel" color={content()}>
+  const look = (): ViewStyle => ({
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    paddingStart: props.icon ? 11 : 14,
+    paddingEnd: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    // Always there, so that the label stays put.
+    borderWidth: props.outlined ? 1 : 0,
+    borderColor: props.selected
+      ? "transparent"
+      : props.disabled
+        ? withAlpha(m3eColors().onSurface, 0.12)
+        : m3eColors().outlineVariant,
+    backgroundColor: container() ?? "transparent",
+    ...m3eTransition("background-color, border-color", M3EMotion.defaultEffects),
+  });
+  const content = () => (
+    <>
+      {props.icon ? props.icon(tone()) : null}
+      <M3EText role="chipLabel" color={tone()}>
         {props.label}
       </M3EText>
-    </Radio>
+    </>
+  );
+  return (
+    <If
+      // A selected `Radio` does not say that it was pressed.
+      when={props.selected && props.onReselect}
+      else={
+        <Radio
+          checked={props.selected}
+          disabled={props.disabled}
+          onChange={() => {
+            M3EHaptics.selection();
+            props.onSelect();
+          }}
+          hitSlop={{ top: 8, bottom: 8 }}
+          style={look()}
+          {...states()}
+        >
+          {content()}
+        </Radio>
+      }
+    >
+      <Button
+        role="radio"
+        accessibilityState={{ checked: true }}
+        disabled={props.disabled}
+        onPress={() => props.onReselect?.()}
+        hitSlop={{ top: 8, bottom: 8 }}
+        style={look()}
+        {...states()}
+      >
+        {content()}
+      </Button>
+    </If>
   );
 }
 
@@ -93,6 +117,8 @@ export function M3ESelectablePillGroup<T extends string | number>(props: {
   choices: readonly M3EPillChoice<T>[];
   value: T | null;
   onChange: (value: T) => void;
+  /** The selected pill was pressed again. */
+  onReselect?: (value: T) => void;
   outlined?: boolean;
   /** What is chosen, for screen readers. */
   accessibilityLabel: string;
@@ -111,6 +137,7 @@ export function M3ESelectablePillGroup<T extends string | number>(props: {
             outlined={props.outlined}
             selected={choice().value === props.value}
             onSelect={() => props.onChange(choice().value)}
+            onReselect={props.onReselect ? () => props.onReselect?.(choice().value) : undefined}
           />
         )}
       </Each>
@@ -191,6 +218,7 @@ export function M3EExpandablePillTile<T extends string | number>(props: {
               props.onChange(value);
               expanded.set(false);
             }}
+            onReselect={toggle}
           />
         </View>
       </If>

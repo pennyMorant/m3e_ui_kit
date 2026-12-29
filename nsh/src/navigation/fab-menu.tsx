@@ -16,6 +16,7 @@ import { type AnimatedValue, createAnimatedValue, effect, type JSX, reduceMotion
 import { Button } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
+import { direction } from "../primitives/direction";
 import { elevation, follow, type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
@@ -44,6 +45,7 @@ export function M3EExpandableFab(props: {
   /** What it opens, for screen readers: "Quick actions" in the app's language by default. */
   accessibilityLabel?: string;
 }): JSX.Element {
+  const { rtl, probe } = direction();
   const mounted = signal(props.expanded);
   const shown: AnimatedValue[] = [];
   const value = (index: number) => (shown[index] ??= createAnimatedValue(untracked(() => (props.expanded ? 1 : 0))));
@@ -83,6 +85,7 @@ export function M3EExpandableFab(props: {
   const item = () => stateStyles(m3eColors().primaryContainer, m3eColors().onPrimaryContainer);
   return (
     <View style={{ pointerEvents: "box-none", alignItems: "flex-end" }}>
+      {probe}
       <If when={mounted()}>
         <View
           role="menu"
@@ -101,7 +104,7 @@ export function M3EExpandableFab(props: {
                 style={{
                   opacity: value(index()).interpolate({ inputRange: [0, 0.6], outputRange: [0, 1] }),
                   scale: [value(index()), 1],
-                  transformOrigin: "right center",
+                  transformOrigin: rtl() ? "left center" : "right center",
                 }}
               >
                 <Button
@@ -153,7 +156,7 @@ export function M3EExpandableFab(props: {
             // Open, a circle of 56 at the same corner.
             borderRadius: props.expanded ? 32 : 22,
             scale: props.expanded ? 56 / 64 : 1,
-            transformOrigin: "right top",
+            transformOrigin: rtl() ? "left top" : "right top",
             backgroundColor: container(),
             boxShadow: elevation[3],
             ...m3eTransition("border-radius, transform, background-color", M3EMotion.fastSpatial),

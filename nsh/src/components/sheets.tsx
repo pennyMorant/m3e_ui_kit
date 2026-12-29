@@ -16,7 +16,7 @@ import { createAnimatedValue, effect, type JSX, reduceMotion, safeArea, Scroll, 
 import { Button } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
-import { elevation, type M3ETinted } from "../primitives/look";
+import { elevation, type M3ETinted, stateStyles } from "../primitives/look";
 import { m3eString } from "../theme/strings";
 import { m3eColors, M3EMotion } from "../theme/theme";
 import { M3ESegmentedList } from "./list-item";
@@ -43,7 +43,7 @@ export function M3EOptionSheet<T extends string | number>(props: {
 }): JSX.Element {
   return (
     <M3EBottomSheet open={props.open} onOpenChange={props.onOpenChange} title={props.title} subtitle={props.subtitle}>
-      <Scroll style={{ flexGrow: 0, maxHeight: 480 }} keyboardShouldPersistTaps="handled">
+      <Scroll style={{ flexGrow: 0, flexShrink: 1, maxHeight: 480 }} keyboardShouldPersistTaps="handled">
         <M3ESegmentedList
           choiceLabel={props.title}
           items={props.options.map((option) => ({
@@ -102,14 +102,20 @@ export function M3EBottomSheetScaffold(props: {
     else settle();
     last = now;
   });
-  // Not past its top, and what springs past shows no gap: the sheet goes on below the edge.
-  const place = () => y.interpolate({ inputRange: [-24, 0, 1], outputRange: [-24, 0, 1], extrapolateRight: "extend" });
+  // Neither past its top nor out of sight, but for the spring's overshoot:
+  // the sheet goes on below the edge, so that it shows no gap.
+  const place = () => {
+    const [from, to] = [-24, range() + 24];
+    return y.interpolate({ inputRange: [from, to], outputRange: [from, to] });
+  };
   const end = (from: number, moved: number, velocity: number) => {
     const next = Math.abs(velocity) >= FLING ? velocity < 0 : from ? moved < THRESHOLD : moved < -THRESHOLD;
     if (next === props.expanded) settle(velocity);
     else {
       M3EHaptics.selection();
       props.onExpandedChange(next);
+      // The app has kept it where it was.
+      if (props.expanded !== next) settle(velocity);
     }
   };
   return (
@@ -156,7 +162,8 @@ export function M3EBottomSheetScaffold(props: {
               M3EHaptics.selection();
               props.onExpandedChange(!props.expanded);
             }}
-            style={{ height: 48, alignItems: "center", justifyContent: "center" }}
+            style={{ height: 48, alignItems: "center", justifyContent: "center", borderRadius: 24 }}
+            {...stateStyles(null, m3eColors().onSurface)}
           >
             <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: m3eColors().onSurfaceVariant }} />
           </Button>

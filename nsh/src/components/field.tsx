@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { type InputRef, type JSX, signal, View, type ViewRef } from "nsh";
+import { type InputRef, type JSX, locale, signal, View, type ViewRef } from "nsh";
 import { Button, Input, type InputProps } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
+import { stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { disabledContent, m3eColors, M3EMotion, M3ERadius, m3eTransition, M3ETypography } from "../theme/theme";
@@ -91,6 +92,8 @@ export function M3EInputField(props: {
   );
 }
 
+const zero = () => new Intl.NumberFormat(locale(), { minimumFractionDigits: 2 }).format(0);
+
 /** A field for an amount of money: large tabular figures after the currency's symbol. */
 export function M3EAmountField(props: {
   label: string;
@@ -98,7 +101,7 @@ export function M3EAmountField(props: {
   onChange: (value: string) => void;
   /** `"$"` by default. */
   currencySymbol?: string;
-  /** `"0.00"` by default. */
+  /** Zero as the app's language writes it by default: `"0.00"`. */
   placeholder?: string;
   /** What is wrong with the amount. */
   error?: string | null;
@@ -137,7 +140,7 @@ export function M3EAmountField(props: {
           value={props.value}
           onChange={({ value }) => props.onChange(value)}
           onSubmit={() => props.onSubmit?.()}
-          placeholder={props.placeholder ?? "0.00"}
+          placeholder={props.placeholder ?? zero()}
           disabled={props.disabled}
           keyboardType="decimal-pad"
           accessibilityLabel={props.label}
@@ -226,6 +229,7 @@ export function M3ESearchBar(props: {
             justifyContent: "center",
             backgroundColor: m3eColors().surfaceContainerHighest,
           }}
+          {...stateStyles(m3eColors().surfaceContainerHighest, m3eColors().onSurfaceVariant)}
         >
           <M3EIcon name="close" size={16} color={m3eColors().onSurfaceVariant} />
         </Button>

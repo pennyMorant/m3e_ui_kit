@@ -13,13 +13,14 @@
 // limitations under the License.
 
 import { type JSX, PanResponder, signal, View } from "nsh";
-import { m3eColors, M3EMotion, m3eTransition } from "../theme/theme";
+import { m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
 
 /** Material's vertical drag handle, between two panes: a 4 by 48 capsule that thickens to 12 by 52 while it is held. */
 export function M3EVerticalDragHandle(props: {
   /** How far it has been dragged sideways since the drag began. */
   onDrag: (distance: number) => void;
   onDragStart?: () => void;
+  /** With the velocity it was let go at, in points per second. */
   onDragEnd?: (velocity: number) => void;
   /** What it resizes, for screen readers. */
   accessibilityLabel: string;
@@ -36,7 +37,7 @@ export function M3EVerticalDragHandle(props: {
     onPanResponderMove: (_, gesture) => props.onDrag(gesture.dx),
     onPanResponderRelease: (_, gesture) => {
       held.set(false);
-      props.onDragEnd?.(gesture.vx * 1000);
+      props.onDragEnd?.(gesture.vx);
     },
     onPanResponderTerminate: () => {
       held.set(false);
@@ -51,8 +52,10 @@ export function M3EVerticalDragHandle(props: {
       onPress={() => props.onPress?.()}
       onPressDown={() => held.set(true)}
       onPressUp={() => held.set(false)}
+      focusVisibleStyle={{ backgroundColor: withAlpha(m3eColors().onSurface, stateLayer.focus) }}
       style={{
         cursor: "col-resize",
+        borderRadius: 12,
         width: 48,
         minHeight: 52,
         alignSelf: "stretch",
