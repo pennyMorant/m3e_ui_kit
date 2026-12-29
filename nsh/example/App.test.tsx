@@ -5,7 +5,7 @@ import { brandScheme } from "../src/theme/scheme.g";
 const colors = brandScheme.light;
 const opaque = (color: string) => `${color}ff`;
 const start = (options: Parameters<typeof open>[1] = {}): Promise<App> =>
-  open("./App.tsx", { colorScheme: "light", reducedMotion: true, locale: "en-US", ...options });
+  open("./App.tsx", { platform: "android", colorScheme: "light", reducedMotion: true, locale: "en-US", ...options });
 /** The app on one of its pages. */
 const at = async (page: string, options: Parameters<typeof open>[1] = {}): Promise<App> => {
   const app = await start({ height: 2400, ...options });

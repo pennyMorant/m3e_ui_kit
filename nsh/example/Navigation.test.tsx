@@ -2,7 +2,7 @@
 import { type App, expect, open, test } from "nsh/test";
 
 const start = (options: Parameters<typeof open>[1] = {}): Promise<App> =>
-  open("./App.tsx", { colorScheme: "light", reducedMotion: true, height: 2400, ...options });
+  open("./App.tsx", { platform: "android", colorScheme: "light", reducedMotion: true, height: 2400, ...options });
 const selected = (app: App, tab: string) => app.accessibility(`role:tab[${tab}]`)?.selected;
 const at = async (page: string): Promise<App> => {
   const app = await start();

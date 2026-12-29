@@ -4,6 +4,7 @@ import { brandScheme } from "../src/theme/scheme.g";
 
 const start = (options: Parameters<typeof open>[1] = {}): Promise<App> =>
   open("./fixtures/Review.tsx", {
+    platform: "ios",
     colorScheme: "light",
     reducedMotion: true,
     width: 412,

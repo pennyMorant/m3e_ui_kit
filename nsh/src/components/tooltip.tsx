@@ -19,7 +19,6 @@ import {
   type JSX,
   Overlay,
   type OverlayPosition,
-  platform,
   signal,
   untracked,
   View,
@@ -35,10 +34,10 @@ const DURATION = 1500;
 
 /**
  * Material's rich tooltip: a small card that explains `children`, with a
- * title and an action if you like. It shows under a mouse, or on a long
- * press, and goes after a moment; a `persistent` one stays until a press
- * elsewhere. A button takes its long presses itself: over one, on a phone,
- * show the tooltip from the app with `open`.
+ * title and an action if you like. It shows on a long press and goes after a
+ * moment; a `persistent` one, or one with an action, stays until a press
+ * elsewhere. A button takes its long presses itself: over one, show the
+ * tooltip from the app with `open`.
  */
 export function M3ERichTooltip(props: {
   text: string;
@@ -105,13 +104,7 @@ export function M3ERichTooltip(props: {
   };
   return (
     <>
-      <View
-        ref={anchor}
-        onLongPress={() => change(true)}
-        onMouseEnter={platform.desktop ? () => change(true) : undefined}
-        onMouseLeave={platform.desktop && !stays() ? () => change(false) : undefined}
-        style={{ alignSelf: "flex-start", ...props.style }}
-      >
+      <View ref={anchor} onLongPress={() => change(true)} style={{ alignSelf: "flex-start", ...props.style }}>
         {props.children}
       </View>
       <If when={open()}>

@@ -3,7 +3,7 @@ import { type App, expect, open, test } from "nsh/test";
 import { brandScheme } from "../src/theme/scheme.g";
 
 const start = (options: Parameters<typeof open>[1] = {}): Promise<App> =>
-  open("./App.tsx", { colorScheme: "light", reducedMotion: true, height: 3200, ...options });
+  open("./App.tsx", { platform: "ios", colorScheme: "light", reducedMotion: true, height: 3200, ...options });
 const at = async (page: string, options: Parameters<typeof open>[1] = {}): Promise<App> => {
   const app = await start(options);
   await app.press(`role:tab[${page}]`);
@@ -44,12 +44,6 @@ test("a tooltip with an action stays until it is pressed, or a press elsewhere",
   await app.waitFor("Budget left");
   await app.back();
   await app.waitFor("Budget left", { state: "gone" });
-});
-
-test("under a mouse, a tooltip shows by itself", async () => {
-  const app = await start({ platform: "macos" });
-  await app.hover("role:button[About the budget]");
-  await app.waitFor("Budget left");
 });
 
 test("the staying sheet opens by its handle, and by a drag", async () => {

@@ -1,15 +1,15 @@
 # M3E UI Kit for NSH
 
 The kit's components in TSX, for [Native Shell](https://nsh.dev) apps:
-Material 3 Expressive on iOS, Android, macOS, Windows, Linux and the web,
+Material 3 Expressive on iOS and Android, phones and tablets alike,
 drawn by each platform's own views. Its colours, sizes and springs are the
 [KMP kit](../kmp/README.md)'s, which on Android is Jetpack Compose's.
 
 It has the components of the Flutter and KMP kits, and NSH is before 1.0:
 this version works with NSH 0.11.1 and later 0.11 releases. The example app
-has been worked and looked at on iOS (a simulator, iOS 27), Android (an
-emulator, Android 15), macOS and in a browser; not on a real phone, nor on
-Windows or Linux yet.
+has been worked and looked at on iOS (a simulator, iOS 27) and Android (an
+emulator, Android 15), not on a real phone yet. NSH runs on desktops and the
+web as well, but the kit is neither made for them nor tested there.
 
 ## Install
 
@@ -119,7 +119,7 @@ colours from the wallpaper yet.
 ```sh
 cd nsh/example
 nsh check && nsh build && nsh test
-nsh test Device.test.tsx --target ios --headless      # or android, web
+nsh test Device.test.tsx --target ios --headless      # or android
 ```
 
 The package's manifest is `nsh.json` at the repository's root, where NSH
