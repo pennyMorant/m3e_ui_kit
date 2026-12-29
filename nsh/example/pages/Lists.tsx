@@ -1,5 +1,5 @@
 // Rows, list items and choices, with the overlays they open.
-import { signal, View } from "nsh";
+import { Scroll, signal, View } from "nsh";
 import {
   M3EBottomSheetScaffold,
   M3EConfirmDialog,
@@ -96,11 +96,13 @@ export function Lists() {
             peekHeight={104}
             expanded={queue()}
             onExpandedChange={queue.set}
-            sheet={
-              <Each of={["Track 1", "Track 2", "Track 3"]}>
-                {(track) => <M3EListItem title={track()} containerColor="transparent" />}
-              </Each>
-            }
+            sheet={(list) => (
+              <Scroll {...list}>
+                <Each of={["Track 1", "Track 2", "Track 3"]}>
+                  {(track) => <M3EListItem title={track()} containerColor="transparent" />}
+                </Each>
+              </Scroll>
+            )}
           >
             <M3EText style={{ margin: 16 }}>Drag the sheet up</M3EText>
           </M3EBottomSheetScaffold>

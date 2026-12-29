@@ -38,7 +38,7 @@ export {
   M3EStaggeredEntrance,
   M3EStatBentoCard,
 } from "./components/display";
-export { M3EBottomSheetScaffold, type M3EOption, M3EOptionSheet } from "./components/sheets";
+export { M3EBottomSheetScaffold, type M3EOption, M3EOptionSheet, type M3ESheetList } from "./components/sheets";
 export {
   dismissM3ESnackBar,
   M3EFloatingSnackBar,

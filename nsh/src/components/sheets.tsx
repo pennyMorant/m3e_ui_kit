@@ -12,7 +12,20 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { createAnimatedValue, effect, type JSX, reduceMotion, safeArea, Scroll, signal, View } from "nsh";
+import {
+  type AnimatedValue,
+  createAnimatedValue,
+  effect,
+  type JSX,
+  type PanEvent,
+  platform,
+  reduceMotion,
+  safeArea,
+  Scroll,
+  signal,
+  View,
+  type ViewStyle,
+} from "nsh";
 import { Button } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
@@ -66,17 +79,37 @@ export function M3EOptionSheet<T extends string | number>(props: {
 /** How far a drag has to go, and how fast a flick, to move the sheet: Compose's `BottomSheetScaffold`. */
 const THRESHOLD = 56;
 const FLING = 125;
+/** On iOS a list in the sheet keeps a drag down at its top, and bounces: the sheet goes with it. */
+const BOUNCES = platform.os === "ios";
+
+/** What the list of a sheet's content takes, `<Scroll {...list}>`, to share its drags with the sheet. */
+export interface M3ESheetList {
+  readonly scrollable: boolean;
+  readonly bounces: boolean;
+  /** Keeps it to the sheet's height: put it into a `style` of its own, too. */
+  readonly style: ViewStyle;
+  readonly scrollValue: AnimatedValue;
+  readonly onScroll: (event: { offset: { y: number } }) => void;
+  readonly onScrollDragEnd: (event: { offset: { y: number } }) => void;
+}
 
 /**
  * A page with a sheet that stays at its bottom: it peeks out by
- * `peekHeight`, and is dragged by its handle, or the handle pressed, to show
- * all of it. A list in it scrolls once it is expanded.
+ * `peekHeight`, and is dragged, or its handle pressed, to show all of it.
+ *
+ * A list in it needs what `sheet`, as a function, is given:
+ *
+ *     sheet={(list) => <Scroll {...list}>...</Scroll>}
+ *
+ * It scrolls once the sheet is expanded, and at its top a drag down brings
+ * the sheet back. Without them the content of an expanded sheet keeps its
+ * drags, and the handle takes the sheet's.
  */
 export function M3EBottomSheetScaffold(props: {
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
-  /** The sheet's content, under its handle. */
-  sheet: JSX.Element;
+  /** The sheet's content, under its handle; a function of what its list takes, if it has one. */
+  sheet: JSX.Element | ((list: M3ESheetList) => JSX.Element);
   /** From the window's bottom edge: 56 by default, and the home indicator's height. */
   peekHeight?: number;
   /** The page. Leave `peekHeight` free at its bottom. */
@@ -118,6 +151,37 @@ export function M3EBottomSheetScaffold(props: {
       if (props.expanded !== next) settle(velocity);
     }
   };
+  const content = props.sheet;
+  const shares = typeof content === "function";
+  const atTop = signal(true);
+  const scrolled = createAnimatedValue(0);
+  const list: M3ESheetList = {
+    get scrollable() {
+      return props.expanded || !range();
+    },
+    get bounces() {
+      return !range() || (BOUNCES && props.expanded);
+    },
+    style: { flexShrink: 1 },
+    scrollValue: scrolled,
+    onScroll: ({ offset }) => atTop.set(offset.y < 1),
+    onScrollDragEnd: ({ offset }) => {
+      // A bounce goes half as far as the finger.
+      if (!BOUNCES || !props.expanded || !range() || offset.y > -THRESHOLD / 2) return;
+      // The bounce ends with the list's scrolling: the sheet goes on from there by itself.
+      y.set(-offset.y);
+      end(1, THRESHOLD, 0);
+    },
+  };
+  /** Whether a drag on the content moves the sheet: not one of a list that is on its way. */
+  const drags = () => range() > 0 && (!props.expanded || (shares && !BOUNCES && atTop()));
+  /** How far a list pulled down past its top takes the sheet with it. */
+  const pulled = (sign: 1 | -1) =>
+    scrolled.interpolate({
+      inputRange: [-1000, 0],
+      outputRange: [BOUNCES && range() ? sign * 1000 : 0, 0],
+    });
+  const released = (e: PanEvent) => end(props.expanded ? 1 : 0, e.translation.y, e.cancelled ? 0 : e.velocity.y);
   return (
     <View
       onLayout={({ bounds }) => page.set(bounds.size.height)}
@@ -138,7 +202,7 @@ export function M3EBottomSheetScaffold(props: {
           borderTopRightRadius: 28,
           backgroundColor: m3eColors().surfaceContainerLow,
           boxShadow: elevation[1],
-          translate: [0, place()],
+          translate: [0, place().add(pulled(1))],
         }}
       >
         <View
@@ -151,10 +215,7 @@ export function M3EBottomSheetScaffold(props: {
             backgroundColor: m3eColors().surfaceContainerLow,
           }}
         />
-        <View
-          pan={{ y }}
-          onPanEnd={(e) => end(props.expanded ? 1 : 0, e.translation.y, e.cancelled ? 0 : e.velocity.y)}
-        >
+        <View pan={{ y }} onPanEnd={released}>
           <Button
             accessibilityLabel={m3eString("dragHandle")}
             expanded={props.expanded}
@@ -168,7 +229,15 @@ export function M3EBottomSheetScaffold(props: {
             <View style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: m3eColors().onSurfaceVariant }} />
           </Button>
         </View>
-        <View style={{ flexShrink: 1 }}>{props.sheet}</View>
+        <View
+          pan={drags() ? { y } : undefined}
+          panActivation={{ direction: props.expanded ? "down" : "up" }}
+          onPanEnd={released}
+          // The list moves down in its bounce: the sheet does, and it stays in it.
+          style={{ flexShrink: 1, translate: [0, pulled(-1)] }}
+        >
+          {typeof content === "function" ? content(list) : content}
+        </View>
       </View>
     </View>
   );

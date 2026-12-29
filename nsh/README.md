@@ -62,8 +62,9 @@ Differences from the other kits:
 
 - Pull to refresh is the platform's own: `onRefresh` and `refreshing` on
   NSH's `Scroll`.
-- In `M3EBottomSheetScaffold` the handle drags the sheet; a list in it only
-  scrolls.
+- In `M3EBottomSheetScaffold` a list shares its drags with the sheet once it
+  takes what `sheet` is given: `sheet={(list) => <Scroll {...list}>…</Scroll>}`.
+  A drag that expands the sheet ends there: the list scrolls with the next one.
 - A flexible app bar is part of a page that scrolls, `M3EFlexibleAppBarPage`.
 
 They follow the light and the dark appearance, right-to-left layouts and
@@ -127,6 +128,7 @@ setM3EScheme(scheme);
 cd nsh/example
 nsh check && nsh build && nsh test
 nsh test Device.test.tsx --target ios --headless      # or android
+nsh test Sheet.test.tsx --target ios --headless
 ```
 
 The package's manifest is `nsh.json` at the repository's root, where NSH

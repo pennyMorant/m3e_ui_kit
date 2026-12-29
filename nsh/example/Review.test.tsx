@@ -115,3 +115,13 @@ test("the floating bar takes a style of its own", async () => {
   await app.waitUntil(() => app.accessibility("role:tab[Find]")?.selected === true);
   expect(app.spanStyle("role:tab[Find] >> text:F").color).toBe("#201000ff");
 });
+
+test("a sheet's list scrolls once the sheet is expanded, and stays in it", async () => {
+  const app = await open("./fixtures/Sheet.tsx", { width: 412, height: 800 });
+  await app.press("role:button[Drag handle]");
+  await app.waitFor("Sheet expanded");
+  await app.wait(700);
+  await app.scroll("text:Track 1", 400);
+  await app.press("role:button[Drag handle]");
+  await app.waitFor("Sheet peeking");
+});
