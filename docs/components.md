@@ -110,6 +110,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | App bar actions | Compose's `AppBarRow`, `AppBarColumn` | `M3EAppBarRow`, `M3EAppBarColumn` | — |
 | Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` | `m3eConfirmDialog` (an alert) |
 | Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` | `m3eBottomSheet` |
+| Bottom sheet that stays | Compose's `BottomSheetScaffold` | `M3EBottomSheetScaffold` | — (a `sheet` with `presentationDetents`) |
 | Option sheet | `M3EOptionSheet` | `showM3EOptionSheet` | `m3eOptionSheet` |
 | Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` | `m3eFloatingSnackBar` |
 | Snack bar host | `M3ESnackBarHost`, `showM3ESnackBar` | `M3ESnackBarHost`, `showM3ESnackBar` | `m3eFloatingSnackBar` (it times itself) |
@@ -3190,6 +3191,77 @@ var body: some View {
         }
 }
 ```
+
+### Bottom sheet that stays
+
+A page whose sheet stays at the bottom edge: a player over a library, or
+results over a map. It peeks out, and is dragged, or its handle tapped, to
+show all of it, while the page behind stays in use. A list in the sheet
+scrolls once the sheet is expanded, and drags it down from its top.
+
+In Compose it is Material's own `BottomSheetScaffold`; the Flutter kit has a
+port, `M3EBottomSheetScaffold`. Give its list the controller it hands you,
+and move it through its state's `expand()`, `partialExpand()`, `show()` and
+`hide()`. A sheet can be put away only if `hidden` is among its
+`enabledValues`. Its snack bars show above the peeking sheet, from
+`showM3ESnackBar` with a context inside it. Flutter's stops below the status
+bar, where Compose's goes under it.
+
+The peek is measured from the window's edge, so add the navigation bar's
+height. The page is given that much padding at the bottom, in Flutter as
+`MediaQuery`'s, which a `ListView` keeps clear by itself.
+
+<!-- snippet: kmp/bottom_sheet_scaffold -->
+```kotlin
+val state = rememberBottomSheetScaffoldState()
+val scope = rememberCoroutineScope()
+val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+BottomSheetScaffold(
+    sheetContent = {
+        LazyColumn { // the list drags the sheet too
+            items(tracks) { ListItem(Modifier.fillMaxWidth()) { Text(it) } }
+        }
+    },
+    scaffoldState = state,
+    // The handle's 48 and a line, clear of the navigation bar.
+    sheetPeekHeight = 96.dp + navigationBar,
+) { padding ->
+    Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+        Button(onClick = { scope.launch { state.bottomSheetState.expand() } }) {
+            Text("Show the queue")
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/bottom_sheet_scaffold -->
+```dart
+final scaffold = GlobalKey<M3EBottomSheetScaffoldState>();
+
+@override
+Widget build(BuildContext context) {
+  return M3EBottomSheetScaffold(
+    key: scaffold,
+    // The handle's 48 and a line, clear of the navigation bar.
+    peekHeight: 96 + MediaQuery.viewPaddingOf(context).bottom,
+    sheetBuilder: (context, scrollController) => ListView(
+      controller: scrollController, // the list drags the sheet too
+      children: [
+        for (final track in tracks) M3EListItem(content: Text(track)),
+      ],
+    ),
+    body: Center(
+      child: FilledButton(
+        onPressed: () => scaffold.currentState?.expand(),
+        child: const Text('Show the queue'),
+      ),
+    ),
+  );
+}
+```
+
+In SwiftUI use a `sheet` with `presentationDetents` and
+`presentationBackgroundInteraction`.
 
 ### Option sheet
 

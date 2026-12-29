@@ -413,6 +413,45 @@ class _RichTooltipDemoState extends State<RichTooltipDemo> {
   // [END rich_tooltip]
 }
 
+class BottomSheetScaffoldDemo extends StatefulWidget {
+  const BottomSheetScaffoldDemo({super.key, required this.tracks});
+
+  final List<String> tracks;
+
+  @override
+  State<BottomSheetScaffoldDemo> createState() =>
+      _BottomSheetScaffoldDemoState();
+}
+
+class _BottomSheetScaffoldDemoState extends State<BottomSheetScaffoldDemo> {
+  List<String> get tracks => widget.tracks;
+
+  // [START bottom_sheet_scaffold]
+  final scaffold = GlobalKey<M3EBottomSheetScaffoldState>();
+
+  @override
+  Widget build(BuildContext context) {
+    return M3EBottomSheetScaffold(
+      key: scaffold,
+      // The handle's 48 and a line, clear of the navigation bar.
+      peekHeight: 96 + MediaQuery.viewPaddingOf(context).bottom,
+      sheetBuilder: (context, scrollController) => ListView(
+        controller: scrollController, // the list drags the sheet too
+        children: [
+          for (final track in tracks) M3EListItem(content: Text(track)),
+        ],
+      ),
+      body: Center(
+        child: FilledButton(
+          onPressed: () => scaffold.currentState?.expand(),
+          child: const Text('Show the queue'),
+        ),
+      ),
+    );
+  }
+  // [END bottom_sheet_scaffold]
+}
+
 Widget tabsSnippet() {
   // [START tabs]
   return const DefaultTabController(

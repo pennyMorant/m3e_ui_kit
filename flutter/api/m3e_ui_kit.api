@@ -67,6 +67,34 @@ class M3EBarDatum
   final String formattedValue
   final String label
   final double value
+class M3EBottomSheetScaffold extends StatefulWidget
+  const M3EBottomSheetScaffold({Key? key, required Widget Function(BuildContext, ScrollController) sheetBuilder, M3ESheetValue initialValue = M3ESheetValue.partiallyExpanded, Set<M3ESheetValue> enabledValues = const {M3ESheetValue.partiallyExpanded, M3ESheetValue.expanded}, void Function(M3ESheetValue)? onValueChanged, double peekHeight = 56, double sheetMaxWidth = 640, ShapeBorder sheetShape = const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))), Color? sheetColor, double sheetElevation = 1, bool showDragHandle = true, Widget? dragHandle, bool swipeEnabled = true, PreferredSizeWidget? appBar, Color? backgroundColor, required Widget body})
+  final Color? backgroundColor
+  final Color? sheetColor
+  final M3ESheetValue initialValue
+  final PreferredSizeWidget? appBar
+  final Set<M3ESheetValue> enabledValues
+  final ShapeBorder sheetShape
+  final Widget Function(BuildContext, ScrollController) sheetBuilder
+  final Widget body
+  final Widget? dragHandle
+  final bool showDragHandle
+  final bool swipeEnabled
+  final double peekHeight
+  final double sheetElevation
+  final double sheetMaxWidth
+  final void Function(M3ESheetValue)? onValueChanged
+  static M3EBottomSheetScaffoldState of(BuildContext context)
+  static M3EBottomSheetScaffoldState? maybeOf(BuildContext context)
+class M3EBottomSheetScaffoldState extends State<M3EBottomSheetScaffold> with SingleTickerProviderStateMixin<M3EBottomSheetScaffold>
+  Future<void> expand()
+  Future<void> hide()
+  Future<void> partialExpand()
+  Future<void> show()
+  M3EBottomSheetScaffoldState()
+  M3ESheetValue get targetValue
+  M3ESheetValue get value
+  bool get isVisible
 class M3EBottomWaveFillClipper extends CustomClipper<Path>
   const M3EBottomWaveFillClipper({required double progress, double waveAmplitude = 5.0, double waveCount = 1.5})
   final double progress
@@ -908,6 +936,10 @@ abstract final class M3EShape
   static const double gap
   static const double inner
   static const double outer
+enum M3ESheetValue
+  static const M3ESheetValue expanded
+  static const M3ESheetValue hidden
+  static const M3ESheetValue partiallyExpanded
 class M3EShellAppBar extends StatelessWidget implements PreferredSizeWidget
   const M3EShellAppBar({Key? key, required String title, List<Widget>? actions})
   final List<Widget>? actions

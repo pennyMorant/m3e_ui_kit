@@ -202,6 +202,20 @@ void main() {
     expect(find.text('Budget left'), findsNothing);
   });
 
+  testWidgets('bottom sheet scaffold', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        snippets.BottomSheetScaffoldDemo(
+          tracks: [for (var i = 1; i <= 30; i++) 'Track $i'],
+        ),
+      ),
+    );
+    final before = tester.getTopLeft(find.text('Track 1')).dy;
+    await tester.tap(find.text('Show the queue'));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Track 1')).dy, lessThan(before - 300));
+  });
+
   testWidgets('tabs', (tester) async {
     await _show(tester, SizedBox(height: 300, child: snippets.tabsSnippet()));
     await tester.tap(find.text('Income'));

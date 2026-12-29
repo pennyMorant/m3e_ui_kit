@@ -310,6 +310,11 @@ class _KitPageState extends State<KitPage> {
           centered: true,
           onChanged: (value) => setState(() => _balance = value),
         ),
+        Text(
+          'Bottom Sheet That Stays',
+          style: typography.cardTitle.copyWith(color: cs.onSurface),
+        ),
+        _stayingSheet(context),
       ],
     );
   }
@@ -345,6 +350,29 @@ class _KitPageState extends State<KitPage> {
     child: FilledButton.tonal(
       onPressed: _menu.open,
       child: Text('Menu', style: context.m3eTypography.actionLabel),
+    ),
+  );
+
+  /// Material's bottom sheet scaffold, in a box in place of a page.
+  Widget _stayingSheet(BuildContext context) => SizedBox(
+    height: 320,
+    child: MediaQuery.removeViewPadding(
+      context: context,
+      removeTop: true,
+      removeBottom: true,
+      child: M3EBottomSheetScaffold(
+        peekHeight: 104,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+        sheetBuilder: (context, scrollController) => ListView(
+          controller: scrollController,
+          padding: EdgeInsets.zero,
+          children: [
+            for (var i = 1; i <= 12; i++)
+              M3EListItem(content: Text('Track $i')),
+          ],
+        ),
+        body: const Center(child: Text('Drag the sheet up')),
+      ),
     ),
   );
 

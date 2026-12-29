@@ -70,6 +70,7 @@ export 'src/surfaces/m3e_search_bar.dart';
 
 // Overlays
 export 'src/overlays/m3e_bottom_sheet.dart' show showM3EBottomSheet;
+export 'src/overlays/m3e_bottom_sheet_scaffold.dart';
 export 'src/overlays/m3e_floating_snack_bar.dart';
 export 'src/overlays/m3e_option_sheet.dart';
 export 'src/overlays/m3e_rich_tooltip.dart';

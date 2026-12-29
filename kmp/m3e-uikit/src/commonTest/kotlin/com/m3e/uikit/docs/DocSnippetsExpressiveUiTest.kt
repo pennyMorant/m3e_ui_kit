@@ -155,6 +155,15 @@ class DocSnippetsExpressiveUiTest : UiTest() {
     }
 
     @Test
+    fun bottomSheetScaffold() = runComposeUiTest {
+        show { BottomSheetScaffoldSnippet(List(30) { "Track ${it + 1}" }) }
+        val before = onNodeWithText("Track 1").getUnclippedBoundsInRoot().top
+        onNodeWithText("Show the queue").performClick()
+        waitForIdle()
+        assertTrue(onNodeWithText("Track 1").getUnclippedBoundsInRoot().top < before)
+    }
+
+    @Test
     fun tabs() = runComposeUiTest {
         show { TabsSnippet() }
         onNodeWithText("Income").performClick()

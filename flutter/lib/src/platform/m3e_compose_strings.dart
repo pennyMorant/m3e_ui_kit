@@ -32,7 +32,11 @@ enum ComposeString {
 
   /// The action that closes a modal wide navigation rail
   /// (m3c_wide_navigation_rail_close_rail).
-  wideNavigationRailCloseRail('Close rail', '关闭此栏', '關閉邊欄');
+  wideNavigationRailCloseRail('Close rail', '关闭此栏', '關閉邊欄'),
+
+  /// A bottom sheet's drag handle
+  /// (m3c_bottom_sheet_drag_handle_description).
+  bottomSheetDragHandle('Drag handle', '拖动手柄', '拖曳控點');
 
   const ComposeString(
     this._english,

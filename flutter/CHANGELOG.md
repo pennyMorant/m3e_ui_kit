@@ -67,6 +67,9 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
   leaves; `M3ESlider`, centred or vertical and in any of Material's track
   sizes, which Flutter's `Slider` can't be; and `M3ERichTooltip`, a port of
   `RichTooltip` with its caret and placement.
+- **A bottom sheet that stays:** `M3EBottomSheetScaffold`, a port of
+  Compose's `BottomSheetScaffold`: a sheet that peeks out from the bottom
+  edge and is dragged, by its list too, to show all of it.
 - **`M3EFabMenuLocation`** puts the FAB menu in a `Scaffold`'s floating
   action button slot without a second margin.
 - **List items:** `M3EListItem` and `M3ESegmentedListItem`, ports of

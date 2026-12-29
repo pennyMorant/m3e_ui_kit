@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
@@ -100,6 +101,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.Role
@@ -729,6 +731,8 @@ private fun ComponentsShowcaseTab(
                             Text("Swipe to Dismiss", style = typography.cardTitle, color = cs.onSurface)
                             SwipeShowcase()
                             CentredSliderShowcase()
+                            Text("Bottom Sheet That Stays", style = typography.cardTitle, color = cs.onSurface)
+                            StayingSheetShowcase()
                         }
 
                         1 -> Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -1037,6 +1041,26 @@ private fun RadioButtonsShowcase() {
                 RadioButton(selected = period == item, onClick = null)
                 Text(item)
             }
+        }
+    }
+}
+
+/** Material's bottom sheet scaffold, in a box in place of a page. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StayingSheetShowcase() {
+    BottomSheetScaffold(
+        sheetContent = {
+            LazyColumn {
+                items(12) { ListItem(Modifier.fillMaxWidth()) { Text("Track ${it + 1}") } }
+            }
+        },
+        modifier = Modifier.height(320.dp).clipToBounds(),
+        sheetPeekHeight = 104.dp,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Text("Drag the sheet up")
         }
     }
 }

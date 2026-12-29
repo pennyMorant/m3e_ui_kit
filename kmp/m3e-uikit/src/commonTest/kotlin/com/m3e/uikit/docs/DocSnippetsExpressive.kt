@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +58,8 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.AppBarColumn
 import androidx.compose.material3.AppBarRow
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
@@ -105,6 +110,7 @@ import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -440,6 +446,32 @@ fun RichTooltipSnippet(onLearnMore: () -> Unit) {
         }
     }
     // [END rich_tooltip]
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BottomSheetScaffoldSnippet(tracks: List<String>) {
+    // [START bottom_sheet_scaffold]
+    val state = rememberBottomSheetScaffoldState()
+    val scope = rememberCoroutineScope()
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    BottomSheetScaffold(
+        sheetContent = {
+            LazyColumn { // the list drags the sheet too
+                items(tracks) { ListItem(Modifier.fillMaxWidth()) { Text(it) } }
+            }
+        },
+        scaffoldState = state,
+        // The handle's 48 and a line, clear of the navigation bar.
+        sheetPeekHeight = 96.dp + navigationBar,
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Button(onClick = { scope.launch { state.bottomSheetState.expand() } }) {
+                Text("Show the queue")
+            }
+        }
+    }
+    // [END bottom_sheet_scaffold]
 }
 
 @Composable
