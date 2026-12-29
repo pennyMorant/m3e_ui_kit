@@ -15,10 +15,11 @@
 import { type JSX, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
+import { elevation, stateStyles, touchSlop } from "../primitives/look";
 import { Spinner } from "../primitives/spinner";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
-import { blend, disabledContent, m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
+import { disabledContent, m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
 
 /** How much a button stands out: Compose's `Button`, `FilledTonalButton`, `ElevatedButton`, `OutlinedButton` and `TextButton`. */
 export type M3EButtonVariant = "filled" | "tonal" | "elevated" | "outlined" | "text";
@@ -77,10 +78,7 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
   const colors = () => buttonColors(variant(), props.destructive ?? false);
   const off = () => (props.disabled ?? false) && !props.loading;
   const content = () => (off() ? disabledContent() : colors().content);
-  const layer = (alpha: number): ViewStyle => {
-    const { container, content } = colors();
-    return { backgroundColor: container ? blend(container, content, alpha) : withAlpha(content, alpha) };
-  };
+  const states = () => stateStyles(colors().container, colors().content);
   const press = () => {
     const haptic = props.haptic ?? "light";
     if (haptic === "selection") M3EHaptics.selection();
@@ -93,7 +91,7 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
       disabled={props.disabled || props.loading}
       busy={props.loading}
       accessibilityLabel={props.loading ? `${props.label}, ${m3eString("inProgress")}` : props.label}
-      hitSlop={{ top: Math.max(0, (48 - height()) / 2), bottom: Math.max(0, (48 - height()) / 2) }}
+      hitSlop={{ top: touchSlop(height()), bottom: touchSlop(height()) }}
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -107,14 +105,13 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
         borderWidth: variant() === "outlined" ? 1 : 0,
         borderColor: off() ? withAlpha(m3eColors().onSurface, 0.1) : m3eColors().outlineVariant,
         backgroundColor: colors().container ?? "transparent",
-        boxShadow:
-          variant() === "elevated" && !off() ? "0 1px 2px rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15)" : "none",
+        boxShadow: variant() === "elevated" && !off() ? elevation[1] : "none",
         ...m3eTransition("border-radius, background-color", M3EMotion.defaultEffects),
         ...props.style,
       }}
-      hoverStyle={layer(stateLayer.hover)}
-      focusVisibleStyle={layer(stateLayer.focus)}
-      activeStyle={{ ...layer(stateLayer.pressed), borderRadius: pressedRadius(height()) }}
+      hoverStyle={states().hoverStyle}
+      focusVisibleStyle={states().focusVisibleStyle}
+      activeStyle={{ ...states().activeStyle, borderRadius: pressedRadius(height()) }}
       disabledStyle={
         off() && colors().container
           ? { backgroundColor: withAlpha(m3eColors().onSurface, stateLayer.disabledContainer) }
@@ -125,7 +122,7 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
         when={props.loading}
         else={
           <>
-            <If when={props.icon}>{(icon) => icon()(content())}</If>
+            {props.icon ? props.icon(content()) : null}
             <M3EText role="actionLabel" color={content()} style={{ textAlign: "center", flexShrink: 1 }}>
               {props.label}
             </M3EText>

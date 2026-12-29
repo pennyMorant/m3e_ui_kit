@@ -74,62 +74,66 @@ at its start, from one without. For a button of your own that grows as
 Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 8)` in its style.
 
-| Component | Compose (KMP) | Flutter | SwiftUI |
-|---|---|---|---|
-| Confirm button | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` |
-| Pill segmented control | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` |
-| Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
-| Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
-| Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` |
-| Slider, centred or vertical | Compose's `CenteredTrack`, `VerticalSlider` | `M3ESlider` | — (iOS's `Slider`) |
-| Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
-| Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — |
-| Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — |
-| Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — |
-| Menu | Compose's `DropdownMenuPopup`, `DropdownMenuGroup` | `M3EDropdownMenu`, `M3EDropdownMenuGroup` | — (iOS's `Menu`) |
-| Radio button | Compose's `RadioButton` | `M3ERadioButton` | — (a `Picker`) |
-| List items | Compose's `ListItem`, `SegmentedListItem` | `M3EListItem`, `M3ESegmentedListItem` | — (iOS's `List`) |
-| Swipe to dismiss | Compose's `SwipeToDismissBox` | `M3ESwipeToDismissBox` | — (iOS's `swipeActions`) |
-| Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
-| Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
-| Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` (or `M3EInputDecoration` on a `TextField`) | `M3EInputField`, `M3EAmountField` |
-| Form card | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` |
-| Search bar | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` |
-| Bottom navigation | `M3ENavBar` | `M3ENavBar` | `M3ENavBar` (the system tab bar) |
-| The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (the system tab bar) |
-| Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) | — |
-| Navigation for any window | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` (a tab bar that becomes a sidebar on iPad) |
-| Wide navigation rail | Compose's `WideNavigationRail`, `ModalWideNavigationRail` | `M3EWideNavigationRail`, `M3EModalWideNavigationRail` | — |
-| Floating toolbar | Compose's `HorizontalFloatingToolbar`, `VerticalFloatingToolbar` | `M3EHorizontalFloatingToolbar`, `M3EVerticalFloatingToolbar` | — |
-| Drag handle | Compose's `VerticalDragHandle` | `M3EVerticalDragHandle` | — |
-| Tabs | Compose's `PrimaryTabRow`, `SecondaryTabRow` and scrollable forms | `M3ETabRow` | — (a segmented `Picker`) |
-| Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
-| FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) | `M3EExpandableFab` (its actions in a menu) |
-| App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` | `m3eShellAppBar`, `m3eSecondaryAppBar` (the navigation bar) |
-| Material's app bars | Compose's `TopAppBar`, `MediumFlexibleTopAppBar`, `LargeFlexibleTopAppBar` | `M3ETopAppBar`, `M3EMediumFlexibleTopAppBar`, `M3ELargeFlexibleTopAppBar` | — |
-| App bar actions | Compose's `AppBarRow`, `AppBarColumn` | `M3EAppBarRow`, `M3EAppBarColumn` | — |
-| Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` | `m3eConfirmDialog` (an alert) |
-| Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` | `m3eBottomSheet` |
-| Bottom sheet that stays | Compose's `BottomSheetScaffold` | `M3EBottomSheetScaffold` | — (a `sheet` with `presentationDetents`) |
-| Option sheet | `M3EOptionSheet` | `showM3EOptionSheet` | `m3eOptionSheet` |
-| Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` | `m3eFloatingSnackBar` |
-| Snack bar host | `M3ESnackBarHost`, `showM3ESnackBar` | `M3ESnackBarHost`, `showM3ESnackBar` | `m3eFloatingSnackBar` (it times itself) |
-| Rich tooltip | Compose's `TooltipBox`, `RichTooltip` | `M3ERichTooltip` | — (a `popover`) |
-| Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
-| Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
-| Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
-| App loading screen | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` |
-| Pull to refresh | Compose's `PullToRefreshBox` | `M3EPullToRefreshBox` | — (iOS's `refreshable`) |
-| Staggered entrance | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` |
-| Currency text | `M3ECurrencyText` | `M3ECurrencyText` | `M3ECurrencyText` |
-| Linear progress | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` |
-| Ring progress | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` |
-| Wavy progress | Compose's `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator` | `M3ELinearWavyProgressIndicator`, `M3ECircularWavyProgressIndicator` | — |
-| Stat card | `M3EStatBentoCard` | `M3EStatBentoCard` | `M3EStatBentoCard` |
-| Bar chart | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` |
-| Pressable card | `M3EPressableCard` | `M3EPressableCard` | `M3EPressableCard` |
-| Badges | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge` |
-| Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EDashedVerticalLine` only |
+| Component | Compose (KMP) | Flutter | SwiftUI | NSH |
+|---|---|---|---|---|
+| Confirm button | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` |
+| Pill segmented control | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` |
+| Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
+| Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
+| Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` |
+| Slider, centred or vertical | Compose's `CenteredTrack`, `VerticalSlider` | `M3ESlider` | — (iOS's `Slider`) | `M3ESlider` |
+| Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
+| Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — | `M3EToggleButton` |
+| Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — | `M3EButtonGroup` |
+| Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — | `M3ESplitButton` |
+| Menu | Compose's `DropdownMenuPopup`, `DropdownMenuGroup` | `M3EDropdownMenu`, `M3EDropdownMenuGroup` | — (iOS's `Menu`) | `M3EDropdownMenu` |
+| Radio button | Compose's `RadioButton` | `M3ERadioButton` | — (a `Picker`) | `M3ERadioGroup` |
+| List items | Compose's `ListItem`, `SegmentedListItem` | `M3EListItem`, `M3ESegmentedListItem` | — (iOS's `List`) | `M3EListItem`, `M3ESegmentedList` |
+| Swipe to dismiss | Compose's `SwipeToDismissBox` | `M3ESwipeToDismissBox` | — (iOS's `swipeActions`) | `M3ESwipeToDismissBox` |
+| Segmented card list | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` | `M3ESegmentedCardList` |
+| Setting and switch rows | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` | `M3ESettingRow`, `M3EToggleRow` |
+| Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` (or `M3EInputDecoration` on a `TextField`) | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` |
+| Form card | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` |
+| Search bar | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` |
+| Bottom navigation | `M3ENavBar` | `M3ENavBar` | `M3ENavBar` (the system tab bar) | `M3ENavBar` |
+| The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (the system tab bar) | `M3EShellNavBar` |
+| Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) | — | `M3EShortNavigationBar` |
+| Navigation for any window | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` | `M3ENavigationSuiteScaffold` (a tab bar that becomes a sidebar on iPad) | `M3ENavigationSuiteScaffold` |
+| Wide navigation rail | Compose's `WideNavigationRail`, `ModalWideNavigationRail` | `M3EWideNavigationRail`, `M3EModalWideNavigationRail` | — | `M3EWideNavigationRail`, `M3EModalWideNavigationRail` |
+| Floating toolbar | Compose's `HorizontalFloatingToolbar`, `VerticalFloatingToolbar` | `M3EHorizontalFloatingToolbar`, `M3EVerticalFloatingToolbar` | — | `M3EFloatingToolbar` |
+| Drag handle | Compose's `VerticalDragHandle` | `M3EVerticalDragHandle` | — | `M3EVerticalDragHandle` |
+| Tabs | Compose's `PrimaryTabRow`, `SecondaryTabRow` and scrollable forms | `M3ETabRow` | — (a segmented `Picker`) | `M3ETabRow` |
+| Tab stack | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` | `M3ESpringSlideTabStack` |
+| FAB menu | `M3EExpandableFab` | `M3EExpandableFab` (on `M3EFabMenu`, `M3EToggleFab`) | `M3EExpandableFab` (its actions in a menu) | `M3EExpandableFab` |
+| App bars | `M3EShellAppBar`, `M3ESecondaryAppBar` | `M3EShellAppBar`, `M3ESecondaryAppBar` | `m3eShellAppBar`, `m3eSecondaryAppBar` (the navigation bar) | `M3EShellAppBar`, `M3ESecondaryAppBar` |
+| Material's app bars | Compose's `TopAppBar`, `MediumFlexibleTopAppBar`, `LargeFlexibleTopAppBar` | `M3ETopAppBar`, `M3EMediumFlexibleTopAppBar`, `M3ELargeFlexibleTopAppBar` | — | `M3ETopAppBar`, `M3EFlexibleAppBarPage` |
+| App bar actions | Compose's `AppBarRow`, `AppBarColumn` | `M3EAppBarRow`, `M3EAppBarColumn` | — | `M3EAppBarActions` |
+| Confirm dialog | `M3EConfirmDialog` | `showM3EConfirmDialog` | `m3eConfirmDialog` (an alert) | `M3EConfirmDialog` |
+| Bottom sheet | `M3EBottomSheet` | `showM3EBottomSheet` | `m3eBottomSheet` | `M3EBottomSheet` |
+| Bottom sheet that stays | Compose's `BottomSheetScaffold` | `M3EBottomSheetScaffold` | — (a `sheet` with `presentationDetents`) | `M3EBottomSheetScaffold` |
+| Option sheet | `M3EOptionSheet` | `showM3EOptionSheet` | `m3eOptionSheet` | `M3EOptionSheet` |
+| Floating snack bar | `M3EFloatingSnackBar` | `M3EFloatingSnackBar` | `m3eFloatingSnackBar` | `M3EFloatingSnackBar` |
+| Snack bar host | `M3ESnackBarHost`, `showM3ESnackBar` | `M3ESnackBarHost`, `showM3ESnackBar` | `m3eFloatingSnackBar` (it times itself) | `M3ESnackBarHost`, `showM3ESnackBar` |
+| Rich tooltip | Compose's `TooltipBox`, `RichTooltip` | `M3ERichTooltip` | — (a `popover`) | `M3ERichTooltip` |
+| Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
+| Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
+| Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
+| App loading screen | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` |
+| Pull to refresh | Compose's `PullToRefreshBox` | `M3EPullToRefreshBox` | — (iOS's `refreshable`) | — (NSH's `Scroll` with `onRefresh`) |
+| Staggered entrance | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` | `M3EStaggeredEntrance` |
+| Currency text | `M3ECurrencyText` | `M3ECurrencyText` | `M3ECurrencyText` | `M3ECurrencyText` |
+| Linear progress | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` | `M3EGappedLinearProgress` | `M3ELinearProgress` |
+| Ring progress | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` | `M3EAnimatedRingProgress` | `M3ERingProgress` |
+| Wavy progress | Compose's `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator` | `M3ELinearWavyProgressIndicator`, `M3ECircularWavyProgressIndicator` | — | `M3ELinearWavyProgress`, `M3ECircularWavyProgress` |
+| Stat card | `M3EStatBentoCard` | `M3EStatBentoCard` | `M3EStatBentoCard` | `M3EStatBentoCard` |
+| Bar chart | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` |
+| Pressable card | `M3EPressableCard` | `M3EPressableCard` | `M3EPressableCard` | `M3EPressableCard` |
+| Badges | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge` | `M3EIconBadge`, `M3EExpressiveBadge` |
+| Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EDashedVerticalLine` only | `M3EShape`, `M3EExpressiveBadge`, `M3EDashedVerticalLine` |
+
+The NSH kit's components are in [its README](../nsh/README.md), with their
+examples in its [example app](../nsh/example/App.tsx); the sections below show
+the other three kits.
 
 Each component's own documentation (KDoc in the KMP kit, dartdoc in the
 Flutter kit, doc comments in the SwiftUI kit) describes every parameter.

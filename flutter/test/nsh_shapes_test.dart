@@ -1,0 +1,180 @@
+// The NSH kit draws Material's shapes from data: MaterialShapes as SVG
+// paths, and the loading indicator's as radii, in
+// ../nsh/src/primitives/shapes.g.ts. This keeps that file up to date:
+//
+//   NSH_UPDATE=1 flutter test test/nsh_shapes_test.dart
+
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+// The curves of a polygon, which the package keeps to itself.
+// ignore: implementation_imports
+import 'package:material_ui/src/shapes/rounded_polygon.dart'
+    show RoundedPolygonInternals;
+
+const _file = '../nsh/src/primitives/shapes.g.ts';
+
+final _shapes = <String, RoundedPolygon>{
+  'circle': MaterialShapes.circle,
+  'square': MaterialShapes.square,
+  'slanted': MaterialShapes.slanted,
+  'arch': MaterialShapes.arch,
+  'semiCircle': MaterialShapes.semiCircle,
+  'oval': MaterialShapes.oval,
+  'pill': MaterialShapes.pill,
+  'triangle': MaterialShapes.triangle,
+  'arrow': MaterialShapes.arrow,
+  'fan': MaterialShapes.fan,
+  'diamond': MaterialShapes.diamond,
+  'clamShell': MaterialShapes.clamShell,
+  'pentagon': MaterialShapes.pentagon,
+  'gem': MaterialShapes.gem,
+  'sunny': MaterialShapes.sunny,
+  'verySunny': MaterialShapes.verySunny,
+  'cookie4Sided': MaterialShapes.cookie4Sided,
+  'cookie6Sided': MaterialShapes.cookie6Sided,
+  'cookie7Sided': MaterialShapes.cookie7Sided,
+  'cookie9Sided': MaterialShapes.cookie9Sided,
+  'cookie12Sided': MaterialShapes.cookie12Sided,
+  'clover4Leaf': MaterialShapes.clover4Leaf,
+  'clover8Leaf': MaterialShapes.clover8Leaf,
+  'burst': MaterialShapes.burst,
+  'softBurst': MaterialShapes.softBurst,
+  'boom': MaterialShapes.boom,
+  'softBoom': MaterialShapes.softBoom,
+  'flower': MaterialShapes.flower,
+  'puffy': MaterialShapes.puffy,
+  'puffyDiamond': MaterialShapes.puffyDiamond,
+  'ghostish': MaterialShapes.ghostish,
+  'pixelCircle': MaterialShapes.pixelCircle,
+  'pixelTriangle': MaterialShapes.pixelTriangle,
+  'bun': MaterialShapes.bun,
+  'heart': MaterialShapes.heart,
+};
+
+/// What an indeterminate loading indicator morphs between.
+final _loading = [
+  MaterialShapes.softBurst,
+  MaterialShapes.cookie9Sided,
+  MaterialShapes.pentagon,
+  MaterialShapes.pill,
+  MaterialShapes.sunny,
+  MaterialShapes.cookie4Sided,
+  MaterialShapes.oval,
+];
+
+/// How many directions a shape's radius is taken in.
+const _directions = 90;
+
+/// [polygon] in a box of 100 by 100, in its middle, as the kits draw it.
+String _path(RoundedPolygon polygon) {
+  final path = Path();
+  final cubics = polygon.cubics;
+  path.moveTo(cubics.first.anchor0X, cubics.first.anchor0Y);
+  for (final c in cubics) {
+    path.cubicTo(
+      c.control0X,
+      c.control0Y,
+      c.control1X,
+      c.control1Y,
+      c.anchor1X,
+      c.anchor1Y,
+    );
+  }
+  final middle = path.getBounds().center;
+  String at(double x, double y) =>
+      '${_number((x - middle.dx + 0.5) * 100)} '
+      '${_number((y - middle.dy + 0.5) * 100)}';
+  final out = StringBuffer(
+    'M${at(cubics.first.anchor0X, cubics.first.anchor0Y)}',
+  );
+  for (final c in cubics) {
+    out.write(
+      'C${at(c.control0X, c.control0Y)} ${at(c.control1X, c.control1Y)} '
+      '${at(c.anchor1X, c.anchor1Y)}',
+    );
+  }
+  return '${out}Z';
+}
+
+String _number(double value) {
+  final text = value.toStringAsFixed(2);
+  final short = text.contains('.')
+      ? text.replaceFirst(RegExp(r'\.?0+$'), '')
+      : text;
+  return short == '-0' ? '0' : short;
+}
+
+/// [polygon]'s radius from its middle in each direction, clockwise from the
+/// right: every shape of the indicator has one in each.
+List<double> _radii(RoundedPolygon polygon) {
+  final points = <(double, double)>[];
+  for (final c in polygon.cubics) {
+    for (var i = 0; i < 200; i++) {
+      final t = i / 200;
+      final u = 1 - t;
+      double at(double a, double b, double c, double d) =>
+          a * u * u * u + 3 * b * t * u * u + 3 * c * t * t * u + d * t * t * t;
+      final x = at(c.anchor0X, c.control0X, c.control1X, c.anchor1X) - 0.5;
+      final y = at(c.anchor0Y, c.control0Y, c.control1Y, c.anchor1Y) - 0.5;
+      points.add((math.atan2(y, x) % (2 * math.pi), math.sqrt(x * x + y * y)));
+    }
+  }
+  points.sort((a, b) => a.$1.compareTo(b.$1));
+  return [
+    for (var i = 0; i < _directions; i++)
+      () {
+        final angle = i * 2 * math.pi / _directions;
+        final next = points.indexWhere((point) => point.$1 >= angle);
+        final (a1, r1) = next <= 0 ? points.last : points[next - 1];
+        final (a2, r2) = next < 0 ? points.first : points[next];
+        final span = (a2 - a1) % (2 * math.pi);
+        if (span == 0) return r2;
+        return r1 + (r2 - r1) * (((angle - a1) % (2 * math.pi)) / span);
+      }(),
+  ];
+}
+
+String _generate() {
+  final radii = [for (final shape in _loading) _radii(shape)];
+  // The widest is as wide as the indicator, however it is turned.
+  final widest = radii.expand((all) => all).reduce(math.max);
+  final out = StringBuffer()
+    ..writeln(
+      '// GENERATED by flutter/test/nsh_shapes_test.dart from '
+      "material_ui's MaterialShapes. Do not edit.",
+    )
+    ..writeln()
+    ..writeln(
+      "/** Material's shapes, Compose's `MaterialShapes`, as SVG paths in a "
+      'box of 100 by 100. */',
+    )
+    ..writeln('export const materialShapes = {');
+  _shapes.forEach((name, shape) => out.writeln('  $name: "${_path(shape)}",'));
+  out
+    ..writeln('} as const;')
+    ..writeln()
+    ..writeln(
+      '/** The shapes that the loading indicator morphs between: the radius '
+      'in each direction, clockwise from the right, of 1 at the most. */',
+    )
+    ..writeln('export const loadingRadii: readonly (readonly number[])[] = [');
+  for (final all in radii) {
+    out.writeln(
+      '  [${all.map((r) => (r / widest).toStringAsFixed(3)).join(', ')}],',
+    );
+  }
+  out.writeln('];');
+  return out.toString();
+}
+
+void main() {
+  test("the NSH kit has Material's shapes", () {
+    final file = File(_file);
+    final text = _generate();
+    if (Platform.environment['NSH_UPDATE'] == '1') file.writeAsStringSync(text);
+    expect(file.readAsStringSync(), text);
+  }, skip: !Directory('../nsh').existsSync());
+}

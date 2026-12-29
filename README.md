@@ -7,7 +7,7 @@ One Material 3 Expressive design system, in four kits:
 | [`flutter/`](flutter/) | Flutter 3.50+, `material_ui` | Dart package `m3e_ui_kit` |
 | [`kmp/`](kmp/) | Kotlin Multiplatform / Compose Multiplatform (Android 13+, iOS 18+) | Gradle module `:m3e-uikit` |
 | [`swift/`](swift/) | SwiftUI (iOS 26+), in iOS's own style | Swift package `M3EUIKit` (manifest at the root) |
-| [`nsh/`](nsh/) | [Native Shell](https://nsh.dev) 0.11, TSX; a first set of components | nshm `m3e-ui-kit` (manifest at the root) |
+| [`nsh/`](nsh/) | [Native Shell](https://nsh.dev) 0.11, TSX: iOS, Android, desktops and the web | nshm `m3e-ui-kit` (manifest at the root) |
 | [`tokens/`](tokens/) | Shared design tokens (`m3e-tokens.json`) | — |
 
 The reference is native Android: the KMP kit on Android is Jetpack Compose

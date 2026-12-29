@@ -121,7 +121,13 @@ export function blend(under: string, over: string, alpha: number): string {
 }
 
 /** The opacities of Material's state layers (`StateTokens`), and of what is disabled. */
-export const stateLayer = { hover: 0.08, focus: 0.1, pressed: 0.1, disabledContainer: 0.1, disabledContent: 0.38 } as const;
+export const stateLayer = {
+  hover: 0.08,
+  focus: 0.1,
+  pressed: 0.1,
+  disabledContainer: 0.1,
+  disabledContent: 0.38,
+} as const;
 
 /** Content that is disabled. */
 export const disabledContent = () => withAlpha(m3eColors().onSurface, stateLayer.disabledContent);

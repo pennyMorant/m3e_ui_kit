@@ -16,6 +16,13 @@ import { locale } from "nsh";
 
 const strings = {
   cancel: ["Cancel", "取消", "取消"],
+  search: ["Search...", "搜索", "搜尋"],
+  clear: ["Clear", "清除", "清除"],
+  back: ["Back", "返回", "返回"],
+  moreOptions: ["More options", "更多选项", "更多選項"],
+  quickActions: ["Quick actions", "快捷操作", "快捷操作"],
+  closeActions: ["Close actions", "关闭操作", "關閉操作"],
+  alert: ["Alert", "提醒", "快訊"],
   retry: ["Retry", "重试", "重試"],
   inProgress: ["In progress", "进行中", "處理中"],
   dragHandle: ["Drag handle", "拖动手柄", "拖曳控點"],

@@ -234,7 +234,11 @@ export function M3EPillSegmentedControl<T extends string | number>(props: {
 }): JSX.Element {
   const height = () => props.height ?? 40;
   return (
-    <Tabs orientation="horizontal" accessibilityLabel={props.accessibilityLabel} style={{ flexDirection: "row", gap: 3 }}>
+    <Tabs
+      orientation="horizontal"
+      accessibilityLabel={props.accessibilityLabel}
+      style={{ flexDirection: "row", gap: 3 }}
+    >
       <Each of={props.choices} key={(choice) => choice.value}>
         {(choice, index) => {
           const selected = () => choice().value === props.value;
@@ -243,13 +247,13 @@ export function M3EPillSegmentedControl<T extends string | number>(props: {
           const end = () => radius(index() === props.choices.length - 1);
           const container = () => (selected() ? m3eColors().primary : m3eColors().surfaceContainerHigh);
           const content = () =>
-            choice().disabled
-              ? disabledContent()
-              : selected()
-                ? m3eColors().onPrimary
-                : m3eColors().onSurfaceVariant;
+            choice().disabled ? disabledContent() : selected() ? m3eColors().onPrimary : m3eColors().onSurfaceVariant;
           const layer = (alpha: number): ViewStyle => ({
-            backgroundColor: blend(container(), selected() ? m3eColors().onPrimary : m3eColors().onSurfaceVariant, alpha),
+            backgroundColor: blend(
+              container(),
+              selected() ? m3eColors().onPrimary : m3eColors().onSurfaceVariant,
+              alpha,
+            ),
           });
           return (
             <Tab

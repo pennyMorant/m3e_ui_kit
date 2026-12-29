@@ -5,10 +5,10 @@ Material 3 Expressive on iOS, Android, macOS, Windows, Linux and the web,
 drawn by each platform's own views. Its colours, sizes and springs are the
 [KMP kit](../kmp/README.md)'s, which on Android is Jetpack Compose's.
 
-**It is a first set of components, not yet the whole kit**, and NSH itself
-is before 1.0: this version works with NSH 0.11.1 and later 0.11 releases.
-Its tests pass headless, in macOS windows and in a browser; it has not been
-run on iOS, Android, Windows or Linux yet.
+It has the components of the Flutter and KMP kits, and NSH is before 1.0:
+this version works with NSH 0.11.1 and later 0.11 releases. Its tests pass
+headless, and it has been looked at and worked in macOS windows and in a
+browser; it has not been run on iOS, Android, Windows or Linux yet.
 
 ## Install
 
@@ -46,12 +46,25 @@ mount(() => <Window id="main">{App}</Window>);
 
 | | |
 |---|---|
-| Buttons | `M3EButton` (filled, tonal, elevated, outlined, text; its corners squeeze while pressed), `M3EConfirmButton` |
-| Selection | `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl` |
-| Lists and forms | `M3ESegmentedCardList`, `M3ESettingRow`, `M3EToggleRow`, `M3EFormCard`, `M3EInputField` |
-| Overlays | `M3EConfirmDialog`, `M3EBottomSheet` |
-| States | `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInlineErrorCard` |
-| Parts | `M3EText` (the kit's text styles), `M3EIcon`, `M3EIconBadge`, `M3EHaptics` |
+| Buttons | `M3EButton` (filled, tonal, elevated, outlined, text), `M3EConfirmButton`, `M3EIconButton`, `M3EToggleButton`, `M3EButtonGroup`, `M3ESplitButton`, `M3EAddFab`, `M3EDropdownMenu` |
+| Selection | `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl`, `M3ESelectablePillGroup`, `M3EExpandablePillTile`, `M3ESlider` (centred, vertical, five sizes), `M3EStepSliderCard` |
+| Lists | `M3ESegmentedCardList` with `M3ESettingRow` and `M3EToggleRow`, `M3EListItem`, `M3ESegmentedList`, `M3ESwipeToDismissBox` |
+| Forms | `M3EFormCard`, `M3EInputField`, `M3EAmountField`, `M3ESearchBar` |
+| Navigation | `M3ENavigationSuiteScaffold`, `M3ENavBar` (`M3EShellNavBar`, `M3EShortNavigationBar`), `M3EWideNavigationRail`, `M3EModalWideNavigationRail`, `M3ESpringSlideTabStack`, `M3ETabRow`, `M3EExpandableFab`, `M3EFloatingToolbar`, `M3EVerticalDragHandle` |
+| App bars | `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3ETopAppBar`, `M3EFlexibleAppBarPage` (medium and large), `M3EAppBarActions` |
+| Overlays | `M3EConfirmDialog`, `M3EBottomSheet`, `M3EOptionSheet`, `M3EBottomSheetScaffold`, `M3ESnackBarHost` with `showM3ESnackBar`, `M3ERichTooltip` |
+| Figures | `M3ECurrencyText`, `M3EStatBentoCard`, `M3ECapsuleBarChart`, `M3EPressableCard` |
+| Progress and states | `M3ELinearProgress`, `M3ERingProgress`, `M3ELinearWavyProgress`, `M3ECircularWavyProgress`, `M3ELoadingIndicator`, `M3EPageSkeleton`, `M3EPulseBox`, `M3EAppLoadingScreen`, `M3EStaggeredEntrance`, `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInlineErrorCard` |
+| Parts | `M3EText` (the kit's text styles), `M3EIcon`, `M3EIconBadge`, `M3EExpressiveBadge` and `M3EShape` (Material's 35 shapes and the kit's), `M3EDashedVerticalLine`, `M3EHaptics` |
+
+Differences from the other kits:
+
+- Pull to refresh is the platform's own: `onRefresh` and `refreshing` on
+  NSH's `Scroll`.
+- In `M3EBottomSheetScaffold` the handle drags the sheet; a list in it only
+  scrolls.
+- A flexible app bar is part of a page that scrolls, `M3EFlexibleAppBarPage`.
+- The floating bar's pill follows a drag; its style can't be changed yet.
 
 They follow the light and the dark appearance and reduced motion, play the
 kit's haptics on phones, and have their own words in English and Chinese.
@@ -98,4 +111,6 @@ nsh check && nsh build && nsh test
 The package's manifest is `nsh.json` at the repository's root, where NSH
 looks for it. `src/theme/tokens.g.ts` comes from `tools/gen_tokens.py`;
 `src/theme/scheme.g.ts` and `theme.json` from `dart run tool/nsh_scheme.dart`
-in `flutter/`, with the same colour algorithm as the other kits.
+in `flutter/`, with the same colour algorithm as the other kits; and
+`src/primitives/shapes.g.ts` from `flutter/test/nsh_shapes_test.dart`. The
+sources are formatted with Prettier, 120 columns wide.

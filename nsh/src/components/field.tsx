@@ -13,8 +13,11 @@
 // limitations under the License.
 
 import { type InputRef, type JSX, signal, View, type ViewRef } from "nsh";
-import { Input, type InputProps } from "nsh/base";
+import { Button, Input, type InputProps } from "nsh/base";
+import { M3EHaptics } from "../primitives/haptics";
+import { M3EIcon } from "../primitives/icons";
 import { M3EText } from "../primitives/text";
+import { m3eString } from "../theme/strings";
 import { disabledContent, m3eColors, M3EMotion, M3ERadius, m3eTransition, M3ETypography } from "../theme/theme";
 
 /** A text field with its label above it and a line of help, or of what is wrong, under it. */
@@ -83,6 +86,148 @@ export function M3EInputField(props: {
             {message()}
           </M3EText>
         </View>
+      </If>
+    </View>
+  );
+}
+
+/** A field for an amount of money: large tabular figures after the currency's symbol. */
+export function M3EAmountField(props: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** `"$"` by default. */
+  currencySymbol?: string;
+  /** `"0.00"` by default. */
+  placeholder?: string;
+  /** What is wrong with the amount. */
+  error?: string | null;
+  disabled?: boolean;
+  onSubmit?: () => void;
+}): JSX.Element {
+  const line = signal<ViewRef>();
+  const accent = () =>
+    props.disabled ? disabledContent() : props.error ? m3eColors().error : m3eColors().onSurfaceVariant;
+  return (
+    <View>
+      <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ marginBottom: 6 }}>
+        <M3EText role="supportingLabel" color={accent()}>
+          {props.label}
+        </M3EText>
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 4,
+          minHeight: 76,
+          borderRadius: M3ERadius.tile,
+          borderWidth: 2,
+          borderColor: props.error ? m3eColors().error : "transparent",
+          paddingHorizontal: 14,
+          backgroundColor: m3eColors().surfaceContainerHigh,
+          ...m3eTransition("border-color", M3EMotion.fastEffects),
+        }}
+        focusWithinStyle={{ borderColor: props.error ? m3eColors().error : m3eColors().primary }}
+      >
+        <M3EText role="featuredMetric" color={props.disabled ? disabledContent() : m3eColors().primary}>
+          {props.currencySymbol ?? "$"}
+        </M3EText>
+        <Input
+          value={props.value}
+          onChange={({ value }) => props.onChange(value)}
+          onSubmit={() => props.onSubmit?.()}
+          placeholder={props.placeholder ?? "0.00"}
+          disabled={props.disabled}
+          keyboardType="decimal-pad"
+          accessibilityLabel={props.label}
+          accessibilityState={{ invalid: !!props.error }}
+          accessibilityDescribedBy={props.error ? (line() ?? null) : null}
+          style={{
+            ...M3ETypography.amountInput,
+            flex: 1,
+            color: props.disabled ? disabledContent() : m3eColors().onSurface,
+            placeholderColor: props.disabled ? disabledContent() : m3eColors().onSurfaceVariant,
+            caretColor: props.error ? m3eColors().error : m3eColors().primary,
+          }}
+        />
+      </View>
+      <If when={props.error}>
+        <View ref={line} style={{ marginTop: 4 }}>
+          <M3EText role="supporting" color={accent()}>
+            {props.error}
+          </M3EText>
+        </View>
+      </If>
+    </View>
+  );
+}
+
+/** The kit's search bar: a pill with a magnifier, and a cross to clear it once there is something in it. */
+export function M3ESearchBar(props: {
+  query: string;
+  onChange: (query: string) => void;
+  /** "Search..." in the app's language by default. It is also the field's name. */
+  placeholder?: string;
+  /** The keyboard's search key. */
+  onSearch?: (query: string) => void;
+  disabled?: boolean;
+}): JSX.Element {
+  let input: InputRef | undefined;
+  const placeholder = () => props.placeholder ?? m3eString("search");
+  const quiet = () => (props.disabled ? disabledContent() : m3eColors().onSurfaceVariant);
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        height: 50,
+        borderRadius: 25,
+        paddingStart: 16,
+        paddingEnd: 16,
+        backgroundColor: m3eColors().surfaceContainerHigh,
+      }}
+    >
+      <M3EIcon name="search" size={20} color={quiet()} />
+      <Input
+        ref={input}
+        value={props.query}
+        onChange={({ value }) => props.onChange(value)}
+        onSubmit={({ text }) => props.onSearch?.(text)}
+        placeholder={placeholder()}
+        accessibilityLabel={placeholder()}
+        disabled={props.disabled}
+        returnKeyType="search"
+        style={{
+          ...M3ETypography.body,
+          flex: 1,
+          height: "100%",
+          color: props.disabled ? disabledContent() : m3eColors().onSurface,
+          placeholderColor: quiet(),
+          caretColor: m3eColors().primary,
+        }}
+      />
+      <If when={props.query && !props.disabled}>
+        <Button
+          onPress={() => {
+            M3EHaptics.selection();
+            props.onChange("");
+            input?.focus();
+          }}
+          accessibilityLabel={m3eString("clear")}
+          hitSlop={10}
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: m3eColors().surfaceContainerHighest,
+          }}
+        >
+          <M3EIcon name="close" size={16} color={m3eColors().onSurfaceVariant} />
+        </Button>
       </If>
     </View>
   );

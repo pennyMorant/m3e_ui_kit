@@ -2,9 +2,13 @@
 
 ## 0.1.0 (unreleased)
 
-The first components for NSH (Native Shell) 0.11, in TSX: buttons with
-Expressive's press morph, the switch, the checkbox, radio buttons, the pill
-segmented control, the segmented card list with setting and toggle rows, the
-form card and the input field, the confirm dialog, the bottom sheet and the
-state cards; with the kit's colours, light and dark, its text styles, radii,
-springs and haptics. `setM3EScheme` changes the colours.
+The kit for NSH (Native Shell) 0.11, in TSX, with the components of the
+Flutter and KMP kits: Material 3 Expressive's buttons, toggle buttons,
+groups, split button and menu; the selection controls, pills and sliders;
+the lists, swipe to dismiss, the form card and the fields; the floating and
+the short navigation bar, the rail, the tab stack and tabs, the FAB menu,
+the floating toolbar and the app bars; the dialog, the sheets, snack bars
+and tooltips; the stat card, the bar chart, the wavy and other progress
+indicators, the loading indicator, the shapes and the state cards. With the
+kit's colours, light and dark, its text styles, radii, springs and haptics.
+`setM3EScheme` changes the colours.

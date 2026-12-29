@@ -16,7 +16,11 @@ import { type JSX, View } from "nsh";
 import { withAlpha } from "../theme/theme";
 
 /** A 38-point tonal square behind a 22-point icon: `tint` at 9%. `icon` is drawn in the colour it is given. */
-export function M3EIconBadge(props: { icon: (color: string) => JSX.Element; tint: string; surface?: string }): JSX.Element {
+export function M3EIconBadge(props: {
+  icon: (color: string) => JSX.Element;
+  tint: string;
+  surface?: string;
+}): JSX.Element {
   return (
     <View
       style={{
@@ -35,7 +39,11 @@ export function M3EIconBadge(props: { icon: (color: string) => JSX.Element; tint
 }
 
 /** The 52-point circle at the top of a dialog or a state card. */
-export function CircleBadge(props: { container: string; content: string; icon: (color: string) => JSX.Element }): JSX.Element {
+export function CircleBadge(props: {
+  container: string;
+  content: string;
+  icon: (color: string) => JSX.Element;
+}): JSX.Element {
   return (
     <View
       style={{

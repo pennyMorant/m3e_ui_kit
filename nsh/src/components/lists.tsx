@@ -23,12 +23,11 @@ import { switchParts } from "./selection";
 
 /** Rows joined in one card: 28-point corners around it, 3 points between the rows. Each child is a row. */
 export function M3ESegmentedCardList(props: { children: readonly JSX.Element[] | JSX.Element }): JSX.Element {
-  const rows = () => (Array.isArray(props.children) ? (props.children as JSX.Element[]) : [props.children as JSX.Element]);
+  const rows = () =>
+    Array.isArray(props.children) ? (props.children as JSX.Element[]) : [props.children as JSX.Element];
   return (
     <View style={{ borderRadius: 28, overflow: "hidden", gap: 3 }}>
-      <Each of={rows()}>
-        {(row) => <View style={{ backgroundColor: m3eColors().surfaceContainer }}>{row()}</View>}
-      </Each>
+      <Each of={rows()}>{(row) => <View style={{ backgroundColor: m3eColors().surfaceContainer }}>{row()}</View>}</Each>
     </View>
   );
 }
