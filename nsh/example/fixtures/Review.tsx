@@ -8,6 +8,7 @@ import {
   M3EIconBadge,
   M3EModalWideNavigationRail,
   M3ENavBar,
+  M3EOptionSheet,
   M3EPressableCard,
   M3ERichTooltip,
   M3ESpringSlideTabStack,
@@ -26,6 +27,7 @@ function App() {
   const tip = signal(false);
   const rail = signal(false);
   const currency = signal("USD");
+  const choosing = signal(false);
   return (
     <View style={{ flex: 1, direction: rtl() ? "rtl" : "ltr" }}>
       <M3EBottomSheetScaffold
@@ -59,6 +61,15 @@ function App() {
           />
           <M3EPressableCard accessibilityLabel="Short" color="#abc" style={{ height: 24 }} onPress={() => {}} />
           <M3EIconBadge icon={icon("named")} tint="tomato" />
+          <M3EButton label="Choose a number" onPress={() => choosing.set(true)} />
+          <M3EOptionSheet
+            open={choosing()}
+            onOpenChange={choosing.set}
+            title="A number"
+            options={Array.from({ length: 40 }, (_, value) => ({ value, label: `Number ${value}` }))}
+            value={30}
+            onChange={() => {}}
+          />
           <M3EButton label="Open the rail" onPress={() => rail.set(true)} />
           <M3EModalWideNavigationRail
             open={rail()}

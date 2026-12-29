@@ -86,13 +86,17 @@ struct ShellOptionList<Item: Hashable>: View {
     let label: (Item) -> Text
 
     @ScaledMetric(relativeTo: .body) private var badgeSize: CGFloat = 38
+    @Environment(\.shellSheetScroller) private var scroller
 
     var body: some View {
         M3ESegmentedCardList {
             ForEach(items, id: \.self) { item in
                 row(item)
+                    .id(item)
             }
         }
+        // A long list opens at the chosen one, as the other kits' do.
+        .onAppear { scroller?.scrollTo(selection, anchor: .center) }
     }
 
     /// Chooses `item`: a selection haptic, then the selection and the sheet.

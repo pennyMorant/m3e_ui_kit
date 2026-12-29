@@ -172,7 +172,7 @@ public struct M3EStepSliderCard: View {
             }
         )
         Group {
-            if let step, step > 0 {
+            if let step = FormsStepSliderMath.sliderStep(in: bounds, step: step) {
                 Slider(value: position, in: bounds, step: step) { title }
             } else {
                 Slider(value: position, in: bounds) { title }

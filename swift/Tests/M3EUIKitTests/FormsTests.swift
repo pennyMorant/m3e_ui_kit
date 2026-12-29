@@ -83,6 +83,15 @@ struct FormsStepSliderMathTests {
         }
     }
 
+    @Test("The slider's own step is one there is room for")
+    func sliderStep() {
+        #expect(FormsStepSliderMath.sliderStep(in: 0...10, step: 3) == 3)
+        #expect(FormsStepSliderMath.sliderStep(in: 0...1, step: 5) == 1)
+        #expect(FormsStepSliderMath.sliderStep(in: 5...5, step: 1) == nil)
+        #expect(FormsStepSliderMath.sliderStep(in: 0...1, step: 0) == nil)
+        #expect(FormsStepSliderMath.sliderStep(in: 0...1, step: nil) == nil)
+    }
+
     @Test("Stops are numbered from the lower bound to the upper")
     func stopNumbers() {
         #expect(FormsStepSliderMath.stopIndex(0.6, in: 0...1, step: 0.1) == 6)

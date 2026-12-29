@@ -53,8 +53,11 @@ export function setM3EDynamicColor(on: boolean): void {
 /** The colours of the appearance shown. Reactive: read it in JSX or a closure. */
 export function m3eColors(): M3EColors {
   const shown = system() ?? scheme();
-  return colorScheme() === "dark" ? shown.dark : shown.light;
+  return isDark() ? shown.dark : shown.light;
 }
+
+/** Whether the dark appearance shows. Reactive. */
+export const isDark = (): boolean => colorScheme() === "dark";
 
 /** The kit's corner radii, in points. */
 export const M3ERadius = {

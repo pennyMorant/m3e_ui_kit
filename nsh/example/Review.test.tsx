@@ -125,3 +125,16 @@ test("a sheet's list scrolls once the sheet is expanded, and stays in it", async
   await app.press("role:button[Drag handle]");
   await app.waitFor("Sheet peeking");
 });
+
+test("a long list of options opens at the chosen one", async () => {
+  const app = await start();
+  for (let again = 0; again < 2; again++) {
+    await app.press("Choose a number");
+    await app.waitFor("Number 30");
+    await app.wait(100);
+    // Fails at the top, where there is nothing to scroll back.
+    await app.scroll("role:radio[Number 30]", -1000);
+    await app.press("role:radio[Number 30]");
+    await app.waitFor("Number 30", { state: "gone" });
+  }
+});

@@ -137,6 +137,12 @@ struct ShellSheetModifier<SheetContent: View>: ViewModifier {
     }
 }
 
+extension EnvironmentValues {
+    /// Scrolls the kit's sheet around, for content that opens at a place in
+    /// it; nil outside one.
+    @Entry var shellSheetScroller: ScrollViewProxy? = nil
+}
+
 /// The sheet's body: its header and content, measured so the sheet opens to
 /// their height.
 struct ShellSheetBody<Content: View>: View {
@@ -148,26 +154,29 @@ struct ShellSheetBody<Content: View>: View {
     @State private var height: CGFloat = 0
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                title
-                    .font(type.sectionTitle)
-                    .foregroundStyle(.primary)
-                    .accessibilityAddTraits(.isHeader)
-                if let subtitle {
-                    subtitle
-                        .font(type.body)
-                        .foregroundStyle(.secondary)
-                        .padding(.top, ShellSheet.subtitleSpacing)
+        ScrollViewReader { scroller in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    title
+                        .font(type.sectionTitle)
+                        .foregroundStyle(.primary)
+                        .accessibilityAddTraits(.isHeader)
+                    if let subtitle {
+                        subtitle
+                            .font(type.body)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, ShellSheet.subtitleSpacing)
+                    }
+                    content()
+                        .padding(.top, ShellSheet.contentSpacing)
                 }
-                content()
-                    .padding(.top, ShellSheet.contentSpacing)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, ShellSheet.inset)
+                .padding(.top, ShellSheet.topInset)
+                .padding(.bottom, ShellSheet.inset)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, ShellSheet.inset)
-            .padding(.top, ShellSheet.topInset)
-            .padding(.bottom, ShellSheet.inset)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            .environment(\.shellSheetScroller, scroller)
         }
         .scrollBounceBehavior(.basedOnSize)
         // The sheet inherits the presenting view's environment. Opened from a

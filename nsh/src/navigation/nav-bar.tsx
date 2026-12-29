@@ -30,7 +30,7 @@ import { Tab, Tabs } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { animateNextLayout, elevation, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
-import { m3eColors, M3EMotion, m3eTransition, withAlpha } from "../theme/theme";
+import { isDark, m3eColors, M3EMotion, m3eTransition, withAlpha } from "../theme/theme";
 import { DestinationIcon, type M3ENavigationProps } from "./destination";
 
 /** The floating bar's own spring, for its pill and its items: the other kits' `snapSpring`. */
@@ -132,13 +132,16 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
     });
     return best;
   };
-  const finish = (velocity: number, commit: boolean) => {
+  const finish = (velocity: number, dx: number, commit: boolean) => {
     const from = props.index;
     let target = commit ? (preview() ?? from) : from;
-    if (commit && target === from && Math.abs(velocity) >= FLING) {
+    if (commit && target === from && Math.abs(velocity) >= FLING && velocity * dx > 0 && Math.abs(dx) > 8) {
       // A flick from where it is goes to the next one that way.
       const next = slots.findIndex(
-        (_, index) => Math.abs(index - from) === 1 && slots[index]!.x > slots[from]!.x === velocity > 0,
+        (_, index) =>
+          index < props.destinations.length &&
+          Math.abs(index - from) === 1 &&
+          slots[index]!.x > slots[from]!.x === velocity > 0,
       );
       if (next >= 0) target = next;
     }
@@ -169,8 +172,8 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
         preview.set(over);
       }
     },
-    onPanResponderRelease: (_, gesture) => finish(Date.now() - moved < STILL ? gesture.vx : 0, true),
-    onPanResponderTerminate: () => finish(0, false),
+    onPanResponderRelease: (_, gesture) => finish(Date.now() - moved < STILL ? gesture.vx : 0, gesture.dx, true),
+    onPanResponderTerminate: () => finish(0, 0, false),
   });
   return (
     <View
@@ -181,7 +184,7 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
         padding: padding(),
         borderRadius: 999,
         borderWidth: 0.6,
-        borderColor: withAlpha(m3eColors().outlineVariant, 0.3),
+        borderColor: withAlpha(m3eColors().outlineVariant, isDark() ? 0.22 : 0.3),
         backgroundColor: props.style?.containerColor ?? m3eColors().surfaceContainer,
         boxShadow: props.style?.elevation === 0 ? "none" : elevation[props.style?.elevation ?? 3],
       }}
@@ -195,7 +198,7 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
           const grown = dragging() ? 0.01 : 0;
           const tall = (height - padding() * 2) * (1 + grown * 2);
           if (dragging()) {
-            cx.shadowColor = withAlpha(m3eColors().scrim, 0.2);
+            cx.shadowColor = withAlpha(m3eColors().scrim, isDark() ? 0.34 : 0.14);
             cx.shadowBlur = 12;
             cx.shadowOffsetY = 3;
           }

@@ -22,6 +22,7 @@ import {
   reduceMotion,
   safeArea,
   Scroll,
+  type ScrollRef,
   signal,
   View,
   type ViewStyle,
@@ -54,23 +55,51 @@ export function M3EOptionSheet<T extends string | number>(props: {
   value: T | null;
   onChange: (value: T) => void;
 }): JSX.Element {
+  // A long list opens at the chosen one, as the other kits'.
+  let scroller: ScrollRef | undefined;
+  const room = signal(0);
+  const tall = signal(0);
+  let shownAt = false;
+  effect(() => {
+    if (props.open) return;
+    // Its content is made anew on each opening.
+    shownAt = false;
+    room.set(0);
+    tall.set(0);
+  });
+  effect(() => {
+    const at = props.options.findIndex((option) => option.value === props.value);
+    if (!props.open || shownAt || !room() || !tall()) return;
+    shownAt = true;
+    const middle = (tall() * (at + 0.5)) / props.options.length;
+    if (at > 0 && tall() > room()) {
+      scroller?.scrollTo({ y: Math.min(tall() - room(), Math.max(0, middle - room() / 2)), animated: false });
+    }
+  });
   return (
     <M3EBottomSheet open={props.open} onOpenChange={props.onOpenChange} title={props.title} subtitle={props.subtitle}>
-      <Scroll style={{ flexGrow: 0, flexShrink: 1, maxHeight: 480 }} keyboardShouldPersistTaps="handled">
-        <M3ESegmentedList
-          choiceLabel={props.title}
-          items={props.options.map((option) => ({
-            title: option.label,
-            supportingText: option.supportingText,
-            leading: option.icon,
-            trailing: option.value === props.value ? (color) => <M3EIcon name="check" color={color} /> : undefined,
-            selected: option.value === props.value,
-            onPress: () => {
-              if (option.value !== props.value) props.onChange(option.value);
-              props.onOpenChange(false);
-            },
-          }))}
-        />
+      <Scroll
+        ref={scroller}
+        onLayout={({ bounds }) => room.set(bounds.size.height)}
+        style={{ flexGrow: 0, flexShrink: 1, maxHeight: 480 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View onLayout={({ bounds }) => tall.set(bounds.size.height)}>
+          <M3ESegmentedList
+            choiceLabel={props.title}
+            items={props.options.map((option) => ({
+              title: option.label,
+              supportingText: option.supportingText,
+              leading: option.icon,
+              trailing: option.value === props.value ? (color) => <M3EIcon name="check" color={color} /> : undefined,
+              selected: option.value === props.value,
+              onPress: () => {
+                if (option.value !== props.value) props.onChange(option.value);
+                props.onOpenChange(false);
+              },
+            }))}
+          />
+        </View>
       </Scroll>
     </M3EBottomSheet>
   );

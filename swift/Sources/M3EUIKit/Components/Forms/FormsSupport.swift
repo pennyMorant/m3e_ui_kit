@@ -152,6 +152,16 @@ enum FormsStepSliderMath {
         return stops.value(at: stops.nearest(to: value))
     }
 
+    /// The step to give SwiftUI's `Slider`, which stops the app when there
+    /// is no room for one in `bounds`: the whole range when it is shorter
+    /// than `step`, whose two ends are the only stops, or nil when it is
+    /// empty or there is no step.
+    static func sliderStep(in bounds: ClosedRange<Double>, step: Double?) -> Double? {
+        let range = bounds.upperBound - bounds.lowerBound
+        guard let step, step > 0, range > 0 else { return nil }
+        return min(step, range)
+    }
+
     /// Whether moving from `oldValue` to `newValue` lands on another stop: on
     /// a stepped slider, whether the two are nearest different stops; on a
     /// continuous one, never, as Material's slider in the other kits plays

@@ -33,7 +33,16 @@ import { follow, type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { M3ETabActive } from "../navigation/tabs";
 import { M3ELoadingIndicator } from "../primitives/loading";
-import { blend, m3eColors, M3EMotion, M3ERadius, m3eTransition, M3ETypography, withAlpha } from "../theme/theme";
+import {
+  blend,
+  isDark,
+  m3eColors,
+  M3EMotion,
+  M3ERadius,
+  m3eTransition,
+  M3ETypography,
+  withAlpha,
+} from "../theme/theme";
 import { M3ETokens } from "../theme/tokens.g";
 
 /** An amount of money already formatted: its cents are dimmed, and a new amount rises into place. */
@@ -153,7 +162,7 @@ export function M3EStatBentoCard(props: {
               borderRadius: 999,
               paddingHorizontal: 8,
               paddingVertical: 3,
-              backgroundColor: blend(m3eColors().surfaceContainer, trend(), 0.12),
+              backgroundColor: blend(m3eColors().surfaceContainer, trend(), isDark() ? 0.18 : 0.12),
             }}
           >
             <M3EText role="chipLabel" color={trend()}>

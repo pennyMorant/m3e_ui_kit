@@ -344,4 +344,39 @@ struct ShellTapTargetTests {
         #expect(text.value == "rent")
     }
 }
+
+@MainActor
+@Suite("Option sheet, in a window")
+struct OptionSheetWindowTests {
+    /// How far down the sheet has scrolled, with `selection` chosen of 40.
+    private func scrolled(selection: Int) async throws -> CGFloat {
+        let window = await host(ShellSheetBody(title: Text(verbatim: "Sort by"), subtitle: nil) {
+            ShellOptionList(
+                isPresented: .constant(true), items: Array(0..<40), selection: .constant(selection),
+                subtitle: { _ in nil }, systemImage: { _ in nil }, label: { Text(verbatim: "Option \($0)") }
+            )
+        })
+        defer { window.close() }
+        func scrollView(in view: NSView) -> NSScrollView? {
+            (view as? NSScrollView) ?? view.subviews.lazy.compactMap(scrollView).first
+        }
+        return try #require(window.contentView.flatMap(scrollView)).documentVisibleRect.minY
+    }
+
+    @Test("A long list opens at the chosen option, and at its top for the first")
+    func opensAtSelection() async throws {
+        #expect(try await scrolled(selection: 0) <= 0)
+        #expect(try await scrolled(selection: 30) > 800)
+    }
+}
+
+@MainActor
+@Suite("Step slider card, in a window")
+struct StepSliderCardWindowTests {
+    @Test("A range too short for a step, or empty, does not stop the app", arguments: [0.0...1, 5...5, 0...10])
+    func shortRange(bounds: ClosedRange<Double>) async {
+        let window = await host(M3EStepSliderCard("Days", value: .constant(5), in: bounds, step: 5) { "\($0)" })
+        window.close()
+    }
+}
 #endif

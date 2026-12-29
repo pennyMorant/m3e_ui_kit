@@ -115,7 +115,8 @@ jobs:
           set -o pipefail
           nsh check
           nsh build 2>&1 | tee build.log
-          ! grep -q '^ *warn' build.log
+          # Not `! grep`, whose failure does not stop the script.
+          if grep '^ *warn' build.log; then exit 1; fi
           nsh test
 
   kmp-android:
