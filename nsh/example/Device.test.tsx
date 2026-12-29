@@ -1,0 +1,101 @@
+// The example app worked as on a phone, whose screen has the size it has: also with `--target ios` and `--target android`.
+import { type App, expect, open, test } from "nsh/test";
+
+const start = (options: Parameters<typeof open>[1] = {}): Promise<App> =>
+  open("./App.tsx", { colorScheme: "light", locale: "en-US", ...options });
+
+/** Scrolls the page until `selector` is clear of the bars at its top and bottom, and of the FAB. */
+async function reach(app: App, selector: string, page: string): Promise<void> {
+  const fab = app.layout("role:button[Quick actions]")!.y;
+  for (let turn = 0; turn < 24; turn++) {
+    const at = app.layout(selector);
+    const middle = at ? at.y + at.height / 2 : Number.POSITIVE_INFINITY;
+    if (middle > 160 && middle < fab - 8) return;
+    await app.scroll(page, middle < 160 ? -160 : 240);
+  }
+  throw new Error(`${selector} is not within reach`);
+}
+
+const at = async (name: string): Promise<App> => {
+  const app = await start();
+  await app.press(`role:tab[${name}]`);
+  await app.wait(900);
+  return app;
+};
+
+test("buttons, a menu and a message", async () => {
+  const app = await start();
+  await app.press("role:button[Filled toggle]");
+  await app.waitUntil(() => app.accessibility("role:button[Filled toggle]")?.pressed === "true");
+  await reach(app, "role:button[Options]", "text:Buttons");
+  await app.press("role:button[Options]");
+  await app.waitFor("Show totals");
+  await app.press("Amount");
+  await app.waitFor("Show totals", { state: "gone" });
+  await reach(app, "Show a snack bar", "text:Buttons");
+  await app.press("Show a snack bar");
+  await app.waitFor("role:button[Undo]");
+  await app.press("role:button[Undo]");
+  await app.waitFor("action");
+});
+
+test("rows, a sheet and a swipe", async () => {
+  const app = await at("Lists");
+  await app.press("Daily reminder");
+  await app.waitUntil(() => app.accessibility("role:switch")?.checked === "false");
+  await app.press("Sort by");
+  await app.waitFor("How the entries are ordered");
+  await app.wait(600);
+  await app.press("role:radio[Amount]");
+  await app.waitFor("How the entries are ordered", { state: "gone" });
+});
+
+test("a swipe and the staying sheet", async () => {
+  const app = await at("Lists");
+  await reach(app, "text:Lunch", "text:Rows");
+  await app.drag("text:Lunch", { x: -200, y: 0 });
+  await app.waitFor("text:Lunch", { state: "gone" });
+  await reach(app, "role:button[Drag handle]", "text:Rows");
+  await app.press("role:button[Drag handle]");
+  await app.waitUntil(() => app.accessibility("role:button[Drag handle]")?.expanded === true);
+});
+
+test("a form", async () => {
+  const app = await at("Forms");
+  await app.type("label:Search...", "tea");
+  await app.press("role:button[Clear]");
+  await app.waitUntil(() => app.value("label:Search...") === "");
+  await reach(app, "label:Monthly budget", "text:New entry");
+  await app.drag("label:Monthly budget", { x: 60, y: 0 });
+  await app.waitFor("$500", { state: "gone" });
+});
+
+test("the frame's own navigation", async () => {
+  const app = await start();
+  await app.drag("role:tab[Buttons]", { x: 110, y: 0 });
+  await app.waitUntil(() => app.accessibility("role:tab[Buttons]")?.selected === false);
+  await app.wait(900);
+  await app.press("role:button[Quick actions]");
+  await app.wait(600);
+  await app.press("role:menuitem[Find]");
+  await app.waitFor("role:menuitem[Find]", { state: "gone" });
+  await app.press("role:tab[Navigation]");
+  await app.wait(900);
+  await app.press("role:button[Open the rail]");
+  await app.waitFor("Places");
+  await app.wait(600);
+  await app.press("role:dialog[Places] >> role:tab[Search]");
+  await app.waitFor("Places", { state: "gone" });
+});
+
+test("figures and progress", async () => {
+  const app = await at("Display");
+  await app.wait(1500);
+  await app.press("role:radio[Feb, $340.00]");
+  await app.waitFor("$340.00");
+  await reach(app, "More progress", "text:Progress");
+  await app.press("More progress");
+  await app.waitFor("80%");
+  await app.wait(1500);
+  expect(app.shows("80%")).toBe(true);
+});

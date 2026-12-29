@@ -41,7 +41,7 @@ export function App() {
         <M3ESpringSlideTabStack
           index={index()}
           pages={pages.map(({ page }) => () => (
-            <Scroll style={{ flex: 1 }}>
+            <Scroll style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
               <View style={{ padding: 16, paddingBottom: 112 + safeArea().bottom, gap: 20 }}>{page()}</View>
             </Scroll>
           ))}

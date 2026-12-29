@@ -126,6 +126,14 @@ function Actions(props: AppBarProps): JSX.Element {
   );
 }
 
+/** Whether a bar leaves the status bar's room at its top. */
+interface InsetProps {
+  /** `true` by default; `false` for a bar that is not at the window's top. */
+  inset?: boolean;
+}
+
+const topInset = (props: InsetProps) => ((props.inset ?? true) ? safeArea().top : 0);
+
 /** The bar's colour once what is under it has scrolled. */
 const barColor = (scroll: AnimatedValue | undefined): string | AnimatedNode =>
   scroll
@@ -133,9 +141,11 @@ const barColor = (scroll: AnimatedValue | undefined): string | AnimatedNode =>
     : m3eColors().surface;
 
 /** Material's small app bar. Give it the `scrollValue` of the page's `Scroll` to tint it once the page has scrolled. */
-export function M3ETopAppBar(props: AppBarProps & { centered?: boolean; scroll?: AnimatedValue }): JSX.Element {
+export function M3ETopAppBar(
+  props: AppBarProps & InsetProps & { centered?: boolean; scroll?: AnimatedValue },
+): JSX.Element {
   return (
-    <View style={{ paddingTop: safeArea().top, backgroundColor: barColor(props.scroll) }}>
+    <View style={{ paddingTop: topInset(props), backgroundColor: barColor(props.scroll) }}>
       <View style={{ height: HEIGHT, flexDirection: "row", alignItems: "center", paddingHorizontal: 4 }}>
         <If when={props.navigationIcon}>
           <View style={{ margin: 4 }}>{props.navigationIcon}</View>
@@ -157,9 +167,9 @@ export function M3ETopAppBar(props: AppBarProps & { centered?: boolean; scroll?:
 }
 
 /** The kit's bar over a tab of the app: a large title at the start, with actions. */
-export function M3EShellAppBar(props: Pick<AppBarProps, "title" | "actions" | "maxActions">): JSX.Element {
+export function M3EShellAppBar(props: Pick<AppBarProps, "title" | "actions" | "maxActions"> & InsetProps): JSX.Element {
   return (
-    <View style={{ paddingTop: safeArea().top, backgroundColor: m3eColors().surface }}>
+    <View style={{ paddingTop: topInset(props), backgroundColor: m3eColors().surface }}>
       <View style={{ height: HEIGHT, flexDirection: "row", alignItems: "center", paddingStart: 16, paddingEnd: 4 }}>
         <M3EText role="pageTitle" heading lines={1} style={{ flex: 1 }}>
           {props.title}
@@ -172,14 +182,14 @@ export function M3EShellAppBar(props: Pick<AppBarProps, "title" | "actions" | "m
 
 /** The kit's bar over a page opened from another: a centred title and a tonal back button. */
 export function M3ESecondaryAppBar(
-  props: Pick<AppBarProps, "title" | "actions" | "maxActions"> & { onBack?: () => void },
+  props: Pick<AppBarProps, "title" | "actions" | "maxActions"> & InsetProps & { onBack?: () => void },
 ): JSX.Element {
   const start = signal(0);
   const end = signal(0);
   // As much room on both sides, so that the title is in the window's middle.
   const side = () => Math.max(start(), end(), 16);
   return (
-    <View style={{ paddingTop: safeArea().top, backgroundColor: m3eColors().surface }}>
+    <View style={{ paddingTop: topInset(props), backgroundColor: m3eColors().surface }}>
       <View style={{ height: HEIGHT, justifyContent: "center" }}>
         <M3EText role="secondaryPageTitle" heading lines={1} style={{ textAlign: "center", marginHorizontal: side() }}>
           {props.title}
@@ -230,7 +240,7 @@ export function M3EFlexibleAppBarPage(
   const title = (inputRange: number[], outputRange: number[]) => scroll.interpolate({ inputRange, outputRange });
   return (
     <View style={{ flex: 1, backgroundColor: m3eColors().surface }}>
-      <Scroll style={{ flex: 1 }} scrollValue={scroll}>
+      <Scroll style={{ flex: 1 }} scrollValue={scroll} keyboardShouldPersistTaps="handled">
         <View style={{ paddingTop: expanded() + safeArea().top, paddingBottom: safeArea().bottom }}>
           {props.children}
         </View>

@@ -199,6 +199,7 @@ export function M3ESearchBar(props: {
         accessibilityLabel={placeholder()}
         disabled={props.disabled}
         returnKeyType="search"
+        autoCapitalize="none"
         style={{
           ...M3ETypography.body,
           flex: 1,

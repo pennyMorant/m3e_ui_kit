@@ -43,7 +43,7 @@ export function M3EOptionSheet<T extends string | number>(props: {
 }): JSX.Element {
   return (
     <M3EBottomSheet open={props.open} onOpenChange={props.onOpenChange} title={props.title} subtitle={props.subtitle}>
-      <Scroll style={{ flexGrow: 0, maxHeight: 480 }}>
+      <Scroll style={{ flexGrow: 0, maxHeight: 480 }} keyboardShouldPersistTaps="handled">
         <M3ESegmentedList
           choiceLabel={props.title}
           items={props.options.map((option) => ({

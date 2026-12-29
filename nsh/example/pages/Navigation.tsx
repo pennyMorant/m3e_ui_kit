@@ -46,6 +46,7 @@ export function Navigation() {
     <>
       <Section title="App bars">
         <M3ETopAppBar
+          inset={false}
           title="Entries"
           subtitle={`Pressed ${pressed()}`}
           actions={actions}
@@ -53,7 +54,7 @@ export function Navigation() {
             <M3EIconButton accessibilityLabel="Open the rail" icon={icon("menu")} onPress={() => railOpen.set(true)} />
           }
         />
-        <M3ESecondaryAppBar title="An entry" onBack={() => pressed.set("back")} />
+        <M3ESecondaryAppBar inset={false} title="An entry" onBack={() => pressed.set("back")} />
         <View style={{ width: 144, flexDirection: "row" }}>
           <M3EAppBarActions actions={actions.map((action) => ({ ...action, label: `${action.label} here` }))} />
         </View>

@@ -6,9 +6,10 @@ drawn by each platform's own views. Its colours, sizes and springs are the
 [KMP kit](../kmp/README.md)'s, which on Android is Jetpack Compose's.
 
 It has the components of the Flutter and KMP kits, and NSH is before 1.0:
-this version works with NSH 0.11.1 and later 0.11 releases. Its tests pass
-headless, and it has been looked at and worked in macOS windows and in a
-browser; it has not been run on iOS, Android, Windows or Linux yet.
+this version works with NSH 0.11.1 and later 0.11 releases. The example app
+has been worked and looked at on iOS (a simulator, iOS 27), Android (an
+emulator, Android 15), macOS and in a browser; not on a real phone, nor on
+Windows or Linux yet.
 
 ## Install
 
@@ -71,6 +72,9 @@ kit's haptics on phones, and have their own words in English and Chinese.
 An icon is a function of the colour it should have, so that it dims with
 its control: `icon={(color) => <MyIcon color={color} />}`.
 
+Around a form, give NSH's `Scroll` `keyboardShouldPersistTaps="handled"`: without
+it the first press while a phone's keyboard is up only puts the keyboard away.
+
 [`example/`](example/App.tsx) shows them all: `nsh run` in that folder.
 
 ## Theme
@@ -106,6 +110,7 @@ colours from the wallpaper yet.
 ```sh
 cd nsh/example
 nsh check && nsh build && nsh test
+nsh test Device.test.tsx --target ios --headless      # or android, web
 ```
 
 The package's manifest is `nsh.json` at the repository's root, where NSH

@@ -162,8 +162,9 @@ export function M3EDropdownMenu(props: {
       popupStyle={{
         gap: 2,
         minWidth: 120,
-        // The groups' shadows reach past the popup.
-        overflow: "visible",
+        // The popup's own, as it cuts off its groups'.
+        borderRadius: 16,
+        boxShadow: elevation[2],
         maxWidth: 288,
         ...m3eTransition("opacity, transform", M3EMotion.fastSpatial),
       }}
@@ -179,7 +180,6 @@ export function M3EDropdownMenu(props: {
               paddingVertical: 4,
               gap: 2,
               backgroundColor: menuColors(vibrant()).container,
-              boxShadow: elevation[2],
               ...groupShape(at()),
             }}
           >
