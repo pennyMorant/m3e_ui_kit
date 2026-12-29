@@ -18,7 +18,7 @@ import { direction } from "../primitives/direction";
 import { animateNextLayout } from "../primitives/look";
 import { m3eColors, M3EMotion, withAlpha } from "../theme/theme";
 import type { M3ENavigationProps } from "./destination";
-import { M3ENavBar, NavigationItem } from "./nav-bar";
+import { M3ENavBar, type M3EShellNavBarStyle, NavigationItem } from "./nav-bar";
 
 interface RailProps extends M3ENavigationProps {
   /** What is above the destinations: a menu button, a FAB. */
@@ -128,6 +128,8 @@ export function M3ENavigationSuiteScaffold(
   props: M3ENavigationProps & {
     /** The bar's kind: `"floating"` by default. */
     variant?: "floating" | "standard";
+    /** The floating bar's look and switches. */
+    floatingStyle?: M3EShellNavBarStyle;
     /** Above the rail's destinations. */
     railHeader?: JSX.Element;
     railExpanded?: boolean;
@@ -165,6 +167,7 @@ export function M3ENavigationSuiteScaffold(
         >
           <M3ENavBar
             variant={props.variant}
+            floatingStyle={props.floatingStyle}
             destinations={props.destinations}
             index={props.index}
             onSelect={props.onSelect}

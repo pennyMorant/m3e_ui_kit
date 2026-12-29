@@ -40,15 +40,45 @@ const FLING = 450;
 /** A finger that has been still for so many milliseconds is not flicking. */
 const STILL = 60;
 const OVERSHOOT = 4;
-/** Around the items. */
-const PADDING = 8;
+
+/** The look and the switches of an `M3EShellNavBar`: what is left out is the kit's. */
+export interface M3EShellNavBarStyle {
+  /** `surfaceContainer` by default. */
+  readonly containerColor?: string;
+  /** The pill: `secondaryContainer` by default. */
+  readonly indicatorColor?: string;
+  /** The icon and label of the current destination, or of the one under the pill in a drag. */
+  readonly selectedContentColor?: string;
+  readonly unselectedContentColor?: string;
+  /** Its shadow, one of Material's levels, 0 for none: 3 by default. */
+  readonly elevation?: 0 | 1 | 2 | 3;
+  /** Its least height, 64 by default, `contentPadding` included. */
+  readonly minHeight?: number;
+  /** Between its edge and its destinations: 8 by default. */
+  readonly contentPadding?: number;
+  /** Between two destinations: 4 by default. */
+  readonly itemSpacing?: number;
+  /** The widest the label gets before it ends in an ellipsis: 120 by default. */
+  readonly maxLabelWidth?: number;
+  /** Whether the pill can be dragged: `true` by default. */
+  readonly enableDrag?: boolean;
+  /** `true` by default. */
+  readonly enableHaptics?: boolean;
+  /** Whether the current destination shows its label: `true` by default. Screen readers hear it either way. */
+  readonly showSelectedLabel?: boolean;
+}
 
 /**
  * The kit's floating navigation bar: a capsule whose pill slides to the
  * destination chosen and opens to its label. The pill can be dragged too:
  * the destination under it is chosen when it is let go.
  */
-export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
+export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNavBarStyle }): JSX.Element {
+  const padding = () => props.style?.contentPadding ?? 8;
+  const labelled = () => props.style?.showSelectedLabel ?? true;
+  const tick = () => {
+    if (props.style?.enableHaptics ?? true) M3EHaptics.selection();
+  };
   // The pill, along the items.
   const left = createAnimatedValue(0);
   const width = createAnimatedValue(0);
@@ -119,12 +149,15 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
   };
   const pan = PanResponder.create({
     onMoveShouldSetPanResponder: (_, gesture) =>
-      props.destinations.length > 1 && Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
+      (props.style?.enableDrag ?? true) &&
+      props.destinations.length > 1 &&
+      Math.abs(gesture.dx) > 8 &&
+      Math.abs(gesture.dx) > Math.abs(gesture.dy),
     onPanResponderGrant: () => {
       dragging.set(true);
       preview.set(props.index);
       moved = Date.now();
-      M3EHaptics.selection();
+      tick();
     },
     onPanResponderMove: (_, gesture) => {
       const dx = reach(gesture.dx);
@@ -132,7 +165,7 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
       left.set((slots[props.index]?.x ?? 0) + dx);
       const over = nearest(dx);
       if (over !== untracked(preview)) {
-        M3EHaptics.selection();
+        tick();
         preview.set(over);
       }
     },
@@ -144,13 +177,13 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
       {...pan.panHandlers}
       style={{
         alignSelf: "center",
-        minHeight: 64,
-        padding: PADDING,
+        minHeight: props.style?.minHeight ?? 64,
+        padding: padding(),
         borderRadius: 999,
         borderWidth: 0.6,
         borderColor: withAlpha(m3eColors().outlineVariant, 0.3),
-        backgroundColor: m3eColors().surfaceContainer,
-        boxShadow: elevation[3],
+        backgroundColor: props.style?.containerColor ?? m3eColors().surfaceContainer,
+        boxShadow: props.style?.elevation === 0 ? "none" : elevation[props.style?.elevation ?? 3],
       }}
     >
       <Canvas
@@ -160,16 +193,16 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
           if (!props.destinations[props.index]) return;
           // Held, it is a little larger, over a shadow.
           const grown = dragging() ? 0.01 : 0;
-          const tall = (height - PADDING * 2) * (1 + grown * 2);
+          const tall = (height - padding() * 2) * (1 + grown * 2);
           if (dragging()) {
             cx.shadowColor = withAlpha(m3eColors().scrim, 0.2);
             cx.shadowBlur = 12;
             cx.shadowOffsetY = 3;
           }
-          cx.fillStyle = m3eColors().secondaryContainer;
+          cx.fillStyle = props.style?.indicatorColor ?? m3eColors().secondaryContainer;
           cx.beginPath();
           cx.roundRect(
-            left.sub(width.mul(grown)).add(PADDING),
+            left.sub(width.mul(grown)).add(padding()),
             (height - tall) / 2,
             width.mul(1 + grown * 2),
             tall,
@@ -178,17 +211,20 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
           cx.fill();
         }}
       />
-      <Tabs orientation="horizontal" style={{ flexDirection: "row", gap: 4 }}>
+      <Tabs orientation="horizontal" style={{ flexDirection: "row", flexGrow: 1, gap: props.style?.itemSpacing ?? 4 }}>
         <Each of={props.destinations} key={(_, index) => index}>
           {(destination, index) => {
             const selected = () => index() === props.index;
-            const color = () => (index() === lit() ? m3eColors().onSecondaryContainer : m3eColors().onSurfaceVariant);
+            const color = () =>
+              index() === lit()
+                ? (props.style?.selectedContentColor ?? m3eColors().onSecondaryContainer)
+                : (props.style?.unselectedContentColor ?? m3eColors().onSurfaceVariant);
             return (
               <Tab
                 selected={selected()}
                 accessibilityLabel={destination().label}
                 onPress={() => {
-                  if (!selected()) M3EHaptics.selection();
+                  if (!selected()) tick();
                   select(index());
                 }}
                 onLayout={({ bounds }) => {
@@ -199,16 +235,21 @@ export function M3EShellNavBar(props: M3ENavigationProps): JSX.Element {
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "center",
-                  height: 48,
+                  minHeight: 48,
                   minWidth: 48,
-                  paddingHorizontal: selected() ? 16 : 12,
-                  borderRadius: 24,
+                  paddingHorizontal: selected() && labelled() ? 16 : 12,
+                  borderRadius: 999,
                 }}
                 focusVisibleStyle={{ backgroundColor: withAlpha(m3eColors().onSurface, 0.1) }}
               >
                 <DestinationIcon destination={destination()} selected={selected()} color={color()} />
-                <If when={selected()}>
-                  <M3EText role="segmentLabel" color={color()} lines={1} style={{ marginStart: 8, maxWidth: 120 }}>
+                <If when={selected() && labelled()}>
+                  <M3EText
+                    role="segmentLabel"
+                    color={color()}
+                    lines={1}
+                    style={{ marginStart: 8, maxWidth: props.style?.maxLabelWidth ?? 120 }}
+                  >
                     {destination().label}
                   </M3EText>
                 </If>
@@ -347,9 +388,15 @@ export function M3EShortNavigationBar(props: M3ENavigationProps): JSX.Element {
 }
 
 /** The kit's bottom navigation: the floating bar, or Material's with `variant="standard"`. */
-export function M3ENavBar(props: M3ENavigationProps & { variant?: "floating" | "standard" }): JSX.Element {
+export function M3ENavBar(
+  props: M3ENavigationProps & {
+    variant?: "floating" | "standard";
+    /** The floating bar's look and switches. */
+    floatingStyle?: M3EShellNavBarStyle;
+  },
+): JSX.Element {
   return (
-    <If when={props.variant === "standard"} else={<M3EShellNavBar {...props} />}>
+    <If when={props.variant === "standard"} else={<M3EShellNavBar {...props} style={props.floatingStyle} />}>
       <M3EShortNavigationBar {...props} />
     </If>
   );

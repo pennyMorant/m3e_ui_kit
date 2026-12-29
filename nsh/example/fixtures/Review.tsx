@@ -7,6 +7,7 @@ import {
   M3EExpandablePillTile,
   M3EIconBadge,
   M3EModalWideNavigationRail,
+  M3ENavBar,
   M3EPressableCard,
   M3ERichTooltip,
   M3ESpringSlideTabStack,
@@ -67,6 +68,23 @@ function App() {
               { label: "One", icon: icon("1") },
               { label: "Two", icon: icon("2") },
             ]}
+            index={page()}
+            onSelect={page.set}
+          />
+          <M3ENavBar
+            floatingStyle={{
+              containerColor: "#101010",
+              indicatorColor: "#ffd54f",
+              selectedContentColor: "#201000",
+              unselectedContentColor: "#eeeeee",
+              elevation: 0,
+              minHeight: 72,
+              contentPadding: 6,
+              itemSpacing: 0,
+              enableDrag: false,
+              showSelectedLabel: false,
+            }}
+            destinations={["Home", "Find", "Me"].map((label) => ({ label, icon: icon(label[0]!) }))}
             index={page()}
             onSelect={page.set}
           />

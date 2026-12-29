@@ -11,4 +11,5 @@ the floating toolbar and the app bars; the dialog, the sheets, snack bars
 and tooltips; the stat card, the bar chart, the wavy and other progress
 indicators, the loading indicator, the shapes and the state cards. With the
 kit's colours, light and dark, its text styles, radii, springs and haptics.
-`setM3EScheme` changes the colours.
+On Android 12 and later the colours are the
+system's dynamic ones; `setM3EScheme` changes the others.

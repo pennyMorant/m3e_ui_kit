@@ -99,3 +99,19 @@ test("tabs have Compose's sizes and colours", async () => {
   expect(app.layout("role:tab[March]")!.height).toBe(48);
   expect(app.spanStyle("text:March").color).toBe(`${brandScheme.light.primary}ff`);
 });
+
+test("the floating bar takes a style of its own", async () => {
+  const app = await start();
+  const tab = (name: string) => app.layout(`role:tab[${name}]`)!;
+  // 72 less the padding, the items with no space between them, and no label.
+  expect(tab("Home").height).toBeGreaterThan(57);
+  expect(tab("Find").x - tab("Home").x).toBe(48);
+  expect(app.shows("text:Home")).toBe(false);
+  expect(app.spanStyle("role:tab[Home] >> text:H").color).toBe("#201000ff");
+  expect(app.spanStyle("role:tab[Find] >> text:F").color).toBe("#eeeeeeff");
+  await app.drag("role:tab[Home]", { x: 50, y: 0 });
+  expect(app.accessibility("role:tab[Home]")?.selected).toBe(true);
+  await app.press("role:tab[Find]");
+  await app.waitUntil(() => app.accessibility("role:tab[Find]")?.selected === true);
+  expect(app.spanStyle("role:tab[Find] >> text:F").color).toBe("#201000ff");
+});

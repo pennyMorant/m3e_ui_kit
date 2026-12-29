@@ -73,7 +73,7 @@ export {
 export type { M3EDestination, M3ENavigationProps } from "./navigation/destination";
 export { M3EVerticalDragHandle } from "./navigation/drag-handle";
 export { M3EExpandableFab, type M3EFabAction } from "./navigation/fab-menu";
-export { M3ENavBar, M3EShellNavBar, M3EShortNavigationBar } from "./navigation/nav-bar";
+export { M3ENavBar, M3EShellNavBar, type M3EShellNavBarStyle, M3EShortNavigationBar } from "./navigation/nav-bar";
 export {
   animateM3ERail,
   M3EModalWideNavigationRail,
@@ -109,5 +109,6 @@ export {
   type M3ESpring,
   m3eTransition,
   M3ETypography,
+  setM3EDynamicColor,
   setM3EScheme,
 } from "./theme/theme";

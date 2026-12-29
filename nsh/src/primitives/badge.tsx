@@ -13,7 +13,6 @@
 // limitations under the License.
 
 import { type JSX, View } from "nsh";
-import { withAlpha } from "../theme/theme";
 
 /** A 38-point tonal square behind a 22-point icon: `tint` at 9%. `icon` is drawn in the colour it is given. */
 export function M3EIconBadge(props: {
@@ -30,9 +29,24 @@ export function M3EIconBadge(props: {
         flexShrink: 0,
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: props.surface ?? withAlpha(props.tint, 0.09),
+        overflow: "hidden",
+        backgroundColor: props.surface,
       }}
     >
+      <If when={!props.surface}>
+        {/* Of its own, so that any of CSS's colours will do. */}
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: 0,
+            backgroundColor: props.tint,
+            opacity: 0.09,
+          }}
+        />
+      </If>
       {props.icon(props.tint)}
     </View>
   );

@@ -12,25 +12,48 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { colorScheme, reduceMotion, signal, type TextStyle, type ViewStyle } from "nsh";
+import {
+  accentColor,
+  colorScheme,
+  computed,
+  platform,
+  reduceMotion,
+  signal,
+  type TextStyle,
+  type ViewStyle,
+} from "nsh";
+import { dynamicScheme } from "./dynamic";
 import type { M3EColors, M3EScheme } from "./scheme";
 import { brandScheme } from "./scheme.g";
 import { M3ETokens } from "./tokens.g";
 
 const scheme = signal<M3EScheme>(brandScheme);
+const followsSystem = signal(true);
+/** Android's own colours, from the wallpaper; `null` where there are none, before Android 12 and on iOS. */
+const system = computed(() => {
+  const accent = followsSystem() && platform.os === "android" ? accentColor() : null;
+  return accent ? dynamicScheme(accent) : null;
+});
 
 /**
  * Makes `next` the colours of every component of the kit, while the app
  * runs; `null` gives the kit's own back. `flutter/tool/nsh_scheme.dart`
- * makes one from a seed colour.
+ * makes one from a seed colour. Android's dynamic colours come before them,
+ * unless `setM3EDynamicColor(false)` is called.
  */
 export function setM3EScheme(next: M3EScheme | null): void {
   scheme.set(next ?? brandScheme);
 }
 
+/** Whether the components take Android's dynamic colours, from the wallpaper, on Android 12 and later: `true` by default. */
+export function setM3EDynamicColor(on: boolean): void {
+  followsSystem.set(on);
+}
+
 /** The colours of the appearance shown. Reactive: read it in JSX or a closure. */
 export function m3eColors(): M3EColors {
-  return colorScheme() === "dark" ? scheme().dark : scheme().light;
+  const shown = system() ?? scheme();
+  return colorScheme() === "dark" ? shown.dark : shown.light;
 }
 
 /** The kit's corner radii, in points. */
