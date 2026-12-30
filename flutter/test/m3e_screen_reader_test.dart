@@ -197,6 +197,8 @@ void main() {
     );
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.textInputAction, TextInputAction.search);
+    // A word corrected as a result is tapped would change the results.
+    expect(field.autocorrect, isFalse);
     await tester.showKeyboard(find.byType(TextField));
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pump();

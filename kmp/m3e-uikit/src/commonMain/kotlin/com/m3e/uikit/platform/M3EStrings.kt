@@ -59,4 +59,14 @@ private val TraditionalChineseRegions = setOf("TW", "HK", "MO")
 /** [string] in the current locale's language, as [M3EString.forLocale]. */
 @Composable
 @ReadOnlyComposable
-internal fun m3eString(string: M3EString): String = string.forLocale(Locale.current)
+internal fun m3eString(string: M3EString): String = string.forLocale(currentLocale())
+
+/**
+ * The composition's locale: on Android the first of `LocalConfiguration`'s,
+ * which follows a per-app language and one the app provides itself, as the
+ * kit's numbers and Compose's own words do; on iOS the app's language. A
+ * change while the app runs recomposes the callers.
+ */
+@Composable
+@ReadOnlyComposable
+internal expect fun currentLocale(): Locale

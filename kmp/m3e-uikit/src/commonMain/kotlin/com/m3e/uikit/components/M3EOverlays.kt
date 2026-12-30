@@ -395,7 +395,13 @@ fun M3ESearchBar(
                     enabled = enabled,
                     lineLimits = TextFieldLineLimits.SingleLine,
                     // A search key, as Compose's search field (SearchBar.kt:2421-2422).
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    // Without corrections: iOS corrects the last word as a tap
+                    // ends the editing, and the query, and the results under
+                    // the finger, would change with it.
+                    keyboardOptions = KeyboardOptions(
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Search,
+                    ),
                     onKeyboardAction = { onSearch(fieldState.text.toString()) },
                     textStyle = typography.body.copy(
                         color = if (enabled) cs.onSurface else disabledContentColor(cs),

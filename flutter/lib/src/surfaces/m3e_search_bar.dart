@@ -148,6 +148,10 @@ class _M3ESearchBarState extends State<M3ESearchBar>
                         // keeps the keyboard, as Compose's does not take the
                         // key's default action.
                         textInputAction: TextInputAction.search,
+                        // iOS corrects the last word as a tap ends the
+                        // editing: the query, and the results under the
+                        // finger, would change with it.
+                        autocorrect: false,
                         onSubmitted: widget.onSearch,
                         onEditingComplete: () {},
                         style: typography.body.copyWith(
