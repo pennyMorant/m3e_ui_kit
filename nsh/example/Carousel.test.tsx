@@ -150,3 +150,30 @@ test("a carousel's items are named and pressed", async () => {
   await app.press("role:button[Coast, multiBrowse]");
   await app.waitFor("Album Coast, pressed Coast");
 });
+
+test("a carousel stays with its item as its items and its width change", async () => {
+  const app = await open("./fixtures/Extras.tsx", {
+    colorScheme: "light",
+    reducedMotion: true,
+    locale: "en-US",
+    width: 400,
+    height: 900,
+  });
+  await app.waitFor("Results");
+  await app.press("role:button[Back]");
+  await app.waitFor("Results", { state: "gone" });
+  await app.drag("role:button[Hero 0]", { x: -150, y: 0 });
+  await app.waitFor("At 1, pressed none");
+  // The second and last of two is at the end: 380 wide, its 332 shows whole.
+  await app.press("role:button[Two]");
+  await app.waitUntil(() => app.layout("Item 1")!.x === 48);
+  await app.press("role:button[None]");
+  await app.waitFor("Item 1", { state: "gone" });
+  await app.press("role:button[Eight]");
+  await app.waitFor("Item 1");
+  const wide = app.layout("Item 1")!;
+  expect(wide.x).toBe(96 - 48);
+  await app.press("role:button[Narrow]");
+  await app.waitUntil(() => app.layout("Item 1")!.width === 204);
+  expect(app.layout("Item 1")!.x).toBe(48);
+});

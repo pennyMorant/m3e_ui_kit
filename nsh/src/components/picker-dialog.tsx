@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { colorScheme, type JSX, View } from "nsh";
+import { colorScheme, type JSX, keyboardFrame, safeArea, View, windowSize } from "nsh";
 import { Dialog } from "nsh/base";
 import { m3eString } from "../theme/strings";
 import { m3eColors, withAlpha } from "../theme/theme";
@@ -41,9 +41,15 @@ export function PickerDialog(props: {
       backdropStyle={{ backgroundColor: withAlpha(m3eColors().scrim, colorScheme() === "dark" ? 0.56 : 0.36) }}
       style={{
         margin: "auto",
+        // Right above the keyboard while there is one, its buttons in sight.
+        ...(keyboardFrame().height
+          ? {
+              marginBottom: keyboardFrame().height + 12,
+              maxHeight: windowSize().height - keyboardFrame().height - safeArea().top - 24,
+            }
+          : { maxHeight: "94%" }),
         width: "92%",
         maxWidth: 360,
-        maxHeight: "94%",
         overflow: "hidden",
         borderRadius: 28,
         backgroundColor: m3eColors().surfaceContainerHigh,

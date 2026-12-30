@@ -201,3 +201,13 @@ test("a date is typed in the order of the app's language", async () => {
   await app.press("role:button[切换到文本字段输入模式]");
   expect(app.value("label:日期")).toBe("2026/12/31");
 });
+
+test("a date is typed with the digits of any keyboard", async () => {
+  const app = await start("Forms");
+  await app.press("text:Due");
+  await app.press("role:button[Switch to text input mode]");
+  await app.clear("label:Date");
+  await app.type("label:Date", "٠١١٥２０２７");
+  await app.waitFor("Jan 15, 2027");
+  expect(app.value("label:Date")).toBe("01/15/2027");
+});

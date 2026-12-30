@@ -32,6 +32,7 @@ import { stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { m3eColors, M3EMotion } from "../theme/theme";
+import { digitsIn } from "./dates";
 import { M3EIconButton } from "./icon-button";
 import { PickerDialog } from "./picker-dialog";
 
@@ -315,7 +316,7 @@ export function M3ETimePickerDialog(props: {
     return whole() ? (value < 24 ? value : null) : value >= 1 && value <= 12 ? value : null;
   };
   const type = (of: Part, text: string) => {
-    typed.update((all) => ({ ...all, [of]: text.replace(/\D/g, "").slice(0, 2) }));
+    typed.update((all) => ({ ...all, [of]: digitsIn(text).slice(0, 2) }));
     const value = read(of);
     if (value === null) return;
     if (of === "minute") minute.set(value);

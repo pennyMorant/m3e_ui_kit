@@ -81,6 +81,19 @@ export function weekdays(): { narrow: string; long: string }[] {
   });
 }
 
+/** The zeros of the digits that phones' keyboards have, beside ours: Arabic, Persian, Hindi, Bengali and full-width ones. */
+const ZEROS = [0x660, 0x6f0, 0x966, 0x9e6, 0xff10];
+
+/** The digits of what is typed, whatever the keyboard's, as ours. */
+export const digitsIn = (text: string): string =>
+  text
+    .replace(/\p{Nd}/gu, (digit) => {
+      const code = digit.codePointAt(0)!;
+      const zero = ZEROS.find((from) => code >= from && code < from + 10);
+      return zero === undefined ? digit : String(code - zero);
+    })
+    .replace(/[^0-9]/g, "");
+
 /** How a date is typed: two digits of the day and the month, four of the year, in the order the app's language has. */
 export interface DateFormat {
   /** `"MM/DD/YYYY"`. */

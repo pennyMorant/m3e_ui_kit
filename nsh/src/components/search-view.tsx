@@ -17,6 +17,7 @@ import {
   effect,
   type InputRef,
   type JSX,
+  keyboardFrame,
   reduceMotion,
   safeArea,
   signal,
@@ -75,17 +76,28 @@ export function M3ESearchView(props: {
   /** The content's opacity: it comes after the page, and is the first to go. */
   const filled = createAnimatedValue(0);
   const docked = () => windowSize().width >= 600;
+  /** Whether the bar has been laid out, and the layer is up. */
+  const laidOut = signal(false);
+  let up = false;
   let turn = 0;
 
+  const find = async () => {
+    const at = await bar?.measure();
+    if (at) home.set({ x: at.pagePosition.x, y: at.pagePosition.y, width: at.bounds.size.width });
+  };
   const show = async () => {
     const mine = ++turn;
-    const at = await bar?.measure();
-    if (mine !== turn) return;
-    if (at) home.set({ x: at.pagePosition.x, y: at.pagePosition.y, width: at.bounds.size.width });
-    present.set(true);
+    // Back while it was still on its way out: the layer is there.
+    if (up) {
+      arrive();
+      return;
+    }
+    await find();
+    if (mine === turn) present.set(true);
   };
   /** The layer is up, with the bar where the closed one was: now it moves. */
   const arrive = () => {
+    up = true;
     if (!untracked(() => props.open)) return;
     covered.set(true);
     if (!untracked(docked)) animateNextLayout(M3EMotion.fastSpatial);
@@ -105,6 +117,7 @@ export function M3ESearchView(props: {
     input?.blur();
     const gone = () => {
       if (mine !== turn) return;
+      up = false;
       covered.set(false);
       present.set(false);
     };
@@ -121,8 +134,13 @@ export function M3ESearchView(props: {
     setTimeout(gone, CLOSING);
   };
   effect(() => {
-    if (props.open) void untracked(show);
-    else untracked(leave);
+    if (!props.open) untracked(leave);
+    else if (laidOut()) void untracked(show);
+  });
+  effect(() => {
+    // The window has turned, or changed its size: the bar is elsewhere.
+    windowSize();
+    if (untracked(present)) requestAnimationFrame(() => void find());
   });
 
   const surface = (): ViewStyle => ({
@@ -146,16 +164,25 @@ export function M3ESearchView(props: {
           left: home().x,
           top: under(),
           width: home().width,
-          // Half of the window, and no lower than its edge.
-          height: Math.max(240, Math.min(windowSize().height / 2, windowSize().height - under() - 16)),
+          // Half of the window, and above its edge and the keyboard, as long as that leaves some rows.
+          height: Math.max(
+            keyboardFrame().height ? 120 : 240,
+            Math.min(windowSize().height / 2, windowSize().height - keyboardFrame().height - under() - 16),
+          ),
           borderRadius: 12,
           overflow: "hidden",
           backgroundColor: m3eColors().surfaceContainerHigh,
           boxShadow: elevation[2],
         }
-      : { left: safeArea().left, right: safeArea().right, top: top() + HEIGHT + 8, bottom: 0 };
+      : {
+          left: safeArea().left,
+          right: safeArea().right,
+          top: top() + HEIGHT + 8,
+          bottom: 0,
+          paddingBottom: "env(keyboard-inset-height)",
+        };
   return (
-    <View ref={bar} style={{ opacity: covered() ? 0 : 1, ...props.style }}>
+    <View ref={bar} onLayout={() => laidOut.set(true)} style={{ opacity: covered() ? 0 : 1, ...props.style }}>
       <View style={surface()}>
         <Button
           onPress={() => {

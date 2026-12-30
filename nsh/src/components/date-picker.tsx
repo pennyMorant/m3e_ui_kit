@@ -32,7 +32,7 @@ import { follow, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { disabledContent, m3eColors, M3EMotion, stateLayer, withAlpha } from "../theme/theme";
-import { dateFormat, type Month, monthOf, moved, today, weekdays, weeksOf, written } from "./dates";
+import { dateFormat, digitsIn, type Month, monthOf, moved, today, weekdays, weeksOf, written } from "./dates";
 import { M3EInputField } from "./field";
 import { M3EIconButton } from "./icon-button";
 import { PickerDialog } from "./picker-dialog";
@@ -438,7 +438,7 @@ function TypedDate(
       keyboardType="number-pad"
       value={format.spaced(digits())}
       onChange={(text) => {
-        const typed = text.replace(/\D/g, "").slice(0, 8);
+        const typed = digitsIn(text).slice(0, 8);
         digits.set(typed);
         const date = format.read(typed);
         // One out of its range's order still counts, for the other one to be checked against.

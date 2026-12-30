@@ -138,23 +138,28 @@ export function M3ECarousel(props: {
   /** From the start as the layout runs, to the scroll view's own offset, and back. */
   const turned = (x: number) => (rtl() ? (strategy()?.maxScroll ?? 0) - x : x);
   const place = computed<AnimatedNode>(() => (rtl() ? scrolled.mul(-1).add(strategy()?.maxScroll ?? 0) : scrolled));
+  /** Where it is scrolled to, from the start, and the item in its place there. */
   let at = 0;
-  effect(() => {
-    // Laid out from right to left, or anew: the scroll view says nothing until it moves.
-    const now = strategy();
-    if (now) scrolled.set(turned(Math.min(at, now.maxScroll)));
-  });
+  let current = 0;
   let laidOut: Strategy | null = null;
   effect(() => {
     const now = strategy();
-    const snap = now?.snaps[props.index ?? 0];
-    if (!now || snap === undefined) return;
-    const first = laidOut !== now;
+    const turnedNow = rtl();
+    const wanted = props.index;
+    if (!now) return;
+    if (wanted !== undefined && now.snaps[wanted] !== undefined) current = wanted;
+    current = Math.min(current, now.snaps.length - 1);
+    const snap = now.snaps[current]!;
+    const anew = laidOut !== now;
     laidOut = now;
-    if (Math.abs(snap - at) < 1 || (first && props.index === undefined)) return;
+    if (!anew && Math.abs(snap - at) < 1) return;
     at = snap;
-    // The items that make it as long as this come in this same update.
-    queueMicrotask(() => scroller?.scrollTo({ x: turned(snap), animated: !first }));
+    const x = turnedNow ? now.maxScroll - snap : snap;
+    // Laid out anew it stays with its item, and the scroll view says
+    // nothing until it moves. The items that make it as long as this come
+    // in this same update.
+    if (anew) scrolled.set(x);
+    queueMicrotask(() => scroller?.scrollTo({ x, animated: !anew }));
   });
   const rest = (x: number) => {
     const now = untracked(strategy);
@@ -162,10 +167,11 @@ export function M3ECarousel(props: {
     at = untracked(() => turned(x));
     const off = (index: number) => Math.abs(now.snaps[index]! - at);
     const shown = untracked(() => props.index);
-    // The last few may share a place: the app's is as good as another.
-    if (shown !== undefined && now.snaps[shown] !== undefined && off(shown) < 1) return;
+    // The last few may share a place: the one known is as good as another.
+    if (now.snaps[current] !== undefined && off(current) < 1 && (shown === undefined || shown === current)) return;
     let next = 0;
     for (let index = 1; index < now.snaps.length; index++) if (off(index) < off(next) - 0.5) next = index;
+    current = next;
     if (next !== shown) props.onIndexChange?.(next);
   };
   const snaps = () =>
@@ -209,9 +215,10 @@ export function M3ECarousel(props: {
     };
     // Two views of the item's size, each moved to one side, show between
     // them what is masked, with the corners of both: a width that changes
-    // would be laid out on every frame, and a move is not. The outer one is
-    // the item itself: Android draws no view whose own place, unmoved, is
-    // out of sight.
+    // would be laid out on every frame, and a move is not. The outer one
+    // reaches beyond what shows only under the next item, which takes its own
+    // presses. It is the item itself: Android draws no view whose own place,
+    // unmoved, is out of sight.
     const fill: ViewStyle = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" };
     const corners = (): ViewStyle => ({
       overflow: "hidden",
@@ -227,11 +234,11 @@ export function M3ECarousel(props: {
           start: index * (full() + spacing()),
           width: full(),
           height: props.height,
-          translate: [of((size, shift) => sign() * shift + inset(size)), 0],
+          translate: [of((size, shift) => sign() * (shift + inset(size))), 0],
         }}
       >
-        <View style={{ ...corners(), ...fill, translate: [of((size) => -2 * inset(size)), 0] }}>
-          <View style={{ ...fill, translate: [of((size) => inset(size)), 0] }}>
+        <View style={{ ...corners(), ...fill, translate: [of((size) => -2 * sign() * inset(size)), 0] }}>
+          <View style={{ ...fill, translate: [of((size) => sign() * inset(size)), 0] }}>
             <If
               when={props.onPress}
               else={
@@ -287,7 +294,10 @@ export function M3ECarousel(props: {
           snapToOffsets={variant() === "uncontained" ? [] : snaps()}
           disableIntervalMomentum={variant() !== "uncontained"}
           decelerationRate={variant() === "uncontained" ? "normal" : "fast"}
-          onScroll={({ offset }) => untracked(() => look(turned(offset.x)))}
+          onScroll={({ offset }) => {
+            at = untracked(() => turned(offset.x));
+            untracked(() => look(at));
+          }}
           onScrollEnd={({ offset }) => rest(offset.x)}
           style={{ flex: 1 }}
         >
