@@ -69,14 +69,14 @@ export function Display() {
       </View>
       <M3ECapsuleBarChart accessibilityLabel="Month" data={months} index={month()} onSelect={month.set} />
       <Section title="Cards">
-        <View style={{ flexDirection: "row", gap: 8 }}>
-          <M3ECard style={{ flex: 1, padding: 16 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          <M3ECard style={{ flexGrow: 1, padding: 16 }}>
             <M3EText role="listTitle">Filled</M3EText>
           </M3ECard>
-          <M3ECard variant="elevated" onPress={() => {}} style={{ flex: 1, padding: 16 }}>
+          <M3ECard variant="elevated" onPress={() => {}} style={{ flexGrow: 1, padding: 16 }}>
             <M3EText role="listTitle">Elevated</M3EText>
           </M3ECard>
-          <M3ECard variant="outlined" onPress={() => {}} style={{ flex: 1, padding: 16 }}>
+          <M3ECard variant="outlined" onPress={() => {}} style={{ flexGrow: 1, padding: 16 }}>
             <M3EText role="listTitle">Outlined</M3EText>
           </M3ECard>
         </View>
@@ -86,7 +86,7 @@ export function Display() {
         <M3ELinearProgress accessibilityLabel="Budget used" progress={progress()} />
         <M3ELinearWavyProgress accessibilityLabel="Download" progress={progress()} />
         <M3ELinearWavyProgress accessibilityLabel="Connecting" />
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 20 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
           <M3ERingProgress accessibilityLabel="Savings" progress={progress()} size={120} strokeWidth={20}>
             <M3EText role="compactMetric">{`${Math.round(progress() * 100)}%`}</M3EText>
           </M3ERingProgress>

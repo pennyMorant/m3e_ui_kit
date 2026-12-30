@@ -1,0 +1,25 @@
+// The example app as people with other settings have it: large text, and a language written from right to left.
+import { type App, expect, open, test } from "nsh/test";
+
+const phone = { colorScheme: "light", width: 402, height: 874 } as const;
+
+const at = async (name: string, options: Parameters<typeof open>[1] = {}, entry = "./App.tsx"): Promise<App> => {
+  const app = await open(entry, { ...phone, ...options });
+  await app.press(`role:tab[${name}]`);
+  await app.wait(900);
+  return app;
+};
+
+test("a language written from right to left turns the app around", async () => {
+  const english = await at("Display");
+  const arabic = await at("Display", {}, "./fixtures/Arabic.tsx");
+  const [left, right] = [english.layout("text:Left")!, arabic.layout("text:Left")!];
+  expect(left.x < 100).toBe(true);
+  expect(right.x + right.width > phone.width - 100).toBe(true);
+});
+
+test("large text grows a badge with its number", async () => {
+  const app = await open("./fixtures/Badge.tsx", { ...phone, fontScale: 1.8 });
+  // The number starts where its badge does: a badge too low for it would leave it out at the top.
+  expect(app.layout("text:12")!.y).toBe(app.layout("text:bell")!.y - 2);
+});

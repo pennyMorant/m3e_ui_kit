@@ -45,7 +45,10 @@ import {
 } from "../theme/theme";
 import { M3ETokens } from "../theme/tokens.g";
 
-/** An amount of money already formatted: its cents are dimmed, and a new amount rises into place. */
+/**
+ * An amount of money already formatted: its cents are dimmed, and a new amount rises into place. One too long for
+ * its room is drawn smaller, never cut off.
+ */
 export function M3ECurrencyText(props: {
   formatted: string;
   /** Which of the kit's text styles: `"featuredMetric"` by default. */
@@ -80,7 +83,11 @@ export function M3ECurrencyText(props: {
         ],
       }}
     >
-      <Text style={{ ...style(), color: color(), numberOfLines: 1, fontVariant: ["tabular-nums"], ...props.style }}>
+      <Text
+        adjustsFontSizeToFit
+        minimumFontScale={0.05}
+        style={{ ...style(), color: color(), numberOfLines: 1, fontVariant: ["tabular-nums"], ...props.style }}
+      >
         {parts()[0]}
         <Text style={{ color: withAlpha(color(), 0.69) }}>{parts()[1]}</Text>
       </Text>

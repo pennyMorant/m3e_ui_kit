@@ -288,6 +288,8 @@ export function M3ESearchView(props: {
               autoCorrect={false}
               style={{
                 ...M3ETypography.prominentBody,
+                // iOS would go by the text's own language, and leave it across the field from its icon.
+                textAlign: "start",
                 flex: 1,
                 height: "100%",
                 marginStart: 8,

@@ -95,7 +95,7 @@ export function Navigation() {
         <M3EShortNavigationBar destinations={places} index={place()} onSelect={place.set} />
       </Section>
       <Section title="Navigation rail">
-        <View style={{ flexDirection: "row", height: 360, borderRadius: 16, overflow: "hidden" }}>
+        <View style={{ flexDirection: "row", height: 420, borderRadius: 16, overflow: "hidden" }}>
           <M3EWideNavigationRail
             expanded={railWide()}
             header={

@@ -24,7 +24,7 @@ test first, then the fix.
       theme with 1.8× text, a tablet, right to left
 - [x] SwiftUI gallery, on iPhone and iPad simulators: touch; dark theme,
       large text and right to left by eye
-- [ ] NSH, on iOS and Android: large text and right to left
+- [x] NSH, on iOS and Android: large text and right to left
 - [ ] A real phone of each platform
 
 ## 3. The documentation shows what it describes

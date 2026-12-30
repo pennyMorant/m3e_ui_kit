@@ -20,7 +20,7 @@ export function Carousels() {
     <Section title="Carousels">
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <M3EButton variant="tonal" label="First album" onPress={() => album.set(0)} />
-        <M3EText>{`Album ${albums[album()]!}, pressed ${pressed()}`}</M3EText>
+        <M3EText style={{ flexShrink: 1 }}>{`Album ${albums[album()]!}, pressed ${pressed()}`}</M3EText>
       </View>
       <Each of={["multiBrowse", "hero", "uncontained"] as const}>
         {(variant) => (

@@ -77,6 +77,8 @@ export function M3EInputField(props: {
         accessibilityDescribedBy={message() ? (line() ?? null) : null}
         style={{
           ...M3ETypography.body,
+          // iOS would go by the text's own language, not the layout's side as Android.
+          textAlign: "start",
           minHeight: 56,
           borderRadius: M3ERadius.tile,
           // The border and the padding are 16 together, so that the text stays put as the field is focused.
@@ -170,6 +172,8 @@ export function M3EAmountField(props: {
           accessibilityDescribedBy={props.error ? (line() ?? null) : null}
           style={{
             ...M3ETypography.amountInput,
+            // iOS would leave a number at the left, across the field from its currency.
+            textAlign: "start",
             flex: 1,
             color: props.disabled ? disabledContent() : m3eColors().onSurface,
             placeholderColor: props.disabled ? disabledContent() : m3eColors().onSurfaceVariant,
@@ -229,6 +233,7 @@ export function M3ESearchBar(props: {
         autoCorrect={false}
         style={{
           ...M3ETypography.body,
+          textAlign: "start",
           flex: 1,
           height: "100%",
           color: props.disabled ? disabledContent() : m3eColors().onSurface,
