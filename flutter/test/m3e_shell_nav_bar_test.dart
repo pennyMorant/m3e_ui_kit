@@ -54,6 +54,36 @@ Future<void> _pumpBar(
 }
 
 void main() {
+  for (final reduced in [false, true]) {
+    testWidgets('a label too long for the window is cut short, and the other '
+        'destinations keep their room${reduced ? ', reduced motion' : ''}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(200, 400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      if (reduced) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+      }
+      for (final index in [2, 0, 1]) {
+        await _pumpBar(tester, currentIndex: index, selections: []);
+        expect(tester.takeException(), isNull);
+        expect(
+          tester.getSize(find.byType(M3EShellNavBar)).width,
+          lessThanOrEqualTo(200),
+        );
+        for (var other = 0; other < _items.length; other++) {
+          if (other == index) continue;
+          expect(tester.getSize(find.byTooltip(_items[other].label)).width, 48);
+        }
+      }
+    });
+  }
+
   testWidgets('a cancelled drag snaps back without selecting, as in KMP', (
     tester,
   ) async {

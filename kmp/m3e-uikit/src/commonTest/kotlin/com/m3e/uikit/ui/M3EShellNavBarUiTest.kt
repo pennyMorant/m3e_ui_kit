@@ -1,5 +1,7 @@
 package com.m3e.uikit.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
@@ -8,18 +10,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EHapticsConfig
 import com.m3e.uikit.shell.M3ENavDestination
 import com.m3e.uikit.shell.M3EShellNavBar
@@ -120,5 +125,27 @@ class M3EShellNavBarUiTest : UiTest() {
         } finally {
             M3EHapticsConfig.enabled = true
         }
+    }
+
+    /** On a narrow window the current label is cut short; no destination is squeezed. */
+    @Test
+    fun aLabelTooLongForTheWindowLeavesTheOthersTheirRoom() = runComposeUiTest {
+        setContent {
+            M3ETheme(useDynamicColor = false) {
+                Box(Modifier.width(220.dp)) {
+                    M3EShellNavBar(
+                        currentIndex = 0,
+                        destinations = listOf(
+                            M3ENavDestination("A very long destination", Icons.Rounded.Home),
+                            M3ENavDestination("Stats", Icons.Rounded.BarChart),
+                            M3ENavDestination("Settings", Icons.Rounded.Settings),
+                        ),
+                        onDestinationSelected = {},
+                    )
+                }
+            }
+        }
+        onNodeWithContentDescription("Stats").assertWidthIsEqualTo(48.dp)
+        onNodeWithContentDescription("Settings").assertWidthIsEqualTo(48.dp)
     }
 }

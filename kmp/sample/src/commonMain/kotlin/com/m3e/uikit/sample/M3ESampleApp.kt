@@ -34,12 +34,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -52,6 +54,7 @@ import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material3.Button
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenuGroup
@@ -106,6 +109,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EAmountField
 import com.m3e.uikit.components.M3EBottomSheet
@@ -161,7 +165,7 @@ import kotlinx.coroutines.launch
  * 16.dp up) and, with 3-button navigation, the system bar under it.
  */
 @Composable
-private fun tabListPadding(): PaddingValues {
+internal fun tabListPadding(): PaddingValues {
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     return PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp + navigationBar)
 }
@@ -174,9 +178,10 @@ private val SampleSeeds = listOf(
 )
 
 
-private val sampleDestinations = listOf(
+internal val sampleDestinations = listOf(
     M3ENavDestination("Overview", Icons.Outlined.Dashboard, Icons.Rounded.Dashboard),
     M3ENavDestination("Kit", Icons.Outlined.Widgets, Icons.Rounded.Widgets),
+    M3ENavDestination("Catalog", Icons.Outlined.Category, Icons.Rounded.Category),
     M3ENavDestination("Theme", Icons.Outlined.Palette, Icons.Rounded.Palette),
 )
 
@@ -197,6 +202,7 @@ fun M3ESampleApp() {
         var fabExpanded by remember { mutableStateOf(false) }
         var showConfirmDialog by remember { mutableStateOf(false) }
         var showDestructiveDialog by remember { mutableStateOf(false) }
+        var catalogPage by rememberSaveable { mutableStateOf<String?>(null) }
         var showQuickSheet by remember { mutableStateOf(false) }
         var showOptionSheet by remember { mutableStateOf(false) }
         var sort by remember { mutableStateOf("Date") }
@@ -218,7 +224,9 @@ fun M3ESampleApp() {
         val cs = MaterialTheme.colorScheme
         val reducedMotion = rememberReducedMotionEnabled()
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        // A page of the catalog covers the app, to a screen reader too.
+        val covered = if (catalogPage == null) Modifier else Modifier.clearAndSetSemantics {}
+        Box(modifier = Modifier.fillMaxSize().then(covered)) {
             Scaffold(
                 containerColor = cs.surface,
                 topBar = {
@@ -241,6 +249,7 @@ fun M3ESampleApp() {
                             onShowOptions = { showOptionSheet = true },
                             onShowSnack = showSnack,
                         )
+                        2 -> CatalogShowcaseTab(onOpen = { catalogPage = it })
                         else -> ThemeShowcaseTab(
                             themeMode = themeMode,
                             onThemeModeChange = { themeMode = it },
@@ -323,6 +332,8 @@ fun M3ESampleApp() {
                 )
             }
         }
+
+        CatalogPage(catalogPage, onClose = { catalogPage = null })
 
         if (showQuickSheet) {
             var amount by remember { mutableStateOf("145.00") }
@@ -465,7 +476,7 @@ private fun OverviewShowcaseTab(
                             trackColor = ext.onHeroSurface.copy(alpha = 0.14f),
                         )
                         Spacer(Modifier.height(14.dp))
-                        FilledTonalButton(
+                        Button(
                             onClick = {
                                 altAmount = !altAmount
                                 ringProgress = if (altAmount) 0.91f else 0.74f

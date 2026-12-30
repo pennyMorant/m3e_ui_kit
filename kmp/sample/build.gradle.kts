@@ -38,5 +38,8 @@ kotlin {
             api(projects.m3eUikit)
             implementation(libs.compose.material.icons.extended)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+        }
     }
 }

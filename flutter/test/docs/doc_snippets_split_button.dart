@@ -30,18 +30,22 @@ class _SplitButtonDemoState extends State<SplitButtonDemo> {
 
   @override
   Widget build(BuildContext context) {
-    return MenuAnchor(
+    return M3EDropdownMenu(
       controller: menu,
       onOpen: () => setState(() => menuOpen = true),
       onClose: () => setState(() => menuOpen = false),
-      menuChildren: [
-        MenuItemButton(
-          onPressed: widget.onSchedule,
-          child: const Text('Schedule send'),
-        ),
-        MenuItemButton(
-          onPressed: widget.onSaveDraft,
-          child: const Text('Save draft'),
+      groups: [
+        M3EDropdownMenuGroup(
+          children: [
+            M3EDropdownMenuItem(
+              onPressed: widget.onSchedule,
+              child: const Text('Schedule send'),
+            ),
+            M3EDropdownMenuItem(
+              onPressed: widget.onSaveDraft,
+              child: const Text('Save draft'),
+            ),
+          ],
         ),
       ],
       child: M3ESplitButtonLayout(

@@ -15,6 +15,11 @@ const List<M3ENavDestination> sampleDestinations = [
     label: 'Kit',
   ),
   M3ENavDestination(
+    icon: Icons.category_outlined,
+    selectedIcon: Icons.category_rounded,
+    label: 'Catalog',
+  ),
+  M3ENavDestination(
     icon: Icons.palette_outlined,
     selectedIcon: Icons.palette_rounded,
     label: 'Theme',

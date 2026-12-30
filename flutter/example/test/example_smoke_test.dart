@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
+import 'package:m3e_ui_kit_example/catalog_page.dart';
 import 'package:m3e_ui_kit_example/kit_page.dart';
 import 'package:m3e_ui_kit_example/main.dart';
 import 'package:m3e_ui_kit_example/overview_page.dart';
@@ -141,10 +142,11 @@ void main() {
         expect(find.byType(M3EAppLoadingScreen), findsOneWidget);
         final standardBar = find.byType(M3EShortNavigationBar);
         expect(standardBar, findsOneWidget);
-        // In its card, the bar does not pad for the system navigation bar.
+        // In its card, the bar does not pad for the system navigation bar's
+        // 48; the test font's wide labels take a second line, 16 more.
         expect(
           tester.getSize(standardBar).height,
-          M3EShortNavigationBarDefaults.containerHeight,
+          lessThan(M3EShortNavigationBarDefaults.containerHeight + 48),
         );
         await tester.tap(
           find.descendant(of: standardBar, matching: find.text('Theme')),
@@ -153,6 +155,40 @@ void main() {
         // The standard bar only changes its own selection, not the tab.
         expect(_appBarTitle('Kit'), findsOneWidget);
         _expectClean(tester);
+      });
+
+      testWidgets('the Catalog tab and each of its pages', (tester) async {
+        await _pumpApp(tester, brightness);
+        await _goToTab(tester, 'Catalog');
+        expect(_appBarTitle('Catalog'), findsOneWidget);
+        for (final (_, entries) in catalog) {
+          for (final entry in entries) {
+            final row = find.widgetWithText(M3ESettingRow, entry.title);
+            await tester.scrollUntilVisible(
+              row,
+              200,
+              scrollable: _listOf(find.byType(CatalogPage)),
+            );
+            // Clear of the floating bar.
+            await Scrollable.ensureVisible(tester.element(row), alignment: 0.4);
+            await _settle(tester);
+            expect(row.hitTestable(), findsOneWidget, reason: entry.title);
+            await tester.tap(row);
+            await _settle(tester);
+            expect(row.hitTestable(), findsNothing, reason: entry.title);
+            _expectClean(tester);
+            final page = find.byType(ListView);
+            if (!entry.isWholePage && page.evaluate().isNotEmpty) {
+              await tester.drag(page.last, const Offset(0, -2000));
+              await _settle(tester);
+              _expectClean(tester);
+            }
+            Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+            await _settle(tester);
+            expect(row.hitTestable(), findsOneWidget, reason: entry.title);
+            _expectClean(tester);
+          }
+        }
       });
 
       testWidgets('the Theme tab and its settings', (tester) async {
@@ -277,10 +313,6 @@ void main() {
 
 /// A phone's screen (412x915dp at 3x, a Pixel 8's) with a status bar and
 /// 3-button navigation, in [brightness].
-///
-/// The test font draws every glyph a full em wide, which makes labels about
-/// half as wide again as Roboto draws them; on a 360dp screen the floating
-/// bar's labels would overflow here, though not on a device.
 Future<void> _pumpApp(WidgetTester tester, Brightness brightness) async {
   tester.view.physicalSize = const Size(1236, 2745);
   tester.view.devicePixelRatio = 3;

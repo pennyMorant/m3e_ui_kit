@@ -54,7 +54,8 @@ Kotlin Multiplatform: see [`kmp/README.md`](kmp/README.md). SwiftUI: see
 see [`nsh/README.md`](nsh/README.md).
 
 Then see [the guide](docs/README.md): [theming](docs/theming.md) and
-[every component](docs/components.md), with an example in each kit.
+[every component](docs/components.md), with an example in each kit. What comes next is in the
+[roadmap](ROADMAP.md).
 
 ## Verifying
 

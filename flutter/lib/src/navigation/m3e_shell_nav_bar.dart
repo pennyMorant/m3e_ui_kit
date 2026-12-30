@@ -595,24 +595,31 @@ class _M3EShellNavBarState extends State<M3EShellNavBar>
                               index++
                             ) ...[
                               if (index > 0) SizedBox(width: style.itemSpacing),
-                              SizeChangedLayoutNotifier(
-                                child: _FloatingNavItem(
-                                  key: _itemKeys[index],
-                                  destination: widget.destinations[index],
-                                  style: style,
-                                  selected: index == widget.currentIndex,
-                                  expanded:
-                                      style.showSelectedLabel &&
-                                      index == widget.currentIndex,
-                                  highlighted: index == highlightedIndex,
-                                  showFallbackPill:
-                                      _slots.length !=
-                                          widget.destinations.length &&
-                                      index == widget.currentIndex,
-                                  indicatorColor: indicatorColor,
-                                  disableAnimations: disableAnimations,
-                                  dragging: _isDragging,
-                                  onTap: () => _handleTap(index),
+                              // The current one is measured after the others,
+                              // in the room they leave: on a narrow window or
+                              // with large text its label is cut short, rather
+                              // than the row running over.
+                              Flexible(
+                                flex: index == widget.currentIndex ? 1 : 0,
+                                child: SizeChangedLayoutNotifier(
+                                  child: _FloatingNavItem(
+                                    key: _itemKeys[index],
+                                    destination: widget.destinations[index],
+                                    style: style,
+                                    selected: index == widget.currentIndex,
+                                    expanded:
+                                        style.showSelectedLabel &&
+                                        index == widget.currentIndex,
+                                    highlighted: index == highlightedIndex,
+                                    showFallbackPill:
+                                        _slots.length !=
+                                            widget.destinations.length &&
+                                        index == widget.currentIndex,
+                                    indicatorColor: indicatorColor,
+                                    disableAnimations: disableAnimations,
+                                    dragging: _isDragging,
+                                    onTap: () => _handleTap(index),
+                                  ),
                                 ),
                               ),
                             ],
@@ -780,19 +787,29 @@ class _FloatingNavItemState extends State<_FloatingNavItem> {
                       // its own layout, which Flutter rejects.
                       if (disableAnimations)
                         expanded
-                            ? Padding(padding: labelPadding, child: label(fg))
+                            ? Flexible(
+                                child: Padding(
+                                  padding: labelPadding,
+                                  child: label(fg),
+                                ),
+                              )
                             : const SizedBox.shrink()
                       else
-                        AnimatedSize(
-                          duration: duration,
-                          curve: Curves.easeOutCubic,
-                          // From the start side, as the KMP bar's CenterStart:
-                          // the label is revealed as it grows, and goes at
-                          // once on collapse.
-                          alignment: AlignmentDirectional.centerStart,
-                          child: expanded
-                              ? Padding(padding: labelPadding, child: label(fg))
-                              : const SizedBox.shrink(),
+                        Flexible(
+                          child: AnimatedSize(
+                            duration: duration,
+                            curve: Curves.easeOutCubic,
+                            // From the start side, as the KMP bar's CenterStart:
+                            // the label is revealed as it grows, and goes at
+                            // once on collapse.
+                            alignment: AlignmentDirectional.centerStart,
+                            child: expanded
+                                ? Padding(
+                                    padding: labelPadding,
+                                    child: label(fg),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
                         ),
                     ],
                   ),

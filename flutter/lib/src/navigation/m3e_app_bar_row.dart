@@ -29,6 +29,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_compose_strings.dart';
+import '../platform/m3e_overflow_menu.dart';
 
 /// Builds what an [M3EAppBarItem.custom] item shows in the overflow menu,
 /// given the menu's [M3EAppBarMenuState]; or an overflow indicator.
@@ -184,6 +185,7 @@ class M3EAppBarItem {
     switch (_kind) {
       case _AppBarItemKind.clickable:
         return MenuItemButton(
+          style: m3eMenuItemStyle,
           onPressed: enabled
               ? () {
                   onPressed!();
@@ -194,6 +196,7 @@ class M3EAppBarItem {
         );
       case _AppBarItemKind.toggleable:
         return MenuItemButton(
+          style: m3eMenuItemStyle,
           onPressed: enabled
               ? () {
                   onChanged!(!selected);
@@ -421,20 +424,25 @@ class _AppBarOverflowState extends State<_AppBarOverflow> {
           ),
         ExcludeFocus(
           excluding: !overflowing,
-          child: MenuAnchor(
-            controller: _menuController,
-            onOpen: _menuState.show,
-            onClose: _menuState.dismiss,
-            menuChildren: [
-              for (final item in items.skip(visible))
-                Builder(
-                  builder: (context) =>
-                      item._buildMenuContent(context, _menuState),
-                ),
-            ],
-            builder: (context, controller, child) => indicator == null
-                ? M3EAppBarOverflowIndicator(menuState: _menuState)
-                : indicator(context, _menuState),
+          child: M3EMenuBackScope(
+            menuState: _menuState,
+            isShowing: () => _menuState.isShowing,
+            dismiss: _menuState.dismiss,
+            child: MenuAnchor(
+              controller: _menuController,
+              onOpen: _menuState.show,
+              onClose: _menuState.dismiss,
+              menuChildren: [
+                for (final item in items.skip(visible))
+                  Builder(
+                    builder: (context) =>
+                        item._buildMenuContent(context, _menuState),
+                  ),
+              ],
+              builder: (context, controller, child) => indicator == null
+                  ? M3EAppBarOverflowIndicator(menuState: _menuState)
+                  : indicator(context, _menuState),
+            ),
           ),
         ),
       ],

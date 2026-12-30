@@ -1,6 +1,7 @@
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'catalog_page.dart';
 import 'kit_page.dart';
 import 'overview_page.dart';
 import 'shared.dart';
@@ -165,6 +166,7 @@ class _SampleShellState extends State<SampleShell> {
                     onShowOptions: _showOptions,
                     onShowSnack: _showSnack,
                   ),
+                  const CatalogPage(),
                   ThemePage(settings: widget.settings),
                 ],
               ),

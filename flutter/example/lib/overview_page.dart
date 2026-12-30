@@ -200,7 +200,7 @@ class _OverviewPageState extends State<OverviewPage> {
               trackColor: cs.onHeroSurface.withValues(alpha: 0.14),
             ),
             const SizedBox(height: 14),
-            FilledButton.tonal(
+            FilledButton(
               onPressed: () => setState(() {
                 _altAmount = !_altAmount;
                 _progress = _altAmount ? 0.91 : 0.74;

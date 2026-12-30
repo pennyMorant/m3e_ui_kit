@@ -241,6 +241,9 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
                   minHeight: 48,
                   minWidth: 48,
                   paddingHorizontal: selected() && labelled() ? 16 : 12,
+                  // Where the window is narrow or the text large, its label
+                  // is cut short, and the other destinations keep their room.
+                  flexShrink: selected() ? 1 : 0,
                   borderRadius: 999,
                 }}
                 focusVisibleStyle={{ backgroundColor: withAlpha(m3eColors().onSurface, 0.1) }}
@@ -251,7 +254,7 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
                     role="segmentLabel"
                     color={color()}
                     lines={1}
-                    style={{ marginStart: 8, maxWidth: props.style?.maxLabelWidth ?? 120 }}
+                    style={{ marginStart: 8, flexShrink: 1, maxWidth: props.style?.maxLabelWidth ?? 120 }}
                   >
                     {destination().label}
                   </M3EText>

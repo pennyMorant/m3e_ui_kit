@@ -547,6 +547,10 @@ private fun ShellNavBar(
                 destinations.forEachIndexed { index, destination ->
                     ShellNavItem(
                         destination = destination,
+                        // Measured after the others, in the room they leave: on
+                        // a narrow window or with large text its label is cut
+                        // short, rather than the last destinations.
+                        modifier = if (index == currentIndex) Modifier.weight(1f, fill = false) else Modifier,
                         selected = index == currentIndex,
                         expanded = style.showSelectedLabel && index == currentIndex,
                         highlighted = index == highlightedIndex,
@@ -586,6 +590,7 @@ private fun ShellNavItem(
     colors: NavItemColors,
     labelStyle: TextStyle,
     onPositioned: (LayoutCoordinates) -> Unit,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val tooltipState = rememberTooltipState()
@@ -619,7 +624,7 @@ private fun ShellNavItem(
     // for a screen reader, one of them without a name, and the group could
     // not count its tabs. Touch input is unchanged.
     Box(
-        modifier = Modifier
+        modifier = modifier
             .onGloballyPositioned(onPositioned)
             .clearAndSetSemantics {
                 role = Role.Tab

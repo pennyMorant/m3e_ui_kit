@@ -34,6 +34,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_compose_strings.dart';
+import '../platform/m3e_overflow_menu.dart';
 import '../theme/m3e_motion.dart';
 import 'm3e_content_row.dart';
 import 'm3e_corner_shape.dart';
@@ -732,6 +733,7 @@ class _M3EButtonGroupState extends State<M3EButtonGroup>
     switch (item) {
       case _ClickableItem(:final onPressed, :final label, :final icon):
         return MenuItemButton(
+          style: m3eMenuItemStyle,
           leadingIcon: icon,
           onPressed: onPressed == null
               ? null
@@ -743,6 +745,7 @@ class _M3EButtonGroupState extends State<M3EButtonGroup>
         );
       case _ToggleableItem(:final value, :final onChanged, :final label):
         return MenuItemButton(
+          style: m3eMenuItemStyle,
           leadingIcon: item.icon,
           onPressed: onChanged == null
               ? null
@@ -811,15 +814,20 @@ class _M3EButtonGroupState extends State<M3EButtonGroup>
             ),
           ExcludeFocus(
             excluding: !overflowing,
-            child: MenuAnchor(
-              controller: _menuController,
-              onClose: _menuState.dismiss,
-              menuChildren: [
-                for (var i = visible; i < items.length; i++)
-                  _menuItem(context, items[i]),
-              ],
-              builder: (context, controller, child) =>
-                  widget.overflowIndicator(context, _menuState),
+            child: M3EMenuBackScope(
+              menuState: _menuState,
+              isShowing: () => _menuState.isShowing,
+              dismiss: _menuState.dismiss,
+              child: MenuAnchor(
+                controller: _menuController,
+                onClose: _menuState.dismiss,
+                menuChildren: [
+                  for (var i = visible; i < items.length; i++)
+                    _menuItem(context, items[i]),
+                ],
+                builder: (context, controller, child) =>
+                    widget.overflowIndicator(context, _menuState),
+              ),
             ),
           ),
         ],
