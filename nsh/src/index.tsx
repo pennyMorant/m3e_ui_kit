@@ -14,6 +14,7 @@
 
 export { M3EButton, type M3EButtonProps, type M3EButtonVariant, M3EConfirmButton } from "./components/button";
 export { M3ECard, type M3ECardVariant } from "./components/card";
+export { M3ECarousel, type M3ECarouselMask, type M3ECarouselVariant } from "./components/carousel";
 export { M3EChip, type M3EChipVariant } from "./components/chip";
 export { M3EAddFab, M3EFab, type M3EFabSize } from "./components/fab";
 export { M3EAmountField, M3EInputField, M3ESearchBar } from "./components/field";
@@ -24,6 +25,7 @@ export {
   type M3EDateRange,
   M3EDateRangePickerDialog,
 } from "./components/date-picker";
+export { M3ESearchView } from "./components/search-view";
 export { M3ETimePickerDialog } from "./components/time-picker";
 export { M3EIconButton, type M3EIconButtonVariant } from "./components/icon-button";
 export { M3EListItem, type M3EListItemProps, M3ESegmentedList } from "./components/list-item";

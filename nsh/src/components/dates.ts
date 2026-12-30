@@ -80,3 +80,55 @@ export function weekdays(): { narrow: string; long: string }[] {
     return { narrow: written(date, { weekday: "narrow" }), long: written(date, { weekday: "long" }) };
   });
 }
+
+/** How a date is typed: two digits of the day and the month, four of the year, in the order the app's language has. */
+export interface DateFormat {
+  /** `"MM/DD/YYYY"`. */
+  readonly pattern: string;
+  /** Typed digits with the marks between them: `"1231"` is `"12/31"`. */
+  readonly spaced: (digits: string) => string;
+  readonly digitsOf: (date: string) => string;
+  /** The ISO date of eight digits; `null` if there is no such day. */
+  readonly read: (digits: string) => string | null;
+}
+
+/** Compose's `datePatternAsInputFormat`. */
+export function dateFormat(): DateFormat {
+  const parts = new Intl.DateTimeFormat(locale(), {
+    calendar: "gregory",
+    numberingSystem: "latn",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    timeZone: "UTC",
+  }).formatToParts(utc(2026, 12, 31));
+  let order = parts.map(({ type }) => type).filter((type) => type === "year" || type === "month" || type === "day");
+  if (new Set(order).size !== 3 || order.length !== 3) order = ["year", "month", "day"];
+  const mark =
+    parts
+      .filter(({ type }) => type === "literal")
+      .map(({ value }) => /[/.-]/.exec(value)?.[0])
+      .find(Boolean) ?? "/";
+  const length = (part: string) => (part === "year" ? 4 : 2);
+  const cut = (digits: string) => {
+    let from = 0;
+    return order.map((part) => digits.slice(from, (from += length(part))));
+  };
+  return {
+    pattern: order.map((part) => ({ year: "YYYY", month: "MM", day: "DD" })[part as "year"]).join(mark),
+    // The mark comes with the digit after it, so that it can be deleted.
+    spaced: (digits) => cut(digits).filter(Boolean).join(mark),
+    digitsOf: (date) => {
+      const [year, month, day] = date.split("-");
+      return order.map((part) => ({ year, month, day })[part as "year"]).join("");
+    },
+    read: (digits) => {
+      if (!/^\d{8}$/.test(digits)) return null;
+      const found = cut(digits);
+      const [year, month, day] = ["year", "month", "day"].map((part) => Number(found[order.indexOf(part as "year")]));
+      const date = utc(year!, month!, day!);
+      const real = month! >= 1 && date.getUTCMonth() === month! - 1 && date.getUTCDate() === day;
+      return real ? isoOf(year!, month!, day!) : null;
+    },
+  };
+}

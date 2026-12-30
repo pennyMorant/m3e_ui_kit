@@ -15,6 +15,7 @@ import {
   M3EText,
   M3EToggleRow,
 } from "m3e-ui-kit";
+import { Carousels } from "./Carousels";
 import { Section } from "./Section";
 
 export function Lists() {
@@ -108,6 +109,7 @@ export function Lists() {
           </M3EBottomSheetScaffold>
         </View>
       </Section>
+      <Carousels />
       <M3EOptionSheet
         open={sorting()}
         onOpenChange={sorting.set}

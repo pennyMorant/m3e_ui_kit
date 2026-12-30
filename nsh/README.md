@@ -50,12 +50,12 @@ mount(() => <Window id="main">{App}</Window>);
 | Buttons | `M3EButton` (filled, tonal, elevated, outlined, text), `M3EConfirmButton`, `M3EIconButton`, `M3EToggleButton`, `M3EButtonGroup`, `M3ESplitButton`, `M3EFab` (three sizes, and with a label), `M3EAddFab`, `M3EDropdownMenu` |
 | Selection | `M3EChip` (assist, filter, input, suggestion), `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl`, `M3ESelectablePillGroup`, `M3EExpandablePillTile`, `M3ESlider` (centred, vertical, five sizes), `M3ERangeSlider`, `M3EStepSliderCard` |
 | Lists | `M3ESegmentedCardList` with `M3ESettingRow` and `M3EToggleRow`, `M3EListItem`, `M3ESegmentedList`, `M3ESwipeToDismissBox` |
-| Forms | `M3EFormCard`, `M3EInputField`, `M3EAmountField`, `M3ESearchBar` |
-| Dates and times | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3EDatePicker` (on the page), `M3ETimePickerDialog` (a dial, or typed) |
+| Forms | `M3EFormCard`, `M3EInputField`, `M3EAmountField`, `M3ESearchBar`, `M3ESearchView` (opens into a search of its own) |
+| Dates and times | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3EDatePicker` (on the page), `M3ETimePickerDialog`: picked, or typed |
 | Navigation | `M3ENavigationSuiteScaffold`, `M3ENavBar` (`M3EShellNavBar`, `M3EShortNavigationBar`), `M3EWideNavigationRail`, `M3EModalWideNavigationRail`, `M3ESpringSlideTabStack`, `M3ETabRow`, `M3EExpandableFab`, `M3EFloatingToolbar`, `M3EVerticalDragHandle` |
 | App bars | `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3ETopAppBar`, `M3EFlexibleAppBarPage` (medium and large), `M3EAppBarActions` |
 | Overlays | `M3EConfirmDialog`, `M3EBottomSheet`, `M3EOptionSheet`, `M3EBottomSheetScaffold`, `M3ESnackBarHost` with `showM3ESnackBar`, `M3ERichTooltip` |
-| Cards and figures | `M3ECard` (filled, elevated, outlined), `M3ECurrencyText`, `M3EStatBentoCard`, `M3ECapsuleBarChart`, `M3EPressableCard` |
+| Cards and figures | `M3ECard` (filled, elevated, outlined), `M3ECarousel` (multi-browse, hero, uncontained), `M3ECurrencyText`, `M3EStatBentoCard`, `M3ECapsuleBarChart`, `M3EPressableCard` |
 | Progress and states | `M3ELinearProgress`, `M3ERingProgress`, `M3ELinearWavyProgress`, `M3ECircularWavyProgress`, `M3ELoadingIndicator`, `M3EPageSkeleton`, `M3EPulseBox`, `M3EAppLoadingScreen`, `M3EStaggeredEntrance`, `M3EEmptyStateCard`, `M3EErrorStateCard`, `M3EInlineErrorCard` |
 | Parts | `M3EText` (the kit's text styles), `M3EIcon`, `M3EIconBadge`, `M3EExpressiveBadge` and `M3EShape` (Material's 35 shapes and the kit's), `M3EDashedVerticalLine`, `M3EHaptics` |
 
@@ -66,7 +66,9 @@ Differences from the other kits:
 - In `M3EBottomSheetScaffold` a list shares its drags with the sheet once it
   takes what `sheet` is given: `sheet={(list) => <Scroll {...list}>…</Scroll>}`.
   A drag that expands the sheet ends there: the list scrolls with the next one.
-- The date pickers show a month at a time, and have no mode to type a date in.
+- The date pickers show a month at a time.
+- There is no navigation drawer: Material 3 Expressive has the expanded rail
+  in its place, `M3EModalWideNavigationRail`.
 - A flexible app bar is part of a page that scrolls, `M3EFlexibleAppBarPage`.
 
 They follow the light and the dark appearance, right-to-left layouts and
@@ -85,6 +87,38 @@ shadow, and turns off its drag, its haptics or its label.
 Dates are ISO ones, `"2026-12-31"`, and times of 24 hours, `"18:30"`. The
 pickers write them in the app's language, whose names of months NSH takes
 along when the app's `nsh.json` lists it: `"locales": ["zh-CN", "zh-TW"]`.
+
+A carousel's `item` makes the content of one, which is as wide as a large
+item and shows its middle while it is narrow. A caption stays in sight with
+the `mask` it is given:
+
+```tsx
+<M3ECarousel
+  accessibilityLabel="Albums"
+  count={albums().length}
+  height={200}
+  onPress={(index) => show(albums()[index]!)}
+  itemLabel={(index) => albums()[index]!.name}
+  item={(index, mask) => (
+    <View style={{ flex: 1, justifyContent: "flex-end", padding: 16, backgroundColor: m3eColors().primaryContainer }}>
+      <View style={{ opacity: mask.shown(), translate: [mask.inset(), 0] }}>
+        <M3EText role="cardTitle">{albums()[index]!.name}</M3EText>
+      </View>
+    </View>
+  )}
+/>
+```
+
+All its items are made at once: for a long list take NSH's `List`.
+
+`M3ESearchView` is Material's search bar closed. Open, it is a page of its own
+on a phone, and in a wide window its results drop down from the bar:
+
+```tsx
+<M3ESearchView open={open()} onOpenChange={open.set} query={query()} onChange={query.set}>
+  <Scroll style={{ flex: 1 }} keyboardShouldPersistTaps="handled">{/* what has been found */}</Scroll>
+</M3ESearchView>
+```
 
 Beside the table: `M3ESelectablePillChip` is one pill of a group,
 `M3EFloatingSnackBar` the snack bar without its host, and

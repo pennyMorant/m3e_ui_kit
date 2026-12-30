@@ -32,7 +32,8 @@ import { follow, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { disabledContent, m3eColors, M3EMotion, stateLayer, withAlpha } from "../theme/theme";
-import { type Month, monthOf, moved, today, weekdays, weeksOf, written } from "./dates";
+import { dateFormat, type Month, monthOf, moved, today, weekdays, weeksOf, written } from "./dates";
+import { M3EInputField } from "./field";
 import { M3EIconButton } from "./icon-button";
 import { PickerDialog } from "./picker-dialog";
 
@@ -51,6 +52,10 @@ export type M3EDateRange = readonly [start: string, end: string];
 
 const CELL = 48;
 const DAY = 40;
+
+/** Whether a day is not among those offered. */
+const barred = (limits: M3EDateLimits, date: string): boolean =>
+  (!!limits.min && date < limits.min) || (!!limits.max && date > limits.max) || (limits.isDisabled?.(date) ?? false);
 
 /** The first and the last year that can be reached: Compose's `YearRange` without limits. */
 const years = (limits: M3EDateLimits): [number, number] => [
@@ -165,8 +170,6 @@ function Calendar(
     month.set(moved(month(), by));
   };
   const turn = follow(() => (choosing() ? 180 : 0), M3EMotion.fastSpatial);
-  const disabled = (date: string) =>
-    (!!props.min && date < props.min) || (!!props.max && date > props.max) || (props.isDisabled?.(date) ?? false);
   const title = () =>
     written(`${String(month().year).padStart(4, "0")}-${String(month().month).padStart(2, "0")}-01`, {
       year: "numeric",
@@ -276,7 +279,7 @@ function Calendar(
                                             ? m3eString("inRange")
                                             : undefined
                                   }
-                                  disabled={disabled(date() ?? "2000-01-01")}
+                                  disabled={barred(props, date() ?? "2000-01-01")}
                                   onPick={() => props.onPick(date()!)}
                                 />
                               </If>
@@ -402,29 +405,95 @@ export function M3EDatePicker(
   );
 }
 
-/** The dialog's title, and what is picked in large type. */
-function Header(props: { title: string; headline: string; small?: boolean }): JSX.Element {
+/** A field to type a date in: Compose's `DateInputTextField`. */
+function TypedDate(
+  props: M3EDateLimits & {
+    label: string;
+    value: string | null;
+    /** The date typed, once it is whole and can be picked; `null` until then. */
+    onChange: (value: string | null) => void;
+    /** Whether a date that could be picked by itself does not go with the other of its range. */
+    isWrong?: (date: string) => boolean;
+  },
+): JSX.Element {
+  const format = dateFormat();
+  const digits = signal(untracked(() => (props.value ? format.digitsOf(props.value) : "")));
+  const wrong = (typed: string): string | null => {
+    if (typed.length < 8) return null;
+    const date = format.read(typed);
+    if (!date) return m3eString("wrongPattern").replace("%s", format.pattern);
+    const [first, last] = years(props);
+    const { year } = monthOf(date);
+    if (year < first || year > last) {
+      return m3eString("wrongYear").replace("%s", String(first)).replace("%s", String(last));
+    }
+    if (barred(props, date)) return m3eString("notAllowed").replace("%s", short(date));
+    return props.isWrong?.(date) ? m3eString("wrongRange") : null;
+  };
+  return (
+    <M3EInputField
+      variant="outlined"
+      label={props.label}
+      placeholder={format.pattern}
+      keyboardType="number-pad"
+      value={format.spaced(digits())}
+      onChange={(text) => {
+        const typed = text.replace(/\D/g, "").slice(0, 8);
+        digits.set(typed);
+        const date = format.read(typed);
+        // One out of its range's order still counts, for the other one to be checked against.
+        const { year } = date ? monthOf(date) : { year: 0 };
+        const [first, last] = years(props);
+        props.onChange(date && year >= first && year <= last && !barred(props, date) ? date : null);
+      }}
+      error={wrong(digits())}
+    />
+  );
+}
+
+/** The dialog's title, what is picked in large type, and the way to and from typing it. */
+function Header(props: {
+  title: string;
+  headline: string;
+  small?: boolean;
+  typing: boolean;
+  onTypingChange: (typing: boolean) => void;
+}): JSX.Element {
   return (
     <View style={{ paddingTop: 16, borderBottomWidth: 1, borderColor: m3eColors().outlineVariant }}>
       <M3EText role="label" color={m3eColors().onSurfaceVariant} style={{ paddingStart: 24, paddingEnd: 12 }}>
         {props.title}
       </M3EText>
-      <M3EText
-        heading
-        lines={1}
-        color={m3eColors().onSurfaceVariant}
+      <View
         style={{
-          fontSize: props.small ? 22 : 32,
-          lineHeight: props.small ? 28 : 40,
-          fontWeight: 400,
-          paddingTop: props.small ? 24 : 32,
+          flexDirection: "row",
+          alignItems: "center",
+          paddingTop: props.small ? 20 : 28,
           paddingStart: 24,
           paddingEnd: 12,
-          paddingBottom: 12,
+          paddingBottom: 8,
         }}
       >
-        {props.headline}
-      </M3EText>
+        <M3EText
+          heading
+          lines={props.small ? 2 : 1}
+          color={m3eColors().onSurfaceVariant}
+          style={{
+            flex: 1,
+            fontSize: props.small ? 20 : 32,
+            lineHeight: props.small ? 28 : 40,
+            fontWeight: 400,
+          }}
+        >
+          {props.headline}
+        </M3EText>
+        <M3EIconButton
+          accessibilityLabel={m3eString(props.typing ? "toCalendar" : "toTyping")}
+          icon={(color) => <M3EIcon name={props.typing ? "dateRange" : "edit"} color={color} />}
+          onPress={() => props.onTypingChange(!props.typing)}
+          style={{ margin: 4 }}
+        />
+      </View>
     </View>
   );
 }
@@ -432,8 +501,9 @@ function Header(props: { title: string; headline: string; small?: boolean }): JS
 const short = (date: string) => written(date, { year: "numeric", month: "short", day: "numeric" });
 
 /**
- * Material's date picker in a dialog: Compose's `DatePickerDialog`. What is
- * picked counts once OK is pressed. Dates are ISO ones, `"2026-12-31"`.
+ * Material's date picker in a dialog: Compose's `DatePickerDialog`, with its
+ * calendar and a field to type the date in. What is picked counts once OK is
+ * pressed. Dates are ISO ones, `"2026-12-31"`.
  */
 export function M3EDatePickerDialog(
   props: M3EDateLimits & {
@@ -446,8 +516,11 @@ export function M3EDatePickerDialog(
   },
 ): JSX.Element {
   const picked = signal<string | null>(null);
+  const typing = signal(false);
   effect(() => {
-    if (props.open) picked.set(untracked(() => props.value));
+    if (!props.open) return;
+    picked.set(untracked(() => props.value));
+    typing.set(false);
   });
   const title = () => props.title ?? m3eString("selectDate");
   return (
@@ -458,15 +531,36 @@ export function M3EDatePickerDialog(
       complete={!!picked()}
       onConfirm={() => props.onChange(picked()!)}
     >
-      <Scroll style={{ flexGrow: 0, flexShrink: 1 }}>
-        <Header title={title()} headline={picked() ? short(picked()!) : m3eString("selectedDate")} />
-        <M3EDatePicker
-          value={picked()}
-          onChange={picked.set}
-          min={props.min}
-          max={props.max}
-          isDisabled={props.isDisabled}
+      <Scroll style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
+        <Header
+          title={title()}
+          headline={picked() ? short(picked()!) : m3eString(typing() ? "enteredDate" : "selectedDate")}
+          typing={typing()}
+          onTypingChange={typing.set}
         />
+        <If
+          when={typing()}
+          else={
+            <M3EDatePicker
+              value={picked()}
+              onChange={picked.set}
+              min={props.min}
+              max={props.max}
+              isDisabled={props.isDisabled}
+            />
+          }
+        >
+          <View style={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16 }}>
+            <TypedDate
+              label={m3eString("date")}
+              value={picked()}
+              onChange={picked.set}
+              min={props.min}
+              max={props.max}
+              isDisabled={props.isDisabled}
+            />
+          </View>
+        </If>
       </Scroll>
     </PickerDialog>
   );
@@ -474,7 +568,8 @@ export function M3EDatePickerDialog(
 
 /**
  * Material's date range picker in a dialog: the first press picks the first
- * day, and the second the last. What is picked counts once OK is pressed.
+ * day, and the second the last; or both are typed. What is picked counts once
+ * OK is pressed.
  */
 export function M3EDateRangePickerDialog(
   props: M3EDateLimits & {
@@ -488,11 +583,13 @@ export function M3EDateRangePickerDialog(
 ): JSX.Element {
   const start = signal<string | null>(null);
   const end = signal<string | null>(null);
+  const typing = signal(false);
   effect(() => {
     if (!props.open) return;
     const value = untracked(() => props.value);
     start.set(value?.[0] ?? null);
     end.set(value?.[1] ?? null);
+    typing.set(false);
   });
   const pick = (date: string) => {
     // A day before the first starts anew, as with a whole range.
@@ -501,28 +598,64 @@ export function M3EDateRangePickerDialog(
       end.set(null);
     } else end.set(date);
   };
-  const title = () => props.title ?? m3eString("selectDates");
+  const title = () => props.title ?? m3eString(typing() ? "enterDates" : "selectDates");
   const headline = () =>
     `${start() ? short(start()!) : m3eString("startDate")} – ${end() ? short(end()!) : m3eString("endDate")}`;
+  const typed = (which: "startDate" | "endDate") => {
+    const [own, other] = which === "startDate" ? [start, end] : [end, start];
+    return (
+      <View style={{ flex: 1 }}>
+        <TypedDate
+          label={m3eString(which)}
+          value={own()}
+          onChange={own.set}
+          isWrong={(date) => !!other() && (which === "startDate" ? date > other()! : date < other()!)}
+          min={props.min}
+          max={props.max}
+          isDisabled={props.isDisabled}
+        />
+      </View>
+    );
+  };
   return (
     <PickerDialog
       open={props.open}
       onOpenChange={props.onOpenChange}
       label={title()}
-      complete={!!start() && !!end()}
+      complete={!!start() && !!end() && start()! <= end()!}
       onConfirm={() => props.onChange([start()!, end()!])}
     >
-      <Scroll style={{ flexGrow: 0, flexShrink: 1 }}>
-        <Header small title={title()} headline={headline()} />
-        <Calendar
-          range
-          start={start()}
-          end={end()}
-          onPick={pick}
-          min={props.min}
-          max={props.max}
-          isDisabled={props.isDisabled}
+      <Scroll style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled">
+        <Header
+          small
+          title={title()}
+          headline={headline()}
+          typing={typing()}
+          onTypingChange={(next) => {
+            // Typed the wrong way round: the calendar starts anew from the first.
+            if (!next && start() && end() && start()! > end()!) end.set(null);
+            typing.set(next);
+          }}
         />
+        <If
+          when={typing()}
+          else={
+            <Calendar
+              range
+              start={start()}
+              end={end()}
+              onPick={pick}
+              min={props.min}
+              max={props.max}
+              isDisabled={props.isDisabled}
+            />
+          }
+        >
+          <View style={{ flexDirection: "row", gap: 8, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16 }}>
+            {typed("startDate")}
+            {typed("endDate")}
+          </View>
+        </If>
       </Scroll>
     </PickerDialog>
   );

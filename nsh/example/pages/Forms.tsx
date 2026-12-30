@@ -1,5 +1,5 @@
 // A form: its fields, a slider and the button that saves it.
-import { signal, View } from "nsh";
+import { safeArea, Scroll, signal, View } from "nsh";
 import {
   M3EAmountField,
   M3ECheckbox,
@@ -12,7 +12,9 @@ import {
   M3EPillSegmentedControl,
   M3ERangeSlider,
   M3ESearchBar,
+  M3ESearchView,
   M3ESegmentedCardList,
+  M3ESegmentedList,
   M3ESettingRow,
   M3ESlider,
   M3EStepSliderCard,
@@ -20,8 +22,13 @@ import {
 } from "m3e-ui-kit";
 import { Section } from "./Section";
 
+const cities = ["Amsterdam", "Berlin", "Bern", "Lisbon", "Paris", "Rome", "Vienna"];
+
 export function Forms() {
   const query = signal("");
+  const place = signal("");
+  const searching = signal(false);
+  const found = () => cities.filter((city) => city.toLowerCase().includes(place().toLowerCase()));
   const kind = signal("expense");
   const note = signal("");
   const amount = signal("12");
@@ -39,6 +46,27 @@ export function Forms() {
   return (
     <>
       <M3ESearchBar query={query()} onChange={query.set} />
+      <M3ESearchView
+        open={searching()}
+        onOpenChange={searching.set}
+        query={place()}
+        onChange={place.set}
+        placeholder="Search places"
+      >
+        <Scroll style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
+          <View style={{ padding: 16, paddingBottom: 16 + safeArea().bottom }}>
+            <M3ESegmentedList
+              items={found().map((city) => ({
+                title: city,
+                onPress: () => {
+                  place.set(city);
+                  searching.set(false);
+                },
+              }))}
+            />
+          </View>
+        </Scroll>
+      </M3ESearchView>
       <M3EFormCard title="New entry">
         <View style={{ gap: 12 }}>
           <M3EPillSegmentedControl

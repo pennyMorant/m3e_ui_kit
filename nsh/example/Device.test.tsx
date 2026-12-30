@@ -122,3 +122,41 @@ test("a date and a time", async () => {
   await app.press("role:button[OK]");
   await app.waitFor("15:30");
 });
+
+test("a carousel goes to the next item, and back when told to", async () => {
+  const app = await at("Lists");
+  await reach(app, "role:button[Coast, multiBrowse]", "text:Rows");
+  await app.drag("role:button[Coast, multiBrowse]", { x: -120, y: 0 });
+  await app.waitFor("Album Forest, pressed none");
+  await reach(app, "First album", "text:Rows");
+  await app.press("First album");
+  await app.waitFor("Album Coast, pressed none");
+});
+
+test("a search from its bar", async () => {
+  const app = await at("Forms");
+  await app.press("role:search[Search places]");
+  await app.waitFor("Vienna");
+  await app.wait(900);
+  await app.type("role:dialog[Search places] >> label:Search places", "ber");
+  await app.waitFor("Vienna", { state: "gone" });
+  await app.press("role:button[Berlin]");
+  await app.waitFor("Bern", { state: "gone" });
+  await app.waitFor("role:search[Search places, Berlin]");
+});
+
+test("a date that is typed", async () => {
+  const app = await at("Forms");
+  await reach(app, "text:Due", "text:Save entry");
+  await app.press("text:Due");
+  await app.waitFor("role:button[Switch to text input mode]");
+  await app.wait(400);
+  await app.press("role:button[Switch to text input mode]");
+  await app.waitFor("label:Date");
+  await app.clear("label:Date");
+  for (const digits of ["01", "1", "52", "027"]) await app.type("label:Date", digits);
+  await app.waitFor("Jan 15, 2027");
+  expect(app.value("label:Date")).toBe("01/15/2027");
+  await app.press("role:button[OK]");
+  await app.waitFor("2027-01-15");
+});

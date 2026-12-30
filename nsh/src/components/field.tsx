@@ -19,7 +19,15 @@ import { M3EIcon } from "../primitives/icons";
 import { stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
-import { disabledContent, m3eColors, M3EMotion, M3ERadius, m3eTransition, M3ETypography } from "../theme/theme";
+import {
+  disabledContent,
+  m3eColors,
+  M3EMotion,
+  M3ERadius,
+  m3eTransition,
+  M3ETypography,
+  withAlpha,
+} from "../theme/theme";
 
 /** A text field with its label above it and a line of help, or of what is wrong, under it. */
 export function M3EInputField(props: {
@@ -31,6 +39,8 @@ export function M3EInputField(props: {
   /** What is wrong with the value. It takes the place of `help`. */
   error?: string | null;
   disabled?: boolean;
+  /** `"filled"` by default; `"outlined"` shows on any surface. */
+  variant?: "filled" | "outlined";
   multiline?: boolean;
   masked?: boolean;
   keyboardType?: InputProps["keyboardType"];
@@ -40,6 +50,7 @@ export function M3EInputField(props: {
 }): JSX.Element {
   const line = signal<ViewRef>();
   const message = () => props.error ?? props.help;
+  const outlined = () => props.variant === "outlined";
   const accent = () =>
     props.disabled ? disabledContent() : props.error ? m3eColors().error : m3eColors().onSurfaceVariant;
   return (
@@ -68,18 +79,29 @@ export function M3EInputField(props: {
           ...M3ETypography.body,
           minHeight: 56,
           borderRadius: M3ERadius.tile,
-          // Always 2 points, so that the text stays put as the field is focused.
-          borderWidth: 2,
-          borderColor: props.error ? m3eColors().error : "transparent",
-          paddingHorizontal: 14,
-          paddingVertical: props.multiline ? 14 : 0,
-          backgroundColor: m3eColors().surfaceContainerHigh,
+          // The border and the padding are 16 together, so that the text stays put as the field is focused.
+          borderWidth: outlined() ? 1 : 2,
+          borderColor: props.error
+            ? m3eColors().error
+            : !outlined()
+              ? "transparent"
+              : props.disabled
+                ? withAlpha(m3eColors().onSurface, 0.12)
+                : m3eColors().outline,
+          paddingHorizontal: outlined() ? 15 : 14,
+          paddingVertical: props.multiline ? (outlined() ? 15 : 14) : 0,
+          backgroundColor: outlined() ? "transparent" : m3eColors().surfaceContainerHigh,
           color: props.disabled ? disabledContent() : m3eColors().onSurface,
           placeholderColor: props.disabled ? disabledContent() : m3eColors().onSurfaceVariant,
           caretColor: props.error ? m3eColors().error : m3eColors().primary,
           ...m3eTransition("border-color", M3EMotion.fastEffects),
         }}
-        focusStyle={{ borderColor: props.error ? m3eColors().error : m3eColors().primary }}
+        focusStyle={{
+          borderColor: props.error ? m3eColors().error : m3eColors().primary,
+          borderWidth: 2,
+          paddingHorizontal: 14,
+          paddingVertical: props.multiline ? 14 : 0,
+        }}
       />
       <If when={message()}>
         <View ref={line} style={{ marginTop: 4 }}>
@@ -203,6 +225,8 @@ export function M3ESearchBar(props: {
         disabled={props.disabled}
         returnKeyType="search"
         autoCapitalize="none"
+        // A word corrected as a result is pressed would take the result away.
+        autoCorrect={false}
         style={{
           ...M3ETypography.body,
           flex: 1,

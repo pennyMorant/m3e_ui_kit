@@ -85,6 +85,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Slider, centred or vertical | Compose's `CenteredTrack`, `VerticalSlider` | `M3ESlider` | — (iOS's `Slider`) | `M3ESlider` |
 | Chips | Compose's `AssistChip`, `FilterChip`, `InputChip`, `SuggestionChip` | Flutter's `ActionChip`, `FilterChip`, `InputChip`, `ChoiceChip` | — | `M3EChip` |
 | Cards | Compose's `Card`, `ElevatedCard`, `OutlinedCard` | Flutter's `Card`, `Card.outlined`, `Card.filled` | — | `M3ECard` |
+| Carousel | Compose's `HorizontalMultiBrowseCarousel`, `HorizontalCenteredHeroCarousel`, `HorizontalUncontainedCarousel` | Flutter's `CarouselView` | — (a `ScrollView` with `scrollTargetBehavior`) | `M3ECarousel` |
 | Date and time pickers | Compose's `DatePickerDialog`, `DateRangePicker`, `TimePickerDialog` | Flutter's `showDatePicker`, `showDateRangePicker`, `showTimePicker` | — (iOS's `DatePicker`) | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3ETimePickerDialog` |
 | Floating action button | Compose's `FloatingActionButton`, its sizes and extended forms | Flutter's `FloatingActionButton` | — | `M3EFab` |
 | Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
@@ -100,6 +101,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` (or `M3EInputDecoration` on a `TextField`) | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` |
 | Form card | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` |
 | Search bar | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` |
+| Search that opens | Compose's `SearchBar`, `ExpandedFullScreenContainedSearchBar` | Flutter's `SearchAnchor` | — (iOS's `searchable`) | `M3ESearchView` |
 | Bottom navigation | `M3ENavBar` | `M3ENavBar` | `M3ENavBar` (the system tab bar) | `M3ENavBar` |
 | The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (the system tab bar) | `M3EShellNavBar` |
 | Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) | — | `M3EShortNavigationBar` |

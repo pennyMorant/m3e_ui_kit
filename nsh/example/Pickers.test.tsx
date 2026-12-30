@@ -156,3 +156,48 @@ test("dates are in the app's language", async () => {
   const x = (date: string) => app.layout(day(date))!.x;
   expect(x("2026年12月7日星期一")).toBeLessThan(x("2026年12月13日星期日"));
 });
+
+test("a date can be typed, and a wrong one is said to be", async () => {
+  const app = await start("Forms");
+  await app.press("text:Due");
+  await app.press("role:button[Switch to text input mode]");
+  const field = "label:Date";
+  expect(app.value(field)).toBe("12/31/2026");
+  await app.clear(field);
+  await app.type(field, "0229");
+  expect(app.value(field)).toBe("02/29");
+  expect(app.enabled("role:button[OK]")).toBe(false);
+  await app.clear(field);
+  await app.type(field, "02292027");
+  await app.waitFor("Date does not match expected pattern: MM/DD/YYYY");
+  await app.clear(field);
+  await app.type(field, "02292228");
+  await app.waitFor("Date out of expected year range 1900 - 2100");
+  await app.clear(field);
+  await app.type(field, "02292028");
+  await app.waitFor("Feb 29, 2028");
+  await app.press("role:button[OK]");
+  await app.waitFor("2028-02-29");
+});
+
+test("a typed range has its days in order", async () => {
+  const app = await start("Forms");
+  await app.press("text:Trip");
+  await app.press("role:button[Switch to text input mode]");
+  await app.clear("label:Start date");
+  await app.type("label:Start date", "12242026");
+  await app.waitFor("Invalid date range input");
+  expect(app.enabled("role:button[OK]")).toBe(false);
+  await app.clear("label:End date");
+  await app.type("label:End date", "01022027");
+  await app.waitFor("Invalid date range input", { state: "gone" });
+  await app.press("role:button[OK]");
+  await app.waitFor("2026-12-24 – 2027-01-02");
+});
+
+test("a date is typed in the order of the app's language", async () => {
+  const app = await start("Forms", { locale: "zh-CN" });
+  await app.press("text:Due");
+  await app.press("role:button[切换到文本字段输入模式]");
+  expect(app.value("label:日期")).toBe("2026/12/31");
+});
