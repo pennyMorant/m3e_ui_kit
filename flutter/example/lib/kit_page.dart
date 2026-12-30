@@ -132,7 +132,11 @@ class _KitPageState extends State<KitPage> {
                   listenable: info,
                   builder: (context, caption) => Transform.translate(
                     offset: Offset(info.inset, 0),
-                    child: Opacity(opacity: info.shownFraction, child: caption),
+                    child: Opacity(
+                      opacity: info.shownFraction,
+                      alwaysIncludeSemantics: true,
+                      child: caption,
+                    ),
                   ),
                   child: Align(
                     alignment: AlignmentDirectional.bottomStart,

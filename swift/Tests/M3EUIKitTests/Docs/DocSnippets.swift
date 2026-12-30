@@ -281,6 +281,9 @@ struct CarouselExample: View {
             Rectangle()
                 .fill(.tint.opacity(0.3))
                 .overlay(alignment: .bottomLeading) { AlbumCaption(name: album.name) }
+                // Also while the caption has faded.
+                .accessibilityElement()
+                .accessibilityLabel(album.name)
         }
         .frame(height: 200)
     }

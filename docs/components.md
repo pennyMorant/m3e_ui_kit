@@ -4347,12 +4347,17 @@ return SizedBox(
     itemCount: albums.length,
     itemBuilder: (context, index, info) => ColoredBox(
       color: cs.secondaryContainer,
-      // The caption stays in sight, and fades as its item narrows.
+      // The caption stays in sight, and fades as its item narrows; a
+      // screen reader still says it.
       child: ListenableBuilder(
         listenable: info,
         builder: (context, caption) => Transform.translate(
           offset: Offset(info.inset, 0),
-          child: Opacity(opacity: info.shownFraction, child: caption),
+          child: Opacity(
+            opacity: info.shownFraction,
+            alwaysIncludeSemantics: true,
+            child: caption,
+          ),
         ),
         child: Align(
           alignment: AlignmentDirectional.bottomStart,
@@ -4376,6 +4381,9 @@ var body: some View {
         Rectangle()
             .fill(.tint.opacity(0.3))
             .overlay(alignment: .bottomLeading) { AlbumCaption(name: album.name) }
+            // Also while the caption has faded.
+            .accessibilityElement()
+            .accessibilityLabel(album.name)
     }
     .frame(height: 200)
 }

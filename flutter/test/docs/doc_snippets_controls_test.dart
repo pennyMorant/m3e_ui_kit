@@ -70,8 +70,22 @@ void main() {
   });
 
   testWidgets('carousel', (tester) async {
-    await _show(tester, const snippets.CarouselDemo());
-    expect(find.text('Coast'), findsOneWidget);
+    final handle = tester.ensureSemantics();
+    await _show(
+      tester,
+      const SizedBox(
+        width: 380,
+        child: snippets.CarouselDemo(
+          albums: ['Coast', 'Forest', 'Desert', 'Glacier', 'Canyon'],
+        ),
+      ),
+    );
+    // Large, medium and small: the last has its name, though its caption has
+    // faded.
+    for (final album in ['Coast', 'Forest', 'Desert']) {
+      expect(find.semantics.byLabel(album), findsOne);
+    }
+    handle.dispose();
   });
 
   testWidgets('bottom sheet', (tester) async {

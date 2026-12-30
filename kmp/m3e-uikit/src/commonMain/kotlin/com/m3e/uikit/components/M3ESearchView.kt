@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -90,27 +88,12 @@ fun M3ESearchView(
 ) {
     val haptics = rememberM3EHaptics()
 
-    // As M3ESearchBar: every edit is offered to the app, and the field then
-    // takes the query the app has.
-    val fieldState = rememberTextFieldState(query)
-    var edits by remember { mutableIntStateOf(0) }
-    val latestQuery by rememberUpdatedState(query)
-    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
-    LaunchedEffect(query, edits) {
-        if (fieldState.text.toString() != query) fieldState.setTextAndPlaceCursorAtEnd(query)
-    }
-    LaunchedEffect(fieldState) {
-        snapshotFlow { fieldState.text.toString() }.collect { text ->
-            if (text != latestQuery) {
-                latestOnQueryChange(text)
-                edits++
-            }
-        }
-    }
+    val fieldState = rememberHoistedTextFieldState(query, onQueryChange)
 
     // A window that changes its size gets the other kind, as open as it was.
     key(docked) {
-        val initial = if (expanded) SearchBarValue.Expanded else SearchBarValue.Collapsed
+        // Once: another one would be another state.
+        val initial = remember { if (expanded) SearchBarValue.Expanded else SearchBarValue.Collapsed }
         val state =
             if (docked) rememberSearchBarWithGapState(initial) else rememberContainedSearchBarState(initial)
 

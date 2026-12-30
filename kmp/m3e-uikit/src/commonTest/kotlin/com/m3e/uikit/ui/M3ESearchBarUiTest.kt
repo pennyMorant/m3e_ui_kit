@@ -73,4 +73,25 @@ class M3ESearchBarUiTest : UiTest() {
         assertEquals("", query)
         assertEquals("", shownText(onNodeWithContentDescription("Search")))
     }
+
+    @Test
+    fun aLetterTypedBeforeTheAppHasTheLastOneIsKept() = runComposeUiTest {
+        var query by mutableStateOf("")
+        setContent {
+            M3ETheme(useDynamicColor = false) {
+                M3ESearchBar(query = query, onQueryChange = { query = it }, placeholder = "Search")
+            }
+        }
+        val field = onNodeWithContentDescription("Search")
+        mainClock.autoAdvance = false
+        // A letter between any two frames.
+        "berlin".forEach {
+            field.performTextInput(it.toString())
+            mainClock.advanceTimeByFrame()
+        }
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals("berlin", query)
+        assertEquals("berlin", shownText(field))
+    }
 }

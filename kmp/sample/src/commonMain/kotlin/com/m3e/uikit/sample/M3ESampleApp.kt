@@ -97,6 +97,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -192,7 +193,7 @@ fun M3ESampleApp() {
         seedColor = seedColor,
     ) {
         val destinations = sampleDestinations
-        var currentIndex by remember { mutableIntStateOf(0) }
+        var currentIndex by rememberSaveable { mutableIntStateOf(0) }
         var fabExpanded by remember { mutableStateOf(false) }
         var showConfirmDialog by remember { mutableStateOf(false) }
         var showDestructiveDialog by remember { mutableStateOf(false) }
@@ -640,8 +641,8 @@ private fun ComponentsShowcaseTab(
             }
 
             item {
-                var place by remember { mutableStateOf("") }
-                var searching by remember { mutableStateOf(false) }
+                var place by rememberSaveable { mutableStateOf("") }
+                var searching by rememberSaveable { mutableStateOf(false) }
                 M3ESearchView(
                     query = place,
                     onQueryChange = { place = it },

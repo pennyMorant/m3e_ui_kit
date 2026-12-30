@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
@@ -333,25 +334,7 @@ fun M3ESearchBar(
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
 
-    // The field edits its own TextFieldState (the String overload of
-    // BasicTextField is deprecated). Every edit is offered to the app, and
-    // counted; after the recomposition it causes, the field takes the query
-    // the app has then: the edit itself, or what the app made of it.
-    val fieldState = rememberTextFieldState(query)
-    var edits by remember { mutableIntStateOf(0) }
-    val latestQuery by rememberUpdatedState(query)
-    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
-    LaunchedEffect(query, edits) {
-        if (fieldState.text.toString() != query) fieldState.setTextAndPlaceCursorAtEnd(query)
-    }
-    LaunchedEffect(fieldState) {
-        snapshotFlow { fieldState.text.toString() }.collect { text ->
-            if (text != latestQuery) {
-                latestOnQueryChange(text)
-                edits++
-            }
-        }
-    }
+    val fieldState = rememberHoistedTextFieldState(query, onQueryChange)
 
     Surface(
         modifier = modifier
@@ -438,4 +421,45 @@ fun M3ESearchBar(
             }
         }
     }
+}
+
+/**
+ * The state of a field whose text the app owns, as a `value` and an
+ * `onValueChange`. Every edit is offered to the app; after the recomposition
+ * it causes, the field takes the text the app has then: the edit itself, or
+ * what the app made of it. Unless more has been typed by then: that is
+ * offered next, and the answer to what came before it would take it away.
+ *
+ * (The String overload of `BasicTextField`, which does this itself, is
+ * deprecated.)
+ */
+@Composable
+internal fun rememberHoistedTextFieldState(
+    value: String,
+    onValueChange: (String) -> Unit,
+): TextFieldState {
+    val state = rememberTextFieldState(value)
+    val latestValue by rememberUpdatedState(value)
+    val latestOnValueChange by rememberUpdatedState(onValueChange)
+    // The text the app was offered last, or gave, and how often it was offered.
+    val offered = remember { arrayOf(value) }
+    var edits by remember { mutableIntStateOf(0) }
+    val answered = edits
+    LaunchedEffect(value, answered) {
+        // More has been typed, or offered, than this answers.
+        if (answered != edits || state.text.toString() != offered[0]) return@LaunchedEffect
+        if (offered[0] != value) {
+            offered[0] = value
+            state.setTextAndPlaceCursorAtEnd(value)
+        }
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }.collect { text ->
+            if (text == offered[0]) return@collect
+            offered[0] = text
+            if (text != latestValue) latestOnValueChange(text)
+            edits++
+        }
+    }
+    return state
 }

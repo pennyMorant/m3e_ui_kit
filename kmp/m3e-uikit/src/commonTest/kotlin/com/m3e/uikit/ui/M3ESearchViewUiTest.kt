@@ -23,6 +23,7 @@ import com.m3e.uikit.components.M3ESearchView
 import com.m3e.uikit.theme.M3ETheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class M3ESearchViewUiTest : UiTest() {
@@ -76,6 +77,11 @@ class M3ESearchViewUiTest : UiTest() {
         assertEquals("Berlin", query)
         onNodeWithText("Bern").assertDoesNotExist()
         onNodeWithContentDescription("Back").assertDoesNotExist()
+        // And again, from the bar with what was chosen in it.
+        onNode(hasSetTextAction()).performClick()
+        waitForIdle()
+        assertEquals(true, expanded)
+        onNode(hasContentDescription("Clear") and inLayer).assertExists()
     }
 
     @Test
@@ -126,5 +132,27 @@ class M3ESearchViewUiTest : UiTest() {
         waitForIdle()
         onNodeWithText("Vienna").assertExists()
         assertEquals(true, expanded)
+    }
+
+    @Test
+    fun theBarMovesAsItOpensAndCloses() = runComposeUiTest {
+        show()
+        fun frames(open: Boolean): Int {
+            mainClock.autoAdvance = false
+            expanded = open
+            var frames = 0
+            // The layer is there while the bar is on its way.
+            repeat(60) {
+                mainClock.advanceTimeByFrame()
+                val there = onAllNodes(hasSetTextAction() and inLayer).fetchSemanticsNodes().isNotEmpty()
+                if (there && !open) frames++
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            return frames
+        }
+        frames(open = true)
+        // Gone at once, it would not have moved.
+        assertTrue(frames(open = false) in 5..59)
     }
 }

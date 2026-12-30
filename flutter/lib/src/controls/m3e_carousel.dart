@@ -43,6 +43,8 @@ typedef M3ECarouselItemBuilder = Widget Function(
 ///   listenable: info,
 ///   builder: (context, child) => Opacity(
 ///     opacity: info.shownFraction,
+///     // A screen reader still says it of an item too narrow to show it.
+///     alwaysIncludeSemantics: true,
 ///     child: Transform.translate(offset: Offset(info.inset, 0), child: child),
 ///   ),
 ///   child: const Text('Coast'),

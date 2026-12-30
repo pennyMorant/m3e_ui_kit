@@ -30,7 +30,8 @@ public struct M3ECarouselStyle: Sendable, Equatable {
 
 /// How much of an ``M3ECarousel``'s item shows, for its content to follow
 /// as the carousel is scrolled: read it with
-/// `@Environment(\.m3eCarouselItem)`.
+/// `@Environment(\.m3eCarouselItem)`. VoiceOver skips what has faded
+/// altogether: give the item its label itself.
 ///
 /// ```swift
 /// struct AlbumCaption: View {
