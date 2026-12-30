@@ -351,4 +351,45 @@ void main() {
       );
     });
   });
+
+  testWidgets('back closes the kit\'s menu before it leaves the page', (
+    tester,
+  ) async {
+    var expanded = false;
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(navigatorKey: navigator, home: const Text('Home')),
+    );
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => StatefulBuilder(
+          builder: (context, setState) => Scaffold(
+            body: Align(
+              alignment: Alignment.bottomRight,
+              child: M3EExpandableFab(
+                expanded: expanded,
+                onToggle: () => setState(() => expanded = !expanded),
+                actions: [
+                  M3EFabAction(label: 'New', icon: Icons.add, onTap: () {}),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(M3EToggleFab));
+    await tester.pumpAndSettle();
+    expect(expanded, isTrue);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(expanded, isFalse);
+    expect(find.byType(M3EExpandableFab), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+  });
 }

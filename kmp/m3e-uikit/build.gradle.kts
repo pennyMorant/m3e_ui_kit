@@ -77,6 +77,8 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.core)
+            // The FAB menu's back.
+            implementation(libs.androidx.activity.compose.kit)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

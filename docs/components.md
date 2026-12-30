@@ -2462,7 +2462,7 @@ badges replay their pop on it.
 
 The FAB beside the floating bar, as tall as it (64dp). It opens its actions
 above it, as Material's FAB menu does. Close it yourself when an action is
-chosen. It keeps Material's 16dp margins itself, so add none; in Flutter,
+chosen; Android's back closes it too, before it leaves the page. It keeps Material's 16dp margins itself, so add none; in Flutter,
 `M3EFabMenuLocation` lets it be a `Scaffold`'s floating action button.
 
 <!-- snippet: kmp/expandable_fab -->

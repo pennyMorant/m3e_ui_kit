@@ -80,7 +80,9 @@ class M3EExpandableFab extends StatelessWidget {
   /// Whether the menu is open.
   final bool expanded;
 
-  /// Called, after a light haptic, when the button is tapped.
+  /// Called, after a light haptic, when the button is tapped, and by the
+  /// system's back while the menu is open: that closes the menu before it
+  /// leaves the page.
   ///
   /// The menu does not open or close itself: rebuild it with [expanded]
   /// flipped.
@@ -105,41 +107,51 @@ class M3EExpandableFab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return M3EFabMenu(
-      expanded: expanded,
-      button: M3EToggleFab(
-        checked: expanded,
-        onCheckedChange: (_) {
-          M3EHaptics.lightImpact();
-          onToggle();
-        },
-        semanticLabel: expanded
-            ? closeSemanticLabel ?? M3EString.closeActions.of(context)
-            : openSemanticLabel ?? M3EString.quickActions.of(context),
-        containerSize: M3EToggleFabDefaults.containerSize(_fabSize),
-        containerCornerRadius: M3EToggleFabDefaults.containerCornerRadius(
-          _fabCornerRadius,
-        ),
-        builder: (context, checkedProgress) => M3EToggleFabDefaults.animateIcon(
-          checkedProgress: checkedProgress,
-          child: Icon(
-            checkedProgress > 0.5 ? Icons.close_rounded : Icons.add_rounded,
+    // Back closes the menu first, as Compose's sample of it has it.
+    return PopScope(
+      canPop: !expanded,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && expanded) onToggle();
+      },
+      child: M3EFabMenu(
+        expanded: expanded,
+        button: M3EToggleFab(
+          checked: expanded,
+          onCheckedChange: (_) {
+            M3EHaptics.lightImpact();
+            onToggle();
+          },
+          semanticLabel: expanded
+              ? closeSemanticLabel ?? M3EString.closeActions.of(context)
+              : openSemanticLabel ?? M3EString.quickActions.of(context),
+          containerSize: M3EToggleFabDefaults.containerSize(_fabSize),
+          containerCornerRadius: M3EToggleFabDefaults.containerCornerRadius(
+            _fabCornerRadius,
           ),
+          builder: (context, checkedProgress) =>
+              M3EToggleFabDefaults.animateIcon(
+                checkedProgress: checkedProgress,
+                child: Icon(
+                  checkedProgress > 0.5
+                      ? Icons.close_rounded
+                      : Icons.add_rounded,
+                ),
+              ),
         ),
+        children: [
+          for (final action in actions)
+            M3EFabMenuItem(
+              onPressed: () {
+                M3EHaptics.selectionClick();
+                action.onTap();
+              },
+              text: Text(action.label),
+              icon: Icon(action.icon),
+              containerColor: action.backgroundColor,
+              contentColor: action.foregroundColor,
+            ),
+        ],
       ),
-      children: [
-        for (final action in actions)
-          M3EFabMenuItem(
-            onPressed: () {
-              M3EHaptics.selectionClick();
-              action.onTap();
-            },
-            text: Text(action.label),
-            icon: Icon(action.icon),
-            containerColor: action.backgroundColor,
-            contentColor: action.foregroundColor,
-          ),
-      ],
     );
   }
 }

@@ -14,6 +14,7 @@
 
 import { type AnimatedValue, createAnimatedValue, effect, type JSX, reduceMotion, signal, untracked, View } from "nsh";
 import { Button } from "nsh/base";
+import { BackHandler } from "nsh/mobile";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
 import { direction } from "../primitives/direction";
@@ -76,6 +77,14 @@ export function M3EExpandableFab(props: {
           },
           reduceMotion() ? 0 : STAGGER * count + 160,
         );
+    });
+  });
+  // Android's back closes the menu, before it leaves the page.
+  effect(() => {
+    if (!props.expanded) return;
+    BackHandler.on("press", () => {
+      props.onToggle();
+      return true;
     });
   });
   const rotation = follow(() => (props.expanded ? 90 : 0), M3EMotion.fastSpatial);
