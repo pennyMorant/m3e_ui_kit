@@ -27,7 +27,8 @@ build() {
     -o $out/libM3EUIKit.a $sources
   xcrun --sdk iphonesimulator swiftc -target $target -swift-version 6 \
     -module-name M3EGallery -parse-as-library -I $out -L $out -lM3EUIKit \
-    -o $app/M3EGallery $root/swift/Gallery/*.swift
+    -o $app/M3EGallery $root/swift/Gallery/*.swift \
+    $root/swift/Tests/M3EUIKitTests/Docs/Doc{Examples,Snippets,SnippetsDisplay,SnippetsShell}.swift
   cp $root/swift/Gallery/Info.plist $app/
   codesign --sign - --force $app >/dev/null 2>&1
   echo "Built $app"

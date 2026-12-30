@@ -29,9 +29,9 @@ test first, then the fix.
 
 ## 3. The documentation shows what it describes
 
-- [ ] Screenshots, light and dark, taken by a script, in the READMEs and the
+- [x] Screenshots, light and dark, taken by a script, in the READMEs and the
       guide
-- [ ] The guide split by family, one page each, as a site with search
+- [x] The guide split by family, one page each, as a site with search
 
 ## 4. The project is ready for others
 

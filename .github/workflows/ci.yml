@@ -45,6 +45,12 @@ jobs:
       - name: The KMP kit's API is documented; the guide's examples are the tested ones
         run: python3 tools/check_docs.py
 
+      - name: The guide builds as a site, with no broken link
+        run: |
+          python3 -m venv build/venv
+          build/venv/bin/pip install -r tools/docs_requirements.txt
+          build/venv/bin/mkdocs build
+
       - name: Package
         working-directory: flutter
         run: |

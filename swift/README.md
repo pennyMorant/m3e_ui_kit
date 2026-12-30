@@ -14,6 +14,11 @@ and the moments it plays a haptic or moves — drawn in iOS's own style.
 | Motion | Material's springs | iOS's springs, at the same moments |
 | Haptics | Android's vibration primitives | UIKit's feedback generators, the same four strengths |
 
+<table>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/stat_bento-ios-dark.webp"><img src="../docs/images/stat_bento-ios-light.webp" width="260" alt="Stat cards, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/capsule_bar_chart-ios-dark.webp"><img src="../docs/images/capsule_bar_chart-ios-light.webp" width="260" alt="Bar chart, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/form-ios-dark.webp"><img src="../docs/images/form-ios-light.webp" width="260" alt="Form, SwiftUI"></picture></td></tr>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/option_sheet-ios-dark.webp"><img src="../docs/images/option_sheet-ios-light.webp" width="260" alt="Option sheet, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/nav_bar-ios-dark.webp"><img src="../docs/images/nav_bar-ios-light.webp" width="260" alt="Bottom navigation, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/confirm_dialog-ios-dark.webp"><img src="../docs/images/confirm_dialog-ios-light.webp" width="260" alt="Confirm dialog, SwiftUI"></picture></td></tr>
+</table>
+
 ## Install
 
 Swift Package Manager, from the repository (the manifest is at its root):

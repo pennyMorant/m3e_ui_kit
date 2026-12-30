@@ -10,8 +10,8 @@ or the [SwiftUI README](../swift/README.md). The guide of the NSH kit is
 - [Theming](theming.md): setting up the theme, colours (dynamic and from a
   seed), the kit's extra colour roles, type, corner radii, motion and
   haptics.
-- [Components](components.md): every component of the three kits, with an
-  example in each, and a table of which kit has what under which name.
+- [Components](components.md): every component of the three kits, a page
+  for each family, with a picture and an example in each kit, and a table of which kit has what under which name.
 
 ## API reference
 
@@ -37,3 +37,12 @@ renders it, and in the KMP and Flutter kits works it once:
 edit it there, between its `// [START name]` and `// [END name]`, then run
 `python3 tools/check_docs.py --fix` to copy it into the page. CI fails when
 a page and its source differ.
+
+## The pictures
+
+They are the examples too, drawn light and dark: `python3
+tools/guide_shots.py` takes them from the Flutter kit (which the KMP kit
+matches) and, on an iOS simulator, from the SwiftUI kit. Run it after a
+change to how a component looks. A page shows one where it has a line
+`<!-- picture: NAME -->`, and `python3 tools/check_docs.py` checks that
+every component has its picture.

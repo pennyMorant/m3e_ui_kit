@@ -52,6 +52,18 @@ struct DisplayAccessibilityTests {
         #expect(cards[2].value == "36")
     }
 
+    @Test("An expandable tile is one button that says its choice and whether it is open", arguments: [false, true])
+    func expandableTile(isExpanded: Bool) throws {
+        let host = AccessibilityHost(M3EExpandablePillTile(
+            "Currency", systemImage: "banknote", items: ["USD", "EUR"], selection: .constant("USD"),
+            selectedBadgeLabel: Text("USD"), isExpanded: .constant(isExpanded)
+        ) { Text($0) })
+        let row = try #require(host.allElements.first { $0.label?.hasPrefix("Currency") == true })
+        #expect(row.role == "AXButton")
+        #expect(row.label == "Currency, USD")
+        #expect(row.value == (isExpanded ? "Expanded" : "Collapsed"))
+    }
+
     @Test("A blank trend is no trend: the figure is read alone, as in the other kits")
     func statCardBlankTrend() throws {
         let host = AccessibilityHost(VStack {

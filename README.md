@@ -10,6 +10,23 @@ One Material 3 Expressive design system, in four kits:
 | [`nsh/`](nsh/) | [Native Shell](https://nsh.dev) 0.11, TSX: iOS and Android | nshm `m3e-ui-kit` (manifest at the root) |
 | [`tokens/`](tokens/) | Shared design tokens (`m3e-tokens.json`) | — |
 
+Flutter and Compose, in Material 3 Expressive:
+
+<table>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/stat_bento-material-dark.webp"><img src="docs/images/stat_bento-material-light.webp" width="260" alt="Stat cards, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/capsule_bar_chart-material-dark.webp"><img src="docs/images/capsule_bar_chart-material-light.webp" width="260" alt="Bar chart, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/form-material-dark.webp"><img src="docs/images/form-material-light.webp" width="260" alt="Form, Material"></picture></td></tr>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/option_sheet-material-dark.webp"><img src="docs/images/option_sheet-material-light.webp" width="260" alt="Option sheet, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav_bar-material-dark.webp"><img src="docs/images/nav_bar-material-light.webp" width="260" alt="Bottom navigation, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/confirm_dialog-material-dark.webp"><img src="docs/images/confirm_dialog-material-light.webp" width="260" alt="Confirm dialog, Material"></picture></td></tr>
+</table>
+
+SwiftUI, the same components in iOS's style:
+
+<table>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/stat_bento-ios-dark.webp"><img src="docs/images/stat_bento-ios-light.webp" width="260" alt="Stat cards, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/capsule_bar_chart-ios-dark.webp"><img src="docs/images/capsule_bar_chart-ios-light.webp" width="260" alt="Bar chart, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/form-ios-dark.webp"><img src="docs/images/form-ios-light.webp" width="260" alt="Form, SwiftUI"></picture></td></tr>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/option_sheet-ios-dark.webp"><img src="docs/images/option_sheet-ios-light.webp" width="260" alt="Option sheet, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/nav_bar-ios-dark.webp"><img src="docs/images/nav_bar-ios-light.webp" width="260" alt="Bottom navigation, SwiftUI"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/confirm_dialog-ios-dark.webp"><img src="docs/images/confirm_dialog-ios-light.webp" width="260" alt="Confirm dialog, SwiftUI"></picture></td></tr>
+</table>
+
+Every component is in [the guide](docs/components.md), with a picture and an
+example in each kit.
+
 The reference is native Android: the KMP kit on Android is Jetpack Compose
 Material 3 Expressive, and the Flutter kit follows it, colour for colour and
 motion for motion. Only Flutter and KMP Android are kept identical. The

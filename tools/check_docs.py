@@ -23,7 +23,7 @@
   kit needs nothing here: its analysis_options.yaml turns on
   `public_member_api_docs` and `comment_references`, so `flutter analyze`
   checks it.
-- The guide's code. In docs/*.md, a code block right after a
+- The guide's code. In the pages of docs/, a code block right after a
   `<!-- snippet: kmp/NAME -->`, `<!-- snippet: flutter/NAME -->` or
   `<!-- snippet: swift/NAME -->` line is the region `// [START NAME]` to
   `// [END NAME]` of a snippet file, word for word (less the region's
@@ -31,11 +31,17 @@
   kmp/m3e-uikit/src/commonTest/kotlin/com/m3e/uikit/docs/,
   flutter/test/docs/ and swift/Tests/M3EUIKitTests/Docs/, so each example
   compiles and renders in CI. Every region is shown somewhere.
-- Relative links in docs/*.md and the READMEs point at files that exist.
+- The guide's pictures. The line after a `<!-- picture: NAME -->` shows what
+  tools/guide_shots.py put into docs/images/ under that name, for the kits
+  that have it; every component of docs/components/ has one, and every
+  picture is shown somewhere.
+- Relative links in the pages of docs/ and the READMEs point at files that
+  exist, and at a heading of theirs where they name one.
 
 Run from anywhere: `python3 tools/check_docs.py`. Exits 0 when all is
 documented and in step, 2 with a message for each problem otherwise.
-`--fix` first rewrites the guide's code blocks from the snippet files.
+`--fix` first rewrites the guide's code blocks from the snippet files, and
+the lines that show its pictures.
 """
 
 import re
@@ -471,7 +477,7 @@ def check_snippets(fix):
     problems = []
     regions = read_regions(problems)
     used = set()
-    for doc in sorted(DOCS.glob("*.md")):
+    for doc in sorted(DOCS.rglob("*.md")):
         rel = doc.relative_to(ROOT).as_posix()
         lines = doc.read_text(encoding="utf-8").split("\n")
         out, i, changed = [], 0, False
@@ -511,7 +517,85 @@ def check_snippets(fix):
             doc.write_text("\n".join(out), encoding="utf-8")
     for key, (_, where) in sorted(regions.items()):
         if key not in used:
-            problems.append(f"{where}: region {key[0]}/{key[1]} is shown in no docs/*.md")
+            problems.append(f"{where}: region {key[0]}/{key[1]} is shown in no page of docs/")
+    return problems
+
+
+# --------------------------------------------------------------------------
+# Pictures
+
+PICTURE = re.compile(r"^<!-- picture: (\w+) -->$")
+IMAGES = DOCS / "images"
+LOOKS = (("material", "Flutter and Compose"), ("ios", "SwiftUI"))
+# A section that has nothing of its own to see.
+UNSEEN = {"Tab stack", "Snack bar host", "Staggered entrance"}
+
+
+def picture_html(name, title, doc):
+    """The line that shows picture `name`, or None without its files."""
+    up = "../" * len(doc.relative_to(DOCS).parent.parts)
+    cells = []
+    for look, kits in LOOKS:
+        if not (IMAGES / f"{name}-{look}-light.webp").exists():
+            continue
+        path = f"{up}images/{name}-{look}"
+        cells.append(
+            f'<td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="{path}-dark.webp">'
+            f'<img src="{path}-light.webp" width="360" alt="{title}, {kits}"></picture><br><sub>{kits}</sub></td>')
+    return f"<table><tr>{''.join(cells)}</tr></table>" if cells else None
+
+
+def check_pictures(fix):
+    problems, used = [], set()
+    for doc in sorted(DOCS.rglob("*.md")):
+        rel = doc.relative_to(ROOT).as_posix()
+        lines = doc.read_text(encoding="utf-8").split("\n")
+        out, in_code, section, seen, changed, i = [], False, None, True, False, 0
+        level = "## " if doc.parent.name == "components" else None
+
+        def close(n):
+            if section and not seen and section not in UNSEEN:
+                problems.append(f"{rel}:{n}: {section} has no `<!-- picture: NAME -->`")
+
+        while i < len(lines):
+            line = lines[i]
+            i += 1
+            out.append(line)
+            if line.startswith("```"):
+                in_code = not in_code
+            if in_code:
+                continue
+            if level and line.startswith(level):
+                close(i)
+                section, seen = line[len(level):], False
+            m = PICTURE.match(line)
+            if not m:
+                continue
+            seen = True
+            used.add(m.group(1))
+            title = section or next(l[2:] for l in lines if l.startswith("# "))
+            html = picture_html(m.group(1), title, doc)
+            if html is None:
+                problems.append(f"{rel}:{i}: picture {m.group(1)} is not in docs/images/ (tools/guide_shots.py)")
+                continue
+            shown = lines[i] if i < len(lines) else ""
+            if shown != html:
+                if fix:
+                    out.append(html)
+                    changed = True
+                    i += shown.startswith("<table>")
+                else:
+                    problems.append(f"{rel}:{i}: picture {m.group(1)}: python3 tools/check_docs.py --fix writes its line")
+        close(len(lines))
+        if changed:
+            doc.write_text("\n".join(out), encoding="utf-8")
+    for image in sorted(IMAGES.glob("*.webp")):
+        name, look, scheme = image.stem.split("-")
+        if name not in used:
+            problems.append(f"docs/images/{image.name} is shown in no page of docs/")
+        other = {"light": "dark", "dark": "light"}[scheme]
+        if not (IMAGES / f"{name}-{look}-{other}.webp").exists():
+            problems.append(f"docs/images/{image.name} has no {other} counterpart")
     return problems
 
 
@@ -521,9 +605,20 @@ def check_snippets(fix):
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
+def anchors(path):
+    """The anchors GitHub gives a page's headings."""
+    found, in_code = set(), False
+    for line in path.read_text(encoding="utf-8").split("\n"):
+        if line.startswith("```"):
+            in_code = not in_code
+        elif not in_code and (m := re.match(r"#+ (.*)", line)):
+            found.add(re.sub(r"[^\w\- ]", "", m.group(1).strip().lower()).replace(" ", "-"))
+    return found
+
+
 def check_links():
     problems = []
-    for doc in sorted(DOCS.glob("*.md")) + [p for p in READMES if p.exists()]:
+    for doc in sorted(DOCS.rglob("*.md")) + [p for p in READMES if p.exists()]:
         rel = doc.relative_to(ROOT).as_posix()
         in_code = False
         for n, line in enumerate(doc.read_text(encoding="utf-8").split("\n"), 1):
@@ -532,23 +627,26 @@ def check_links():
             if in_code:
                 continue
             for target in LINK.findall(line):
-                if re.match(r"[a-z]+:", target) or target.startswith("#"):
+                if re.match(r"[a-z]+:", target):
                     continue
-                path = (doc.parent / target.split("#")[0]).resolve()
+                file, _, anchor = target.partition("#")
+                path = (doc.parent / file).resolve() if file else doc
                 if not path.exists():
                     problems.append(f"{rel}:{n}: link to {target}: no such file")
+                elif anchor and path.suffix == ".md" and anchor not in anchors(path):
+                    problems.append(f"{rel}:{n}: link to {target}: no such heading")
     return problems
 
 
 def main(argv):
     fix = "--fix" in argv
-    problems = check_kdoc() + check_snippets(fix) + check_links()
+    problems = check_kdoc() + check_snippets(fix) + check_pictures(fix) + check_links()
     for p in problems:
         print(p)
     if problems:
         print(f"{len(problems)} documentation problem(s)", file=sys.stderr)
         return 2
-    print("docs OK: KMP KDoc complete, guide snippets match their sources, links resolve")
+    print("docs OK: KMP KDoc complete, guide snippets match their sources, pictures are there, links resolve")
     return 0
 
 

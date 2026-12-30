@@ -1,0 +1,60 @@
+# The guide (docs/) as a site with search; .github/workflows/docs.yml puts it
+# on GitHub Pages with the kits' API references. To see it here:
+#   pip install -r tools/docs_requirements.txt && mkdocs serve
+site_name: M3E UI Kit
+site_description: Material 3 Expressive for Flutter, Compose Multiplatform, SwiftUI and NSH
+site_url: https://pennymorant.github.io/m3e_ui_kit/
+repo_url: https://github.com/pennyMorant/m3e_ui_kit
+repo_name: pennyMorant/m3e_ui_kit
+edit_uri: edit/main/docs/
+copyright: Apache-2.0, pennyMorant
+docs_dir: docs
+site_dir: build/site
+# Pages link to their pictures as files do, on GitHub too.
+use_directory_urls: false
+strict: true
+hooks: [tools/mkdocs_hooks.py]
+
+theme:
+  name: material
+  # No request to another server: the reader's own fonts.
+  font: false
+  features: [navigation.sections, navigation.top, navigation.footer, search.suggest, search.highlight, content.code.copy, toc.follow]
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle: { icon: material/weather-night, name: Dark theme }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle: { icon: material/weather-sunny, name: Light theme }
+
+plugins: [search]
+
+markdown_extensions:
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+validation:
+  links: { anchors: warn, unrecognized_links: warn, absolute_links: ignore }
+
+nav:
+  - Guide: README.md
+  - Theming: theming.md
+  - Components:
+      - Kits compared: components.md
+      - Buttons and choices: components/buttons.md
+      - Lists and forms: components/lists-and-forms.md
+      - Navigation: components/navigation.md
+      - Dialogs, sheets and messages: components/dialogs-and-messages.md
+      - Empty, error and loading states: components/states.md
+      - Figures and charts: components/figures.md
+      - Badges and shapes: components/badges-and-shapes.md
+  - API reference:
+      - Flutter: https://pennymorant.github.io/m3e_ui_kit/flutter/
+      - Compose Multiplatform: https://pennymorant.github.io/m3e_ui_kit/kmp/

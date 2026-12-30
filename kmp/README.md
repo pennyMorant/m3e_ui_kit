@@ -4,6 +4,11 @@ A Material 3 Expressive UI kit for **Android (minSdk 33 / Android 13+)** and **i
 
 Toolchain: Compose Multiplatform 1.13 (on Android, androidx `material3` 1.5.0), Kotlin 2.5, Android Gradle Plugin 9.5, Gradle 9.9, compileSdk 37.2. iOS targets: `iosArm64`, `iosSimulatorArm64` (Compose Multiplatform no longer publishes `iosX64`).
 
+<table>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/stat_bento-material-dark.webp"><img src="../docs/images/stat_bento-material-light.webp" width="260" alt="Stat cards, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/capsule_bar_chart-material-dark.webp"><img src="../docs/images/capsule_bar_chart-material-light.webp" width="260" alt="Bar chart, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/form-material-dark.webp"><img src="../docs/images/form-material-light.webp" width="260" alt="Form, Material"></picture></td></tr>
+<tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/option_sheet-material-dark.webp"><img src="../docs/images/option_sheet-material-light.webp" width="260" alt="Option sheet, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/nav_bar-material-dark.webp"><img src="../docs/images/nav_bar-material-light.webp" width="260" alt="Bottom navigation, Material"></picture></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/confirm_dialog-material-dark.webp"><img src="../docs/images/confirm_dialog-material-light.webp" width="260" alt="Confirm dialog, Material"></picture></td></tr>
+</table>
+
 ## Getting started
 
 For theming and every component, with examples, see

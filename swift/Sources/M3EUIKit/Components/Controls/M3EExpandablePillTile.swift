@@ -45,6 +45,7 @@ public struct M3EExpandablePillTile<Item: Equatable>: View {
 
     @State private var ownIsExpanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.m3eTypography) private var type
@@ -171,19 +172,20 @@ public struct M3EExpandablePillTile<Item: Equatable>: View {
         VStack(spacing: 0) {
             Button(action: toggle) { header }
                 .buttonStyle(ControlsRowButtonStyle())
-                // VoiceOver hears the row as iOS's disclosure control: its
-                // title, subtitle and choice, and whether it is expanded;
-                // activating it opens or closes the tile.
+                // VoiceOver hears one button: its title, subtitle and choice,
+                // and whether it is expanded. (A `DisclosureGroup` as its
+                // representation is only text on iOS, with nothing to press.)
                 .accessibilityRepresentation {
-                    DisclosureGroup(isExpanded: Binding(get: { isExpanded.wrappedValue }, set: { _ in toggle() })) {
-                        EmptyView()
-                    } label: {
+                    Button(action: toggle) {
                         VStack {
                             title
                             if let subtitle { Text(subtitle) }
                             selectedBadgeLabel
                         }
                     }
+                    .accessibilityValue(Text(verbatim: isExpanded.wrappedValue
+                            ? M3EString.label("Expanded", "已展开", "已展開", in: locale)
+                            : M3EString.label("Collapsed", "已折叠", "已收合", in: locale)))
                 }
             if isExpanded.wrappedValue {
                 M3ESelectablePillGroup(

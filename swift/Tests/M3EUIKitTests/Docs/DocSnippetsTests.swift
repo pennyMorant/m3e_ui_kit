@@ -13,64 +13,12 @@ import Testing
 @MainActor
 @Suite("The guide's SwiftUI examples")
 struct DocSnippetsTests {
-    /// Every example that is a view, by the name of its region.
-    static let examples: [(name: String, view: AnyView)] = [
-        // Theming
-        ("theme_app", AnyView(ContentView())),
-        ("theme_options", AnyView(ThemeOptionsExample())),
-        ("extended_colors", AnyView(ExtendedColorsExample())),
-        ("typography", AnyView(TypographyExample())),
-        ("radius", AnyView(RadiusExample())),
-        ("reduced_motion", AnyView(ReducedMotionExample())),
-        ("haptics", AnyView(HapticsExample())),
-        // Buttons and choices
-        ("confirm_button", AnyView(ConfirmButtonExample())),
-        ("pill_segmented_control", AnyView(PillSegmentedControlExample())),
-        ("selectable_pill_group", AnyView(SelectablePillGroupExample())),
-        ("selectable_pill_chip", AnyView(SelectablePillChipExample())),
-        ("expandable_pill_tile", AnyView(ExpandablePillTileExample())),
-        ("step_slider_card", AnyView(StepSliderCardExample())),
-        ("range_slider", AnyView(RangeSliderExample())),
-        ("carousel", AnyView(CarouselExample())),
-        ("add_fab", AnyView(AddFabExample())),
-        // Lists and forms
-        ("segmented_card_list", AnyView(SegmentedCardListExample())),
-        ("form", AnyView(FormExample())),
-        ("search_bar", AnyView(SearchBarExample())),
-        // Navigation
-        ("nav_bar", AnyView(NavBarExample())),
-        ("navigation_suite", AnyView(NavigationSuiteExample())),
-        ("tab_active", AnyView(TabActiveExample())),
-        ("expandable_fab", AnyView(ExpandableFabExample())),
-        ("app_bars", AnyView(AppBarsExample())),
-        // Dialogs, sheets and messages
-        ("confirm_dialog", AnyView(ConfirmDialogExample())),
-        ("bottom_sheet", AnyView(BottomSheetExample())),
-        ("option_sheet", AnyView(OptionSheetExample())),
-        ("floating_snack_bar", AnyView(FloatingSnackBarExample())),
-        // Empty, error and loading states
-        ("empty_state", AnyView(EmptyStateExample())),
-        ("error_state", AnyView(ErrorStateExample())),
-        ("inline_error_card", AnyView(ErrorStateExample())),
-        ("loading", AnyView(LoadingExample())),
-        ("app_loading", AnyView(AppLoadingExample())),
-        ("staggered_entrance", AnyView(StaggeredEntranceExample())),
-        // Figures and charts
-        ("currency_text", AnyView(CurrencyTextExample())),
-        ("progress", AnyView(ProgressExample())),
-        ("stat_bento", AnyView(StatBentoExample())),
-        ("capsule_bar_chart", AnyView(CapsuleBarChartExample())),
-        ("pressable_card", AnyView(PressableCardExample())),
-        // Badges
-        ("badges", AnyView(BadgesExample())),
-    ]
-
     /// The examples that are not views, run by a test of their own.
     static let statements: Set<String> = ["haptics_setting"]
 
     @Test("Each example renders, light and dark", arguments: [ColorScheme.light, .dark])
     func render(scheme: ColorScheme) throws {
-        for (name, view) in Self.examples {
+        for (name, view) in DocExamples.all {
             let renderer = ImageRenderer(content: view
                 .m3eTheme(themeMode: scheme == .dark ? .dark : .light)
                 .environment(\.colorScheme, scheme))
@@ -102,7 +50,7 @@ struct DocSnippetsTests {
             }
         }
         #expect(regions.count == Set(regions).count, "a region is defined twice")
-        #expect(Set(regions) == Set(Self.examples.map(\.name)).union(Self.statements))
+        #expect(Set(regions) == Set(DocExamples.all.map(\.name)).union(Self.statements))
     }
 
     #if canImport(AppKit)
@@ -124,8 +72,9 @@ struct DocSnippetsTests {
     static func snippetSources() throws -> [String] {
         let folder = URL(filePath: #filePath).deletingLastPathComponent()
         let thisFile = URL(filePath: #filePath).lastPathComponent
+        let list = "DocExamples.swift"
         let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-            .filter { $0.pathExtension == "swift" && $0.lastPathComponent != thisFile }
+            .filter { $0.pathExtension == "swift" && ![thisFile, list].contains($0.lastPathComponent) }
         #expect(!files.isEmpty)
         return try files.map { try String(contentsOf: $0, encoding: .utf8) }
     }

@@ -3,22 +3,29 @@ import SwiftUI
 
 /// The SwiftUI kit's gallery: a list of pages, each showing some of the kit's
 /// components at work. The launch argument `-page NAME` opens one page by
-/// itself, which `tools/swift_gallery.sh` uses to screenshot them.
+/// itself, which `tools/swift_gallery.sh` uses to screenshot them; `-example
+/// NAME` shows one of the guide's examples, for the guide's pictures.
 @main
 struct GalleryApp: App {
     @State private var theme = GalleryTheme()
 
-    private let page: String? = {
+    private let page = argument("-page")
+    private let example = argument("-example")
+
+    /// What follows `name` among the launch arguments.
+    private static func argument(_ name: String) -> String? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard let index = arguments.firstIndex(of: "-page"), index + 1 < arguments.count else { return nil }
+        guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
             Group {
                 if let page {
                     GalleryPages.page(page)
+                } else if let example {
+                    GalleryExample(name: example, press: Self.argument("-press"))
                 } else {
                     GalleryHome()
                 }

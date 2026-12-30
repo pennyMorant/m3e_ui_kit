@@ -499,7 +499,7 @@ Widget appBarsSnippet(BuildContext context, VoidCallback edit) {
         ),
       ],
     ),
-    body: const Text('12 entries'),
+    body: const Center(child: Text('12 entries')),
   );
   // [END app_bars]
 }
@@ -535,6 +535,7 @@ Widget emptyStateSnippet(VoidCallback addEntry) {
 Widget errorStateSnippet(VoidCallback reload) {
   // [START error_state]
   return Column(
+    spacing: 16,
     children: [
       // A whole page that failed to load:
       M3EErrorStateCard(
@@ -574,6 +575,7 @@ Widget progressSnippet() {
 Widget badgesSnippet() {
   // [START badges]
   return Row(
+    spacing: 12,
     children: [
       const M3EIconBadge(Icons.restaurant_rounded),
       const M3EScallopedBadge(child: Icon(Icons.star_rounded)),
@@ -598,6 +600,7 @@ Widget expressiveShapesSnippet(BuildContext context) {
   // [START expressive_shapes]
   final colors = Theme.of(context).colorScheme;
   return Row(
+    spacing: 12,
     children: [
       M3EExpressiveBadge(
         size: 56,
@@ -608,9 +611,12 @@ Widget expressiveShapesSnippet(BuildContext context) {
       Material(
         shape: const M3ETicketNotchBorder(),
         color: colors.tertiaryContainer,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Text('Ticket'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          child: Text(
+            'Ticket',
+            style: TextStyle(color: colors.onTertiaryContainer),
+          ),
         ),
       ),
     ],

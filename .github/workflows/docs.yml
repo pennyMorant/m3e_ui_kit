@@ -1,8 +1,8 @@
 name: Docs site
 
-# The API reference of both kits, on GitHub Pages: docs/site/index.html,
-# with the Flutter kit's dart doc under flutter/ and the KMP kit's Dokka
-# under kmp/. Built for each release tag, or by hand from the Actions tab.
+# The guide (docs/, built by mkdocs.yml) on GitHub Pages, with the API
+# references: the Flutter kit's dart doc under flutter/ and the KMP kit's
+# Dokka under kmp/. Built for each release tag, or by hand from the Actions tab.
 #
 # Once, before the first run: in the repository's settings, Pages, set
 # Source to "GitHub Actions".
@@ -55,10 +55,14 @@ jobs:
           flutter pub get
           dart doc --output build/api
 
+      - name: Guide (MkDocs)
+        run: |
+          python3 -m venv build/venv
+          build/venv/bin/pip install -r tools/docs_requirements.txt
+          build/venv/bin/mkdocs build --site-dir "$PWD/site"
+
       - name: Put the site together
         run: |
-          mkdir -p site
-          cp docs/site/index.html site/
           cp -R kmp/m3e-uikit/build/dokka/html site/kmp
           cp -R flutter/build/api site/flutter
 
