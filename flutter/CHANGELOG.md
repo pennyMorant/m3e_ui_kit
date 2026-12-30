@@ -70,6 +70,11 @@ Jetpack Compose Material 3 Expressive (androidx `material3` 1.5.0).
 - **A bottom sheet that stays:** `M3EBottomSheetScaffold`, a port of
   Compose's `BottomSheetScaffold`: a sheet that peeks out from the bottom
   edge and is dragged, by its list too, to show all of it.
+- **A search that opens, and carousels:** `M3ESearchView`, a port of
+  Compose's `SearchBar` with its contained full-screen search, and in a wide
+  window the docked one; and `M3ECarousel`, Compose's multi-browse, hero and
+  uncontained carousels with their sizes, which `CarouselView`'s weights
+  can't give.
 - **`M3EFabMenuLocation`** puts the FAB menu in a `Scaffold`'s floating
   action button slot without a second margin.
 - **List items:** `M3EListItem` and `M3ESegmentedListItem`, ports of

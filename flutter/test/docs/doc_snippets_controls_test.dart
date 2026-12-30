@@ -59,6 +59,21 @@ void main() {
     expect(find.byType(M3ESearchBar), findsOneWidget);
   });
 
+  testWidgets('search view', (tester) async {
+    await _show(tester, const snippets.SearchViewDemo());
+    await tester.tap(find.text('Search places'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vienna'));
+    await tester.pumpAndSettle();
+    expect(find.text('Berlin'), findsNothing);
+    expect(find.text('Vienna'), findsOneWidget);
+  });
+
+  testWidgets('carousel', (tester) async {
+    await _show(tester, const snippets.CarouselDemo());
+    expect(find.text('Coast'), findsOneWidget);
+  });
+
   testWidgets('bottom sheet', (tester) async {
     final sorted = <String>[];
     await tester.pumpWidget(

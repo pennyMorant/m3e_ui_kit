@@ -24,6 +24,8 @@ SwiftUI, in iOS's own style.
 - **Controls and states:** `M3EConfirmButton`, `m3eConfirmDialog`, the
   empty, error and inline error cards, `M3EPillSegmentedControl`, the
   selectable pills and `M3EExpandablePillTile`.
+- **What iOS has no control for:** `M3ERangeSlider`, a slider with two
+  knobs, and `M3ECarousel`, Material's three carousels, in iOS's style.
 - **Display:** `M3ECurrencyText` (digits that roll), `M3EStatBentoCard`,
   `M3EPressableCard`, `M3ECapsuleBarChart` (its bars in Swift Charts, its
   labels by the other kits' rule), the ring and linear progress, the

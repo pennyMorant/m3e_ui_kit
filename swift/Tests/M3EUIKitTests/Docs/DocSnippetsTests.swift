@@ -30,6 +30,8 @@ struct DocSnippetsTests {
         ("selectable_pill_chip", AnyView(SelectablePillChipExample())),
         ("expandable_pill_tile", AnyView(ExpandablePillTileExample())),
         ("step_slider_card", AnyView(StepSliderCardExample())),
+        ("range_slider", AnyView(RangeSliderExample())),
+        ("carousel", AnyView(CarouselExample())),
         ("add_fab", AnyView(AddFabExample())),
         // Lists and forms
         ("segmented_card_list", AnyView(SegmentedCardListExample())),

@@ -35,7 +35,7 @@ mixin M3EHoistedTextState<T extends StatefulWidget> on State<T> {
   @override
   void didUpdateWidget(covariant T oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _showValue();
+    showFieldValue();
   }
 
   @override
@@ -44,7 +44,11 @@ mixin M3EHoistedTextState<T extends StatefulWidget> on State<T> {
     super.dispose();
   }
 
-  void _showValue() {
+  /// Has the field show [fieldValue]: called as the widget is updated, and
+  /// after each edit. A field in another part of the tree than its state's
+  /// needs it after the build.
+  @protected
+  void showFieldValue() {
     final value = fieldValue;
     if (controller.text == value) return;
     controller.value = TextEditingValue(
@@ -60,7 +64,7 @@ mixin M3EHoistedTextState<T extends StatefulWidget> on State<T> {
     if (text == fieldValue) return;
     onFieldEdit(text);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showValue();
+      if (mounted) showFieldValue();
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }

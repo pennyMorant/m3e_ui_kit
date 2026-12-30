@@ -90,6 +90,11 @@ enum GalleryPages {
                     isExpanded: .constant(true)
                 ) { Text($0) }
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: M3ERadius.cardShape)
+                M3ERangeSlider("Price", range: .constant(100...350), in: 0...500)
+                M3ECarousel((0..<6).map(GalleryAlbum.init), style: .hero, selection: .constant(1)) { album in
+                    Rectangle().fill(album.color.gradient)
+                }
+                .frame(height: 140)
                 M3EConfirmButton("Save entry") {}
                 M3EConfirmButton("Saving", isLoading: true) {}
             }
@@ -176,4 +181,9 @@ enum GalleryPages {
             )
         }
     }
+}
+
+private struct GalleryAlbum: Identifiable {
+    let id: Int
+    var color: Color { [.blue, .purple, .orange, .teal, .pink, .green][id % 6] }
 }

@@ -87,6 +87,10 @@ public final class com/m3e/uikit/components/M3EPillSegmentedControlKt {
 	public static final fun M3EPillSegmentedControl-vlvXvLc (Ljava/lang/Object;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;FFZZJJJJLandroidx/compose/runtime/Composer;III)V
 }
 
+public final class com/m3e/uikit/components/M3ESearchViewKt {
+	public static final fun M3ESearchView (Ljava/lang/String;Lkotlin/jvm/functions/Function1;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/m3e/uikit/components/M3ESegmentedCardListKt {
 	public static final fun M3ESegmentedCardList-ypmoAuA (ILandroidx/compose/ui/Modifier;FFJLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }

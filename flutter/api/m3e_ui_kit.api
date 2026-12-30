@@ -154,6 +154,34 @@ class M3ECapsuleBarChart extends StatelessWidget
   final double chartHeight
   final int selectedIndex
   final void Function(int) onSelected
+class M3ECarousel extends StatefulWidget
+  const M3ECarousel.centeredHero({Key? key, double? preferredItemWidth, required int itemCount, required Widget Function(BuildContext, int, M3ECarouselItemInfo) itemBuilder, M3ECarouselController? controller, void Function(int)? onItemChanged, double itemSpacing = 0, double contentPadding = 0, double minSmallItemWidth = 40, double maxSmallItemWidth = 56, BorderRadius itemBorderRadius = const BorderRadius.all(Radius.circular(28)), String? semanticLabel})
+  const M3ECarousel.multiBrowse({Key? key, required double preferredItemWidth, required int itemCount, required Widget Function(BuildContext, int, M3ECarouselItemInfo) itemBuilder, M3ECarouselController? controller, void Function(int)? onItemChanged, double itemSpacing = 0, double contentPadding = 0, double minSmallItemWidth = 40, double maxSmallItemWidth = 56, BorderRadius itemBorderRadius = const BorderRadius.all(Radius.circular(28)), String? semanticLabel})
+  const M3ECarousel.uncontained({Key? key, required double itemWidth, required int itemCount, required Widget Function(BuildContext, int, M3ECarouselItemInfo) itemBuilder, M3ECarouselController? controller, void Function(int)? onItemChanged, double itemSpacing = 0, double contentPadding = 0, BorderRadius itemBorderRadius = const BorderRadius.all(Radius.circular(28)), String? semanticLabel})
+  final BorderRadius itemBorderRadius
+  final M3ECarouselController? controller
+  final String? semanticLabel
+  final Widget Function(BuildContext, int, M3ECarouselItemInfo) itemBuilder
+  final double contentPadding
+  final double itemSpacing
+  final double maxSmallItemWidth
+  final double minSmallItemWidth
+  final double? preferredItemWidth
+  final int itemCount
+  final void Function(int)? onItemChanged
+class M3ECarouselController extends ChangeNotifier
+  Future<void> animateToItem(int item)
+  M3ECarouselController({int initialItem = 0})
+  final int initialItem
+  int get currentItem
+  void jumpToItem(int item)
+typedef M3ECarouselItemBuilder = Widget Function(BuildContext, int, M3ECarouselItemInfo)
+abstract interface class M3ECarouselItemInfo implements Listenable
+  double get inset
+  double get maxSize
+  double get minSize
+  double get shownFraction
+  double get size
 class M3ECircularWavyProgressIndicator extends StatefulWidget
   const M3ECircularWavyProgressIndicator({Key? key, required double value, Color? color, Color? trackColor, double strokeWidth = M3EWavyProgressIndicatorDefaults.circularIndicatorStrokeWidth, double trackStrokeWidth = M3EWavyProgressIndicatorDefaults.circularTrackStrokeWidth, StrokeCap strokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, StrokeCap trackStrokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, double gapSize = M3EWavyProgressIndicatorDefaults.circularIndicatorTrackGapSize, double Function(double) amplitude = M3EWavyProgressIndicatorDefaults.indicatorAmplitude, double wavelength = M3EWavyProgressIndicatorDefaults.circularWavelength, double? waveSpeed, String? semanticLabel})
   const M3ECircularWavyProgressIndicator.indeterminate({Key? key, Color? color, Color? trackColor, double strokeWidth = M3EWavyProgressIndicatorDefaults.circularIndicatorStrokeWidth, double trackStrokeWidth = M3EWavyProgressIndicatorDefaults.circularTrackStrokeWidth, StrokeCap strokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, StrokeCap trackStrokeCap = M3EWavyProgressIndicatorDefaults.strokeCap, double gapSize = M3EWavyProgressIndicatorDefaults.circularIndicatorTrackGapSize, double amplitude = 1, double wavelength = M3EWavyProgressIndicatorDefaults.circularWavelength, double? waveSpeed, String? semanticLabel})
@@ -865,6 +893,18 @@ class M3ESearchBar extends StatefulWidget
   final bool enabled
   final void Function(String) onChanged
   final void Function(String)? onSearch
+  static const double height
+class M3ESearchView extends StatefulWidget
+  const M3ESearchView({Key? key, required String query, required void Function(String) onChanged, required bool expanded, required void Function(bool) onExpandedChanged, required Widget child, String? hintText, void Function(String)? onSearch, Widget? trailing, bool? docked})
+  final String query
+  final String? hintText
+  final Widget child
+  final Widget? trailing
+  final bool expanded
+  final bool? docked
+  final void Function(String) onChanged
+  final void Function(String)? onSearch
+  final void Function(bool) onExpandedChanged
   static const double height
 class M3ESecondaryAppBar extends StatelessWidget implements PreferredSizeWidget
   const M3ESecondaryAppBar({Key? key, required String title, List<Widget>? actions, void Function()? onBack, bool showBackButton = true, String? backSemanticLabel})

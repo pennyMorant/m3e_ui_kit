@@ -44,17 +44,25 @@ enum M3EString: CaseIterable, Sendable {
     /// the locale's region override when it has one (`zh_US@rg=twzzzz` is
     /// traditional).
     func forLocale(_ locale: Locale) -> String {
-        guard locale.language.languageCode?.identifier == "zh" else { return labels.english }
+        Self.label(labels.english, labels.simplifiedChinese, labels.traditionalChinese, in: locale)
+    }
+
+    /// The one of three labels that is in `locale`'s language, as
+    /// ``forLocale(_:)`` has it: for a label this kit alone needs.
+    static func label(
+        _ english: String, _ simplifiedChinese: String, _ traditionalChinese: String, in locale: Locale
+    ) -> String {
+        guard locale.language.languageCode?.identifier == "zh" else { return english }
         // Only a script the identifier names: `Locale.Language.script`
         // infers the likely one (zh_TW is Hant, zh is Hans), which would
         // leave the region nothing to decide.
         if let script = Locale.Components(locale: locale).languageComponents.script?.identifier {
-            return script == "Hant" ? labels.traditionalChinese : labels.simplifiedChinese
+            return script == "Hant" ? traditionalChinese : simplifiedChinese
         }
         if let region = locale.region?.identifier, Self.traditionalChineseRegions.contains(region) {
-            return labels.traditionalChinese
+            return traditionalChinese
         }
-        return labels.simplifiedChinese
+        return simplifiedChinese
     }
 
     private static let traditionalChineseRegions: Set<String> = ["TW", "HK", "MO"]

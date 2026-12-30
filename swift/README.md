@@ -71,6 +71,8 @@ does, `@ViewBuilder` content, SF Symbol names for icons.
 | `M3ESettingRow`, `M3EToggleRow`, `M3EExpandablePillTile` | grouped rows: a value and a chevron, a switch, a disclosure |
 | `M3EInputField`, `M3EAmountField` | text fields in a grouped row; the amount in a large rounded figure |
 | `M3EStepSliderCard` | a slider that stops on its steps |
+| `M3ERangeSlider` | iOS's slider with two knobs, which iOS has not |
+| `M3ECarousel` | items that grow into their place, in a paging scroll view |
 | `M3EPillSegmentedControl` | a capsule segmented control |
 | `M3ESelectablePillChip` | a capsule chip, tinted when selected |
 | `M3EConfirmButton` | a prominent button that shows progress while it works |

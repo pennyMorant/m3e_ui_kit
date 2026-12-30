@@ -3,6 +3,7 @@ package com.m3e.uikit.docs
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BarChart
@@ -37,6 +40,7 @@ import androidx.compose.material.icons.rounded.Wallet
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +56,8 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,6 +92,7 @@ import com.m3e.uikit.components.M3EOptionSheet
 import com.m3e.uikit.components.M3EPillSegmentItem
 import com.m3e.uikit.components.M3EPillSegmentedControl
 import com.m3e.uikit.components.M3ESearchBar
+import com.m3e.uikit.components.M3ESearchView
 import com.m3e.uikit.components.M3ESegmentedCardList
 import com.m3e.uikit.components.M3ESelectablePillChip
 import com.m3e.uikit.components.M3ESelectablePillGroup
@@ -413,6 +420,58 @@ fun SearchBarSnippet() {
         placeholder = "Search entries",
     )
     // [END search_bar]
+}
+
+@Composable
+fun SearchViewSnippet(places: List<String> = listOf("Berlin", "Bern", "Vienna")) {
+    // [START search_view]
+    var query by remember { mutableStateOf("") }
+    var searching by remember { mutableStateOf(false) }
+    M3ESearchView(
+        query = query,
+        onQueryChange = { query = it },
+        expanded = searching,
+        onExpandedChange = { searching = it },
+        placeholder = "Search places",
+    ) {
+        LazyColumn {
+            items(places.filter { it.contains(query, ignoreCase = true) }) { place ->
+                Text(
+                    text = place,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            query = place
+                            searching = false
+                        }
+                        .padding(16.dp),
+                )
+            }
+        }
+    }
+    // [END search_view]
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CarouselSnippet(albums: List<String> = listOf("Coast", "Forest", "Desert")) {
+    // [START carousel]
+    HorizontalMultiBrowseCarousel(
+        state = rememberCarouselState { albums.size },
+        preferredItemWidth = 186.dp,
+        itemSpacing = 8.dp,
+        modifier = Modifier.height(200.dp),
+    ) { index ->
+        Box(
+            Modifier
+                .fillMaxSize()
+                .maskClip(MaterialTheme.shapes.extraLarge)
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+        ) {
+            Text(albums[index], Modifier.align(Alignment.BottomStart).padding(16.dp))
+        }
+    }
+    // [END carousel]
 }
 
 // ------------------------------------------------------------- navigation

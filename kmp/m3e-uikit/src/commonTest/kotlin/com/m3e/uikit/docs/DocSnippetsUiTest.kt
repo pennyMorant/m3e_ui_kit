@@ -197,6 +197,24 @@ class DocSnippetsUiTest : UiTest() {
         onNodeWithText("bus").assertDoesNotExist()
     }
 
+    @Test
+    fun searchView() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { SearchViewSnippet() } }
+        onNodeWithText("Vienna").assertDoesNotExist()
+        onNodeWithContentDescription("Search").performClick()
+        waitForIdle()
+        onNodeWithText("Vienna").performClick()
+        waitForIdle()
+        onNodeWithText("Berlin").assertDoesNotExist()
+        onNodeWithText("Vienna").assertExists()
+    }
+
+    @Test
+    fun carousel() = runComposeUiTest {
+        setContent { M3ETheme(useDynamicColor = false) { CarouselSnippet() } }
+        onNodeWithText("Coast").assertExists()
+    }
+
     // ---------------------------------------------------------- navigation
 
     @Test

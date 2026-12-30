@@ -27,6 +27,7 @@ export 'src/primitives/m3e_wavy_progress.dart';
 // Controls
 export 'src/controls/m3e_add_fab.dart';
 export 'src/controls/m3e_button_group.dart';
+export 'src/controls/m3e_carousel.dart';
 export 'src/controls/m3e_confirm_button.dart';
 export 'src/controls/m3e_corner_shape.dart'
     show M3ECornerSize, M3ERoundedCornerShape;
@@ -67,6 +68,7 @@ export 'src/surfaces/m3e_form_card.dart';
 export 'src/surfaces/m3e_input_decoration.dart';
 export 'src/surfaces/m3e_input_field.dart';
 export 'src/surfaces/m3e_search_bar.dart';
+export 'src/surfaces/m3e_search_view.dart';
 
 // Overlays
 export 'src/overlays/m3e_bottom_sheet.dart' show showM3EBottomSheet;

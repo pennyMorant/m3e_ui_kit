@@ -117,6 +117,7 @@ import com.m3e.uikit.components.M3EOptionSheet
 import com.m3e.uikit.components.M3EPillSegmentItem
 import com.m3e.uikit.components.M3EPillSegmentedControl
 import com.m3e.uikit.components.M3ESearchBar
+import com.m3e.uikit.components.M3ESearchView
 import com.m3e.uikit.components.M3ESegmentedCardList
 import com.m3e.uikit.components.M3ESelectablePillGroup
 import com.m3e.uikit.components.M3ESettingRow
@@ -636,6 +637,30 @@ private fun ComponentsShowcaseTab(
                     onQueryChange = { query = it },
                     placeholder = "Search components...",
                 )
+            }
+
+            item {
+                var place by remember { mutableStateOf("") }
+                var searching by remember { mutableStateOf(false) }
+                M3ESearchView(
+                    query = place,
+                    onQueryChange = { place = it },
+                    expanded = searching,
+                    onExpandedChange = { searching = it },
+                    placeholder = "Search places",
+                ) {
+                    listOf("Amsterdam", "Berlin", "Bern", "Lisbon", "Paris", "Rome", "Vienna")
+                        .filter { it.contains(place, ignoreCase = true) }
+                        .forEach {
+                            M3ESettingRow(
+                                title = it,
+                                onClick = {
+                                    place = it
+                                    searching = false
+                                },
+                            )
+                        }
+                }
             }
 
             item {

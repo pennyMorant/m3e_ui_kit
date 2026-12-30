@@ -32,6 +32,7 @@ import com.m3e.uikit.components.M3EInputField
 import com.m3e.uikit.components.M3EPillSegmentItem
 import com.m3e.uikit.components.M3EPillSegmentedControl
 import com.m3e.uikit.components.M3ESearchBar
+import com.m3e.uikit.components.M3ESearchView
 import com.m3e.uikit.components.M3ESegmentedCardList
 import com.m3e.uikit.components.M3ESelectablePillChip
 import com.m3e.uikit.components.M3ESelectablePillGroup
@@ -121,6 +122,15 @@ internal object ComponentGallery {
         "M3EInputField" to { M3EInputField(value = w[3], onValueChange = {}, label = w[1], supportingText = w[2]) },
         "M3EAmountField" to { M3EAmountField(value = "1234567.89", onValueChange = {}, label = w[1], currencySymbol = "¥") },
         "M3ESearchBar" to { M3ESearchBar(query = "", onQueryChange = {}, placeholder = w[1]) },
+        "M3ESearchView" to {
+            M3ESearchView(
+                query = "",
+                onQueryChange = {},
+                expanded = false,
+                onExpandedChange = {},
+                placeholder = w[1],
+            ) {}
+        },
         "M3EFormCard" to {
             M3EFormCard(
                 title = w[1],

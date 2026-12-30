@@ -34,6 +34,9 @@ iOS 18 or later; the sample iOS app targets iOS 18.
   `M3ESnackBarHost` with `SnackbarHostState.showM3ESnackBar` shows the kit's
   snack bars through Material's `SnackbarHost`, which queues, times and
   animates them.
+- **A search that opens:** `M3ESearchView` puts Material's `SearchBar` and
+  its expanded forms together: full screen on a phone, docked in a wide
+  window.
 - **Large screens:** `M3ENavigationSuiteScaffold` is Material's
   `NavigationSuiteScaffold` (from `material3-adaptive-navigation-suite`,
   which the kit now brings), with the kit's floating bar in place of

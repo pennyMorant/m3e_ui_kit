@@ -95,6 +95,90 @@ class _SearchBarDemoState extends State<SearchBarDemo> {
   // [END search_bar]
 }
 
+class SearchViewDemo extends StatefulWidget {
+  const SearchViewDemo({super.key});
+
+  static const places = ['Berlin', 'Bern', 'Vienna'];
+
+  @override
+  State<SearchViewDemo> createState() => _SearchViewDemoState();
+}
+
+class _SearchViewDemoState extends State<SearchViewDemo> {
+  List<String> get places => SearchViewDemo.places;
+
+  // [START search_view]
+  String query = '';
+  bool searching = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final found = places.where(
+      (place) => place.toLowerCase().contains(query.toLowerCase()),
+    );
+    return M3ESearchView(
+      query: query,
+      onChanged: (value) => setState(() => query = value),
+      expanded: searching,
+      onExpandedChanged: (open) => setState(() => searching = open),
+      hintText: 'Search places',
+      child: ListView(
+        children: [
+          for (final place in found)
+            ListTile(
+              title: Text(place),
+              onTap: () => setState(() {
+                query = place;
+                searching = false;
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // [END search_view]
+}
+
+class CarouselDemo extends StatelessWidget {
+  const CarouselDemo({super.key, this.albums = const ['Coast', 'Forest']});
+
+  final List<String> albums;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    // [START carousel]
+    return SizedBox(
+      height: 200,
+      child: M3ECarousel.multiBrowse(
+        preferredItemWidth: 186,
+        itemSpacing: 8,
+        itemCount: albums.length,
+        itemBuilder: (context, index, info) => ColoredBox(
+          color: cs.secondaryContainer,
+          // The caption stays in sight, and fades as its item narrows.
+          child: ListenableBuilder(
+            listenable: info,
+            builder: (context, caption) => Transform.translate(
+              offset: Offset(info.inset, 0),
+              child: Opacity(opacity: info.shownFraction, child: caption),
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.bottomStart,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(albums[index]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    // [END carousel]
+  }
+}
+
 // ------------------------------------------------- sheets and messages
 
 // [START bottom_sheet]

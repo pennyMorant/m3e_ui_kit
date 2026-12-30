@@ -53,6 +53,18 @@ class _KitPageState extends State<KitPage> {
     super.dispose();
   }
 
+  String _place = '';
+  bool _searching = false;
+  static const _places = [
+    'Amsterdam',
+    'Berlin',
+    'Bern',
+    'Lisbon',
+    'Paris',
+    'Rome',
+    'Vienna',
+  ];
+
   void _startSaving() {
     setState(() => _isSaving = true);
     _savingTimer?.cancel();
@@ -85,6 +97,54 @@ class _KitPageState extends State<KitPage> {
             onChanged: (value) => setState(() => _segment = value),
           ),
           _subTabSwitcher(context),
+          M3ESearchView(
+            query: _place,
+            onChanged: (value) => setState(() => _place = value),
+            expanded: _searching,
+            onExpandedChanged: (open) => setState(() => _searching = open),
+            hintText: 'Search places',
+            child: ListView(
+              children: [
+                for (final place in _places)
+                  if (place.toLowerCase().contains(_place.toLowerCase()))
+                    ListTile(
+                      title: Text(place),
+                      onTap: () => setState(() {
+                        _place = place;
+                        _searching = false;
+                      }),
+                    ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 160,
+            child: M3ECarousel.multiBrowse(
+              preferredItemWidth: 186,
+              itemSpacing: 8,
+              itemCount: _places.length,
+              semanticLabel: 'Places',
+              itemBuilder: (context, index, info) => ColoredBox(
+                color: index.isEven
+                    ? cs.primaryContainer
+                    : cs.tertiaryContainer,
+                child: ListenableBuilder(
+                  listenable: info,
+                  builder: (context, caption) => Transform.translate(
+                    offset: Offset(info.inset, 0),
+                    child: Opacity(opacity: info.shownFraction, child: caption),
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.bottomStart,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(_places[index]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           SampleSection(
             title: 'Standard Nav Bar',
             gap: 10,

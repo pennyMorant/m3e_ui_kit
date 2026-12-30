@@ -81,11 +81,11 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
 | Expandable choice tile | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` | `M3EExpandablePillTile` |
 | Step slider card | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` | `M3EStepSliderCard` |
-| Range slider | Compose's `RangeSlider` | Flutter's `RangeSlider` | — | `M3ERangeSlider` |
+| Range slider | Compose's `RangeSlider` | Flutter's `RangeSlider` | `M3ERangeSlider` | `M3ERangeSlider` |
 | Slider, centred or vertical | Compose's `CenteredTrack`, `VerticalSlider` | `M3ESlider` | — (iOS's `Slider`) | `M3ESlider` |
 | Chips | Compose's `AssistChip`, `FilterChip`, `InputChip`, `SuggestionChip` | Flutter's `ActionChip`, `FilterChip`, `InputChip`, `ChoiceChip` | — | `M3EChip` |
 | Cards | Compose's `Card`, `ElevatedCard`, `OutlinedCard` | Flutter's `Card`, `Card.outlined`, `Card.filled` | — | `M3ECard` |
-| Carousel | Compose's `HorizontalMultiBrowseCarousel`, `HorizontalCenteredHeroCarousel`, `HorizontalUncontainedCarousel` | Flutter's `CarouselView` | — (a `ScrollView` with `scrollTargetBehavior`) | `M3ECarousel` |
+| Carousel | Compose's `HorizontalMultiBrowseCarousel`, `HorizontalCenteredHeroCarousel`, `HorizontalUncontainedCarousel` | `M3ECarousel` | `M3ECarousel` | `M3ECarousel` |
 | Date and time pickers | Compose's `DatePickerDialog`, `DateRangePicker`, `TimePickerDialog` | Flutter's `showDatePicker`, `showDateRangePicker`, `showTimePicker` | — (iOS's `DatePicker`) | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3ETimePickerDialog` |
 | Floating action button | Compose's `FloatingActionButton`, its sizes and extended forms | Flutter's `FloatingActionButton` | — | `M3EFab` |
 | Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
@@ -101,7 +101,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Text fields | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` (or `M3EInputDecoration` on a `TextField`) | `M3EInputField`, `M3EAmountField` | `M3EInputField`, `M3EAmountField` |
 | Form card | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` | `M3EFormCard` |
 | Search bar | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` | `M3ESearchBar` |
-| Search that opens | Compose's `SearchBar`, `ExpandedFullScreenContainedSearchBar` | Flutter's `SearchAnchor` | — (iOS's `searchable`) | `M3ESearchView` |
+| Search that opens | `M3ESearchView` | `M3ESearchView` | — (iOS's `searchable`) | `M3ESearchView` |
 | Bottom navigation | `M3ENavBar` | `M3ENavBar` | `M3ENavBar` (the system tab bar) | `M3ENavBar` |
 | The kit's floating bar | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (+ `M3EShellNavBarStyle`) | `M3EShellNavBar` (the system tab bar) | `M3EShellNavBar` |
 | Material's short bar | Compose's `ShortNavigationBar` | `M3EShortNavigationBar` (a port) | — | `M3EShortNavigationBar` |
@@ -554,6 +554,23 @@ Widget build(BuildContext context) {
 ```
 
 In SwiftUI use iOS's `Slider`, which can start its bar at a `neutralValue`.
+
+### Range slider
+
+A slider with two handles, for a range such as a price. In Compose and
+Flutter it is Material's own `RangeSlider`. iOS has none, so the SwiftUI kit
+draws one as iOS's slider: a thin track in the tint between two white
+capsules. The handles stop at each other, and with a `step` on its stops.
+VoiceOver finds each by itself.
+
+<!-- snippet: swift/range_slider -->
+```swift
+@State private var price = 100.0...350.0
+
+var body: some View {
+    M3ERangeSlider("Price", range: $price, in: 0...500, step: 10) { "$\(Int($0))" }
+}
+```
 
 ### Add button
 
@@ -1610,6 +1627,83 @@ in the page's content; for one in the navigation bar, use SwiftUI's
 
 var body: some View {
     M3ESearchBar(text: $query, prompt: Text("Search entries"))
+}
+```
+
+### Search that opens
+
+`M3ESearchView` is a search bar that opens into a search of its own. On a
+phone it goes to the top of a page over the app, with the keyboard, and what
+you give it comes under it. In a window 600dp wide or more it stays where it
+is, and its content drops down from it; `docked` decides it yourself.
+
+The app has the query and whether the search is open. Back, the arrow in the
+bar, and in a wide window a tap outside ask it to close; a choice closes it by
+your setting `expanded` to false. For a field that filters the page it is on,
+use the search bar above.
+
+In the KMP kit it is Compose's `SearchBar` with its
+`ExpandedFullScreenContainedSearchBar` and `ExpandedDockedSearchBarWithGap`,
+put together; the Flutter kit's is a port of them. In SwiftUI use iOS's own
+`searchable`.
+
+<!-- snippet: kmp/search_view -->
+```kotlin
+var query by remember { mutableStateOf("") }
+var searching by remember { mutableStateOf(false) }
+M3ESearchView(
+    query = query,
+    onQueryChange = { query = it },
+    expanded = searching,
+    onExpandedChange = { searching = it },
+    placeholder = "Search places",
+) {
+    LazyColumn {
+        items(places.filter { it.contains(query, ignoreCase = true) }) { place ->
+            Text(
+                text = place,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        query = place
+                        searching = false
+                    }
+                    .padding(16.dp),
+            )
+        }
+    }
+}
+```
+
+<!-- snippet: flutter/search_view -->
+```dart
+String query = '';
+bool searching = false;
+
+@override
+Widget build(BuildContext context) {
+  final found = places.where(
+    (place) => place.toLowerCase().contains(query.toLowerCase()),
+  );
+  return M3ESearchView(
+    query: query,
+    onChanged: (value) => setState(() => query = value),
+    expanded: searching,
+    onExpandedChanged: (open) => setState(() => searching = open),
+    hintText: 'Search places',
+    child: ListView(
+      children: [
+        for (final place in found)
+          ListTile(
+            title: Text(place),
+            onTap: () => setState(() {
+              query = place;
+              searching = false;
+            }),
+          ),
+      ],
+    ),
+  );
 }
 ```
 
@@ -4200,6 +4294,101 @@ var body: some View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+```
+
+### Carousel
+
+Items side by side, which grow as they come to their place and narrow as they
+leave it. There are three, as Material has them: multi-browse, with large,
+medium and small items; hero, a large one between two small; and uncontained,
+items of one width that scroll freely. A flick goes to the next item, but in
+the last.
+
+In Compose they are Material's own. The Flutter kit's `M3ECarousel` has their
+sizes, which Flutter's `CarouselView`, set by weights, has not: a port,
+checked against Compose's code. The SwiftUI kit's has the same sizes with
+iOS's corners and scrolling.
+
+An item's content is as wide as a large item and shows its middle while the
+item is narrow. What the item tells of itself (Compose's
+`carouselItemDrawInfo`, Flutter's `info`, SwiftUI's `m3eCarouselItem` in the
+environment) keeps a caption in sight. In SwiftUI all items are made at once:
+it is for a few.
+
+<!-- snippet: kmp/carousel -->
+```kotlin
+HorizontalMultiBrowseCarousel(
+    state = rememberCarouselState { albums.size },
+    preferredItemWidth = 186.dp,
+    itemSpacing = 8.dp,
+    modifier = Modifier.height(200.dp),
+) { index ->
+    Box(
+        Modifier
+            .fillMaxSize()
+            .maskClip(MaterialTheme.shapes.extraLarge)
+            .background(MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Text(albums[index], Modifier.align(Alignment.BottomStart).padding(16.dp))
+    }
+}
+```
+
+<!-- snippet: flutter/carousel -->
+```dart
+return SizedBox(
+  height: 200,
+  child: M3ECarousel.multiBrowse(
+    preferredItemWidth: 186,
+    itemSpacing: 8,
+    itemCount: albums.length,
+    itemBuilder: (context, index, info) => ColoredBox(
+      color: cs.secondaryContainer,
+      // The caption stays in sight, and fades as its item narrows.
+      child: ListenableBuilder(
+        listenable: info,
+        builder: (context, caption) => Transform.translate(
+          offset: Offset(info.inset, 0),
+          child: Opacity(opacity: info.shownFraction, child: caption),
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.bottomStart,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(albums[index]),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+```
+
+<!-- snippet: swift/carousel -->
+```swift
+@State private var album = 0
+
+var body: some View {
+    M3ECarousel(albums, style: .hero, selection: $album) { album in
+        Rectangle()
+            .fill(.tint.opacity(0.3))
+            .overlay(alignment: .bottomLeading) { AlbumCaption(name: album.name) }
+    }
+    .frame(height: 200)
+}
+
+/// Stays in sight, and fades as its item narrows.
+struct AlbumCaption: View {
+    let name: String
+    @Environment(\.m3eCarouselItem) private var item
+
+    var body: some View {
+        Text(name)
+            .padding()
+            .opacity(item.shownFraction)
+            .padding(.leading, item.inset)
     }
 }
 ```

@@ -169,6 +169,17 @@ final componentCases = <ComponentCase>[
     (w) => M3ESearchBar(query: w[1], onChanged: (_) {}),
   ),
   ComponentCase(
+    'M3ESearchView',
+    (w) => M3ESearchView(
+      query: '',
+      onChanged: (_) {},
+      expanded: false,
+      onExpandedChanged: (_) {},
+      hintText: w[1],
+      child: const SizedBox.shrink(),
+    ),
+  ),
+  ComponentCase(
     'M3EInputField',
     (w) => Column(
       children: [

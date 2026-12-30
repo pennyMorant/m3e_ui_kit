@@ -255,6 +255,51 @@ struct FormExample: View {
     // [END form]
 }
 
+struct RangeSliderExample: View {
+    // [START range_slider]
+    @State private var price = 100.0...350.0
+
+    var body: some View {
+        M3ERangeSlider("Price", range: $price, in: 0...500, step: 10) { "$\(Int($0))" }
+    }
+    // [END range_slider]
+}
+
+struct CarouselExample: View {
+    struct Album: Identifiable {
+        let id: Int
+        let name: String
+    }
+
+    var albums = ["Coast", "Forest", "Desert"].enumerated().map { Album(id: $0, name: $1) }
+
+    // [START carousel]
+    @State private var album = 0
+
+    var body: some View {
+        M3ECarousel(albums, style: .hero, selection: $album) { album in
+            Rectangle()
+                .fill(.tint.opacity(0.3))
+                .overlay(alignment: .bottomLeading) { AlbumCaption(name: album.name) }
+        }
+        .frame(height: 200)
+    }
+
+    /// Stays in sight, and fades as its item narrows.
+    struct AlbumCaption: View {
+        let name: String
+        @Environment(\.m3eCarouselItem) private var item
+
+        var body: some View {
+            Text(name)
+                .padding()
+                .opacity(item.shownFraction)
+                .padding(.leading, item.inset)
+        }
+    }
+    // [END carousel]
+}
+
 struct SearchBarExample: View {
     // [START search_bar]
     @State private var query = ""
