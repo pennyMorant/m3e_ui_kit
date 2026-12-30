@@ -574,16 +574,30 @@ class _ItemsState extends State<_Items> {
         IndexedSemantics(
           key: ValueKey(index),
           index: index,
-          child: RepaintBoundary(
-            child: Builder(
-              builder: (context) => widget.itemBuilder(
-                context,
-                index,
-                _ItemInfo(
-                  widget.strategy,
-                  widget.position,
+          // Reached by the keyboard, an item comes to its place: in sight, but
+          // narrow, it would not be scrolled to.
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onFocusChange: (focused) {
+              if (focused &&
+                  FocusManager.instance.highlightMode ==
+                      FocusHighlightMode.traditional) {
+                widget.onReveal(index);
+              }
+            },
+            child: RepaintBoundary(
+              child: Builder(
+                builder: (context) => widget.itemBuilder(
+                  context,
                   index,
-                  Directionality.of(context),
+                  _ItemInfo(
+                    widget.strategy,
+                    widget.position,
+                    index,
+                    Directionality.of(context),
+                  ),
                 ),
               ),
             ),

@@ -96,8 +96,9 @@ class M3ESearchView extends StatefulWidget {
   final Widget? trailing;
 
   /// Whether [child] drops down from the bar instead of taking the window.
-  /// `null`, the default, is for a window 600dp wide or more, Material's
-  /// medium width.
+  /// `null`, the default, is for a window at least 600dp wide and 480dp
+  /// high, Material's medium size: a phone on its side has no room for it
+  /// above the keyboard.
   final bool? docked;
 
   /// The bar's height, in logical pixels: Compose's
@@ -143,7 +144,11 @@ class _M3ESearchViewState extends State<M3ESearchView>
     if (controller.text != fieldValue) _afterBuild(super.showFieldValue);
   }
 
-  bool get _docked => widget.docked ?? MediaQuery.sizeOf(context).width >= 600;
+  bool get _docked {
+    if (widget.docked case final docked?) return docked;
+    final window = MediaQuery.sizeOf(context);
+    return window.width >= 600 && window.height >= 480;
+  }
 
   @override
   void initState() {
@@ -461,16 +466,27 @@ class _M3ESearchViewState extends State<M3ESearchView>
             ignoring: !widget.expanded,
             child: InheritedTheme.captureAll(
               context,
-              Material(
-                type: MaterialType.transparency,
-                child: LayoutBuilder(
-                  builder: (layer, constraints) {
-                    final window = constraints.biggest;
-                    final home = _home(layer);
-                    return _docked
-                        ? _dropDown(cs, window, home, keyboard, bar, result)
-                        : _page(cs, media, window, home, keyboard, bar, result);
-                  },
+              Directionality(
+                textDirection: Directionality.of(context),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: LayoutBuilder(
+                    builder: (layer, constraints) {
+                      final window = constraints.biggest;
+                      final home = _home(layer);
+                      return _docked
+                          ? _dropDown(cs, window, home, keyboard, bar, result)
+                          : _page(
+                              cs,
+                              media,
+                              window,
+                              home,
+                              keyboard,
+                              bar,
+                              result,
+                            );
+                    },
+                  ),
                 ),
               ),
             ),

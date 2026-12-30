@@ -26,6 +26,9 @@ public struct M3ERangeSlider: View {
     @State private var width: CGFloat = 0
     /// The knob under the finger, and its value when the drag began.
     @State private var drag: (knob: Knob, from: Double)?
+    /// Whether a finger is on a knob. It ends with the drag also when a page
+    /// that scrolls takes the drag over, of which `onEnded` hears nothing.
+    @GestureState private var isTouched = false
     /// The one last moved, which is on top.
     @State private var last = Knob.upper
 
@@ -105,6 +108,7 @@ public struct M3ERangeSlider: View {
         }
         .frame(maxWidth: .infinity, minHeight: RangeSliderMath.height)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
+        .onChange(of: isTouched) { if !isTouched { drag = nil } }
         // Of the drags: a knob's own moves with it.
         .coordinateSpace(.named(space))
         .accessibilityElement(children: .contain)
@@ -137,6 +141,7 @@ public struct M3ERangeSlider: View {
 
     private func dragging(_ held: Knob, _ shown: ClosedRange<Double>, low: CGFloat, high: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .named(space))
+            .updating($isTouched) { _, isTouched, _ in isTouched = true }
             .onChanged { event in
                 // Towards the trailing edge: a drag's is to the right in
                 // either direction.
@@ -153,11 +158,11 @@ public struct M3ERangeSlider: View {
                 let value = drag.from + Double(moved / room) * span
                 set(RangeSliderMath.moved(shown, drag.knob, to: value, in: bounds, step: step))
             }
-            .onEnded { _ in drag = nil }
     }
 
     private func set(_ next: ClosedRange<Double>) {
-        guard next != range.wrappedValue else { return }
+        // A touch alone changes nothing, not even a value between two stops.
+        guard next != RangeSliderMath.shown(range.wrappedValue, in: bounds, step: step) else { return }
         if step != nil { M3EHaptics.shared.selectionClick() }
         range.wrappedValue = next
     }

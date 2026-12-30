@@ -123,6 +123,54 @@ struct CarouselTests {
     }
 }
 
+#if canImport(AppKit)
+private struct Album: Identifiable {
+    let id: Int
+}
+
+@MainActor @Observable
+private final class CarouselModel {
+    var album = 4
+    var count = 8
+    var width: CGFloat = 380
+}
+
+private struct CarouselHost: View {
+    @Bindable var model: CarouselModel
+
+    var body: some View {
+        M3ECarousel((0..<model.count).map(Album.init), style: .hero, selection: $model.album) { _ in Color.blue }
+            .frame(width: model.width, height: 100)
+    }
+}
+
+@Suite("Carousel, live") @MainActor
+struct CarouselLiveTests {
+    @Test("It goes to the selection, and stays with it as it is laid out anew")
+    func follows() throws {
+        func snap(_ index: Int, _ width: CGFloat) throws -> CGFloat {
+            let lines = CarouselKeylines.hero(space: width, spacing: 8, preferred: nil, count: 8)
+            return try #require(CarouselStrategy(lines, space: width, spacing: 8, padding: 0, count: 8)).snap(index)
+        }
+        let model = CarouselModel()
+        let window = ControlsWindow(CarouselHost(model: model), size: CGSize(width: 400, height: 120))
+        #expect(try window.scrolls.first?.offset == snap(4, 380))
+        model.width = 300
+        window.settle()
+        #expect(try window.scrolls.first?.offset == snap(4, 300))
+        model.count = 0
+        window.settle()
+        model.count = 8
+        window.settle()
+        #expect(try window.scrolls.first?.offset == snap(4, 300))
+        model.album = 6
+        window.settle(1)
+        #expect(try window.scrolls.first?.offset == snap(6, 300))
+        #expect(model.album == 6)
+    }
+}
+#endif
+
 @Suite("Range slider")
 struct RangeSliderTests {
     @Test("A knob stops at the other one, and on the stops")
@@ -218,6 +266,15 @@ struct RangeSliderLiveTests {
     func follows() {
         #expect(drag(.leftToRight) == 150...350)
         #expect(drag(.rightToLeft) == 50...350)
+    }
+
+    @Test("A touch alone changes nothing")
+    func touches() {
+        let model = SliderModel()
+        model.range = 103...347
+        let window = ControlsWindow(SliderHost(model: model), size: CGSize(width: 380, height: 60))
+        window.click(at: CGPoint(x: 19 + 34.2 * 2, y: 30))
+        #expect(model.range == 103...347)
     }
 
     @Test("VoiceOver finds two knobs with their values")

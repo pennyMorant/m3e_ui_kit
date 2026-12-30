@@ -199,6 +199,40 @@ void main() {
     expect(find.text('Vienna'), findsNothing);
   });
 
+  testWidgets('a phone on its side has it full screen', (tester) async {
+    _window(tester, 800, 360);
+    await tester.pumpWidget(const _App(expanded: true));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(ListView)).width, 800);
+  });
+
+  testWidgets('its search runs the way of the page', (tester) async {
+    _window(tester, 400, 800);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(useDynamicColor: false),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: M3ESearchView(
+              query: '',
+              onChanged: (_) {},
+              expanded: true,
+              onExpandedChanged: (_) {},
+              child: const Text('Result'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      Directionality.of(tester.element(find.text('Result'))),
+      TextDirection.rtl,
+    );
+    expect(tester.getCenter(find.byTooltip('Back')).dx, greaterThan(300));
+  });
+
   testWidgets('its results end at the keyboard', (tester) async {
     _window(tester, 400, 800);
     await tester.pumpWidget(const _App(expanded: true));

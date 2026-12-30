@@ -75,7 +75,8 @@ export function M3ESearchView(props: {
   const shown = createAnimatedValue(0);
   /** The content's opacity: it comes after the page, and is the first to go. */
   const filled = createAnimatedValue(0);
-  const docked = () => windowSize().width >= 600;
+  // A phone on its side has no room for it above the keyboard.
+  const docked = () => windowSize().width >= 600 && windowSize().height >= 480;
   /** Whether the bar has been laid out, and the layer is up. */
   const laidOut = signal(false);
   let up = false;

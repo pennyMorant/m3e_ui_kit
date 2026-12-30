@@ -1634,8 +1634,9 @@ var body: some View {
 
 `M3ESearchView` is a search bar that opens into a search of its own. On a
 phone it goes to the top of a page over the app, with the keyboard, and what
-you give it comes under it. In a window 600dp wide or more it stays where it
-is, and its content drops down from it; `docked` decides it yourself.
+you give it comes under it. In a window at least 600dp wide and 480dp high it
+stays where it is, and its content drops down from it; `docked` decides it
+yourself.
 
 The app has the query and whether the search is open. Back, the arrow in the
 bar, and in a wide window a tap outside ask it to close; a choice closes it by

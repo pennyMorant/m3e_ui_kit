@@ -1,6 +1,7 @@
 // M3ECarousel against Compose's carousels: where the items are, how a flick
 // ends, and what the carousel tells of itself.
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:m3e_ui_kit/src/controls/m3e_carousel_keylines.dart';
@@ -396,6 +397,27 @@ void main() {
     second.removeListener(listen);
     expect(heard, greaterThan(0));
     expect(second.shownFraction, moreOrLessEquals(1, epsilon: 0.01));
+  });
+
+  testWidgets('the keyboard brings an item to its place', (tester) async {
+    final controller = M3ECarouselController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _app(
+        M3ECarousel.centeredHero(
+          itemCount: 8,
+          itemSpacing: 8,
+          controller: controller,
+          itemBuilder: (context, index, info) =>
+              TextButton(onPressed: () {}, child: Text('Item $index')),
+        ),
+      ),
+    );
+    for (var index = 0; index < 4; index++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(controller.currentItem, index);
+    }
   });
 
   testWidgets('a screen reader finds the carousel and the items in sight', (

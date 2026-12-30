@@ -1,7 +1,9 @@
 package com.m3e.uikit.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -64,8 +66,9 @@ import com.m3e.uikit.platform.rememberM3EHaptics
  * @param trailingIcon what ends the closed bar, such as an account's
  *   picture.
  * @param docked whether [content] drops down from the bar instead of taking
- *   the window: by default in a window 600dp wide or more, Material's
- *   medium width.
+ *   the window: by default in a window at least 600dp wide and 480dp high,
+ *   Material's medium size. A phone on its side has no room for it above
+ *   the keyboard.
  * @param content what has been found, or can be searched for.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -79,8 +82,10 @@ fun M3ESearchView(
     placeholder: String = m3eString(M3EString.Search),
     onSearch: (String) -> Unit = {},
     trailingIcon: (@Composable () -> Unit)? = null,
-    docked: Boolean = currentWindowAdaptiveInfo().windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND),
+    docked: Boolean = currentWindowAdaptiveInfo().windowSizeClass.isAtLeastBreakpoint(
+        WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND,
+        WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND,
+    ),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val haptics = rememberM3EHaptics()
@@ -134,6 +139,8 @@ fun M3ESearchView(
                 textFieldState = fieldState,
                 searchBarState = state,
                 onSearch = onSearch,
+                // As wide as the closed bar: docked, it would be 360dp.
+                modifier = Modifier.fillMaxWidth(),
                 colors = colors.inputFieldColors,
                 // Without corrections, as M3ESearchBar.
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
@@ -185,14 +192,18 @@ fun M3ESearchView(
             colors = colors,
         )
         if (docked) {
-            ExpandedDockedSearchBarWithGap(state = state, inputField = inputField, content = content)
+            ExpandedDockedSearchBarWithGap(state = state, inputField = inputField) {
+                Column(Modifier.fillMaxWidth(), content = content)
+            }
         } else {
             ExpandedFullScreenContainedSearchBar(
                 state = state,
                 inputField = inputField,
                 colors = colors,
-                content = content,
-            )
+            ) {
+                // Its end clear of the keyboard, which is up all the while.
+                Column(Modifier.fillMaxWidth().imePadding(), content = content)
+            }
         }
     }
 }
