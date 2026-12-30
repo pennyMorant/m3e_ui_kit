@@ -2,6 +2,7 @@ package com.m3e.uikit.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -93,5 +94,40 @@ class M3ESearchBarUiTest : UiTest() {
         waitForIdle()
         assertEquals("berlin", query)
         assertEquals("berlin", shownText(field))
+    }
+
+    @Test
+    fun aBarThatComesBackShowsWhatTheAppHasNow() = runComposeUiTest {
+        var query by mutableStateOf("")
+        var shown by mutableStateOf(true)
+        val asked = mutableListOf<String>()
+        setContent {
+            // As a list's, a pager's or a navigator's: what leaves is saved.
+            val saved = rememberSaveableStateHolder()
+            M3ETheme(useDynamicColor = false) {
+                if (shown) {
+                    saved.SaveableStateProvider("bar") {
+                        M3ESearchBar(
+                            query = query,
+                            onQueryChange = {
+                                asked += it
+                                query = it
+                            },
+                            placeholder = "Search",
+                        )
+                    }
+                }
+            }
+        }
+        onNodeWithContentDescription("Search").performTextInput("abc")
+        waitForIdle()
+        shown = false
+        waitForIdle()
+        query = "new"
+        shown = true
+        waitForIdle()
+        assertEquals("new", shownText(onNodeWithContentDescription("Search")))
+        assertEquals("new", query)
+        assertEquals(listOf("abc"), asked)
     }
 }

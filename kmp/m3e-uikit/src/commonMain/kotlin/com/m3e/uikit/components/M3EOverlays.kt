@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -438,7 +437,9 @@ internal fun rememberHoistedTextFieldState(
     value: String,
     onValueChange: (String) -> Unit,
 ): TextFieldState {
-    val state = rememberTextFieldState(value)
+    // Not saved, as `rememberTextFieldState`'s: a field that comes back shows
+    // the text the app has, not the one it had itself.
+    val state = remember { TextFieldState(value) }
     val latestValue by rememberUpdatedState(value)
     val latestOnValueChange by rememberUpdatedState(onValueChange)
     // The text the app was offered last, or gave, and how often it was offered.
