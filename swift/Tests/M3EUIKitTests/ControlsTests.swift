@@ -204,12 +204,10 @@ struct ControlsRulesTests {
         #expect(M3EExpandablePillTile<String>.visibleSubtitle("For the whole app") == "For the whole app")
     }
 
-    @Test("The chevron turns down when open, either way round")
+    @Test("The chevron turns down when open")
     func chevron() {
-        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: false, layoutDirection: .leftToRight) == 0)
-        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: true, layoutDirection: .leftToRight) == 90)
-        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: false, layoutDirection: .rightToLeft) == 0)
-        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: true, layoutDirection: .rightToLeft) == -90)
+        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: false) == 0)
+        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: true) == 90)
     }
 
     @Test("Reduce Motion takes the animation away")

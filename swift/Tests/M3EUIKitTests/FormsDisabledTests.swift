@@ -6,7 +6,7 @@ import Testing
 /// light theme on white, read in sRGB. (On the Mac the renderer draws an
 /// AppKit view, a text field or a switch, as a placeholder: a red sign in a
 /// yellow frame.)
-private struct FormsPixels: CustomTestStringConvertible {
+struct FormsPixels: CustomTestStringConvertible {
     let width: Int
     let height: Int
     private let bytes: [UInt8]

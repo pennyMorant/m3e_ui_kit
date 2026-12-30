@@ -7,11 +7,12 @@ can be checked.
 
 ## 1. Every component can be seen
 
-Each kit's example app shows every public component.
+Each kit's example app shows every public component;
+`tools/check_examples.py` checks it in CI.
 
 - [x] Flutter and KMP: a Catalog tab, page for page the same in both
-- [ ] SwiftUI: the components missing from the gallery
-- [ ] NSH: the components missing from the example
+- [x] SwiftUI: the gallery, now a list of pages that work
+- [x] NSH: the example's pages
 
 ## 2. Every component has been used
 
@@ -21,7 +22,9 @@ test first, then the fix.
 
 - [x] Flutter and KMP Catalog, on an Android 15 emulator: touch, back, dark
       theme with 1.8× text, a tablet, right to left
-- [ ] SwiftUI and NSH, on iOS and Android
+- [x] SwiftUI gallery, on iPhone and iPad simulators: touch; dark theme,
+      large text and right to left by eye
+- [ ] NSH, on iOS and Android: large text and right to left
 - [ ] A real phone of each platform
 
 ## 3. The documentation shows what it describes

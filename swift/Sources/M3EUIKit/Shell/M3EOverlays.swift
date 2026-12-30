@@ -611,6 +611,9 @@ public struct M3ESearchBar: View {
                 .foregroundStyle(FormsDisabled.style(.secondary, isEnabled: isEnabled))
                 .accessibilityHidden(true)
             TextField(text: $text, prompt: placeholder) { placeholder }
+                // iOS drops a field's name for its prompt, which goes as
+                // something is typed.
+                .accessibilityLabel(placeholder)
                 .font(type.body)
                 .foregroundStyle(FormsDisabled.style(.primary, isEnabled: isEnabled))
                 .textFieldStyle(.plain)

@@ -46,7 +46,6 @@ public struct M3EExpandablePillTile<Item: Equatable>: View {
     @State private var ownIsExpanded = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.m3eTypography) private var type
 
@@ -157,11 +156,11 @@ public struct M3EExpandablePillTile<Item: Equatable>: View {
         return subtitle
     }
 
-    /// How far the chevron has turned: down when open, towards the leading
-    /// side's reading direction, as `DisclosureGroup`'s does.
-    nonisolated static func chevronDegrees(isExpanded: Bool, layoutDirection: LayoutDirection) -> Double {
-        guard isExpanded else { return 0 }
-        return layoutDirection == .rightToLeft ? -90 : 90
+    /// How far the chevron has turned: down when open, as
+    /// `DisclosureGroup`'s does. Right to left SwiftUI mirrors the rotation
+    /// along with the symbol, so it is the same either way round.
+    nonisolated static func chevronDegrees(isExpanded: Bool) -> Double {
+        isExpanded ? 90 : 0
     }
 
     private var isExpanded: Binding<Bool> {
@@ -238,9 +237,7 @@ public struct M3EExpandablePillTile<Item: Equatable>: View {
                     Image(systemName: "chevron.forward")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.tertiary)
-                        .rotationEffect(.degrees(Self.chevronDegrees(
-                            isExpanded: isExpanded.wrappedValue, layoutDirection: layoutDirection
-                        )))
+                        .rotationEffect(.degrees(Self.chevronDegrees(isExpanded: isExpanded.wrappedValue)))
                 }
             }
         }

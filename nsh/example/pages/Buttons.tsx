@@ -13,12 +13,14 @@ import {
   type M3EIconButtonVariant,
   type M3EMenuGroup,
   M3ERichTooltip,
+  M3ESelectablePillChip,
   M3ESelectablePillGroup,
   M3ESplitButton,
   showM3ESnackBar,
   M3EText,
   M3EToggleButton,
   type M3EToggleButtonVariant,
+  m3eColors,
 } from "m3e-ui-kit";
 import { Section } from "./Section";
 
@@ -34,6 +36,7 @@ export function Buttons() {
   const totals = signal(true);
   const view = signal("Week");
   const quarter = signal("Q1");
+  const year = signal("2025");
   const adding = signal(false);
   const explaining = signal(false);
   const ended = signal("");
@@ -140,7 +143,7 @@ export function Buttons() {
             groups={menu()}
             trigger={
               <View role="button" accessibilityLabel="Options" style={{ padding: 8 }}>
-                <M3EIcon name="moreVert" color="#5f8a9c" />
+                <M3EIcon name="moreVert" color={m3eColors().onSurfaceVariant} />
               </View>
             }
           />
@@ -231,6 +234,18 @@ export function Buttons() {
           value={quarter()}
           onChange={quarter.set}
         />
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <Each of={["2024", "2025", "2026"]}>
+            {(name) => (
+              <M3ESelectablePillChip
+                outlined
+                label={name()}
+                selected={year() === name()}
+                onSelect={() => year.set(name())}
+              />
+            )}
+          </Each>
+        </View>
         <M3EAddFab
           accessibilityLabel="Add an entry"
           expanded={adding()}

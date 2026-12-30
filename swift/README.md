@@ -110,6 +110,7 @@ tools/swift_gallery.sh shoot UDID OUT # its pages on a booted simulator: light, 
 The kit also builds for the Mac so its tests run there; the look it
 draws is iOS's. Glass, separators, sheets and text sizes are worth a look
 on a simulator: [`Gallery/`](Gallery/) is a small app of the kit's
-components, page by page, built against the kit's public API alone. Give
+components, a list of pages to try each one in, built against the kit's
+public API alone. Give
 `shoot` a simulator of your own: it changes that simulator's appearance
 and text size as it goes, and sets them back after.

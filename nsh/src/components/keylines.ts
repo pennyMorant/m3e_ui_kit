@@ -450,3 +450,10 @@ export function strategyOf(
     },
   };
 }
+
+/**
+ * How far along `size` is from the narrowest an item gets, 0, to its full
+ * size, 1; 1 too where every item is the same size.
+ */
+export const shownOf = ({ itemSize, smallest }: Strategy, size: number): number =>
+  itemSize - smallest >= 1 ? (size - smallest) / (itemSize - smallest) : 1;

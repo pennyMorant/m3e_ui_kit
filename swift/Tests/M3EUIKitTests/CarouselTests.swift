@@ -32,6 +32,21 @@ struct CarouselTests {
         }
     }
 
+    @Test("An item's caption fades as it narrows, and stays where all are the same size")
+    func shownFraction() throws {
+        let browse = try #require(CarouselStrategy(
+            CarouselKeylines.multiBrowse(space: 380, spacing: 8, preferred: 186, count: 10),
+            space: 380, spacing: 8, padding: 0, count: 10
+        ))
+        #expect(browse.shownFraction(of: browse.itemSize) == 1)
+        #expect(browse.shownFraction(of: browse.minItemSize) == 0)
+        let same = try #require(CarouselStrategy(
+            CarouselKeylines.uncontained(space: 380, spacing: 8, size: 186),
+            space: 380, spacing: 8, padding: 0, count: 10
+        ))
+        #expect(same.shownFraction(of: 186) == 1)
+    }
+
     static let compose = [
         Case(variant: "multiBrowse", space: 380, spacing: 8, padding: 0, width: 186, count: 10, size: 186.0, at: [
             (0.0, 3, 10.0, -282.0),

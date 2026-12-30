@@ -1,6 +1,6 @@
 // The carousels: their sizes against Compose's, and in the example app.
 import { type App, expect, open, test } from "nsh/test";
-import { hero, multiBrowse, strategyOf, uncontained } from "../src/components/keylines";
+import { hero, multiBrowse, shownOf, strategyOf, uncontained } from "../src/components/keylines";
 
 const start = async (options: Parameters<typeof open>[1] = {}): Promise<App> => {
   const app = await open("./App.tsx", {
@@ -138,6 +138,14 @@ test("the items are where Compose has them", () => {
       expect(Math.abs(item.shift - shift!)).toBeLessThan(0.1);
     }
   }
+});
+
+test("an item's caption fades as it narrows, and stays where all are the same size", () => {
+  const browse = strategyOf(multiBrowse(380, 8, 186, 10), 380, 8, 0, 10)!;
+  expect(shownOf(browse, browse.itemSize)).toBe(1);
+  expect(shownOf(browse, browse.smallest)).toBe(0);
+  const same = strategyOf(uncontained(380, 8, 186), 380, 8, 0, 10)!;
+  expect(shownOf(same, 186)).toBe(1);
 });
 
 test("no room and no items are no carousel", () => {

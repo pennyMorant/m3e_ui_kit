@@ -27,6 +27,7 @@ From the repository's root:
 ```sh
 python3 tools/gen_tokens.py --check   # generated tokens are up to date
 python3 tools/check_kits.py           # the kits play the same haptics
+python3 tools/check_examples.py       # the example apps show every component
 python3 tools/check_docs.py           # KMP KDoc; the guide's examples
 ```
 

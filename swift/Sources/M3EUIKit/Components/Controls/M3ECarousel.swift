@@ -251,12 +251,11 @@ private struct CarouselItem<Content: View>: View {
     var body: some View {
         let (size, shift) = strategy.item(index, at: track.scroll)
         let inset = (strategy.itemSize - size) / 2
-        let room = max(1, strategy.itemSize - strategy.minItemSize)
         let mask = CarouselMask(inset: inset, cornerRadius: cornerRadius)
         content
             .environment(\.m3eCarouselItem, M3ECarouselItemInfo(
                 width: size,
-                shownFraction: CarouselKeylines.clamp((size - strategy.minItemSize) / room, 0...1),
+                shownFraction: strategy.shownFraction(of: size),
                 inset: inset
             ))
             .frame(width: strategy.itemSize)

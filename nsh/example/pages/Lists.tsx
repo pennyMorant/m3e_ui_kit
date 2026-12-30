@@ -1,7 +1,9 @@
 // Rows, list items and choices, with the overlays they open.
 import { Scroll, signal, View } from "nsh";
 import {
+  M3EBottomSheet,
   M3EBottomSheetScaffold,
+  M3EButton,
   M3EConfirmDialog,
   M3EExpandablePillTile,
   M3EIcon,
@@ -27,6 +29,8 @@ export function Lists() {
   const currency = signal("USD");
   const account = signal(0);
   const queue = signal(false);
+  const filtering = signal(false);
+  const month = signal(true);
   const entries = signal(["Coffee", "Lunch", "Taxi"]);
   return (
     <>
@@ -90,6 +94,15 @@ export function Lists() {
             </M3ESwipeToDismissBox>
           )}
         </Each>
+      </Section>
+      <Section title="A bottom sheet">
+        <M3EButton variant="tonal" label="Filter the entries" onPress={() => filtering.set(true)} />
+        <M3EBottomSheet open={filtering()} onOpenChange={filtering.set} title="Filter" subtitle="What the list shows">
+          <M3ESegmentedCardList>
+            <M3EToggleRow title="Only this month" checked={month()} onChange={month.set} />
+            <M3ESettingRow title="Done" onPress={() => filtering.set(false)} />
+          </M3ESegmentedCardList>
+        </M3EBottomSheet>
       </Section>
       <Section title="A bottom sheet that stays">
         <View style={{ height: 320, borderRadius: 16, overflow: "hidden" }}>

@@ -12,6 +12,7 @@ import {
 } from "m3e-ui-kit";
 import { Buttons } from "./pages/Buttons";
 import { Display } from "./pages/Display";
+import { FlexiblePage } from "./pages/Flexible";
 import { Forms } from "./pages/Forms";
 import { Lists } from "./pages/Lists";
 import { Navigation } from "./pages/Navigation";
@@ -65,6 +66,7 @@ export function App() {
           />
         </View>
       </M3ENavigationSuiteScaffold>
+      <FlexiblePage />
     </M3ESnackBarHost>
   );
 }

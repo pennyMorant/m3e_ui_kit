@@ -4,6 +4,15 @@
 <dict>
 	<key>CFBundleIdentifier</key>
 	<string>io.github.pennymorant.m3e.gallery</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>M3EGallery</string>
 	<key>CFBundleName</key>

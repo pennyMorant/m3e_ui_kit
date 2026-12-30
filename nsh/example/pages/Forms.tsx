@@ -2,8 +2,10 @@
 import { safeArea, Scroll, signal, View } from "nsh";
 import {
   M3EAmountField,
+  M3EButton,
   M3ECheckbox,
   M3EConfirmButton,
+  M3EDatePicker,
   M3EDatePickerDialog,
   type M3EDateRange,
   M3EDateRangePickerDialog,
@@ -18,6 +20,7 @@ import {
   M3ESettingRow,
   M3ESlider,
   M3EStepSliderCard,
+  M3EText,
   M3ETimePickerDialog,
 } from "m3e-ui-kit";
 import { Section } from "./Section";
@@ -42,6 +45,8 @@ export function Forms() {
   const due = signal<string | null>("2026-12-31");
   const trip = signal<M3EDateRange | null>(["2026-12-10", "2026-12-23"]);
   const at = signal("18:30");
+  const day = signal("2025-06-10");
+  const calendar = signal(false);
   const wrong = () => (Number(amount()) > 0 ? null : "Enter an amount greater than 0.");
   return (
     <>
@@ -132,6 +137,15 @@ export function Forms() {
           value={at()}
           onChange={at.set}
         />
+        <M3EButton
+          variant="tonal"
+          label={calendar() ? "Hide the calendar" : "Show a calendar in the page"}
+          onPress={() => calendar.update((shown) => !shown)}
+        />
+        <If when={calendar()}>
+          <M3EText role="supporting">{`In the page: ${day()}`}</M3EText>
+          <M3EDatePicker value={day()} onChange={day.set} />
+        </If>
       </Section>
       <Section title="Sliders">
         <M3ERangeSlider accessibilityLabel="Price" max={500} divisions={10} value={price()} onChange={price.set} />

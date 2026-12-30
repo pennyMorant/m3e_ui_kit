@@ -300,6 +300,13 @@ struct CarouselStrategy {
     /// The smallest an item is while the carousel rests.
     let minItemSize: CGFloat
 
+    /// How far along `size` is from the narrowest an item gets, 0, to its
+    /// full size, 1; 1 too where every item is the same size.
+    func shownFraction(of size: CGFloat) -> CGFloat {
+        let room = itemSize - minItemSize
+        return room >= 1 ? CarouselKeylines.clamp((size - minItemSize) / room, 0...1) : 1
+    }
+
     private let lines: [CarouselKeyline]
     private let starts: [[CarouselKeyline]], ends: [[CarouselKeyline]]
     private let startShift: CGFloat, endShift: CGFloat

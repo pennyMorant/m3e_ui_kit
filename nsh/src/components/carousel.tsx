@@ -29,7 +29,7 @@ import { Button } from "nsh/base";
 import { direction } from "../primitives/direction";
 import { M3EHaptics } from "../primitives/haptics";
 import { m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
-import { hero, multiBrowse, type Strategy, strategyOf, uncontained } from "./keylines";
+import { hero, multiBrowse, shownOf, type Strategy, strategyOf, uncontained } from "./keylines";
 
 /** Compose's `HorizontalMultiBrowseCarousel`, `HorizontalCenteredHeroCarousel` and `HorizontalUncontainedCarousel`. */
 export type M3ECarouselVariant = "multiBrowse" | "hero" | "uncontained";
@@ -210,7 +210,7 @@ export function M3ECarousel(props: {
     const inset = (size: number) => (full() - size) / 2;
     const sign = () => (rtl() ? -1 : 1);
     const mask: M3ECarouselMask = {
-      shown: () => of((size) => (size - strategy()!.smallest) / Math.max(1, full() - strategy()!.smallest)),
+      shown: () => of((size) => shownOf(strategy()!, size)),
       inset: () => of((size) => sign() * inset(size)),
     };
     // Two views of the item's size, each moved to one side, show between

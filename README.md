@@ -61,7 +61,7 @@ Then see [the guide](docs/README.md): [theming](docs/theming.md) and
 
 ```bash
 # Shared values, cross-kit checks, the KMP kit's API docs and the guide
-python3 tools/gen_tokens.py --check && python3 tools/check_kits.py && python3 tools/check_docs.py
+python3 tools/gen_tokens.py --check && python3 tools/check_kits.py && python3 tools/check_examples.py && python3 tools/check_docs.py
 
 # Flutter
 cd flutter && flutter analyze && flutter test

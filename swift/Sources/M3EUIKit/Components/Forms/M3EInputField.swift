@@ -147,6 +147,9 @@ public struct M3EInputField<Trailing: View>: View {
                         .accessibilityHidden(true)
                 }
                 TextField(text: $text, prompt: fieldPrompt, axis: axis) { title }
+                    // iOS drops a field's name for its prompt, and an empty
+                    // prompt leaves it none.
+                    .accessibilityLabel(title)
                     .textFieldStyle(.plain)
                     .font(type.body)
                     .foregroundStyle(FormsDisabled.style(.primary, isEnabled: isEnabled))

@@ -21,6 +21,7 @@ import {
   M3EStatBentoCard,
   M3EText,
 } from "m3e-ui-kit";
+import { Cards } from "./Cards";
 import { Section } from "./Section";
 
 const months = [120, 340, 260, 90, 410, 300].map((value, index) => ({
@@ -80,6 +81,7 @@ export function Display() {
           </M3ECard>
         </View>
       </Section>
+      <Cards />
       <Section title="Progress">
         <M3ELinearProgress accessibilityLabel="Budget used" progress={progress()} />
         <M3ELinearWavyProgress accessibilityLabel="Download" progress={progress()} />

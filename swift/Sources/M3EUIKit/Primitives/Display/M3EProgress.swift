@@ -68,6 +68,9 @@ public struct M3EAnimatedRingProgress<Center: View>: View {
                 .trim(from: 0, to: progress)
                 .stroke(.tint, style: StrokeStyle(lineWidth: thickness, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                // From the top, clockwise, in every language: right to left
+                // SwiftUI would mirror the rotation, to start at the bottom.
+                .environment(\.layoutDirection, .leftToRight)
                 .animation(reduceMotion ? nil : DisplayProgress.spring, value: progress)
             center
                 .minimumScaleFactor(0.5)

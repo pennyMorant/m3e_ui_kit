@@ -39,6 +39,7 @@ public struct M3EAmountField: View {
     @Environment(\.labelsVisibility) private var labelsVisibility
     @Environment(\.locale) private var locale
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.layoutDirection) private var layoutDirection
 
     /// An amount field labelled with a localized key.
     ///
@@ -142,6 +143,12 @@ public struct M3EAmountField: View {
             #if os(iOS)
             .keyboardType(.decimalPad)
             #endif
+            // A figure is written left to right in every language, which iOS
+            // aligns to the left: right to left, away from its symbol.
+            .multilineTextAlignment(layoutDirection == .rightToLeft ? .trailing : .leading)
+            .environment(\.layoutDirection, .leftToRight)
+            // iOS drops a field's name for its prompt.
+            .accessibilityLabel(title)
             .accessibilityLabel { label in
                 label
                 Text(verbatim: currencySymbol)

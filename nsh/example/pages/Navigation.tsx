@@ -1,6 +1,7 @@
 // The navigation components that the app's own frame does not show.
 import { signal, View } from "nsh";
 import {
+  animateM3ERail,
   animateM3EToolbar,
   type M3EAppBarAction,
   M3EAppBarActions,
@@ -17,8 +18,10 @@ import {
   M3EText,
   M3ETopAppBar,
   M3EVerticalDragHandle,
+  M3EWideNavigationRail,
   m3eColors,
 } from "m3e-ui-kit";
+import { flexible } from "./Flexible";
 import { Section } from "./Section";
 
 const icon = (name: M3EIconName) => (color: string) => <M3EIcon name={name} color={color} />;
@@ -27,12 +30,19 @@ const places: M3EDestination[] = [
   { label: "Search", icon: icon("search"), badge: 3 },
   { label: "Alerts", icon: icon("errorOutline"), badge: true },
 ];
+const boxes: M3EDestination[] = [
+  { label: "Received", icon: icon("inbox") },
+  { label: "Sent", icon: icon("check"), badge: 3 },
+  { label: "Junk", icon: icon("errorOutline") },
+];
 
 export function Navigation() {
   const primary = signal(0);
   const secondary = signal(1);
   const place = signal(0);
   const railOpen = signal(false);
+  const railWide = signal(false);
+  const box = signal(0);
   const toolbarOpen = signal(true);
   const split = signal(120);
   let from = 120;
@@ -59,6 +69,12 @@ export function Navigation() {
           <M3EAppBarActions actions={actions.map((action) => ({ ...action, label: `${action.label} here` }))} />
         </View>
       </Section>
+      <Section title="Flexible app bars">
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <M3EButton variant="tonal" label="Medium" onPress={() => flexible.set("medium")} />
+          <M3EButton variant="tonal" label="Large" onPress={() => flexible.set("large")} />
+        </View>
+      </Section>
       <Section title="Tabs">
         <M3ETabRow
           accessibilityLabel="Kind"
@@ -77,6 +93,26 @@ export function Navigation() {
       </Section>
       <Section title="Material's short bar">
         <M3EShortNavigationBar destinations={places} index={place()} onSelect={place.set} />
+      </Section>
+      <Section title="Navigation rail">
+        <View style={{ flexDirection: "row", height: 360, borderRadius: 16, overflow: "hidden" }}>
+          <M3EWideNavigationRail
+            expanded={railWide()}
+            header={
+              <M3EIconButton
+                accessibilityLabel={railWide() ? "Collapse the rail" : "Expand the rail"}
+                icon={icon("menu")}
+                onPress={() => {
+                  animateM3ERail();
+                  railWide.update((wide) => !wide);
+                }}
+              />
+            }
+            destinations={boxes}
+            index={box()}
+            onSelect={box.set}
+          />
+        </View>
       </Section>
       <Section title="Floating toolbar">
         <M3EFloatingToolbar
