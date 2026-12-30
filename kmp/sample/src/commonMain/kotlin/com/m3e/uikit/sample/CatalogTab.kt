@@ -74,7 +74,6 @@ import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Web
 import androidx.compose.material.icons.rounded.WebAsset
 import androidx.compose.material3.AppBarRow
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
@@ -99,7 +98,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.ModalWideNavigationRail
 import androidx.compose.material3.OutlinedToggleButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
@@ -135,12 +133,14 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EAddFab
 import com.m3e.uikit.components.M3EAmountField
@@ -377,6 +377,7 @@ private val albums = listOf("Coast", "Forest", "Desert", "Glacier", "Canyon", "M
 @Composable
 private fun CarouselsDemo() {
     val shape = MaterialTheme.shapes.extraLarge
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val item: @Composable CarouselItemScope.(Int) -> Unit = { index ->
         val cs = MaterialTheme.colorScheme
         val (color, onColor) = listOf(
@@ -396,7 +397,11 @@ private fun CarouselsDemo() {
                     .graphicsLayer {
                         // Stays in sight, and fades as its item narrows.
                         val info = carouselItemDrawInfo
-                        translationX = info.maskRect.left
+                        translationX = if (rtl) {
+                            info.maskRect.right - info.maxSize
+                        } else {
+                            info.maskRect.left
+                        }
                         val small = 56.dp.toPx()
                         alpha = ((info.size - small) / (info.maxSize - small).coerceAtLeast(1f)).coerceIn(0f, 1f)
                     }

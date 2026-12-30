@@ -128,3 +128,16 @@ test("the flexible app bar is as tall as its title, over the page", async () => 
   await app.scroll("Row 5", 400);
   expect(app.shows("Accounts")).toBe(true);
 });
+
+test("in a narrow window the bar cuts its label short, and every item keeps its room", async () => {
+  const app = await start({ width: 330 });
+  const items = () => pages.map((tab) => app.layout(`role:tab[${tab}]`)!);
+  const pages = ["Buttons", "Lists", "Forms", "Navigation", "Display"];
+  for (const tab of ["Navigation", "Display"]) {
+    await app.press(`role:tab[${tab}]`);
+    await app.waitUntil(() => selected(app, tab) === true);
+    for (const { width } of items()) expect(width).toBeGreaterThanOrEqual(48);
+    expect(items()[0]!.x).toBeGreaterThanOrEqual(0);
+    expect(items()[4]!.x + items()[4]!.width).toBeLessThanOrEqual(330);
+  }
+});

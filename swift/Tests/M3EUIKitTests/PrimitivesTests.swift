@@ -244,12 +244,15 @@ struct DisplayCapsuleBarChartTests {
         #expect(DisplayBarChart.adjusted(0, by: -1, count: 3) == nil)
     }
 
-    @Test("Bars are 62% of their slot, at least 10 points wide")
+    @Test("Bars are 62% of their slot, 10 to 32 points wide")
     func barWidth() {
         let week = DisplayBarChart.Layout(plotWidth: 350, count: 7, chartHeight: 132)
         #expect(week.barWidthPoints == 31)
         let crowded = DisplayBarChart.Layout(plotWidth: 300, count: 100, chartHeight: 132)
         #expect(crowded.barWidthPoints == 10)
+        let tablet = DisplayBarChart.Layout(plotWidth: 1100, count: 7, chartHeight: 132)
+        #expect(tablet.barWidthPoints == 32)
+        #expect(tablet.heightRatio(value: 37, maxValue: 100) == 0.37)
         let unmeasured = DisplayBarChart.Layout(plotWidth: 0, count: 7, chartHeight: 132)
         #expect(unmeasured.barWidthPoints == nil)
     }

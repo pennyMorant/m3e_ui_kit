@@ -16,7 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:m3e_ui_kit/src/primitives/m3e_capsule_bar_chart.dart'
-    show capsuleLabelShown, capsuleLabelStep, capsuleMaxValue;
+    show capsuleBarWidth, capsuleLabelShown, capsuleLabelStep, capsuleMaxValue;
 import 'package:material_ui/material_ui.dart';
 
 import 'support/springs.dart';
@@ -375,7 +375,7 @@ void main() {
     });
 
     testWidgets('lays the bars out 8dp apart, equally wide, each a capsule '
-        '62% of its column in a full-height track', (tester) async {
+        '32 wide at most in a full-height track', (tester) async {
       await tester.pumpWidget(_app(chart()));
       // 300 less 18 on each side, less one gap, in two.
       const column = (300 - 36 - 8) / 2;
@@ -387,7 +387,7 @@ void main() {
       expect(tue.canvas.left, 18 + column + 8);
       expect(tue.canvas.right, 300 - 18);
 
-      const barWidth = column * 0.62;
+      const barWidth = 32.0;
       const left = (column - barWidth) / 2;
       const radius = Radius.circular(barWidth / 2);
       expect(mon.drawn, hasLength(2));
@@ -396,11 +396,10 @@ void main() {
         RRect.fromLTRBR(left, 0, left + barWidth, 132, radius),
       );
       expect(mon.drawn[0].$2, isSameColorAs(_trackColor(_cs)));
-      // Mon: half of Tue's value, 66, but never lower than it is wide.
-      expect(barWidth, greaterThan(66));
+      // Mon: half of Tue's value.
       expect(
         mon.drawn[1].$1,
-        RRect.fromLTRBR(left, 132 - barWidth, left + barWidth, 132, radius),
+        RRect.fromLTRBR(left, 66, left + barWidth, 132, radius),
       );
       expect(
         mon.drawn[1].$2,
@@ -459,6 +458,33 @@ void main() {
         _bar(tester, 0).drawn.last.$1.height,
         moreOrLessEquals(_bar(tester, 0).canvas.width * 0.62),
       );
+    });
+
+    testWidgets('on a tablet the bars stay narrow, and tell their values '
+        'apart', (tester) async {
+      expect(capsuleBarWidth(8), 10);
+      expect(capsuleBarWidth(40), closeTo(24.8, 1e-9));
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _app(
+          M3ECapsuleBarChart(
+            data: const [
+              M3EBarDatum(label: 'Mon', value: 40, formattedValue: '40'),
+              M3EBarDatum(label: 'Tue', value: 50, formattedValue: '50'),
+              M3EBarDatum(label: 'Wed', value: 100, formattedValue: '100'),
+            ],
+            selectedIndex: 0,
+            onSelected: (_) {},
+          ),
+          width: 1000,
+        ),
+      );
+      final bars = [for (var i = 0; i < 3; i++) _bar(tester, i).drawn[1].$1];
+      expect([for (final bar in bars) bar.width], everyElement(32));
+      expect(bars[0].height, closeTo(132 * 0.4, 0.01));
+      expect(bars[1].height, closeTo(132 * 0.5, 0.01));
     });
 
     testWidgets('tapping a bar plays a selection haptic, then calls '

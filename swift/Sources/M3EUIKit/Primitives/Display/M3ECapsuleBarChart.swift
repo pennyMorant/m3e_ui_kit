@@ -215,6 +215,11 @@ enum DisplayBarChart {
     /// The narrowest a bar is drawn.
     static let minimumBarWidth: CGFloat = 10
 
+    /// The widest a bar gets. A bar is never lower than it is wide, so wider
+    /// ones, on an iPad or where there are few, would all look as high as
+    /// each other.
+    static let maximumBarWidth: CGFloat = 32
+
     /// The lowest a bar is drawn, as a share of the chart's height.
     static let minimumHeightRatio = 0.08
 
@@ -278,7 +283,7 @@ enum DisplayBarChart {
         var count: Int
         var chartHeight: CGFloat
 
-        /// Each bar's width: 62% of its slot, at least 10 points; until the
+        /// Each bar's width: 62% of its slot, 10 to 32 points; until the
         /// plot's width is known, 62% of the slot as Swift Charts lays it out.
         var barWidth: MarkDimension {
             guard let width = barWidthPoints else { return .ratio(DisplayBarChart.barShareOfSlot) }
@@ -288,7 +293,8 @@ enum DisplayBarChart {
         /// Each bar's width in points, once the plot's width is known.
         var barWidthPoints: CGFloat? {
             guard plotWidth > 0, count > 0 else { return nil }
-            return max(plotWidth / CGFloat(count) * DisplayBarChart.barShareOfSlot, DisplayBarChart.minimumBarWidth)
+            let share = plotWidth / CGFloat(count) * DisplayBarChart.barShareOfSlot
+            return min(max(share, DisplayBarChart.minimumBarWidth), DisplayBarChart.maximumBarWidth)
         }
 
         /// A bar's height as a share of the chart's: its value's share of

@@ -54,6 +54,72 @@ Future<void> _pumpBar(
 }
 
 void main() {
+  testWidgets('the bar lays out in a row that does not bound its width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: M3ETheme.light(),
+        home: Scaffold(
+          body: Row(
+            children: [
+              IntrinsicHeight(
+                child: M3EShellNavBar(
+                  currentIndex: 0,
+                  destinations: _items,
+                  onDestinationSelected: (_) {},
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byTooltip('Home')).width, greaterThan(48));
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets('on a narrow window no frame of a move or a drag runs over, '
+        '${direction.name}', (tester) async {
+      tester.view.physicalSize = const Size(200, 400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final selections = <int>[];
+      for (final index in [0, 2, 1, 0]) {
+        await _pumpBar(
+          tester,
+          currentIndex: index,
+          selections: selections,
+          direction: direction,
+          settle: false,
+        );
+        for (var frame = 0; frame < 30; frame++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(tester.takeException(), isNull);
+          expect(
+            tester.getSize(find.byType(M3EShellNavBar)).width,
+            lessThanOrEqualTo(200),
+          );
+        }
+      }
+      final last = tester.getCenter(find.byTooltip('Settings'));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byTooltip('Home')),
+      );
+      final step = (last - tester.getCenter(find.byTooltip('Home'))) / 10;
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(step);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(selections, [2]);
+    });
+  }
+
   for (final reduced in [false, true]) {
     testWidgets('a label too long for the window is cut short, and the other '
         'destinations keep their room${reduced ? ', reduced motion' : ''}', (

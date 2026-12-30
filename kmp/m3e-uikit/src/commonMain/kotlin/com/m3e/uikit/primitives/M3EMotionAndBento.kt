@@ -505,7 +505,7 @@ fun M3ECapsuleBarChart(
                                     .fillMaxWidth()
                                     .height(chartHeight),
                             ) {
-                                val barW = (size.width * 0.62f).coerceAtLeast(10.dp.toPx())
+                                val barW = capsuleBarWidth(size.width.toDp()).toPx()
                                 val left = (size.width - barW) / 2f
                                 val radius = CornerRadius(barW / 2f, barW / 2f)
 
@@ -579,6 +579,13 @@ internal fun capsuleMaxValue(data: List<M3EBarDatum>): Float {
     val largest = data.maxOfOrNull { if (it.value.isFinite()) it.value else 0f } ?: 0f
     return if (largest > 0f) largest else 1f
 }
+
+/**
+ * How wide a bar of [M3ECapsuleBarChart] is in a [column]: 62% of it, 10 to
+ * 32dp. A bar is never lower than it is wide, so wider ones, on a wide window
+ * or where there are few, would all look as high as each other.
+ */
+internal fun capsuleBarWidth(column: Dp): Dp = (column * 0.62f).coerceIn(10.dp, 32.dp)
 
 /**
  * Every how many of its [count] bars [M3ECapsuleBarChart] shows a label: 1

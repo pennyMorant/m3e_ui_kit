@@ -65,7 +65,7 @@ class M3EBarDatum {
 /// onSurfaceVariant) and, at the other end, its formatted value
 /// (`compactMetric`, primary, cents not dimmed). 14dp below, the bars, side
 /// by side, equally wide and 8dp apart, each a capsule 62% as wide as its
-/// column in a full-height track ([chartHeight] tall) of
+/// column, 32dp at most, in a full-height track ([chartHeight] tall) of
 /// surfaceContainerHighest at 55%, with its label (`chipLabel`) 6dp under
 /// it. The selected bar and its label are primary; the others are primary
 /// at 72% with an onSurfaceVariant label. A change of a bar's height
@@ -430,7 +430,6 @@ class _CapsuleBarState extends State<_CapsuleBar>
                   barColor: selected
                       ? cs.primary
                       : cs.primary.withValues(alpha: _unselectedBarAlpha),
-                  minBarWidth: 10,
                 ),
               ),
             ),
@@ -638,27 +637,30 @@ const double _trackAlpha = 0.55;
 /// across the golden seeds, light and dark.
 const double _unselectedBarAlpha = 0.72;
 
+/// How wide a bar is in a [column]: 62% of it, 10 to 32. A bar is never
+/// lower than it is wide, so wider ones, on a wide window or where there are
+/// few, would all look as high as each other. KMP's `capsuleBarWidth`.
+double capsuleBarWidth(double column) =>
+    (column * 0.62).clamp(10.0, 32.0).toDouble();
+
 /// KMP's bar drawing: a capsule track the canvas's height, and the bar at
-/// the bottom of it, both 62% of the canvas's width (at least
-/// [minBarWidth]), centred.
+/// the bottom of it, both [capsuleBarWidth] wide, centred.
 class _CapsulePainter extends CustomPainter {
   _CapsulePainter({
     required this.ratio,
     required this.hasBar,
     required this.trackColor,
     required this.barColor,
-    required this.minBarWidth,
   }) : super(repaint: ratio);
 
   final Animation<double> ratio;
   final bool hasBar;
   final Color trackColor;
   final Color barColor;
-  final double minBarWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final barWidth = math.max(size.width * 0.62, minBarWidth);
+    final barWidth = capsuleBarWidth(size.width);
     final left = (size.width - barWidth) / 2;
     final radius = Radius.circular(barWidth / 2);
     canvas.drawRRect(
@@ -688,6 +690,5 @@ class _CapsulePainter extends CustomPainter {
       ratio != oldDelegate.ratio ||
       hasBar != oldDelegate.hasBar ||
       trackColor != oldDelegate.trackColor ||
-      barColor != oldDelegate.barColor ||
-      minBarWidth != oldDelegate.minBarWidth;
+      barColor != oldDelegate.barColor;
 }

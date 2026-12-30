@@ -20,8 +20,7 @@ button, dark theme, 1.8× text, a tablet, right to left. What is found gets a
 test first, then the fix.
 
 - [x] Flutter and KMP Catalog, on an Android 15 emulator: touch, back, dark
-      theme with 1.8× text
-- [ ] The same on a tablet and right to left
+      theme with 1.8× text, a tablet, right to left
 - [ ] SwiftUI and NSH, on iOS and Android
 - [ ] A real phone of each platform
 

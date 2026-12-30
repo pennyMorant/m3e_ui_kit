@@ -276,7 +276,8 @@ export function M3ECapsuleBarChart(props: {
                     accessible={false}
                     style={{ alignSelf: "stretch", height: height() }}
                     draw={(cx, { width, height }) => {
-                      const bar = Math.max(10, width * 0.62);
+                      // Never lower than it is wide: wider ones would all look as high as each other.
+                      const bar = Math.min(32, Math.max(10, width * 0.62));
                       const left = (width - bar) / 2;
                       cx.fillStyle = withAlpha(m3eColors().surfaceContainerHighest, 0.55);
                       cx.beginPath();

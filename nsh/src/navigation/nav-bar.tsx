@@ -180,6 +180,8 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
       {...pan.panHandlers}
       style={{
         alignSelf: "center",
+        // No wider than the window: the current item's label gives way first.
+        maxWidth: "100%",
         minHeight: props.style?.minHeight ?? 64,
         padding: padding(),
         borderRadius: 999,

@@ -1,5 +1,6 @@
 package com.m3e.uikit.primitives
 
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -19,6 +20,13 @@ class M3ECapsuleBarChartTest {
         assertEquals(0.005f, capsuleMaxValue(bars(0.002f, 0.005f)))
         assertEquals(1e-6f, capsuleMaxValue(bars(1e-6f)))
         assertEquals(120f, capsuleMaxValue(bars(42f, 120f, 3f)))
+    }
+
+    @Test
+    fun aBarIsNeitherTooThinNorTooWide() {
+        assertEquals(10.dp, capsuleBarWidth(8.dp))
+        assertEquals(24.8.dp, capsuleBarWidth(40.dp))
+        assertEquals(32.dp, capsuleBarWidth(160.dp))
     }
 
     @Test

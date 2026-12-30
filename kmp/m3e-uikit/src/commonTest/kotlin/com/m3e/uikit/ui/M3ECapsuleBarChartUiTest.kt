@@ -119,9 +119,9 @@ class M3ECapsuleBarChartUiTest : UiTest() {
         return Rect(slot.left, top, slot.right, top + with(density) { 132.dp.toPx() })
     }
 
-    /** The width of the bar (and its track) in [slot]: 62% of its column, at least 10dp. */
+    /** The width of the bar (and its track) in [slot]: 62% of its column, 10 to 32dp. */
     private fun ComposeUiTest.barWidth(slot: Rect): Float = with(density) {
-        maxOf((slot.width - 8.dp.toPx()) * 0.62f, 10.dp.toPx())
+        ((slot.width - 8.dp.toPx()) * 0.62f).coerceIn(10.dp.toPx(), 32.dp.toPx())
     }
 
     private fun PixelMap.at(x: Float, y: Float) = this[x.toInt(), y.toInt()]
