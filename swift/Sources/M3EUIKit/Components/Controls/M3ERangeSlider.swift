@@ -117,13 +117,12 @@ public struct M3ERangeSlider: View {
 
     private func handle(_ knob: Knob, _ shown: ClosedRange<Double>) -> some View {
         let isHeld = drag?.knob == knob
-        let size = RangeSliderMath.knob
+        let size = isHeld && !reduceMotion ? RangeSliderMath.heldKnob : RangeSliderMath.knob
         return Capsule()
             .fill(isHeld ? AnyShapeStyle(.clear) : AnyShapeStyle(isEnabled ? Color.white : Color(white: 0.9)))
             .shadow(color: .black.opacity(isHeld ? 0 : 0.18), radius: 4, y: 2)
-            .glassEffect(isHeld ? .clear : .identity, in: .capsule)
             .frame(width: size.width, height: size.height)
-            .scaleEffect(isHeld && !reduceMotion ? 1.3 : 1)
+            .glassEffect(isHeld ? .clear : .identity, in: .capsule)
             .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: isHeld)
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: RangeSliderMath.name(knob, in: locale)))
@@ -181,6 +180,8 @@ enum RangeSliderMath {
     /// iOS 26's slider: its track and its knob.
     static let track: CGFloat = 6
     static let knob = CGSize(width: 38, height: 24)
+    /// Its knob under the finger.
+    static let heldKnob = CGSize(width: 58, height: 38)
     /// iOS's smallest target, and a knob's, a little wider than it.
     static let height: CGFloat = 44
     static let grip: CGFloat = 48
