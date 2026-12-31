@@ -57,6 +57,7 @@ export function Lists() {
             onChange={currency.set}
           />
           <M3ESettingRow title="Delete everything" onPress={() => deleting.set(true)} />
+          <M3ESettingRow title="Version" value="1.0.0" />
         </M3ESegmentedCardList>
       </Section>
       <Section title="Radio Buttons">

@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../platform/m3e_large_text.dart';
 import '../primitives/m3e_icon_badge.dart';
 import '../primitives/m3e_state_layer.dart';
 import '../theme/m3e_typography.dart';
@@ -31,7 +32,7 @@ Color _rowTone(ColorScheme cs, Color color, {required bool enabled}) =>
 /// so it turns round in a right-to-left layout. The value takes at most half
 /// the width it shares with the title (less the 8dp between), and wraps past
 /// that, so that with large text the title keeps the rest, as in the KMP
-/// row.
+/// row. At text half as large again or larger it goes under the title.
 ///
 /// Tapping it plays a selection haptic, then calls [onTap]. Its press ripple
 /// is Compose's `clickable`'s: the theme ripple in the content colour
@@ -39,8 +40,11 @@ Color _rowTone(ColorScheme cs, Color color, {required bool enabled}) =>
 /// is one node that says its texts and can be tapped, without the button
 /// role, as Compose's `clickable` without a role.
 ///
-/// With a null [onTap] it is disabled, as the KMP row with `enabled =
-/// false`: it takes no taps or focus, and every part is in Compose's colour
+/// With a null [onTap] it only shows something, such as the app's version,
+/// as a [ListTile] without one: it takes no taps or focus, and has no
+/// chevron.
+///
+/// With [enabled] false it is disabled, as the KMP row: it takes no taps or focus, and every part is in Compose's colour
 /// for a disabled list item, `onSurface` at 38%, the badge too (its icon in
 /// that colour, on that colour at 9%). Assistive tech hears that it is
 /// disabled.
@@ -55,6 +59,7 @@ class M3ESettingRow extends StatelessWidget {
     this.iconColor,
     this.trailingText,
     this.showChevron = true,
+    this.enabled = true,
   });
 
   /// The row's title.
@@ -63,7 +68,8 @@ class M3ESettingRow extends StatelessWidget {
   /// Called when the row is tapped, after a selection haptic: the KMP row's
   /// `onClick`.
   ///
-  /// Null disables the row, as `enabled = false` does the KMP row's.
+  /// Null for a row that only shows something. To disable one that can
+  /// otherwise be tapped, set [enabled] to false.
   final VoidCallback? onTap;
 
   /// A line under [title]; none when null or blank.
@@ -80,8 +86,13 @@ class M3ESettingRow extends StatelessWidget {
   /// null or blank.
   final String? trailingText;
 
-  /// Whether to show the trailing chevron. Defaults to true.
+  /// Whether to show the trailing chevron, on a row with an [onTap].
+  /// Defaults to true.
   final bool showChevron;
+
+  /// Whether the row takes taps and focus: the KMP row's `enabled`.
+  /// Defaults to true.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +102,10 @@ class M3ESettingRow extends StatelessWidget {
     final trailingText = this.trailingText;
     final icon = this.icon;
     final onTap = this.onTap;
-    final enabled = onTap != null;
+    final value = trailingText != null && trailingText.trim().isNotEmpty
+        ? trailingText
+        : null;
+    final stacked = m3eStacksForLargeText(context);
     Color tone(Color color) => _rowTone(cs, color, enabled: enabled);
     return SizedBox(
       width: double.infinity,
@@ -101,7 +115,7 @@ class M3ESettingRow extends StatelessWidget {
         child: Semantics(
           enabled: enabled ? null : false,
           child: InkWell(
-            onTap: onTap == null
+            onTap: onTap == null || !enabled
                 ? null
                 : () {
                     M3EHaptics.selectionClick();
@@ -127,8 +141,7 @@ class M3ESettingRow extends StatelessWidget {
                     const SizedBox(width: 14),
                   ],
                   Expanded(
-                    child:
-                        trailingText != null && trailingText.trim().isNotEmpty
+                    child: value != null && !stacked
                         ? _TitleAndValue(
                             title: _RowTexts(
                               title: title,
@@ -136,7 +149,7 @@ class M3ESettingRow extends StatelessWidget {
                               enabled: enabled,
                             ),
                             value: Text(
-                              trailingText,
+                              value,
                               textAlign: TextAlign.end,
                               style: typography.supportingLabel.copyWith(
                                 color: tone(cs.primary),
@@ -146,10 +159,11 @@ class M3ESettingRow extends StatelessWidget {
                         : _RowTexts(
                             title: title,
                             subtitle: subtitle,
+                            value: value,
                             enabled: enabled,
                           ),
                   ),
-                  if (showChevron) ...[
+                  if (showChevron && onTap != null) ...[
                     const SizedBox(width: 6),
                     // Compose's AutoMirrored KeyboardArrowRight: the same
                     // glyph, turned round in a right-to-left layout.
@@ -318,10 +332,14 @@ class _RowTexts extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.enabled,
+    this.value,
   });
 
   final String title;
   final String? subtitle;
+
+  /// A setting row's value, where large text puts it under the title.
+  final String? value;
   final bool enabled;
 
   @override
@@ -345,6 +363,15 @@ class _RowTexts extends StatelessWidget {
             subtitle,
             style: typography.supporting.copyWith(
               color: _rowTone(cs, cs.onSurfaceVariant, enabled: enabled),
+            ),
+          ),
+        ],
+        if (value case final value?) ...[
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: typography.supportingLabel.copyWith(
+              color: _rowTone(cs, cs.primary, enabled: enabled),
             ),
           ),
         ],

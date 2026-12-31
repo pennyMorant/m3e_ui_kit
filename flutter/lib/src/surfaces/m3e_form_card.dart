@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_large_text.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
 
@@ -38,6 +39,13 @@ class M3EFormCard extends StatelessWidget {
   /// The card's fill; the scheme's surfaceContainerLow when null.
   final Color? backgroundColor;
 
+  /// A heading, so that headings lead from one form section to the next, as
+  /// in the KMP card.
+  Widget _title(BuildContext context, String title) => Semantics(
+    header: true,
+    child: Text(title, style: context.m3eTypography.cardTitle),
+  );
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -54,25 +62,22 @@ class M3EFormCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (title != null || trailing != null) ...[
-              Row(
-                children: [
-                  if (title != null)
-                    Expanded(
-                      // A heading, so that headings lead from one form section
-                      // to the next, as in the KMP card.
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          title!,
-                          style: context.m3eTypography.cardTitle,
-                        ),
-                      ),
-                    )
-                  else
-                    const Spacer(),
-                  ?trailing,
-                ],
-              ),
+              if (title != null &&
+                  trailing != null &&
+                  m3eStacksForLargeText(context)) ...[
+                _title(context, title!),
+                const SizedBox(height: 4),
+                trailing!,
+              ] else
+                Row(
+                  children: [
+                    if (title != null)
+                      Expanded(child: _title(context, title!))
+                    else
+                      const Spacer(),
+                    ?trailing,
+                  ],
+                ),
               const SizedBox(height: 12),
             ],
             child,

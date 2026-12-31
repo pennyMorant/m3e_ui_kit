@@ -2,11 +2,13 @@ package com.m3e.uikit.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -20,6 +22,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EConfirmButton
 import com.m3e.uikit.components.M3EExpandablePillTile
+import com.m3e.uikit.components.M3EFormCard
+import com.m3e.uikit.components.M3EInlineErrorCard
 import com.m3e.uikit.components.M3ESelectablePillChip
 import com.m3e.uikit.components.M3ESettingRow
 import com.m3e.uikit.primitives.M3EBarDatum
@@ -82,14 +86,22 @@ class M3ELongTextUiTest : UiTest() {
     }
 
     @Test
-    fun aSettingRowsLongValueLeavesTheTitleHalfTheRow() = runComposeUiTest {
+    fun whatSitsBesideATextGoesUnderIt() = runComposeUiTest {
         showLarge {
-            M3ESettingRow(title = "Language", onClick = {}, trailingText = "English (United Kingdom)")
+            Column {
+                M3ESettingRow(title = "Language", onClick = {}, trailingText = "English (United Kingdom)")
+                M3EFormCard(title = "Welcome back", trailing = { Text("Create") }) {}
+                M3EInlineErrorCard(message = "No connection", onRetry = {}, retryLabel = "Retry")
+            }
         }
-        val screen = with(density) { 360.dp.toPx() }
-        assertTrue(widthOf("English (United Kingdom)") <= screen / 2, "the value takes at most half")
-        // The title is whole on its line, not broken in the middle.
-        assertEquals(1, linesOf("Language"))
+        fun bounds(text: String) = onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        for ((text, under) in listOf(
+            "Language" to "English (United Kingdom)",
+            "Welcome back" to "Create",
+            "No connection" to "Retry",
+        )) {
+            assertTrue(bounds(under).top >= bounds(text).bottom, "$under under $text")
+        }
     }
 
     @Test

@@ -8,11 +8,13 @@ class M3EAddFab extends StatefulWidget
   final double size
   final void Function()? onPressed
 class M3EAmountField extends StatefulWidget
-  const M3EAmountField({Key? key, required String value, required void Function(String) onChanged, bool enabled = true, String? labelText, String currencySymbol = r'$', bool isError = false, String? hintText, void Function(String)? onSubmitted})
+  const M3EAmountField({Key? key, required String value, required void Function(String) onChanged, bool enabled = true, String? labelText, String currencySymbol = r'$', bool isError = false, String? hintText, void Function(String)? onSubmitted, FocusNode? focusNode, bool autofocus = false})
+  final FocusNode? focusNode
   final String currencySymbol
   final String value
   final String? hintText
   final String? labelText
+  final bool autofocus
   final bool enabled
   final bool isError
   final void Function(String) onChanged
@@ -548,7 +550,8 @@ abstract final class M3EInputDecoration
   static const double focusedBorderWidth
   static const double unfocusedBorderWidth
 class M3EInputField extends StatefulWidget
-  const M3EInputField({Key? key, required String value, required void Function(String) onChanged, bool enabled = true, String? labelText, String? hintText, String? supportingText, bool isError = false, bool singleLine = true, TextInputType? keyboardType, TextInputAction? textInputAction, void Function(String)? onSubmitted, bool obscureText = false, Iterable<String>? autofillHints, Widget? prefixIcon, Widget? suffixIcon})
+  const M3EInputField({Key? key, required String value, required void Function(String) onChanged, bool enabled = true, String? labelText, String? hintText, String? supportingText, bool isError = false, bool singleLine = true, TextInputType? keyboardType, TextInputAction? textInputAction, void Function(String)? onSubmitted, bool obscureText = false, Iterable<String>? autofillHints, FocusNode? focusNode, bool autofocus = false, Widget? prefixIcon, Widget? suffixIcon})
+  final FocusNode? focusNode
   final Iterable<String>? autofillHints
   final String value
   final String? hintText
@@ -558,6 +561,7 @@ class M3EInputField extends StatefulWidget
   final TextInputType? keyboardType
   final Widget? prefixIcon
   final Widget? suffixIcon
+  final bool autofocus
   final bool enabled
   final bool isError
   final bool obscureText
@@ -892,7 +896,8 @@ class M3EScallopedBadge extends StatelessWidget
 class M3EScallopedStampPillBorder extends ShapeBorder
   const M3EScallopedStampPillBorder()
 class M3ESearchBar extends StatefulWidget
-  const M3ESearchBar({Key? key, required String query, required void Function(String) onChanged, String? hintText, String? clearSemanticLabel, void Function(String)? onSearch, bool enabled = true})
+  const M3ESearchBar({Key? key, required String query, required void Function(String) onChanged, String? hintText, String? clearSemanticLabel, void Function(String)? onSearch, FocusNode? focusNode, bool enabled = true})
+  final FocusNode? focusNode
   final String query
   final String? clearSemanticLabel
   final String? hintText
@@ -963,12 +968,13 @@ enum M3ESelectablePillStyle
   static const M3ESelectablePillStyle filled
   static const M3ESelectablePillStyle filledSelectedOutlineRest
 class M3ESettingRow extends StatelessWidget
-  const M3ESettingRow({Key? key, required String title, required void Function()? onTap, String? subtitle, IconData? icon, Color? iconColor, String? trailingText, bool showChevron = true})
+  const M3ESettingRow({Key? key, required String title, required void Function()? onTap, String? subtitle, IconData? icon, Color? iconColor, String? trailingText, bool showChevron = true, bool enabled = true})
   final Color? iconColor
   final IconData? icon
   final String title
   final String? subtitle
   final String? trailingText
+  final bool enabled
   final bool showChevron
   final void Function()? onTap
 abstract final class M3EShape

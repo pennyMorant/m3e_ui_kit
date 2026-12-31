@@ -10,6 +10,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -19,6 +21,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
@@ -108,6 +113,26 @@ class M3EDisabledUiTest : UiTest() {
         waitForIdle()
         assertEquals(0, clicks)
         assertTrue(haptics.played.isEmpty(), "played ${haptics.played}")
+    }
+
+    @Test
+    fun aSettingRowWithoutAClickOnlyShowsSomething() = runComposeUiTest {
+        showOnSurface { M3ESettingRow(title = "Version", onClick = null, trailingText = "1.0.0") }
+        onNodeWithText("Version").assertIsEnabled().assertHasNoClickAction()
+        // One thing to hear.
+        onNodeWithText("1.0.0").assertHasNoClickAction()
+        assertEquals(
+            onNodeWithText("Version").fetchSemanticsNode().id,
+            onNodeWithText("1.0.0").fetchSemanticsNode().id,
+        )
+    }
+
+    @Test
+    fun anInputFieldTakesTheFocusTheAppGivesIt() = runComposeUiTest {
+        val focus = FocusRequester()
+        showOnSurface { M3EInputField("", {}, Modifier.focusRequester(focus), label = "Note") }
+        runOnIdle { focus.requestFocus() }
+        onNodeWithContentDescription("Note").assertIsFocused()
     }
 
     @Test

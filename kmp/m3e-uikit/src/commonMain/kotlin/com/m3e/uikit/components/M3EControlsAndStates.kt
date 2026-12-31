@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -377,7 +378,8 @@ fun M3EErrorStateCard(
  * [message] in `onSurface` and the `body` style, taking the space left, 8dp,
  * and a retry button styled as [M3EErrorStateCard]'s: Material's tonal
  * button (`onSecondaryContainer` on `secondaryContainer`), fully round, with
- * an `actionLabel` label.
+ * an `actionLabel` label. At text half as large again or larger the button
+ * goes under the message.
  *
  * @param message what went wrong.
  * @param onRetry called when the retry button is clicked, after a light
@@ -404,10 +406,7 @@ fun M3EInlineErrorCard(
         color = cs.errorContainer.copy(alpha = 0.45f),
         contentColor = cs.onSurface,
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        val text: @Composable RowScope.() -> Unit = {
             Icon(
                 imageVector = Icons.Rounded.ErrorOutline,
                 contentDescription = null,
@@ -420,7 +419,8 @@ fun M3EInlineErrorCard(
                 style = typography.body,
                 color = cs.onSurface,
             )
-            Spacer(Modifier.width(8.dp))
+        }
+        val button: @Composable () -> Unit = {
             FilledTonalButton(
                 onClick = {
                     haptics.lightImpact()
@@ -430,6 +430,21 @@ fun M3EInlineErrorCard(
                 contentPadding = ButtonDefaults.ContentPadding,
             ) {
                 Text(text = retryLabel, style = typography.actionLabel)
+            }
+        }
+        if (stacksForLargeText()) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(content = text)
+                button()
+            }
+        } else {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                text()
+                Spacer(Modifier.width(8.dp))
+                button()
             }
         }
     }

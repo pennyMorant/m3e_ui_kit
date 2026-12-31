@@ -15,6 +15,7 @@
 import { type JSX, View } from "nsh";
 import { CircleBadge } from "../primitives/badge";
 import { M3EIcon } from "../primitives/icons";
+import { stacksForLargeText } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { m3eColors, M3ERadius, withAlpha } from "../theme/theme";
@@ -109,15 +110,25 @@ export function M3EInlineErrorCard(props: { message: string; onRetry: () => void
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "center",
+        flexDirection: stacksForLargeText() ? "column" : "row",
+        alignItems: stacksForLargeText() ? "flex-start" : "center",
+        gap: stacksForLargeText() ? 12 : 8,
         borderRadius: M3ERadius.card,
         padding: 16,
         backgroundColor: withAlpha(m3eColors().errorContainer, 0.45),
       }}
     >
-      <M3EIcon name="errorOutline" color={m3eColors().error} />
-      <M3EText style={{ flex: 1, marginStart: 12, marginEnd: 8 }}>{props.message}</M3EText>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: stacksForLargeText() ? "flex-start" : "center",
+          gap: 12,
+          ...(stacksForLargeText() ? { alignSelf: "stretch" } : { flex: 1 }),
+        }}
+      >
+        <M3EIcon name="errorOutline" color={m3eColors().error} />
+        <M3EText style={{ flex: 1 }}>{props.message}</M3EText>
+      </View>
       <M3EButton
         variant="tonal"
         haptic="light"

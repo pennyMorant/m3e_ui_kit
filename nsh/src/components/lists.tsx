@@ -17,6 +17,7 @@ import { Button, Switch } from "nsh/base";
 import { M3EIconBadge } from "../primitives/badge";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
+import { stacksForLargeText } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { disabledContent, m3eColors, M3ERadius, stateLayer, withAlpha } from "../theme/theme";
 import { switchParts } from "./selection";
@@ -40,8 +41,8 @@ interface RowProps {
   disabled?: boolean;
 }
 
-/** What is at the start of a row: its icon, its title and the line under it. */
-function RowStart(props: RowProps): JSX.Element {
+/** What is at the start of a row: its icon, its title and the line under it, and the value where large text puts it there. */
+function RowStart(props: RowProps & { value?: string }): JSX.Element {
   const tone = (color: string) => (props.disabled ? disabledContent() : color);
   return (
     <>
@@ -63,6 +64,11 @@ function RowStart(props: RowProps): JSX.Element {
             {props.subtitle}
           </M3EText>
         </If>
+        <If when={props.value && stacksForLargeText()}>
+          <M3EText role="supportingLabel" color={tone(m3eColors().primary)}>
+            {props.value}
+          </M3EText>
+        </If>
       </View>
     </>
   );
@@ -70,31 +76,23 @@ function RowStart(props: RowProps): JSX.Element {
 
 const rowLayer = (alpha: number): ViewStyle => ({ backgroundColor: withAlpha(m3eColors().onSurface, alpha) });
 
-/** A row that opens something: a title, a value at its end and a chevron. */
+/** A row that opens something: a title, a value at its end and a chevron. Large text puts the value under the title. */
 export function M3ESettingRow(
   props: RowProps & {
-    onPress: () => void;
+    /** Without it the row only shows something, such as the app's version, and has no chevron. */
+    onPress?: () => void;
     /** What it is set to. */
     value?: string;
-    /** `true` by default. */
+    /** `true` by default, on a row with an `onPress`. */
     chevron?: boolean;
   },
 ): JSX.Element {
   const tone = (color: string) => (props.disabled ? disabledContent() : color);
-  return (
-    <Button
-      onPress={() => {
-        M3EHaptics.selection();
-        props.onPress();
-      }}
-      disabled={props.disabled}
-      style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14 }}
-      hoverStyle={rowLayer(stateLayer.hover)}
-      focusVisibleStyle={rowLayer(stateLayer.focus)}
-      activeStyle={rowLayer(stateLayer.pressed)}
-    >
+  const style: ViewStyle = { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14 };
+  const content = () => (
+    <>
       <RowStart {...props} />
-      <If when={props.value}>
+      <If when={props.value && !stacksForLargeText()}>
         <M3EText
           role="supportingLabel"
           color={tone(m3eColors().primary)}
@@ -103,12 +101,36 @@ export function M3ESettingRow(
           {props.value}
         </M3EText>
       </If>
-      <If when={props.chevron ?? true}>
+      <If when={props.onPress && (props.chevron ?? true)}>
         <View class="ms-1.5 rtl:-scale-x-100">
           <M3EIcon name="chevronRight" size={20} color={tone(m3eColors().onSurfaceVariant)} />
         </View>
       </If>
-    </Button>
+    </>
+  );
+  return (
+    <If
+      when={props.onPress}
+      else={
+        <View accessible style={style}>
+          {content()}
+        </View>
+      }
+    >
+      <Button
+        onPress={() => {
+          M3EHaptics.selection();
+          props.onPress?.();
+        }}
+        disabled={props.disabled}
+        style={style}
+        hoverStyle={rowLayer(stateLayer.hover)}
+        focusVisibleStyle={rowLayer(stateLayer.focus)}
+        activeStyle={rowLayer(stateLayer.pressed)}
+      >
+        {content()}
+      </Button>
+    </If>
   );
 }
 
@@ -141,11 +163,17 @@ export function M3EToggleRow(
 
 /** A card for a part of a form, under its title. */
 export function M3EFormCard(props: { title?: string; trailing?: JSX.Element; children?: JSX.Element }): JSX.Element {
+  const stacked = () => !!props.title && !!props.trailing && stacksForLargeText();
   return (
     <View style={{ borderRadius: M3ERadius.card, padding: 16, backgroundColor: m3eColors().surfaceContainerLow }}>
       <If when={props.title || props.trailing}>
-        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
-          <View style={{ flex: 1 }}>
+        <View
+          style={{
+            ...(stacked() ? { alignItems: "flex-start", gap: 4 } : { flexDirection: "row", alignItems: "center" }),
+            marginBottom: 12,
+          }}
+        >
+          <View style={stacked() ? {} : { flex: 1 }}>
             <If when={props.title}>
               <M3EText role="cardTitle" heading>
                 {props.title}

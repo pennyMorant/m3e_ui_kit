@@ -131,6 +131,25 @@ void main() {
       expect(shown(), 'Gas');
     });
 
+    testWidgets('takes the focus the app gives it', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        _app(
+          M3EInputField(
+            value: '',
+            onChanged: (_) {},
+            labelText: 'Note',
+            focusNode: focus,
+          ),
+        ),
+      );
+      expect(tester.testTextInput.isVisible, isFalse);
+      focus.requestFocus();
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isTrue);
+    });
+
     testWidgets('grows with its text unless single-line', (tester) async {
       for (final singleLine in [true, false]) {
         await tester.pumpWidget(

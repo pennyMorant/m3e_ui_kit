@@ -56,6 +56,8 @@ class M3EInputField extends StatefulWidget {
     this.onSubmitted,
     this.obscureText = false,
     this.autofillHints,
+    this.focusNode,
+    this.autofocus = false,
     this.prefixIcon,
     this.suffixIcon,
   }) : assert(!obscureText || singleLine, 'A hidden text is on one line');
@@ -114,6 +116,14 @@ class M3EInputField extends StatefulWidget {
   /// password manager can fill it, or `null` for no word of it: the KMP
   /// field's `contentType`.
   final Iterable<String>? autofillHints;
+
+  /// The field's focus, to move the keyboard to it, such as to the first
+  /// field in error: the KMP field's `Modifier.focusRequester`.
+  final FocusNode? focusNode;
+
+  /// Whether the field takes the focus as it first shows. Defaults to
+  /// false.
+  final bool autofocus;
 
   /// A widget at the start of the field, or `null` for none, as
   /// [InputDecoration.prefixIcon]: the KMP field's `leadingIcon`. An [Icon]
@@ -203,6 +213,8 @@ class _M3EInputFieldState extends State<M3EInputField>
     );
     TextField field(InputDecoration decoration) => TextField(
       controller: controller,
+      focusNode: w.focusNode,
+      autofocus: w.autofocus,
       enabled: w.enabled,
       maxLines: w.singleLine ? 1 : null,
       keyboardType: w.keyboardType,
@@ -296,6 +308,8 @@ class M3EAmountField extends StatefulWidget {
     this.isError = false,
     this.hintText,
     this.onSubmitted,
+    this.focusNode,
+    this.autofocus = false,
   });
 
   /// The text the field shows.
@@ -332,6 +346,14 @@ class M3EAmountField extends StatefulWidget {
   /// pressed: the KMP field's `keyboardActions`.
   final ValueChanged<String>? onSubmitted;
 
+  /// The field's focus, to move the keyboard to it, such as to the first
+  /// field in error: the KMP field's `Modifier.focusRequester`.
+  final FocusNode? focusNode;
+
+  /// Whether the field takes the focus as it first shows. Defaults to
+  /// false.
+  final bool autofocus;
+
   @override
   State<M3EAmountField> createState() => _M3EAmountFieldState();
 }
@@ -360,6 +382,8 @@ class _M3EAmountFieldState extends State<M3EAmountField>
       isError: w.isError,
       field: TextField(
         controller: controller,
+        focusNode: w.focusNode,
+        autofocus: w.autofocus,
         enabled: w.enabled,
         maxLines: 1,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),

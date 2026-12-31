@@ -16,6 +16,7 @@ import {
   type AnimatedValue,
   createAnimatedValue,
   effect,
+  fontScale,
   type JSX,
   LayoutAnimation,
   reduceMotion,
@@ -47,6 +48,13 @@ export const elevation = {
 
 /** How far presses count outside a control drawn `size` high, for a finger's 48 points. */
 export const touchSlop = (size: number): number => Math.max(0, (48 - size) / 2);
+
+/**
+ * Whether the reader's text is so large (half as large again, or more) that
+ * what sits beside a text goes under it, as iOS's rows do at its
+ * accessibility sizes: side by side, both would break inside their words.
+ */
+export const stacksForLargeText = (): boolean => fontScale() >= 1.5;
 
 /** A value that springs to `target` whenever it changes: at once under reduced motion. Compose's `animateFloatAsState`. */
 export function follow(target: () => number, spring: M3ESpring): AnimatedValue {

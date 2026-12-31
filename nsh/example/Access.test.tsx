@@ -23,3 +23,13 @@ test("large text grows a badge with its number", async () => {
   // The number starts where its badge does: a badge too low for it would leave it out at the top.
   expect(app.layout("text:12")!.y).toBe(app.layout("text:bell")!.y - 2);
 });
+
+test("large text puts a row's value under its title, and a row that does nothing is no button", async () => {
+  const app = await at("Lists");
+  expect(app.layout("text:1.0.0")!.x).toBeGreaterThan(app.layout("text:Version")!.x + 100);
+  const large = await at("Lists", { fontScale: 1.8 });
+  const [title, value] = [large.layout("text:Version")!, large.layout("text:1.0.0")!];
+  expect(value.x).toBe(title.x);
+  expect(value.y).toBeGreaterThan(title.y);
+  expect(app.accessibility("role:button[Version]")).toBe(null);
+});

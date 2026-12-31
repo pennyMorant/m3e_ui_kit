@@ -57,7 +57,7 @@ Each kit disables a component in its own idiom:
 - Compose: pass `enabled = false`.
 - Flutter: pass a null callback, as Flutter's buttons and switches do, or
   `enabled: false` where Flutter's own widget has that parameter (the text
-  fields, the search bar).
+  fields, the search bar, the setting row).
 - SwiftUI: apply `disabled(_:)`.
 
 A disabled component takes no input, plays no haptic and shows no hover

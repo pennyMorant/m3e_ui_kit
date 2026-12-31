@@ -330,6 +330,9 @@ struct FormsRenderTests {
         // In the card: 14 above and below, not the card's 11 as well.
         #expect(try size(M3ESegmentedCardList { row }).height == 38 + 2 * 14)
         #expect(try size(M3EFormCard { row }).height == 38 + 2 * 14)
+        // One that only shows something is as tall as its neighbours.
+        let shows = M3ESettingRow("Version", value: Text(verbatim: "1.0.0"), systemImage: "info.circle")
+        #expect(try size(M3ESegmentedCardList { shows }).height == 38 + 2 * 14)
     }
 
     @Test("A toggle row insets itself in a grouped card")

@@ -40,10 +40,12 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -82,7 +84,7 @@ import kotlin.math.floor
  * @param value the text the field shows.
  * @param onValueChange called with the field's new text on each edit.
  * @param modifier the [Modifier] for the field and its label and supporting
- *   text.
+ *   text. A `Modifier.focusRequester` here focuses the field.
  * @param enabled whether the field can be focused and edited. When false
  *   it is drawn disabled, and assistive tech hears that it is.
  * @param label the label above the field and the field's name, or `null` (or
@@ -375,6 +377,14 @@ internal fun Modifier.atMostWidthShare(fraction: Float): Modifier = layout { mea
 }
 
 /**
+ * Whether the reader's text is so large (half as large again, or more) that
+ * what sits beside a text goes under it, as iOS's rows do at its
+ * accessibility sizes: side by side, both would break inside their words.
+ */
+@Composable
+internal fun stacksForLargeText(): Boolean = LocalDensity.current.fontScale >= 1.5f
+
+/**
  * The colour a row draws a part in: its own [Color] while enabled; disabled,
  * Compose's for every part of a disabled list item, [disabledContentColor].
  */
@@ -384,7 +394,8 @@ private fun rowTone(cs: ColorScheme, enabled: Boolean): (Color) -> Color =
 /**
  * Standard settings / detail navigation row designed for [M3ESegmentedCardList].
  *
- * The whole row is clickable. From start to end: an optional
+ * The whole row is clickable; without an [onClick] it only shows something,
+ * such as the app's version, and has no chevron. From start to end: an optional
  * [M3EIconBadge], [title] over [subtitle], [trailingText], and a chevron.
  *
  * Disabled, every part is in Compose's colour for a disabled list item,
@@ -392,7 +403,8 @@ private fun rowTone(cs: ColorScheme, enabled: Boolean): (Color) -> Color =
  * that colour, on that colour at 9%.
  *
  * @param title the row's title.
- * @param onClick called when the row is clicked, after a selection haptic.
+ * @param onClick called when the row is clicked, after a selection haptic,
+ *   or `null` for a row that only shows something.
  * @param modifier the [Modifier] for the row, which fills the width it is
  *   given.
  * @param enabled whether the row takes clicks and focus. When false it is
@@ -403,14 +415,15 @@ private fun rowTone(cs: ColorScheme, enabled: Boolean): (Color) -> Color =
  * @param iconTint the badge's icon colour, and the tint of its container.
  * @param trailingText a short value before the chevron, in `primary`, or
  *   `null` (or blank) for none. It takes at most half the width it shares
- *   with the title (less the 8dp between), and wraps past that.
+ *   with the title (less the 8dp between), and wraps past that; at text
+ *   half as large again or larger it goes under the title.
  * @param showChevron whether to show the trailing chevron, which points to
- *   the end side.
+ *   the end side, on a row with an [onClick].
  */
 @Composable
 fun M3ESettingRow(
     title: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     subtitle: String? = null,
@@ -423,14 +436,31 @@ fun M3ESettingRow(
     val typography = M3EThemeTokens.typography
     val haptics = rememberM3EHaptics()
     val tone = rowTone(cs, enabled)
+    val stacked = stacksForLargeText()
+    val value: @Composable (Modifier, TextAlign) -> Unit = { valueModifier, align ->
+        Text(
+            text = trailingText.orEmpty(),
+            modifier = valueModifier,
+            style = typography.supportingLabel,
+            color = tone(cs.primary),
+            textAlign = align,
+        )
+    }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled) {
-                haptics.selectionClick()
-                onClick()
-            }
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(enabled = enabled) {
+                        haptics.selectionClick()
+                        onClick()
+                    }
+                } else {
+                    // One thing to hear, as the clickable row is.
+                    Modifier.semantics(mergeDescendants = true) { if (!enabled) disabled() }
+                },
+            )
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -449,19 +479,17 @@ fun M3ESettingRow(
                     Spacer(Modifier.height(2.dp))
                     Text(text = subtitle, style = typography.supporting, color = tone(cs.onSurfaceVariant))
                 }
+                if (!trailingText.isNullOrBlank() && stacked) {
+                    Spacer(Modifier.height(2.dp))
+                    value(Modifier, TextAlign.Start)
+                }
             }
-            if (!trailingText.isNullOrBlank()) {
+            if (!trailingText.isNullOrBlank() && !stacked) {
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    text = trailingText,
-                    modifier = Modifier.atMostWidthShare(0.5f),
-                    style = typography.supportingLabel,
-                    color = tone(cs.primary),
-                    textAlign = TextAlign.End,
-                )
+                value(Modifier.atMostWidthShare(0.5f), TextAlign.End)
             }
         }
-        if (showChevron) {
+        if (showChevron && onClick != null) {
             Spacer(Modifier.width(6.dp))
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,

@@ -37,6 +37,7 @@ class M3ESearchBar extends StatefulWidget {
     this.hintText,
     this.clearSemanticLabel,
     this.onSearch,
+    this.focusNode,
     this.enabled = true,
   });
 
@@ -71,6 +72,10 @@ class M3ESearchBar extends StatefulWidget {
   /// The keyboard shows a search key whether it is given or not, and stays
   /// open when it is pressed, as Compose's search field's does.
   final ValueChanged<String>? onSearch;
+
+  /// The field's focus, to move the keyboard to it or away: the KMP bar's
+  /// `Modifier.focusRequester`.
+  final FocusNode? focusNode;
 
   /// Whether the field can be focused and edited, and the clear button
   /// tapped: the KMP bar's `enabled`. Defaults to true.
@@ -142,6 +147,7 @@ class _M3ESearchBarState extends State<M3ESearchBar>
                       label: hint,
                       child: TextField(
                         controller: controller,
+                        focusNode: widget.focusNode,
                         enabled: enabled,
                         maxLines: 1,
                         // A search key, as Compose's search field; pressing it

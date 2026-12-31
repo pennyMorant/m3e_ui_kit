@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controls/m3e_press_shape.dart';
 import '../platform/m3e_haptics.dart';
+import '../platform/m3e_large_text.dart';
 import '../platform/m3e_strings.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
@@ -175,8 +176,8 @@ class M3EInlineErrorCard extends StatelessWidget {
       // Flutter Row gives the button all it asks for, and overflows when a
       // long label at a large text size asks for more than the row.
       child: LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
+        builder: (context, constraints) {
+          final text = [
             Icon(Icons.error_outline_rounded, color: cs.error),
             const SizedBox(width: 12),
             Expanded(
@@ -185,37 +186,49 @@ class M3EInlineErrorCard extends StatelessWidget {
                 style: context.m3eTypography.body.copyWith(color: cs.onSurface),
               ),
             ),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: math.max(0, constraints.maxWidth - _iconSize - 20),
-              ),
-              // ButtonDefaults.shapes(): round, 8dp while pressed.
-              child: M3EPressShape(
-                pressedShape: m3eSmallPressedShape,
-                builder: (context, states, shape) => FilledButton.tonal(
-                  statesController: states,
-                  style: FilledButton.styleFrom(
-                    // Compose's ButtonDefaults.ContentPadding, which, unlike
-                    // Flutter's, keeps its size at large text sizes.
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 8,
-                    ),
-                    shape: shape,
-                    animationDuration: Duration.zero,
-                    textStyle: context.m3eTypography.actionLabel,
+          ];
+          final button = ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(0, constraints.maxWidth - _iconSize - 20),
+            ),
+            // ButtonDefaults.shapes(): round, 8dp while pressed.
+            child: M3EPressShape(
+              pressedShape: m3eSmallPressedShape,
+              builder: (context, states, shape) => FilledButton.tonal(
+                statesController: states,
+                style: FilledButton.styleFrom(
+                  // Compose's ButtonDefaults.ContentPadding, which, unlike
+                  // Flutter's, keeps its size at large text sizes.
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 8,
                   ),
-                  onPressed: () {
-                    M3EHaptics.lightImpact();
-                    onRetry();
-                  },
-                  child: Text(retryLabel ?? M3EString.retry.of(context)),
+                  shape: shape,
+                  animationDuration: Duration.zero,
+                  textStyle: context.m3eTypography.actionLabel,
                 ),
+                onPressed: () {
+                  M3EHaptics.lightImpact();
+                  onRetry();
+                },
+                child: Text(retryLabel ?? M3EString.retry.of(context)),
               ),
             ),
-          ],
-        ),
+          );
+          return m3eStacksForLargeText(context)
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: text,
+                    ),
+                    button,
+                  ],
+                )
+              : Row(children: [...text, const SizedBox(width: 8), button]);
+        },
       ),
     );
   }

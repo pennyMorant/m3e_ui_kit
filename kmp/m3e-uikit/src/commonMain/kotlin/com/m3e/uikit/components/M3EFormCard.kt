@@ -29,7 +29,8 @@ import com.m3e.uikit.theme.M3EThemeTokens
  *
  * Inside its [contentPadding], a header (when there is a [title] or a
  * [trailing]) and, 12dp below it, [content]. The header is [title], in the
- * `cardTitle` style, taking the space left, then [trailing] at its end.
+ * `cardTitle` style, taking the space left, then [trailing] at its end; at
+ * text half as large again or larger, [trailing] goes under the title.
  * Content takes the card's content colour, `contentColorFor`
  * [containerColor] (`onSurface` by default), as in any `Card`.
  *
@@ -51,7 +52,6 @@ fun M3EFormCard(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val typography = M3EThemeTokens.typography
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = M3ERadius.cardShape,
@@ -59,28 +59,36 @@ fun M3EFormCard(
     ) {
         Column(modifier = Modifier.padding(contentPadding)) {
             if (title != null || trailing != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (title != null) {
-                        Text(
-                            text = title,
-                            modifier = Modifier
-                                .weight(1f)
-                                // A heading, so that TalkBack's headings
-                                // lead from one form section to the next.
-                                .semantics { heading() },
-                            style = typography.cardTitle,
-                        )
-                    } else {
-                        Spacer(Modifier.weight(1f))
+                if (title != null && trailing != null && stacksForLargeText()) {
+                    HeaderTitle(title)
+                    Spacer(Modifier.height(4.dp))
+                    trailing()
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (title != null) {
+                            HeaderTitle(title, Modifier.weight(1f))
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
+                        trailing?.invoke()
                     }
-                    trailing?.invoke()
                 }
                 Spacer(Modifier.height(12.dp))
             }
             content()
         }
     }
+}
+
+/** A heading, so that TalkBack's headings lead from one form section to the next. */
+@Composable
+private fun HeaderTitle(title: String, modifier: Modifier = Modifier) {
+    Text(
+        text = title,
+        modifier = modifier.semantics { heading() },
+        style = M3EThemeTokens.typography.cardTitle,
+    )
 }

@@ -53,11 +53,12 @@ void main() {
     messenger.setMockMethodCallHandler(pluginChannel, null);
   });
 
-  group('M3ESettingRow with a null onTap, as the KMP row disabled', () {
-    Widget row({VoidCallback? onTap}) => _app(
+  group('M3ESettingRow, disabled as the KMP row', () {
+    Widget row({VoidCallback? onTap, bool enabled = false}) => _app(
       M3ESettingRow(
         title: 'Currency',
         onTap: onTap,
+        enabled: enabled,
         subtitle: 'Shown on every amount',
         icon: Icons.payments_rounded,
         trailingText: 'CNY',
@@ -67,16 +68,38 @@ void main() {
     testWidgets('takes no tap or focus, plays no haptic, and says it is '
         'disabled', (tester) async {
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(row());
+      var taps = 0;
+      await tester.pumpWidget(row(onTap: () => taps++));
       await tester.tap(find.text('Currency'));
       await tester.pump();
+      expect(taps, 0);
       expect(haptics, isEmpty);
+      expect(_textColor(tester, 'Currency'), _disabled);
       expect(
         tester.getSemantics(find.text('Currency')),
         isSemantics(
           label: 'Currency\nShown on every amount\nCNY',
           hasEnabledState: true,
           isEnabled: false,
+          hasTapAction: false,
+          isFocusable: false,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('without an onTap it only shows something, not disabled', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(row(enabled: true));
+      expect(_textColor(tester, 'Currency'), isNot(_disabled));
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
+      expect(
+        tester.getSemantics(find.text('Currency')),
+        isSemantics(
+          label: 'Currency\nShown on every amount\nCNY',
+          hasEnabledState: false,
           hasTapAction: false,
           isFocusable: false,
         ),

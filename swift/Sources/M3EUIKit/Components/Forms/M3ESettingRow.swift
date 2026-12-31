@@ -7,7 +7,9 @@ import SwiftUI
 /// optional subtitle, the value in the secondary colour, and a chevron in
 /// the tertiary colour. The whole row is one button: a tap plays a
 /// selection haptic, then calls `action`. VoiceOver reads it as one
-/// button: the title, the subtitle, then the value.
+/// button: the title, the subtitle, then the value. Without an `action` it
+/// only shows something, such as the app's version: it takes no taps and has
+/// no chevron.
 ///
 /// It belongs in a grouped container:
 /// - in a `List` or `Form` section, it draws only its content; the list
@@ -32,7 +34,7 @@ public struct M3ESettingRow: View {
     private let systemImage: String?
     private let iconTint: Color?
     private let showsChevron: Bool
-    private let action: () -> Void
+    private let action: (() -> Void)?
 
     @Environment(\.formsInGroupedCard) private var inGroupedCard
     @Environment(\.m3eTypography) private var type
@@ -53,7 +55,8 @@ public struct M3ESettingRow: View {
     ///   - showsChevron: whether the row ends in a chevron, as a row that
     ///     opens another page does. It points to the trailing side, mirrored
     ///     in right-to-left languages.
-    ///   - action: called when the row is tapped, after a selection haptic.
+    ///   - action: called when the row is tapped, after a selection haptic, or
+    ///     nil for a row that only shows something.
     public init(
         _ titleKey: LocalizedStringKey,
         subtitle: Text? = nil,
@@ -61,7 +64,7 @@ public struct M3ESettingRow: View {
         systemImage: String? = nil,
         iconTint: Color? = nil,
         showsChevron: Bool = true,
-        action: @escaping () -> Void
+        action: (() -> Void)? = nil
     ) {
         self.init(
             title: Text(titleKey), subtitle: subtitle, value: value, systemImage: systemImage,
@@ -81,7 +84,8 @@ public struct M3ESettingRow: View {
     ///   - iconTint: the badge's colour; the environment's tint by default.
     ///   - showsChevron: whether the row ends in a chevron, as a row that
     ///     opens another page does.
-    ///   - action: called when the row is tapped, after a selection haptic.
+    ///   - action: called when the row is tapped, after a selection haptic, or
+    ///     nil for a row that only shows something.
     @_disfavoredOverload
     public init<S: StringProtocol>(
         _ title: S,
@@ -90,7 +94,7 @@ public struct M3ESettingRow: View {
         systemImage: String? = nil,
         iconTint: Color? = nil,
         showsChevron: Bool = true,
-        action: @escaping () -> Void
+        action: (() -> Void)? = nil
     ) {
         self.init(
             title: Text(title), subtitle: subtitle, value: value, systemImage: systemImage,
@@ -100,7 +104,7 @@ public struct M3ESettingRow: View {
 
     private init(
         title: Text, subtitle: Text?, value: Text?, systemImage: String?,
-        iconTint: Color?, showsChevron: Bool, action: @escaping () -> Void
+        iconTint: Color?, showsChevron: Bool, action: (() -> Void)?
     ) {
         self.title = title
         self.subtitle = subtitle
@@ -112,18 +116,22 @@ public struct M3ESettingRow: View {
     }
 
     public var body: some View {
-        let button = Button {
-            FormsFeedback.rowTapped(haptics: .shared, action: action)
-        } label: {
-            label
-        }
         Group {
-            if inGroupedCard {
-                button.buttonStyle(FormsRowButtonStyle())
+            if let action {
+                let button = Button {
+                    FormsFeedback.rowTapped(haptics: .shared, action: action)
+                } label: {
+                    label
+                }
+                if inGroupedCard {
+                    button.buttonStyle(FormsRowButtonStyle())
+                } else {
+                    // In a list, the list's own button row: the whole cell
+                    // highlights while pressed.
+                    button
+                }
             } else {
-                // In a list, the list's own button row: the whole cell
-                // highlights while pressed.
-                button
+                label.accessibilityElement(children: .combine)
             }
         }
         .containerValue(\.formsRowInsetsItself, true)
@@ -145,7 +153,7 @@ public struct M3ESettingRow: View {
                     .multilineTextAlignment(.trailing)
                     .padding(.leading, 8)
             }
-            if showsChevron {
+            if showsChevron, action != nil {
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)

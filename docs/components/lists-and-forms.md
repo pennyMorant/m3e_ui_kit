@@ -9,12 +9,20 @@ item; in Flutter you give the children and an optional section `title`.
 a short value and a chevron) and `M3EToggleRow` (a whole row that is one
 switch: one tap target that screen readers hear as a switch named by its
 title) are made for it, and for the bottom sheet. Both play a selection
-haptic.
+haptic. A setting row without an action (`onClick = null`, `onTap: null`, no
+`action`) only shows something, such as the app's version: it can't be
+tapped and has no chevron.
+
+When the reader's text is half as large again or larger (in SwiftUI, at the
+accessibility sizes), a setting row's value goes under its title. The
+[form card](#text-fields)'s action and the inline error card's button go
+under their texts in the same way.
 
 To disable a row:
 
 - Compose: `enabled = false`.
-- Flutter: a null `onTap` (setting row) or `onChanged` (toggle row).
+- Flutter: `enabled: false` (setting row) or a null `onChanged` (toggle
+  row).
 - SwiftUI: `disabled(_:)`.
 
 Compose and Flutter then draw every part of the row in Material's disabled
@@ -407,7 +415,11 @@ is for, and hands the keyboard's action key to the app. Compose takes these
 as `OutlinedTextField` does (`visualTransformation`, `keyboardActions`) with
 a `contentType`; Flutter has `obscureText`, `onSubmitted` and
 `autofillHints`; SwiftUI has `isSecure`, and its own modifiers for the rest.
-A button at the field's end shows the text:
+A button at the field's end shows the text.
+
+To move the keyboard to a field, such as the first one in error, pass a
+`focusNode` in Flutter, and use `Modifier.focusRequester` in Compose and
+`focused(_:)` in SwiftUI.
 
 <!-- snippet: kmp/password -->
 ```kotlin

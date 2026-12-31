@@ -45,7 +45,7 @@ int _lines(WidgetTester tester, Finder text) => tester
 
 void main() {
   for (final direction in TextDirection.values) {
-    testWidgets('a setting row\'s long value leaves the title half the row '
+    testWidgets('a setting row\'s value goes under its title '
         '(${direction.name})', (tester) async {
       await tester.pumpWidget(
         _large(
@@ -57,26 +57,48 @@ void main() {
           direction: direction,
         ),
       );
-      expect(tester.takeException(), isNull);
       final value = tester.getRect(find.text('English (United Kingdom)'));
       final title = tester.getRect(find.text('Tag'));
-      // The row's 16dp sides and the chevron's 26dp leave 302dp; the value
-      // takes at most half of it less the 8dp between.
-      expect(value.width, lessThanOrEqualTo((360 - 32 - 26 - 8) / 2 + 0.01));
-      // The test font's glyphs are squares as wide as the text is high: at
-      // 200% the 3-letter title fits its half, the value wraps in its own.
-      expect(_lines(tester, find.text('Tag')), 1);
-      expect(
-        _lines(tester, find.text('English (United Kingdom)')),
-        greaterThan(1),
-      );
+      expect(value.top, greaterThanOrEqualTo(title.bottom));
       if (direction == TextDirection.ltr) {
-        expect(title.right, lessThanOrEqualTo(value.left - 8 + 0.01));
+        expect(value.left, title.left);
       } else {
-        expect(value.right, lessThanOrEqualTo(title.left - 8 + 0.01));
+        expect(value.right, title.right);
       }
     });
   }
+
+  testWidgets(
+    'a form card\'s action and an error\'s button go under the text',
+    (tester) async {
+      await tester.pumpWidget(
+        _large(
+          Column(
+            children: [
+              M3EFormCard(
+                title: 'Welcome back',
+                trailing: TextButton(
+                  onPressed: () {},
+                  child: const Text('Create'),
+                ),
+                child: const SizedBox(),
+              ),
+              M3EInlineErrorCard(message: 'No connection', onRetry: () {}),
+            ],
+          ),
+        ),
+      );
+      for (final (text, action) in [
+        ('Welcome back', 'Create'),
+        ('No connection', 'Retry'),
+      ]) {
+        expect(
+          tester.getRect(find.text(action)).top,
+          greaterThanOrEqualTo(tester.getRect(find.text(text)).bottom),
+        );
+      }
+    },
+  );
 
   testWidgets('a setting row in a dialog measures without error', (
     tester,
