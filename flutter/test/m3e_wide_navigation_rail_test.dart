@@ -731,6 +731,20 @@ void main() {
       expect(h.dismissals, 2);
     });
 
+    testWidgets('slides back in if the app keeps it expanded', (tester) async {
+      final h = _Harness()
+        ..expanded = true
+        ..collapseOnDismiss = false;
+      await tester.pumpWidget(
+        _app(h, () => _modalRail(h, hideOnCollapse: true)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(600, 300));
+      await tester.pumpAndSettle();
+      expect(h.dismissals, 1);
+      expect(tester.getRect(_expandedModalMaterial).left, 0);
+    });
+
     testWidgets('its expanded rail is in the semantics tree', (tester) async {
       final semantics = tester.ensureSemantics();
       final h = _Harness()..expanded = true;

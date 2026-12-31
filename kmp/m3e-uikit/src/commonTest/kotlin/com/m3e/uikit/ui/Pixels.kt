@@ -11,6 +11,10 @@ internal fun Color.isNear(other: Color, tolerance: Float = 0.03f): Boolean =
         abs(blue - other.blue) <= tolerance &&
         abs(alpha - other.alpha) <= tolerance
 
+/** How far this colour is from [other]: the sum of the channels' differences. */
+internal fun Color.distanceTo(other: Color): Float =
+    abs(red - other.red) + abs(green - other.green) + abs(blue - other.blue)
+
 /** The pixel at ([x], [y]) in pixels, rounded down. */
 internal operator fun PixelMap.get(x: Float, y: Float): Color = this[x.toInt(), y.toInt()]
 

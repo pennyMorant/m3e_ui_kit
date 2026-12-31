@@ -14,3 +14,27 @@ test("a card without its haptic, and a kit without any", async () => {
   await app.press("With");
   await app.waitFor("played 0, pressed 3");
 });
+
+test("a tile's row and a choice each play one, the choice it has does not", async () => {
+  const app = await open("./fixtures/Haptics.tsx", { platform: "ios", reducedMotion: true });
+  await app.press("Loud");
+  await app.waitFor("played 1, pressed 0");
+  await app.wait(100);
+  await app.press("role:radio[Alpha]");
+  await app.waitFor("role:radio[Alpha]", { state: "gone" });
+  await app.waitFor("played 1, pressed 0");
+  await app.press("Loud");
+  await app.waitFor("played 2, pressed 0");
+  await app.wait(100);
+  await app.press("role:radio[Beta]");
+  await app.waitFor("played 3, pressed 0");
+});
+
+test("a tile without its haptics plays none", async () => {
+  const app = await open("./fixtures/Haptics.tsx", { platform: "ios", reducedMotion: true });
+  await app.press("Quiet");
+  await app.wait(100);
+  await app.press("role:radio[Beta]");
+  await app.waitFor("role:radio[Beta]", { state: "gone" });
+  await app.waitFor("played 0, pressed 0");
+});

@@ -100,20 +100,20 @@ cd nsh/example && nsh check && nsh build && nsh test
 
 Copyright 2026 pennyMorant.
 
-Licensed under the [Apache License, Version 2.0](LICENSE). The license covers everything in this repository: `flutter/`, `kmp/` and `tokens/`.
+Licensed under the [Apache License, Version 2.0](LICENSE). The license covers everything in this repository.
 
 Some files are copies or ports of others' code, and keep their original
 copyright headers:
 - Apache-2.0, from Google and The Android Open Source Project: the Material
-  Color Utilities (`color/mcu/` in both kits); the Flutter plugin's
+  Color Utilities (`color/mcu/` in the Flutter and KMP kits, and
+  `nsh/src/theme/hct.ts`); the Flutter plugin's
   dynamic-colour code (from Compose material3, and `CoreColorUtils.kt` from
-  androidx.core); and the Flutter ports of Compose's components: the short
-  navigation bar, FAB menu, wide navigation rail, navigation suite
-  scaffold, floating toolbar and flexible app bars
-  (`flutter/lib/src/navigation/`), the toggle buttons, button groups and
-  split button (`flutter/lib/src/controls/`), and the drag handle and wavy
-  progress indicators (`flutter/lib/src/primitives/`), with Compose's
-  translations of their labels (`flutter/lib/src/platform/`). Two short
+  androidx.core); the Flutter ports of Compose's components, in `controls/`,
+  `navigation/`, `overlays/`, `primitives/`, `states/` and `surfaces/` of
+  `flutter/lib/src/`, each file under its own header, with Compose's
+  translations of their labels (`flutter/lib/src/platform/`); and the
+  carousel's arrangement in the SwiftUI and NSH kits
+  (`CarouselKeylines.swift`, `keylines.ts`). Two short
   extracts are ported
   inline, each marked where it is: Compose's spring duration estimate
   (`flutter/lib/src/primitives/m3e_badge_pop.dart`) and its linear progress

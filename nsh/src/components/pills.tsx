@@ -38,8 +38,10 @@ export function M3ESelectablePillChip(props: {
   /** Outlined while it is not selected, in place of a fill. */
   outlined?: boolean;
   disabled?: boolean;
-  /** Pressed while it is selected already. */
+  /** Pressed while it is selected already, which plays no haptic. */
   onReselect?: () => void;
+  /** Whether choosing it plays its haptic: true by default. `M3EHaptics.enabled` silences the whole kit instead. */
+  enableHaptics?: boolean;
 }): JSX.Element {
   const container = () =>
     props.selected ? m3eColors().secondaryContainer : props.outlined ? null : m3eColors().surfaceContainerHigh;
@@ -86,7 +88,7 @@ export function M3ESelectablePillChip(props: {
           checked={props.selected}
           disabled={props.disabled}
           onChange={() => {
-            M3EHaptics.selection();
+            if (props.enableHaptics ?? true) M3EHaptics.selection();
             props.onSelect();
           }}
           hitSlop={{ top: 8, bottom: 8 }}
@@ -120,6 +122,8 @@ export function M3ESelectablePillGroup<T extends string | number>(props: {
   /** The selected pill was pressed again. */
   onReselect?: (value: T) => void;
   outlined?: boolean;
+  /** Whether choosing a pill plays its haptic: true by default. */
+  enableHaptics?: boolean;
   /** What is chosen, for screen readers. */
   accessibilityLabel: string;
 }): JSX.Element {
@@ -135,6 +139,7 @@ export function M3ESelectablePillGroup<T extends string | number>(props: {
             icon={choice().icon}
             disabled={choice().disabled}
             outlined={props.outlined}
+            enableHaptics={props.enableHaptics}
             selected={choice().value === props.value}
             onSelect={() => props.onChange(choice().value)}
             onReselect={props.onReselect ? () => props.onReselect?.(choice().value) : undefined}
@@ -154,11 +159,12 @@ export function M3EExpandablePillTile<T extends string | number>(props: {
   choices: readonly M3EPillChoice<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** Whether opening it, and choosing, play their haptics: true by default. */
+  enableHaptics?: boolean;
 }): JSX.Element {
   const expanded = signal(false);
   const turn = follow(() => (expanded() ? 180 : 0), M3EMotion.defaultSpatial);
   const toggle = () => {
-    M3EHaptics.selection();
     animateNextLayout(M3EMotion.defaultSpatial);
     expanded.update((open) => !open);
   };
@@ -167,7 +173,10 @@ export function M3EExpandablePillTile<T extends string | number>(props: {
   return (
     <View style={{ overflow: "hidden" }}>
       <Button
-        onPress={toggle}
+        onPress={() => {
+          if (props.enableHaptics ?? true) M3EHaptics.selection();
+          toggle();
+        }}
         expanded={expanded()}
         style={{
           flexDirection: "row",
@@ -213,6 +222,7 @@ export function M3EExpandablePillTile<T extends string | number>(props: {
             accessibilityLabel={props.title}
             choices={props.choices}
             value={props.value}
+            enableHaptics={props.enableHaptics}
             onChange={(value) => {
               animateNextLayout(M3EMotion.defaultSpatial);
               props.onChange(value);

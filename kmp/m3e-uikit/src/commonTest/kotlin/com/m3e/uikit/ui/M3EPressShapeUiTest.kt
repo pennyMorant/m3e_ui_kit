@@ -65,7 +65,12 @@ class M3EPressShapeUiTest : UiTest() {
         node.performTouchInput { down(center) }
         waitForIdle()
         val (pressedCorner, pressedFill) = samples()
-        assertTrue(pressedCorner.isNear(pressedFill), "pressed it squeezes: $pressedCorner, fill $pressedFill")
+        // Not the fill's colour exactly: the ripple, which Android runs on the
+        // real clock, may have reached one of the two points and not the other.
+        assertTrue(
+            pressedCorner.distanceTo(pressedFill) < pressedCorner.distanceTo(restCorner),
+            "pressed it squeezes: $pressedCorner, fill $pressedFill, behind $restCorner",
+        )
 
         node.performTouchInput { up() }
         waitForIdle()

@@ -10,7 +10,9 @@ body:
         - Flutter (m3e_ui_kit)
         - KMP, Android
         - KMP, iOS
-        - Both
+        - SwiftUI
+        - NSH
+        - More than one
     validations:
       required: true
   - type: input

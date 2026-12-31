@@ -14,7 +14,7 @@
 # limitations under the License.
 """Takes the guide's pictures, light and dark, from the guide's own examples.
 
-    python3 tools/guide_shots.py            both kits
+    python3 tools/guide_shots.py            both looks
     python3 tools/guide_shots.py flutter    Material's, from the Flutter kit
     python3 tools/guide_shots.py swift      iOS's, from the SwiftUI kit
 

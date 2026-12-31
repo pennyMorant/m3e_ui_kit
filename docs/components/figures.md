@@ -326,8 +326,8 @@ selection haptic when tapped, without a ripple. Screen readers read its
 content as one tappable item.
 
 It has no padding unless given one (`contentPadding` in Compose, `padding` in
-Flutter and SwiftUI, `style`'s in NSH). `enableHaptics = false` leaves out this card's
-haptic; [one switch](../theming.md#haptics) turns off the whole kit's. For a
+Flutter and SwiftUI, that of `style` in NSH). `enableHaptics` set to false
+leaves out this card's haptic; [one switch](../theming.md#haptics) turns off the whole kit's. For a
 picture or a wash behind the content, leave the padding out and put a `Box`,
 `Stack` or `ZStack` in the card: the card clips it to its corners.
 

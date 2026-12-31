@@ -25,7 +25,8 @@
 - The haptic each style plays on iOS: the KMP kit's iOS side and the
   SwiftUI kit must use the same UIKit feedback generator.
 - The kit's own default labels (`M3EString`): the same entries, in the same
-  order, with the same English and Chinese text in the three kits.
+  order, with the same English and Chinese text in the Flutter, KMP and
+  SwiftUI kits; and the NSH kit's own table, where it has the same entry.
 
 Run from anywhere: `python3 tools/check_kits.py`. Exits 0 when the kits
 agree, 2 with a message for each difference otherwise.
@@ -47,6 +48,7 @@ DART_STRINGS = ROOT / "flutter/lib/src/platform/m3e_strings.dart"
 KMP_IOS = ROOT / "kmp/m3e-uikit/src/iosMain/kotlin/com/m3e/uikit/platform/M3EPlatform.ios.kt"
 SWIFT_HAPTICS = ROOT / "swift/Sources/M3EUIKit/Platform/M3EHaptics.swift"
 SWIFT_STRINGS = ROOT / "swift/Sources/M3EUIKit/Platform/M3EStrings.swift"
+NSH_STRINGS = ROOT / "nsh/src/theme/strings.ts"
 STYLES = ("selection", "light", "medium", "heavy")
 
 
@@ -131,6 +133,12 @@ def swift_strings(text):
     return re.findall(rf"^\s*case \.(\w+):\s*\(\s*{lit},\s*{lit},\s*{lit}\s*\)", text, re.M)
 
 
+def nsh_strings(text):
+    """{entry: (english, simplified, traditional)} of the NSH kit's table."""
+    lit = r'"((?:[^"\\]|\\.)*)"'
+    return {m[0]: m[1:] for m in re.findall(rf"^\s*(\w+): \[\s*{lit},\s*{lit},\s*{lit},?\s*\]", text, re.M)}
+
+
 def string_errors():
     kmp = strings(KMP_STRINGS.read_text(), '"')
     dart = strings(DART_STRINGS.read_text(), "'")
@@ -145,6 +153,13 @@ def string_errors():
         errors.append(f"M3EString differs: KMP {kmp}, Dart {dart}")
     if kmp != swift:
         errors.append(f"M3EString differs: KMP {kmp}, Swift {swift}")
+    nsh = nsh_strings(NSH_STRINGS.read_text())
+    shared = [(name, words) for name, *words in kmp if name in nsh]
+    if len(shared) < 8:
+        errors.append(f"read only {len(shared)} shared labels from {NSH_STRINGS.name}; has the table's form changed?")
+    for name, words in shared:
+        if list(nsh[name]) != words:
+            errors.append(f"label '{name}' differs: KMP {words}, NSH {list(nsh[name])}")
     return errors
 
 

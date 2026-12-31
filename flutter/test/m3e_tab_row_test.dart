@@ -107,6 +107,29 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a scrollable row brings the selected tab to the middle', (
+    tester,
+  ) async {
+    final labels = [for (var i = 0; i < 20; i++) 'Tab $i'];
+    await show(
+      tester,
+      M3ETabRow.scrollable(tabs: _tabs(labels)),
+      length: 20,
+      initialIndex: 10,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getCenter(find.text('Tab 10')).dx,
+      moreOrLessEquals(400, epsilon: 0.5),
+    );
+    await tester.tap(find.text('Tab 12'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getCenter(find.text('Tab 12')).dx,
+      moreOrLessEquals(400, epsilon: 0.5),
+    );
+  });
+
   testWidgets('right to left, the first tab is on the right', (tester) async {
     await show(
       tester,

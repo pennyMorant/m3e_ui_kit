@@ -1,9 +1,10 @@
 name: Release
 
-# Pushing a tag vX.Y.Z releases both kits at version X.Y.Z: the Flutter kit
+# Pushing a tag vX.Y.Z releases the kits at version X.Y.Z: the Flutter kit
 # to pub.dev, the KMP kit to Maven Central, and a GitHub release with the
-# changelogs. The tag alone releases the SwiftUI kit. Nothing is published unless CI passes on the tag and the tag
-# matches both kits' versions.
+# changelogs. The tag alone releases the SwiftUI kit and the NSH kit. Nothing
+# is published unless CI passes on the tag and the tag matches the versions
+# the Flutter, KMP and NSH kits give.
 #
 # Before the first release, once:
 # - pub.dev: publish 0.1.0 by hand (`flutter pub publish` in flutter/), then

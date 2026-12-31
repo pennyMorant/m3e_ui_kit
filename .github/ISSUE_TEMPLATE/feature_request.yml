@@ -14,9 +14,11 @@ body:
     attributes:
       label: For
       options:
-        - Both kits
-        - Flutter only
-        - KMP only
+        - Every kit
+        - Flutter
+        - KMP
+        - SwiftUI
+        - NSH
   - type: textarea
     id: why
     attributes:
