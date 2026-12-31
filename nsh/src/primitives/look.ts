@@ -39,11 +39,14 @@ export function stateStyles(container: string | null, content: string) {
   };
 }
 
-/** The shadows of Material's elevation levels, as Android draws them. */
+/**
+ * The shadows of Material's elevation levels (1, 3 and 6dp), as Android draws
+ * them: measured from its light, softer than the web's and none above.
+ */
 export const elevation = {
-  1: "0 1px 2px rgba(0,0,0,0.3), 0 1px 3px 1px rgba(0,0,0,0.15)",
-  2: "0 1px 2px rgba(0,0,0,0.3), 0 2px 6px 2px rgba(0,0,0,0.15)",
-  3: "0 1px 3px rgba(0,0,0,0.3), 0 4px 8px 3px rgba(0,0,0,0.15)",
+  1: "0 1px 1px rgba(0,0,0,0.18)",
+  2: "0 2.5px 3px rgba(0,0,0,0.22)",
+  3: "0 5px 6px rgba(0,0,0,0.25)",
 } as const;
 
 /** `elevation`'s shadow at `strength` of its darkness, as Compose's with a `spotColor` that is part clear. */

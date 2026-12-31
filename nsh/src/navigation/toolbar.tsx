@@ -63,11 +63,11 @@ export function M3EFloatingToolbar(props: {
         style={{
           flexDirection: direction(),
           alignItems: "center",
-          gap: 4,
           ...(props.vertical ? { width: 64, paddingVertical: 8 } : { height: 64, paddingHorizontal: 8 }),
           borderRadius: 32,
           backgroundColor: container(),
-          boxShadow: elevation[2],
+          // Level with the page, but for one with a button beside it.
+          boxShadow: props.fab ? elevation[1] : "none",
         }}
       >
         <Each of={shown()} key={(item) => item.label}>
@@ -81,7 +81,9 @@ export function M3EFloatingToolbar(props: {
                       : m3eColors().onPrimaryContainer
                     : item().selected && !item().disabled
                       ? m3eColors().onSecondaryContainer
-                      : color,
+                      : item().disabled
+                        ? color
+                        : m3eColors().onSurface,
                 )
               }
               accessibilityLabel={item().label}

@@ -22,6 +22,7 @@ import {
   Scroll,
   signal,
   View,
+  type TextStyle,
   type ViewStyle,
 } from "nsh";
 import { M3EIconButton } from "../components/icon-button";
@@ -149,6 +150,9 @@ const insets = (props: InsetProps): ViewStyle =>
   (props.inset ?? true) ? { paddingTop: safeArea().top, ...sides() } : {};
 const sides = (): ViewStyle => ({ paddingLeft: safeArea().left, paddingRight: safeArea().right });
 
+/** Material's own bars have Compose's type, whose titles are lighter than the kit's. */
+const REGULAR: TextStyle = { fontWeight: 400, fontVariant: [] };
+
 /** The bar's colour once what is under it has scrolled. */
 const barColor = (scroll: AnimatedValue | undefined): string | AnimatedNode =>
   scroll
@@ -166,7 +170,7 @@ export function M3ETopAppBar(
           <View style={{ margin: 4 }}>{props.navigationIcon}</View>
         </If>
         <View style={{ flex: 1, marginHorizontal: 12, alignItems: props.centered ? "center" : "stretch" }}>
-          <M3EText role="secondaryPageTitle" heading lines={1}>
+          <M3EText role="secondaryPageTitle" heading lines={1} style={REGULAR}>
             {props.title}
           </M3EText>
           <If when={props.subtitle}>
@@ -289,7 +293,7 @@ export function M3EFlexibleAppBarPage(
         }}
       >
         <View style={{ opacity: scroll.interpolate({ inputRange: [0, range()], outputRange: [1, 0] }) }}>
-          <M3EText role={large() ? "amountInput" : "pageTitle"} heading lines={1}>
+          <M3EText role={large() ? "amountInput" : "pageTitle"} heading lines={1} style={REGULAR}>
             {props.title}
           </M3EText>
           <If when={props.subtitle}>
@@ -333,7 +337,7 @@ export function M3EFlexibleAppBarPage(
               opacity: small(),
             }}
           >
-            <M3EText role="secondaryPageTitle" lines={1}>
+            <M3EText role="secondaryPageTitle" lines={1} style={REGULAR}>
               {props.title}
             </M3EText>
             <If when={props.subtitle}>

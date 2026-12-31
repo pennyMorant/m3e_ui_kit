@@ -113,7 +113,7 @@ function Item(props: { item: M3EMenuItem; first: boolean; last: boolean; vibrant
         </If>
       </View>
       <If when={props.item.trailingText}>
-        <M3EText role="chipLabel" color={tone(colors().quiet)}>
+        <M3EText role="label" color={tone(colors().quiet)}>
           {props.item.trailingText}
         </M3EText>
       </If>

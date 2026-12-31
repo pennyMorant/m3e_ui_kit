@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { type JSX, Scroll, View, type ViewStyle } from "nsh";
+import { Image, type JSX, Scroll, View, type ViewStyle } from "nsh";
 import { Checkbox, Radio, RadioGroup, Switch, type SwitchProps, Tab, Tabs } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
@@ -84,7 +84,7 @@ function SwitchCheck(props: { checked: boolean; disabled?: boolean }): JSX.Eleme
   );
 }
 
-/** Material's switch, alone. With a title beside it, use `M3EToggleRow`. */
+/** Material's switch, alone, its handle plain as Compose's is. With a title beside it, and a check in it, use `M3EToggleRow`. */
 export function M3ESwitch(props: {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -105,12 +105,16 @@ export function M3ESwitch(props: {
         <>
           {/* The handle's own scale shrinks it. */}
           <StateLayer inside={24} size={props.checked ? 40 : 60} />
-          <SwitchCheck {...props} />
         </>
       }
     />
   );
 }
+
+/** Compose's checkmark in its 20-point box, drawn with a stroke of 2. */
+const CHECKMARK = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M4.5 10 8 13.5 15.5 6.5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="square"/></svg>',
+)}`;
 
 /** Material's checkbox, with its label beside it. */
 export function M3ECheckbox(props: {
@@ -150,7 +154,10 @@ export function M3ECheckbox(props: {
               ...m3eTransition("opacity, transform", M3EMotion.defaultEffects),
             }}
           >
-            <M3EIcon name="check" size={16} color={props.disabled ? colors().surface : colors().onPrimary} />
+            <Image
+              src={CHECKMARK}
+              style={{ width: 20, height: 20, tintColor: props.disabled ? colors().surface : colors().onPrimary }}
+            />
           </View>
         </>
       }
