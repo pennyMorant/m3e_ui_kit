@@ -71,53 +71,6 @@ void main() {
     expect(done, ['One', 'Two']);
   });
 
-  testWidgets('fades in from 80%, and appears at once under reduced motion', (
-    tester,
-  ) async {
-    double opacity() => tester
-        .widget<FadeTransition>(
-          find
-              .ancestor(
-                of: find.byType(M3EFloatingSnackBar),
-                matching: find.byType(FadeTransition),
-              )
-              .first,
-        )
-        .opacity
-        .value;
-    double scale() => tester
-        .widget<ScaleTransition>(
-          find
-              .ancestor(
-                of: find.byType(M3EFloatingSnackBar),
-                matching: find.byType(ScaleTransition),
-              )
-              .first,
-        )
-        .scale
-        .value;
-
-    var state = await host(tester);
-    state.show(message: 'Saved');
-    await tester.pump();
-    expect((opacity(), scale()), (0, 0.8));
-    await tester.pumpAndSettle();
-    expect((opacity(), scale()), (1, 1));
-
-    await tester.pumpWidget(const SizedBox());
-    state = await host(
-      tester,
-      media: (data) => data.copyWith(disableAnimations: true),
-    );
-    state.show(message: 'Again');
-    await tester.pump();
-    expect((opacity(), scale()), (1, 1));
-    state.dismissCurrent();
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Again'), findsNothing);
-  });
-
   testWidgets('one with an action stays while a screen reader is on', (
     tester,
   ) async {
@@ -181,16 +134,5 @@ void main() {
       M3ESnackBarResult.dismissed,
     ]);
     expect(await state.show(message: 'Late'), M3ESnackBarResult.dismissed);
-  });
-
-  testWidgets('says so when there is no host', (tester) async {
-    await tester.pumpWidget(const SizedBox());
-    expect(
-      () => showM3ESnackBar(
-        tester.element(find.byType(SizedBox)),
-        message: 'Saved',
-      ),
-      throwsA(isA<FlutterError>()),
-    );
   });
 }

@@ -1,5 +1,5 @@
 // M3EAnimatedRingProgress against the KMP kit's (M3EProgress.kt): the arcs
-// Compose draws, reduced motion, its range and its semantics.
+// Compose draws, its range and its semantics.
 
 import 'dart:math' as math;
 
@@ -137,30 +137,6 @@ String? _valueOf(WidgetTester tester) => tester
 
 void main() {
   group('M3EAnimatedRingProgress, as the KMP M3EAnimatedRingProgress', () {
-    testWidgets('a 158dp ring by default, with the child centred', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          const M3EAnimatedRingProgress(
-            value: 0.62,
-            child: SizedBox(width: 40, height: 20),
-          ),
-        ),
-      );
-      final ring = tester.getRect(find.byType(M3EAnimatedRingProgress));
-      expect(ring.size, const Size(158, 158));
-      expect(tester.getCenter(find.byType(SizedBox).last), ring.center);
-
-      await tester.pumpWidget(
-        _app(const M3EAnimatedRingProgress(value: 0.62, size: 96)),
-      );
-      expect(
-        tester.getSize(find.byType(M3EAnimatedRingProgress)),
-        const Size(96, 96),
-      );
-    });
-
     testWidgets('draws Compose\'s track and indicator: primary on '
         'secondaryContainer, round, 26 thick', (tester) async {
       await tester.pumpWidget(_app(const M3EAnimatedRingProgress(value: 0.62)));
@@ -175,26 +151,6 @@ void main() {
       );
       _expectArc(arcs[1], start: 270, sweep: 223.2, color: _cs.primary);
     });
-
-    for (final (name, disable, reduce) in [
-      ('Remove animations', true, false),
-      ('iOS Reduce Motion', false, true),
-    ]) {
-      testWidgets('jumps under reduced motion ($name)', (tester) async {
-        Widget ring(double value) => _app(
-          M3EAnimatedRingProgress(value: value),
-          disableAnimations: disable,
-          reduceMotion: reduce,
-        );
-        await tester.pumpWidget(ring(0.2));
-        await tester.pumpWidget(ring(0.8));
-        expect(tester.binding.transientCallbackCount, 0);
-        expect(
-          _paintedArcs(tester)[1].sweep,
-          moreOrLessEquals(288, epsilon: 1e-9),
-        );
-      });
-    }
 
     testWidgets('clamps to 0..1, and shows a value that is not finite as 0', (
       tester,

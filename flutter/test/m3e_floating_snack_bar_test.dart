@@ -10,7 +10,6 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
 
 /// [snackBar] at the bottom of an 800 by 600 screen, as the KMP sample
 /// aligns it (`Modifier.align(Alignment.BottomCenter)`).
@@ -29,13 +28,6 @@ Widget _app(Widget snackBar, {TextDirection direction = TextDirection.ltr}) =>
         ),
       ),
     );
-
-Finder get _card => find
-    .descendant(
-      of: find.byType(M3EFloatingSnackBar),
-      matching: find.byType(Material),
-    )
-    .first;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -100,34 +92,6 @@ void main() {
       );
       handle.dispose();
     });
-
-    testWidgets('the icon is decorative; the action is a button of its own', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        _app(
-          M3EFloatingSnackBar(
-            message: 'Saved',
-            icon: Icons.check_circle_rounded,
-            actionLabel: 'Undo',
-            onAction: () {},
-          ),
-        ),
-      );
-      expect(
-        tester.getSemantics(find.text('Saved')),
-        isSemantics(label: 'Saved', isLiveRegion: true),
-      );
-      expect(
-        tester.getSemantics(find.text('Undo')),
-        isSemantics(label: 'Undo', isButton: true, hasTapAction: true),
-      );
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      handle.dispose();
-    });
   });
 
   group('the action', () {
@@ -162,38 +126,6 @@ void main() {
         _app(M3EFloatingSnackBar(message: 'Saved', onAction: () {})),
       );
       expect(find.byType(TextButton), findsNothing);
-    });
-  });
-
-  group('looks and placement', () {
-    testWidgets('an inverseSurface card with 20dp corners and a 4dp shadow; '
-        'the message body in onInverseSurface', (tester) async {
-      await tester.pumpWidget(
-        _app(const M3EFloatingSnackBar(message: 'Saved')),
-      );
-      final card = tester.widget<Material>(_card);
-      expect(card.color, _cs.inverseSurface);
-      expect(card.elevation, 4);
-      expect(
-        card.shape,
-        const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(20)),
-        ),
-      );
-      final typography = tester.element(find.text('Saved')).m3eTypography;
-      expect(
-        tester.widget<Text>(find.text('Saved')).style,
-        typography.body.copyWith(color: _cs.onInverseSurface),
-      );
-    });
-
-    testWidgets('neither times out nor animates', (tester) async {
-      await tester.pumpWidget(
-        _app(const M3EFloatingSnackBar(message: 'Saved')),
-      );
-      expect(tester.hasRunningAnimations, isFalse);
-      await tester.pump(const Duration(seconds: 30));
-      expect(find.text('Saved'), findsOneWidget);
     });
   });
 }

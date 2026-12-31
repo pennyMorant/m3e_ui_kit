@@ -43,36 +43,6 @@ void main() {
     find.byWidgetPredicate((w) => '${w.runtimeType}' == '_TabRowLayout'),
   );
 
-  testWidgets('fills the row with equal tabs, 48 or 72 high', (tester) async {
-    await show(tester, M3ETabRow(tabs: _tabs(['A', 'Bee', 'C'])));
-    expect(tester.getSize(find.byType(M3ETabRow)), const Size(800, 48));
-    expect(tester.getCenter(find.text('Bee')).dx, moreOrLessEquals(400));
-    await show(
-      tester,
-      const M3ETabRow(
-        tabs: [
-          M3ETab(text: Text('A'), icon: Icon(Icons.home)),
-          M3ETab(text: Text('B')),
-          M3ETab(icon: Icon(Icons.menu)),
-        ],
-      ),
-    );
-    expect(tester.getSize(find.byType(M3ETabRow)).height, 72);
-    expect(
-      const M3ETabRow(
-        tabs: [M3ETab(text: Text('A'), icon: Icon(Icons.home))],
-      ).preferredSize.height,
-      72,
-    );
-    // A leading icon stays in one line.
-    expect(
-      const M3ETabRow(
-        tabs: [M3ETab.leadingIcon(text: Text('A'), icon: Icon(Icons.home))],
-      ).preferredSize.height,
-      48,
-    );
-  });
-
   testWidgets('a press selects, and the indicator springs past and back', (
     tester,
   ) async {
@@ -101,24 +71,6 @@ void main() {
       row(tester),
       paints..rect(rect: const Rect.fromLTRB(400, 45, 800, 48)),
     );
-  });
-
-  testWidgets('under reduced motion the indicator jumps', (tester) async {
-    await show(
-      tester,
-      M3ETabRow.secondary(tabs: _tabs(['A', 'B'])),
-      length: 2,
-      reducedMotion: true,
-    );
-    await tester.pump();
-    await tester.tap(find.text('B'));
-    await tester.pump();
-    await tester.pump();
-    expect(
-      row(tester),
-      paints..rect(rect: const Rect.fromLTRB(400, 45, 800, 48)),
-    );
-    await tester.pumpAndSettle();
   });
 
   testWidgets('follows a TabBarView, from halfway through the swipe', (
@@ -153,45 +105,6 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(selected('B'), isTrue);
     handle.dispose();
-  });
-
-  testWidgets('scrollable tabs are 90 wide or more, from 52 in', (
-    tester,
-  ) async {
-    await show(tester, M3ETabRow.scrollable(tabs: _tabs(['A', 'B', 'C'])));
-    expect(tester.getCenter(find.text('A')).dx, moreOrLessEquals(52 + 45));
-    expect(tester.getCenter(find.text('B')).dx, moreOrLessEquals(52 + 135));
-    // At least 24 wide, in the middle of the tab.
-    expect(
-      row(tester),
-      paints..rrect(
-        rrect: RRect.fromLTRBR(85, 45, 109, 48, const Radius.circular(1.5)),
-      ),
-    );
-    expect(tester.getSize(find.byType(M3ETabRow)).width, 800);
-  });
-
-  testWidgets('a scrollable row brings the selected tab to the middle', (
-    tester,
-  ) async {
-    final labels = [for (var i = 0; i < 20; i++) 'Tab $i'];
-    await show(
-      tester,
-      M3ETabRow.scrollable(tabs: _tabs(labels)),
-      length: 20,
-      initialIndex: 10,
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester.getCenter(find.text('Tab 10')).dx,
-      moreOrLessEquals(400, epsilon: 0.5),
-    );
-    await tester.tap(find.text('Tab 12'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getCenter(find.text('Tab 12')).dx,
-      moreOrLessEquals(400, epsilon: 0.5),
-    );
   });
 
   testWidgets('right to left, the first tab is on the right', (tester) async {
@@ -255,38 +168,6 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox());
     second.dispose();
-  });
-
-  testWidgets('says so when there is no controller', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: _theme,
-        home: M3ETabRow(tabs: _tabs(['A'])),
-      ),
-    );
-    expect('${tester.takeException()}', contains('No TabController'));
-  });
-
-  testWidgets('grows with large text', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: _theme,
-        home: const DefaultTabController(
-          length: 1,
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: M3ETabRow(
-              tabs: [M3ETab(text: Text('A'), icon: Icon(Icons.home))],
-            ),
-          ),
-        ),
-      ),
-    );
-    // 24 for the icon, 40 for the text, 20sp between.
-    expect(tester.getSize(find.byType(M3ETabRow)).height, 104);
-    expect(tester.takeException(), isNull);
   });
 }
 

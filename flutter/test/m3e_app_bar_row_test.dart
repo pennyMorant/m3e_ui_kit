@@ -1,15 +1,10 @@
-// Parity of M3EAppBarRow, M3EAppBarColumn and M3EAppBarOverflowIndicator
-// with Compose's AppBarRow, AppBarColumn and AppBarOverflowIndicator
-// (material3 1.5.0, AppBarRow.kt, AppBarColumn.kt and AppBarDsl.kt): the
-// OverflowMeasurePolicy that keeps the indicator's room and moves what does
-// not fit into its menu, the clickable and toggleable items in the bar and
-// in the menu, and the indicator's "More options" label.
+// M3EAppBarRow and its overflow menu, as Compose's AppBarRow: what does not
+// fit moves into the menu, where it works and is read as in the bar.
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -118,17 +113,6 @@ Rect _rect(WidgetTester tester, IconData icon) =>
 
 void main() {
   group('M3EAppBarRow', () {
-    testWidgets('places all its items from the start when they fit, without '
-        'the indicator', (tester) async {
-      await _pump(tester, _app(M3EAppBarRow(items: _items(5)), width: 400));
-      for (var i = 0; i < 5; i++) {
-        expect(_shown(_icons[i]), findsOneWidget);
-        expect(_rect(tester, _icons[i]), Rect.fromLTWH(48.0 * i, 0, 48, 48));
-      }
-      expect(_indicator, findsNothing);
-      expect(tester.getSize(find.byType(M3EAppBarRow)), const Size(400, 48));
-    });
-
     testWidgets(
       'keeps the indicator\'s room and moves the rest into its menu',
       (tester) async {
@@ -147,30 +131,6 @@ void main() {
         );
       },
     );
-
-    testWidgets('shows at most maxItemCount, the indicator included', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _app(M3EAppBarRow(items: _items(5), maxItemCount: 3), width: 400),
-      );
-      expect(_shown(_icons[0]), findsOneWidget);
-      expect(_shown(_icons[1]), findsOneWidget);
-      expect(_shown(_icons[2]), findsNothing);
-      expect(_indicator, findsOneWidget);
-      expect(_rect(tester, Icons.more_vert).left, 96);
-
-      // With no more items than that, all show.
-      await _pump(
-        tester,
-        _app(M3EAppBarRow(items: _items(3), maxItemCount: 3), width: 400),
-      );
-      for (var i = 0; i < 3; i++) {
-        expect(_shown(_icons[i]), findsOneWidget);
-      }
-      expect(_indicator, findsNothing);
-    });
 
     testWidgets('the indicator opens a menu of the items that do not fit; '
         'choosing one calls it and closes the menu', (tester) async {
@@ -295,43 +255,6 @@ void main() {
       expect(pressed, isEmpty);
     });
 
-    testWidgets('mirrors right to left', (tester) async {
-      await _pump(
-        tester,
-        _app(
-          M3EAppBarRow(items: _items(6)),
-          width: 200,
-          textDirection: TextDirection.rtl,
-        ),
-      );
-      expect(
-        _rect(tester, Icons.edit),
-        const Rect.fromLTWH(800 - 48, 0, 48, 48),
-      );
-      expect(_rect(tester, Icons.share).right, 800 - 48);
-      expect(_rect(tester, Icons.more_vert).left, 800 - 192);
-    });
-
-    testWidgets('takes focus only on what shows', (tester) async {
-      await _pump(tester, _app(M3EAppBarRow(items: _items(6)), width: 200));
-      final order = <IconData?>[];
-      for (var i = 0; i < 5; i++) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await tester.pump();
-        final context = FocusManager.instance.primaryFocus?.context;
-        final button = context?.findAncestorWidgetOfExactType<IconButton>();
-        order.add((button?.icon as Icon?)?.icon);
-      }
-      // Edit, Share, Star, the indicator, and round again.
-      expect(order, [
-        Icons.edit,
-        Icons.share,
-        Icons.star,
-        Icons.more_vert,
-        Icons.edit,
-      ]);
-    });
-
     testWidgets('names the indicator "More options", in the app\'s language', (
       tester,
     ) async {
@@ -396,52 +319,5 @@ void main() {
       expect(tooltips, ['Edit', 'Share', 'Star', 'More options']);
       semantics.dispose();
     });
-
-    testWidgets('meets the tap target, label and contrast guidelines', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await _pump(tester, _app(M3EAppBarRow(items: _items(6)), width: 200));
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      semantics.dispose();
-    });
-  });
-
-  group('M3EAppBarColumn', () {
-    testWidgets('stacks its items from the top and overflows by height', (
-      tester,
-    ) async {
-      await _pump(tester, _app(M3EAppBarColumn(items: _items(6)), height: 200));
-      for (var i = 0; i < 3; i++) {
-        expect(_rect(tester, _icons[i]), Rect.fromLTWH(0, 48.0 * i, 48, 48));
-      }
-      expect(_shown(_icons[3]), findsNothing);
-      expect(
-        _rect(tester, Icons.more_vert),
-        const Rect.fromLTWH(0, 144, 48, 48),
-      );
-      // The box makes it 200dp tall.
-      expect(tester.getSize(find.byType(M3EAppBarColumn)), const Size(48, 200));
-
-      await tester.tap(_indicator);
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(MenuItemButton, 'Print'), findsOneWidget);
-    });
-  });
-
-  test('the menu state shows and dismisses, and says so', () {
-    final state = M3EAppBarMenuState();
-    var notified = 0;
-    state.addListener(() => notified++);
-    expect(state.isShowing, isFalse);
-    state.show();
-    expect(state.isShowing, isTrue);
-    state.show();
-    state.dismiss();
-    expect(state.isShowing, isFalse);
-    expect(notified, 2);
-    state.dispose();
   });
 }

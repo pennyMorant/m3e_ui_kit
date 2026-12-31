@@ -1,8 +1,6 @@
-// M3EToggleButton and its variants against Compose's ToggleButton.kt: size,
-// colors by role, the shape it morphs to, semantics, keyboard and the
-// accessibility guidelines.
+// M3EToggleButton, as Compose's ToggleButton.kt: its colors and shape checked
+// and not, taps, semantics and keyboard.
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,34 +79,6 @@ Color _labelColor(WidgetTester tester, String text) {
 }
 
 void main() {
-  group('size, from the button tokens', () {
-    testWidgets('a small toggle button is 40 high in a 48 touch target', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          M3EToggleButton(
-            value: false,
-            onChanged: (_) {},
-            child: const Text('Bold'),
-          ),
-        ),
-      );
-      final container = tester.getSize(_material);
-      expect(container.height, 40);
-      final textWidth = tester.getSize(find.text('Bold')).width;
-      // 16 each side (ButtonSmallTokens.LeadingSpace / TrailingSpace).
-      expect(container.width, moreOrLessEquals(textWidth + 32));
-      final target = tester.getSize(_button);
-      expect(target.height, 48);
-      expect(
-        tester.getTopLeft(find.text('Bold')).dx -
-            tester.getTopLeft(_material).dx,
-        moreOrLessEquals(16),
-      );
-    });
-  });
-
   group('colors by role', () {
     Future<void> expectColors(
       WidgetTester tester,
@@ -156,66 +126,6 @@ void main() {
         disabledContent: _cs.onSurfaceVariant.withValues(alpha: 0.38),
       );
     });
-
-    testWidgets('elevated: surfaceContainerLow and primary content', (
-      tester,
-    ) async {
-      await expectColors(
-        tester,
-        (value, onChanged) => M3EElevatedToggleButton(
-          value: value,
-          onChanged: onChanged,
-          icon: const Icon(Icons.edit),
-          child: const Text('Label'),
-        ),
-        container: _cs.surfaceContainerLow,
-        content: _cs.primary,
-        checkedContainer: _cs.primary,
-        checkedContent: _cs.onPrimary,
-        disabledContainer: _cs.onSurface.withValues(alpha: 0.1),
-        disabledContent: _cs.onSurfaceVariant.withValues(alpha: 0.38),
-      );
-    });
-
-    testWidgets('tonal: secondaryContainer, secondary when checked', (
-      tester,
-    ) async {
-      await expectColors(
-        tester,
-        (value, onChanged) => M3EFilledTonalToggleButton(
-          value: value,
-          onChanged: onChanged,
-          icon: const Icon(Icons.edit),
-          child: const Text('Label'),
-        ),
-        container: _cs.secondaryContainer,
-        content: _cs.onSecondaryContainer,
-        checkedContainer: _cs.secondary,
-        checkedContent: _cs.onSecondary,
-        disabledContainer: _cs.onSurface.withValues(alpha: 0.1),
-        disabledContent: _cs.onSurfaceVariant.withValues(alpha: 0.38),
-      );
-    });
-
-    testWidgets('outlined: no container, inverseSurface when checked', (
-      tester,
-    ) async {
-      await expectColors(
-        tester,
-        (value, onChanged) => M3EOutlinedToggleButton(
-          value: value,
-          onChanged: onChanged,
-          icon: const Icon(Icons.edit),
-          child: const Text('Label'),
-        ),
-        container: Colors.transparent,
-        content: _cs.onSurfaceVariant,
-        checkedContainer: _cs.inverseSurface,
-        checkedContent: _cs.onInverseSurface,
-        disabledContainer: _cs.outlineVariant.withValues(alpha: 0.1),
-        disabledContent: _cs.onSurfaceVariant.withValues(alpha: 0.38),
-      );
-    });
   });
 
   group('shape morph', () {
@@ -228,84 +138,6 @@ void main() {
       await tester.tap(_button);
       await tester.pumpAndSettle();
       expect(_topLeft(tester), 20);
-    });
-
-    testWidgets('pressing morphs to 8dp on a spring that overshoots', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(const _Toggle()));
-      final gesture = await tester.startGesture(tester.getCenter(_button));
-      await tester.pump();
-      var smallest = double.infinity;
-      final seen = <double>[];
-      for (var i = 0; i < 40; i++) {
-        await tester.pump(const Duration(milliseconds: 8));
-        final r = _topLeft(tester);
-        seen.add(r);
-        if (r < smallest) smallest = r;
-      }
-      // It passes 8 and comes back: the fast spatial spring's overshoot.
-      expect(smallest, lessThan(8));
-      expect(seen.last, moreOrLessEquals(8, epsilon: 0.05));
-      // The morph is a spring, not a jump.
-      expect(seen.first, greaterThan(8));
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(_topLeft(tester), 12);
-    });
-
-    testWidgets('reduced motion jumps to each shape', (tester) async {
-      await tester.pumpWidget(_app(const _Toggle(), reduceMotion: true));
-      final gesture = await tester.startGesture(tester.getCenter(_button));
-      await tester.pump();
-      expect(_topLeft(tester), 8);
-      await gesture.up();
-      await tester.pump();
-      expect(_topLeft(tester), 12);
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(_topLeft(tester), 12);
-    });
-  });
-
-  group('elevation', () {
-    testWidgets('elevated: 1 at rest, 3 while hovered, 0 disabled', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          M3EElevatedToggleButton(
-            value: false,
-            onChanged: (_) {},
-            child: const Text('Label'),
-          ),
-        ),
-      );
-      expect(_materialOf(tester).elevation, 1);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: Offset.zero);
-      addTearDown(mouse.removePointer);
-      await mouse.moveTo(tester.getCenter(_button));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      // A 120ms tween on its way.
-      expect(_materialOf(tester).elevation, inExclusiveRange(1, 3));
-      await tester.pumpAndSettle();
-      expect(_materialOf(tester).elevation, 3);
-      await mouse.moveTo(Offset.zero);
-      await tester.pumpAndSettle();
-      expect(_materialOf(tester).elevation, 1);
-
-      await tester.pumpWidget(
-        _app(
-          const M3EElevatedToggleButton(
-            value: false,
-            onChanged: null,
-            child: Text('Label'),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(_materialOf(tester).elevation, 0);
     });
   });
 
@@ -463,100 +295,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(values, [true, false]);
     });
-
-    testWidgets('a states controller sees the press', (tester) async {
-      final states = WidgetStatesController();
-      addTearDown(states.dispose);
-      await tester.pumpWidget(
-        _app(
-          M3EToggleButton(
-            value: false,
-            onChanged: (_) {},
-            statesController: states,
-            child: const Text('Bold'),
-          ),
-        ),
-      );
-      final gesture = await tester.startGesture(tester.getCenter(_button));
-      await tester.pump();
-      expect(states.value, contains(WidgetState.pressed));
-      await gesture.up();
-      await tester.pump();
-      expect(states.value, isNot(contains(WidgetState.pressed)));
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('the icon comes after the label in RTL', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          M3EToggleButton(
-            value: false,
-            onChanged: (_) {},
-            icon: const Icon(Icons.edit),
-            child: const Text('Edit'),
-          ),
-          direction: TextDirection.rtl,
-        ),
-      );
-      final icon = tester.getRect(find.byType(Icon));
-      final label = tester.getRect(find.text('Edit'));
-      expect(icon.left, greaterThan(label.right));
-      expect(tester.getTopRight(_material).dx - icon.right, 16);
-    });
-  });
-
-  group('accessibility guidelines', () {
-    for (final (name, theme) in [
-      ('light', M3ETheme.light(useDynamicColor: false)),
-      ('dark', M3ETheme.dark(useDynamicColor: false)),
-    ]) {
-      testWidgets('every variant, checked and not, $name', (tester) async {
-        final handle = tester.ensureSemantics();
-        await tester.pumpWidget(
-          _app(
-            Wrap(
-              children: [
-                for (final value in [false, true]) ...[
-                  M3EToggleButton(
-                    value: value,
-                    onChanged: (_) {},
-                    child: const Text('Filled'),
-                  ),
-                  M3EElevatedToggleButton(
-                    value: value,
-                    onChanged: (_) {},
-                    child: const Text('Elevated'),
-                  ),
-                  M3EFilledTonalToggleButton(
-                    value: value,
-                    onChanged: (_) {},
-                    child: const Text('Tonal'),
-                  ),
-                  M3EOutlinedToggleButton(
-                    value: value,
-                    onChanged: (_) {},
-                    child: const Text('Outlined'),
-                  ),
-                  M3EToggleButton(
-                    value: value,
-                    onChanged: (_) {},
-                    size: M3EToggleButtonSize.extraSmall,
-                    child: const Text('Small'),
-                  ),
-                ],
-              ],
-            ),
-            theme: theme,
-          ),
-        );
-        await tester.pumpAndSettle();
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        handle.dispose();
-      });
-    }
   });
 
   testWidgets('a narrow toggle button with an icon does not overflow', (

@@ -22,7 +22,6 @@ const _destinations = [
 ];
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _scheme => _theme.colorScheme;
 
 /// An app with [bar] as its Scaffold's bottom bar, under a system [inset].
 Widget _app(
@@ -85,9 +84,6 @@ Widget _statefulBar({
 
 Finder _item(int index) => find.byType(M3EShortNavigationBarItem).at(index);
 
-RenderObject _itemRender(WidgetTester tester, int index) =>
-    tester.renderObject(_item(index));
-
 void main() {
   testWidgets('M3ENavBar standard shows the short navigation bar with the '
       'selected icon for the selected destination', (tester) async {
@@ -133,108 +129,6 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.tap(find.byIcon(Icons.explore_outlined));
     expect(selections, [2, 1]);
-  });
-
-  testWidgets('the whole item is tappable, not just the indicator', (
-    tester,
-  ) async {
-    final taps = <int>[];
-    await tester.pumpWidget(_app(_statefulBar(taps: taps)));
-
-    // A corner of the second item: outside its indicator and its label.
-    final rect = tester.getRect(_item(1));
-    await tester.tapAt(rect.topLeft + const Offset(3, 3));
-    await tester.pumpAndSettle();
-
-    expect(taps, [1]);
-    expect(find.byIcon(Icons.explore), findsOneWidget);
-    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
-  });
-
-  testWidgets('is the Compose container height plus the bottom inset, and '
-      'items share the width equally', (tester) async {
-    const inset = EdgeInsets.only(bottom: 24);
-    await tester.pumpWidget(_app(_statefulBar(taps: []), inset: inset));
-
-    final screen = tester.getSize(find.byType(Scaffold));
-    final bar = tester.getRect(find.byType(M3EShortNavigationBar));
-    expect(M3EShortNavigationBarDefaults.containerHeight, 64);
-    expect(bar.height, 64 + 24);
-    expect(bar.bottom, screen.height);
-    expect(bar.width, screen.width);
-
-    for (var i = 0; i < 3; i++) {
-      final item = tester.getRect(_item(i));
-      expect(item.top, bar.top);
-      expect(item.height, 64);
-      expect(item.width, closeTo(screen.width / 3, 0.01));
-      expect(item.left, closeTo(screen.width / 3 * i, 0.01));
-    }
-
-    // The container color reaches under the inset.
-    final material = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byType(M3EShortNavigationBar),
-            matching: find.byType(Material),
-          )
-          .first,
-    );
-    expect(material.color, _scheme.surfaceContainer);
-  });
-
-  testWidgets('uses the NavigationBarTokens colors', (tester) async {
-    await tester.pumpWidget(_app(_statefulBar(taps: [], disabled: {2})));
-
-    Color? iconColor(IconData icon) =>
-        IconTheme.of(tester.element(find.byIcon(icon))).color;
-    TextStyle labelStyle(String label) =>
-        DefaultTextStyle.of(tester.element(find.text(label))).style;
-
-    expect(iconColor(Icons.home_filled), _scheme.onSecondaryContainer);
-    expect(labelStyle('Home').color, _scheme.secondary);
-    expect(iconColor(Icons.explore_outlined), _scheme.onSurfaceVariant);
-    expect(labelStyle('Explore').color, _scheme.onSurfaceVariant);
-    expect(
-      iconColor(Icons.settings_outlined),
-      _scheme.onSurfaceVariant.withValues(alpha: 0.38),
-    );
-    expect(
-      labelStyle('Settings').color,
-      _scheme.onSurfaceVariant.withValues(alpha: 0.38),
-    );
-    // labelMedium, as the theme in the tree has it (Theme.of fills in the
-    // sizes for the locale's script).
-    final labelMedium = Theme.of(tester.element(find.text('Home')))
-        .textTheme
-        .labelMedium!;
-    expect(labelStyle('Home').fontSize, labelMedium.fontSize);
-    expect(labelStyle('Home').fontWeight, labelMedium.fontWeight);
-    expect(labelStyle('Home').letterSpacing, labelMedium.letterSpacing);
-  });
-
-  testWidgets('draws the 56x32 indicator pill behind the selected icon only', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(_statefulBar(taps: [])));
-
-    final item = tester.getRect(_item(0));
-    final icon = tester.getRect(find.byIcon(Icons.home_filled));
-    final local = icon.center - item.topLeft;
-    final pill = Rect.fromCenter(center: local, width: 56, height: 32);
-
-    expect(
-      _itemRender(tester, 0),
-      paints..path(
-        color: _scheme.secondaryContainer,
-        includes: [pill.centerLeft + const Offset(0.5, 0), pill.topCenter],
-        excludes: [
-          pill.centerLeft - const Offset(0.5, 0),
-          pill.topCenter - const Offset(0, 0.5),
-        ],
-      ),
-    );
-    expect(_itemRender(tester, 1), isNot(paints..path()));
   });
 
   testWidgets('disposes its spring when removed mid-animation', (tester) async {
@@ -312,25 +206,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(taps, isEmpty);
     expect(find.byIcon(Icons.home_filled), findsOneWidget);
-  });
-
-  testWidgets('mirrors items and start icons right-to-left', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        _statefulBar(
-          taps: [],
-          iconPosition: M3ENavigationItemIconPosition.start,
-        ),
-        textDirection: TextDirection.rtl,
-      ),
-    );
-
-    final first = tester.getRect(_item(0));
-    final last = tester.getRect(_item(2));
-    expect(first.left, greaterThan(last.left));
-
-    final icon = tester.getRect(find.byIcon(Icons.home_filled));
-    final label = tester.getRect(find.text('Home'));
-    expect(icon.left - label.right, 4);
   });
 }

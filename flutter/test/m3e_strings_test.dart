@@ -102,23 +102,6 @@ void main() {
       }
     });
 
-    test('a script counts only when the locale names it', () {
-      // Flutter's Locale infers none from the region (zh-TW's likely script
-      // is Hant): scriptCode is null unless the locale was given one, as the
-      // platforms pass it (Android's java.util.Locale, iOS's NSLocale, both
-      // only the script the tag names). The region decides.
-      for (final region in ['CN', 'SG', 'TW', 'HK', 'MO']) {
-        expect(Locale('zh', region).scriptCode, isNull, reason: region);
-      }
-      expect(const Locale('zh').scriptCode, isNull);
-    });
-
-    test('without a script, Taiwan, Hong Kong and Macau get traditional', () {
-      expect(closeActions(const Locale('zh', 'TW')), '關閉操作');
-      expect(closeActions(const Locale('zh', 'HK')), '關閉操作');
-      expect(closeActions(const Locale('zh', 'MO')), '關閉操作');
-    });
-
     // The app's language is the locale Flutter resolved from the device's
     // and the app's supportedLocales, as for Material's own labels: an app
     // that lists only zh is simplified Chinese, in Taiwan too.

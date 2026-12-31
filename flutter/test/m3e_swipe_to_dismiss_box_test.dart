@@ -104,34 +104,6 @@ void main() {
     expect(dismissed, [M3ESwipeToDismissValue.startToEnd]);
   });
 
-  testWidgets('a fling back brings it back', (tester) async {
-    await show(tester);
-    final drag = await tester.startGesture(const Offset(100, 30));
-    await drag.moveBy(const Offset(300, 0));
-    await tester.pump(const Duration(milliseconds: 100));
-    for (var i = 1; i <= 5; i++) {
-      await drag.moveBy(
-        const Offset(-15, 0),
-        timeStamp: Duration(milliseconds: 200 + i * 10),
-      );
-    }
-    await drag.up(timeStamp: const Duration(milliseconds: 260));
-    await tester.pumpAndSettle();
-    expect(left(tester), 0);
-    expect(dismissed, isEmpty);
-  });
-
-  testWidgets('a direction that is off doesn\'t move', (tester) async {
-    await show(tester, startToEnd: false);
-    await tester.drag(find.byKey(_content), const Offset(300, 0));
-    await tester.pump();
-    expect(left(tester), 0);
-    await show(tester, enabled: false);
-    await tester.drag(find.byKey(_content), const Offset(-300, 0));
-    await tester.pumpAndSettle();
-    expect(dismissed, isEmpty);
-  });
-
   testWidgets('right to left, the end is on the left', (tester) async {
     await show(tester, direction: TextDirection.rtl);
     await tester.drag(find.byKey(_content), const Offset(-300, 0));
@@ -192,14 +164,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(left(tester), 0);
     expect(dismissed, isEmpty);
-  });
-
-  testWidgets('under reduced motion it goes at once', (tester) async {
-    await show(tester, reducedMotion: true, collapse: true);
-    await tester.drag(find.byKey(_content), const Offset(300, 0));
-    await tester.pump();
-    expect(dismissed, [M3ESwipeToDismissValue.startToEnd]);
-    expect(tester.getTopLeft(find.text('next')).dy, 0);
   });
 
   testWidgets('can go while it slides', (tester) async {

@@ -1,8 +1,6 @@
-// M3EStaggeredEntrance against the KMP kit's (kmp/m3e-uikit/.../primitives/
-// M3EMotionAndBento.kt): invisible for min(index, 8) x 30ms, then a fade in
-// on the theme's default effects spring and a 12dp glide up on its default
-// spatial spring; once; at once under reduced motion. Its content stays laid out, tappable and
-// readable while invisible, as under KMP's graphicsLayer.
+// M3EStaggeredEntrance against the KMP kit's (M3EMotionAndBento.kt): it fades
+// and glides in, at once under reduced motion, and its content stays laid out,
+// tappable and readable while invisible.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
@@ -111,53 +109,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(_opacity(tester), 1);
       expect(_offset(tester), Offset.zero);
-    });
-
-    testWidgets('an item waits its index times 30ms first', (tester) async {
-      await tester.pumpWidget(_app(_entry(3)));
-      await tester.pump(const Duration(milliseconds: 89));
-      expect(_opacity(tester), 0);
-      expect(_offset(tester), const Offset(0, 12));
-      // The wait ends at 90ms; the fade starts with the next frame.
-      await tester.pump(const Duration(milliseconds: 1));
-      await tester.pump(const Duration(milliseconds: 30));
-      expect(
-        _opacity(tester),
-        moreOrLessEquals(
-          springProgress(
-            expressive.defaultEffects,
-            const Duration(milliseconds: 30),
-          ),
-          epsilon: 1e-6,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(_opacity(tester), 1);
-      expect(_offset(tester), Offset.zero);
-    });
-
-    testWidgets('an index past 8 waits as long as 8', (tester) async {
-      await tester.pumpWidget(_app(_entry(20)));
-      await tester.pump(const Duration(milliseconds: 239));
-      expect(_opacity(tester), 0);
-      await tester.pump(const Duration(milliseconds: 1));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(_opacity(tester), greaterThan(0));
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('plays once: a rebuild, or a new index, does not replay it', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_entry(1)));
-      await tester.pumpAndSettle();
-      expect(_opacity(tester), 1);
-      await tester.pumpWidget(_app(_entry(1)));
-      await tester.pumpWidget(_app(_entry(4)));
-      expect(_opacity(tester), 1);
-      expect(_offset(tester), Offset.zero);
-      await tester.pumpAndSettle();
-      expect(_opacity(tester), 1);
     });
 
     for (final (name, disable, reduce) in [

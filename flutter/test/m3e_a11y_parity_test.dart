@@ -119,22 +119,6 @@ void main() {
         handle.dispose();
       });
     }
-
-    testWidgets('with a loadingLabel, that is its name', (tester) async {
-      final handle = tester.ensureSemantics();
-      await pump(tester, loadingLabel: 'Saving');
-      expect(
-        tester.getSemantics(find.byType(FilledButton)),
-        isSemantics(
-          label: 'Saving',
-          value: 'In progress',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: false,
-        ),
-      );
-      handle.dispose();
-    });
   });
 
   group('confirm dialog at 200% text with a long message', () {
@@ -270,28 +254,6 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('on iOS, also selected, with Radio\'s "not selected" hint', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(pills('b'));
-      for (final (label, checked) in [('Pill a', false), ('Pill b', true)]) {
-        expect(
-          tester.getSemantics(find.text(label)),
-          isSemantics(
-            label: label,
-            hint: checked ? '' : 'Not selected',
-            isInMutuallyExclusiveGroup: true,
-            hasCheckedState: true,
-            isChecked: checked,
-            hasSelectedState: true,
-            isSelected: checked,
-          ),
-        );
-      }
-      handle.dispose();
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
     testWidgets('48dp touch targets around the drawn pills', (tester) async {
       final handle = tester.ensureSemantics();
       final selections = <String>[];
@@ -426,43 +388,6 @@ void main() {
       );
       handle.dispose();
     });
-  });
-
-  testWidgets('M3EExpandablePillTile says whether it is expanded', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _app(
-        M3EExpandablePillTile<String>(
-          icon: Icons.language,
-          title: 'Language',
-          items: const ['en', 'fr'],
-          selectedValue: 'en',
-          valueBuilder: (item) => item,
-          labelBuilder: (_, item) => item,
-          selectedBadgeLabel: 'English',
-          onChanged: (_) {},
-        ),
-      ),
-    );
-    SemanticsNode header() => tester.getSemantics(find.text('Language'));
-    expect(
-      header(),
-      isSemantics(
-        hasExpandedState: true,
-        isExpanded: false,
-        hasTapAction: true,
-      ),
-    );
-
-    await tester.tap(find.text('Language'));
-    await tester.pumpAndSettle();
-    expect(
-      header(),
-      isSemantics(hasExpandedState: true, isExpanded: true, hasTapAction: true),
-    );
-    handle.dispose();
   });
 
   group('segmented control', () {

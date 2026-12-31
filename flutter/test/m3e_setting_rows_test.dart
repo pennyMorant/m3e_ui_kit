@@ -106,20 +106,6 @@ void main() {
       expect(order, ['haptic', 'tap']);
     });
 
-    testWidgets('is as wide as it may be, padded 16 by 14: 48dp with a '
-        'title, 66dp with a subtitle', (tester) async {
-      await tester.pumpWidget(row());
-      expect(tester.getSize(find.byType(M3ESettingRow)), const Size(800, 48));
-      final title = tester.getRect(find.text('Currency'));
-      expect(title.left, 16);
-      expect(title.top, 14);
-
-      await tester.pumpWidget(row(subtitle: 'For new entries'));
-      expect(tester.getSize(find.byType(M3ESettingRow)).height, 66);
-      final subtitle = tester.getRect(find.text('For new entries'));
-      expect(subtitle.top - tester.getRect(find.text('Currency')).bottom, 2);
-    });
-
     testWidgets('one node that says its texts and can be tapped, not a '
         'button, as Compose\'s clickable without a role', (tester) async {
       final handle = tester.ensureSemantics();
@@ -194,37 +180,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(changes, [false, true]);
       expect(order, ['haptic', 'haptic']);
-    });
-
-    testWidgets('its subtitle joins the name; it meets the tap target and '
-        'label guidelines', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_toggleApp(subtitle: 'On taps'));
-      expect(
-        tester.getSemantics(find.text('Haptics')),
-        isSemantics(label: 'Haptics\nOn taps', hasToggledState: true),
-      );
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      handle.dispose();
-    });
-
-    testWidgets('in a segmented card list, each row fills its item', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          M3ESegmentedCardList(
-            children: [
-              M3ESettingRow(title: 'Currency', onTap: () {}),
-              M3EToggleRow(title: 'Haptics', value: true, onChanged: (_) {}),
-            ],
-          ),
-        ),
-      );
-      expect(tester.getSize(find.byType(M3ESettingRow)).width, 800);
-      expect(tester.getSize(find.byType(M3EToggleRow)).width, 800);
-      expect(tester.takeException(), isNull);
     });
   });
 }

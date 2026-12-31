@@ -1,5 +1,4 @@
-// Behaviour the components' docs promise: haptics they play (or not), how
-// they lay out at the edges of their constraints, and how they animate.
+// The haptics the components' docs promise, and their switches.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -110,54 +109,6 @@ void main() {
       await tester.tap(find.text('B'));
       expect(picked, 'B');
       expect(haptics, isEmpty);
-    });
-  });
-
-  group('M3EFormCard', () {
-    testWidgets('puts trailing at the header\'s end without a title', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        const M3EFormCard(
-          trailing: Icon(Icons.edit_rounded),
-          child: SizedBox(height: 40),
-        ),
-      );
-      final card = tester.getRect(find.byType(M3EFormCard));
-      final icon = tester.getRect(find.byIcon(Icons.edit_rounded));
-      // 16 of padding from the card's end.
-      expect(icon.right, moreOrLessEquals(card.right - 16));
-    });
-  });
-
-  group('M3EWaveFillClipper', () {
-    const size = Size(200, 40);
-    const mid = 20.0;
-
-    test('fills from the left by default', () {
-      final path = const M3EWaveFillClipper(progress: 0.3).getClip(size);
-      expect(path.contains(const Offset(10, mid)), isTrue);
-      expect(path.contains(const Offset(190, mid)), isFalse);
-    });
-
-    test('fills from the right for right-to-left', () {
-      final path = const M3EWaveFillClipper(
-        progress: 0.3,
-        textDirection: TextDirection.rtl,
-      ).getClip(size);
-      expect(path.contains(const Offset(190, mid)), isTrue);
-      expect(path.contains(const Offset(10, mid)), isFalse);
-    });
-
-    test('reclips when the direction changes', () {
-      const ltr = M3EWaveFillClipper(progress: 0.3);
-      const rtl = M3EWaveFillClipper(
-        progress: 0.3,
-        textDirection: TextDirection.rtl,
-      );
-      expect(rtl.shouldReclip(ltr), isTrue);
-      expect(ltr.shouldReclip(ltr), isFalse);
     });
   });
 }

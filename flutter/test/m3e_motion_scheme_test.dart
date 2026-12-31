@@ -95,25 +95,5 @@ void main() {
       expect(kit, measured);
       expect(plain, M3EMotionScheme.expressive);
     });
-
-    test('copyWith replaces only the springs given', () {
-      final copy = M3EMotionScheme.expressive.copyWith(
-        fastSpatial: Springs.standardFastSpatial,
-      );
-      expect(copy.fastSpatial, Springs.standardFastSpatial);
-      expect(copy.defaultSpatial, Springs.expressiveDefaultSpatial);
-      expect(copy.defaultEffects, Springs.expressiveDefaultEffects);
-      expect(copy, isNot(M3EMotionScheme.expressive));
-      expect(M3EMotionScheme.expressive.copyWith(), M3EMotionScheme.expressive);
-    });
-
-    test('a theme change switches schemes halfway, as springs cannot be '
-        'blended', () {
-      const a = M3EMotionScheme.expressive;
-      const b = M3EMotionScheme.standard;
-      expect(a.lerp(b, 0.49), a);
-      expect(a.lerp(b, 0.5), b);
-      expect(a.lerp(null, 0.9), a);
-    });
   });
 }

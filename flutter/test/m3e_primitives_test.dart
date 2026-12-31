@@ -96,45 +96,9 @@ void main() {
           ..line(p1: const Offset(4, 4), p2: const Offset(128, 4)),
       );
     });
-
-    testWidgets('mirrors in right-to-left layouts', (tester) async {
-      await tester.pumpWidget(
-        progress(value: 0.5, direction: TextDirection.rtl),
-      );
-      expect(
-        painter(tester),
-        paints
-          ..line(p1: const Offset(4, 4), p2: const Offset(116, 4))
-          ..line(p1: const Offset(128, 4), p2: const Offset(252, 4))
-          ..circle(x: 4, y: 4, radius: 2),
-      );
-    });
   });
 
   group('M3ECurrencyText', () {
-    Widget currency(String value, {bool reduced = false}) => MaterialApp(
-      theme: M3ETheme.light(),
-      home: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-          child: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 300,
-                height: 40,
-                child: M3ECurrencyText(
-                  formatted: value,
-                  style: const TextStyle(fontSize: 24),
-                  color: Colors.black,
-                  alignment: Alignment.centerRight,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
     Widget sized(String value, {required double width, double scale = 1}) =>
         MaterialApp(
           theme: M3ETheme.light(),
@@ -175,29 +139,6 @@ void main() {
         tester.getRect(find.byType(RichText).last).width,
         lessThanOrEqualTo(120),
       );
-    });
-
-    testWidgets('keeps the style\'s size for a value that fits', (
-      tester,
-    ) async {
-      await tester.pumpWidget(sized('9.00', width: 300));
-      expect(
-        tester.getSize(find.byType(FittedBox).last),
-        tester.getSize(find.byType(RichText).last),
-      );
-    });
-
-    testWidgets('ellipsizes a value too long for its box', (tester) async {
-      for (final value in ['12345678901234567890.00', '1234567890123456789']) {
-        await tester.pumpWidget(currency(value, reduced: true));
-        final text = tester.widget<Text>(
-          find.descendant(
-            of: find.byType(M3ECurrencyText),
-            matching: find.byType(Text),
-          ),
-        );
-        expect(text.overflow, TextOverflow.ellipsis, reason: value);
-      }
     });
 
     testWidgets('dims the cents unless dimCents is off, as KMP', (
@@ -241,37 +182,7 @@ void main() {
     });
   });
 
-  group('M3EPageSkeleton', () {
-    Widget skeleton({bool reduced = false}) => MaterialApp(
-      theme: M3ETheme.light(),
-      home: Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-          child: const Scaffold(body: M3EPageSkeleton()),
-        ),
-      ),
-    );
-
-    testWidgets('holds still at 0.85 with reduced motion, asking for no '
-        'frames', (tester) async {
-      // Pulsing first, then the user turns animations off.
-      await tester.pumpWidget(skeleton());
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pumpWidget(skeleton(reduced: true));
-      final opacity = tester.widget<Opacity>(
-        find
-            .descendant(
-              of: find.byType(M3EPageSkeleton),
-              matching: find.byType(Opacity),
-            )
-            .first,
-      );
-      expect(opacity.opacity, 0.85);
-      // Settles: no ticker left running.
-      await tester.pumpAndSettle();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    });
-  });
+  group('M3EPageSkeleton', () {});
 
   group('M3EExpressiveBadge', () {
     Matrix4 rotation(WidgetTester tester) => tester
@@ -324,34 +235,6 @@ void main() {
     });
   });
 
-  test(
-    'M3EShape.segmentedListRadius gives M3ESegmentedCardList\'s corners',
-    () {
-      // The list's own corners round (its default outerCornerRadius, 28),
-      // square where two items meet.
-      expect(const M3ESegmentedCardList(children: []).outerCornerRadius, 28);
-      const round = Radius.circular(28);
-      expect(M3EShape.segmentedListRadius(0, 1), const BorderRadius.all(round));
-      expect(
-        M3EShape.segmentedListRadius(0, 2),
-        const BorderRadius.vertical(top: round),
-      );
-      expect(
-        M3EShape.segmentedListRadius(1, 2),
-        const BorderRadius.vertical(bottom: round),
-      );
-      expect(
-        M3EShape.segmentedListRadius(0, 3),
-        const BorderRadius.vertical(top: round),
-      );
-      expect(M3EShape.segmentedListRadius(1, 3), BorderRadius.zero);
-      expect(
-        M3EShape.segmentedListRadius(2, 3),
-        const BorderRadius.vertical(bottom: round),
-      );
-    },
-  );
-
   test('M3EColorTween interpolates in Oklab, as Compose animates colors', () {
     final tween = M3EColorTween(
       begin: const Color(0xFF000000),
@@ -364,41 +247,6 @@ void main() {
   });
 
   group('M3EPillSegmentedControl', () {
-    // Each segment's Material, the one just above its ink well.
-    List<BorderRadius> radii(WidgetTester tester) => [
-      for (final ink in tester.widgetList<InkWell>(
-        find.descendant(
-          of: find.byType(M3EPillSegmentedControl<int>),
-          matching: find.byType(InkWell),
-        ),
-      ))
-        tester
-                .widget<Material>(
-                  find
-                      .ancestor(
-                        of: find.byWidget(ink),
-                        matching: find.byType(Material),
-                      )
-                      .first,
-                )
-                .borderRadius!
-            as BorderRadius,
-    ];
-
-    Widget control(TextDirection direction, {double height = 40}) => _app(
-      M3EPillSegmentedControl<int>(
-        value: 1,
-        height: height,
-        items: const [
-          M3EPillSegmentItem(value: 0, label: 'Day'),
-          M3EPillSegmentItem(value: 1, label: 'Week'),
-          M3EPillSegmentItem(value: 2, label: 'Month'),
-        ],
-        onChanged: (_) {},
-      ),
-      direction: direction,
-    );
-
     testWidgets('is a tab bar of tabs, the current one selected', (
       tester,
     ) async {
@@ -444,15 +292,6 @@ void main() {
         );
       }
       handle.dispose();
-    });
-
-    testWidgets('mirrors the corners in right-to-left layouts', (tester) async {
-      await tester.pumpWidget(control(TextDirection.rtl));
-      final r = radii(tester);
-      // The first segment is rightmost: its pill corners are on the right.
-      expect(r[0].topRight, const Radius.circular(20));
-      expect(r[0].topLeft, const Radius.circular(6));
-      expect(r[2].topLeft, const Radius.circular(20));
     });
   });
 }

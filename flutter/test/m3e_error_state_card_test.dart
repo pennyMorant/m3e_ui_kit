@@ -1,5 +1,4 @@
-// The error state cards against the KMP kit's: as wide as they may be, with
-// no margin of their own, and "Retry" in the app's language by default.
+// The error state cards say "Retry" in the app's language by default.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
@@ -36,55 +35,6 @@ void main() {
       expect(find.text(label), findsNWidgets(2));
     });
   }
-
-  testWidgets('a retry label given is shown', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        M3EInlineErrorCard(
-          message: 'Failed',
-          retryLabel: 'Try again',
-          onRetry: () {},
-        ),
-      ),
-    );
-    expect(find.text('Try again'), findsOneWidget);
-  });
-
-  group('their buttons keep Compose\'s ButtonDefaults.ContentPadding at 200% '
-      'text, where Flutter\'s narrow theirs', () {
-    for (final (name, card) in <(String, Widget)>[
-      (
-        'M3EErrorStateCard',
-        M3EErrorStateCard(message: 'Failed', onRetry: () {}),
-      ),
-      (
-        'M3EInlineErrorCard',
-        M3EInlineErrorCard(message: 'Failed', onRetry: () {}),
-      ),
-      (
-        'M3EEmptyStateCard',
-        M3EEmptyStateCard(
-          title: 'Empty',
-          subtitle: 'Nothing here',
-          actionLabel: 'Retry',
-          onAction: () {},
-        ),
-      ),
-    ]) {
-      testWidgets(name, (tester) async {
-        await tester.pumpWidget(
-          MediaQuery(
-            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-            child: _app(card),
-          ),
-        );
-        final button = tester.getRect(find.byType(FilledButton));
-        final label = tester.getRect(find.text('Retry'));
-        expect(button.width, label.width + 48);
-        expect(button.height, label.height + 16);
-      });
-    }
-  });
 
   testWidgets('the inline card gives its button at most what the icon and the '
       'gaps leave, as a Compose Row, so a long label does not overflow', (

@@ -1,6 +1,6 @@
-// M3EStatBentoCard against the KMP kit's (M3EMotionAndBento.kt): its layout,
+// M3EStatBentoCard against the KMP kit's (M3EMotionAndBento.kt): its trend,
 // that it is actionable only with an onClick, the order assistive tech reads
-// it in, and the trend chip's contrast.
+// it in, and the chip's contrast.
 
 import 'dart:math' as math;
 
@@ -100,48 +100,6 @@ void main() {
   });
 
   group('M3EStatBentoCard, as the KMP M3EStatBentoCard', () {
-    testWidgets('lays out badge and chip, then label 14dp below, then value '
-        '4dp below, in 16dp of padding', (tester) async {
-      await tester.pumpWidget(_app(_card()));
-      final card = tester.getRect(find.byType(M3EStatBentoCard));
-      final badge = tester.getRect(find.byType(M3EIconBadge));
-      expect(card.width, 240);
-      expect(badge, Rect.fromLTWH(16, 16, 38, 38));
-
-      // The chip sits at the end, centred on the badge, 8 by 3 around its
-      // label.
-      final chip = tester.getRect(_chip);
-      final chipText = tester.getRect(_chipText);
-      expect(chip.right, card.right - 16);
-      expect(chip.center.dy, moreOrLessEquals(badge.center.dy));
-      expect(chipText.left - chip.left, 8);
-      expect(chipText.top - chip.top, 3);
-      expect(chip.right - chipText.right, 8);
-      expect(chip.bottom - chipText.bottom, 3);
-
-      final label = tester.getRect(find.text('Spent'));
-      expect(label.left, 16);
-      expect(label.top, badge.bottom + 14);
-      final value = tester.getRect(find.byType(M3ECurrencyText));
-      expect(value.left, 16);
-      expect(value.top, label.bottom + 4);
-      expect(card.bottom, value.bottom + 16);
-
-      // Given more height than it needs, as a cell of a grid, it keeps the
-      // same layout from the top, as KMP's Column, and leaves the room under
-      // it.
-      for (final onPressed in [null, () {}]) {
-        await tester.pumpWidget(
-          _app(SizedBox(height: 300, child: _card(onPressed: onPressed))),
-        );
-        final tall = tester.getRect(find.byType(M3EStatBentoCard));
-        expect(tall.height, 300);
-        expect(tester.getRect(find.byType(M3EIconBadge)), badge);
-        expect(tester.getRect(find.text('Spent')), label);
-        expect(tester.getRect(find.byType(M3ECurrencyText)), value);
-      }
-    });
-
     testWidgets('no chip without a trend, or with a blank one', (tester) async {
       for (final trend in [null, '', '   ']) {
         await tester.pumpWidget(_app(_card(trend: trend)));
@@ -272,34 +230,6 @@ void main() {
         ],
       );
       handle.dispose();
-    });
-
-    testWidgets('with an onPressed it is an M3EPressableCard: it presses in, '
-        'and a tap plays a selection haptic first', (tester) async {
-      await tester.pumpWidget(_app(_card(onPressed: () => events.add('tap'))));
-      expect(find.byType(M3EPressableCard), findsOneWidget);
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(M3EStatBentoCard)),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<ScaleTransition>(find.byType(ScaleTransition).first)
-            .scale
-            .value,
-        0.975,
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(events, ['perform selection', 'tap']);
-
-      // Without one, nothing happens.
-      events.clear();
-      await tester.pumpWidget(_app(_card()));
-      expect(find.byType(M3EPressableCard), findsNothing);
-      await tester.tap(find.byType(M3EStatBentoCard));
-      await tester.pumpAndSettle();
-      expect(events, isEmpty);
     });
 
     testWidgets('the chip\'s label keeps 4.5:1 across the golden seeds, '

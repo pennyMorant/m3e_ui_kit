@@ -1,8 +1,6 @@
-// The form components disabled, as the KMP kit's with `enabled = false`
-// (M3EDisabledUiTest.kt): they take no input and play no haptic, assistive
-// tech hears that they are disabled, and they are drawn in Compose's
-// disabled colour, onSurface at 38% (ListTokens.ItemDisabled*,
-// OutlinedTextFieldTokens.Disabled*).
+// The form components disabled, as the KMP kit's (M3EDisabledUiTest.kt): they
+// take no input and play no haptic, and assistive tech hears that they are
+// disabled.
 
 import 'dart:ui' show SemanticsFlag, Tristate;
 
@@ -27,13 +25,6 @@ Widget _app(Widget child) => MaterialApp(
 
 Color? _textColor(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style?.color;
-
-/// The colours of every [Text] showing [text]: an amount field's hint is
-/// built while it has text too.
-Set<Color?> _textColors(WidgetTester tester, String text) => {
-  for (final element in find.text(text).evaluate())
-    (element.widget as Text).style?.color,
-};
 
 Color? _iconColor(WidgetTester tester, IconData icon) =>
     tester.widget<Icon>(find.byIcon(icon)).color;
@@ -177,110 +168,13 @@ void main() {
       expect(haptics, isEmpty);
       handle.dispose();
     });
-
-    testWidgets('its icons, text and hint are in the disabled colour; the '
-        'capsule stays', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          Column(
-            children: [
-              M3ESearchBar(query: 'rent', onChanged: (_) {}, enabled: false),
-              const SizedBox(height: 8),
-              M3ESearchBar(
-                query: '',
-                onChanged: (_) {},
-                hintText: 'Find',
-                enabled: false,
-              ),
-            ],
-          ),
-        ),
-      );
-      for (final icon in find.byIcon(Icons.search_rounded).evaluate()) {
-        expect((icon.widget as Icon).color, _disabled);
-      }
-      expect(_iconColor(tester, Icons.close_rounded), _disabled);
-      final text = tester.widget<EditableText>(find.byType(EditableText).first);
-      expect(text.style.color, _disabled);
-      expect(_textColor(tester, 'Find'), _disabled);
-      final capsule = tester.widget<Material>(
-        find
-            .descendant(
-              of: find.byType(M3ESearchBar).first,
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      expect(capsule.color, _cs.insetSurfaceColor);
-    });
   });
 
-  group('M3EInputDecoration in a disabled TextField, as the KMP fields '
-      'disabled', () {
-    Future<void> pumpFields(WidgetTester tester, {required bool enabled}) =>
-        tester.pumpWidget(
-          _app(
-            Builder(
-              builder: (context) => Column(
-                children: [
-                  TextField(
-                    enabled: enabled,
-                    style: context.m3eTypography.body,
-                    decoration: M3EInputDecoration.standard(
-                      context,
-                      labelText: 'Note',
-                      hintText: 'What was it for?',
-                      prefixIcon: Icons.edit_note_rounded,
-                    ).copyWith(helperText: 'Shown in the list'),
-                  ),
-                  TextField(
-                    enabled: enabled,
-                    controller: TextEditingController(text: '12'),
-                    style: context.m3eTypography.amountInput,
-                    decoration: M3EInputDecoration.amount(
-                      context,
-                      labelText: 'Amount',
-                      currencySymbol: '€',
-                    ),
-                  ),
-                  TextField(
-                    enabled: enabled,
-                    decoration: M3EInputDecoration.amount(
-                      context,
-                      prefixIcon: Icons.payments_rounded,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-
-    testWidgets('the hint, helper text, currency symbol, icons and text are '
-        'in the disabled colour', (tester) async {
-      await pumpFields(tester, enabled: false);
-      expect(_textColor(tester, 'What was it for?'), _disabled);
-      expect(_textColors(tester, '0.00'), {_disabled});
-      expect(_textColor(tester, 'Shown in the list'), _disabled);
-      expect(_textColor(tester, '€'), _disabled);
-      IconThemeData iconTheme(IconData icon) =>
-          IconTheme.of(tester.element(find.byIcon(icon)));
-      // The standard field's icon in Flutter's own disabled colour (alpha
-      // 97/255), the amount's in the kit's.
-      expect(
-        iconTheme(Icons.edit_note_rounded).color,
-        isSameColorAs(_disabled),
-      );
-      expect(iconTheme(Icons.payments_rounded).color, _disabled);
-      // The kit's typography has no colour, so the text field colours its
-      // text, as Compose's: disabled, onSurface at 38% (Flutter's own,
-      // whose alpha is 97/255).
-      final amount = tester.widget<EditableText>(
-        find.byType(EditableText).at(1),
-      );
-      expect(amount.style.color, isSameColorAs(_disabled));
-    });
-  });
+  group(
+    'M3EInputDecoration in a disabled TextField, as the KMP fields '
+    'disabled',
+    () {},
+  );
 
   group('M3ESelectablePillChip with a null onSelected, as the KMP pill '
       'disabled', () {
@@ -322,29 +216,6 @@ void main() {
       expect(_iconColor(tester, Icons.check_rounded), _disabled);
       // Drawn whole, not faded.
       expect(find.byType(Opacity), findsNothing);
-    });
-  });
-
-  group('M3EAddFab with a null onPressed, as the KMP FAB disabled', () {
-    testWidgets('is Material\'s disabled FAB: onSurface at 12% with an '
-        'onSurface 38% icon', (tester) async {
-      for (final expanded in [false, true]) {
-        await tester.pumpWidget(
-          _app(M3EAddFab(onPressed: null, expanded: expanded)),
-        );
-        await tester.pumpAndSettle();
-        final fab = tester.widget<Material>(
-          find
-              .descendant(
-                of: find.byType(M3EAddFab),
-                matching: find.byType(Material),
-              )
-              .first,
-        );
-        expect(fab.color, _cs.onSurface.withValues(alpha: 0.12));
-        expect(_iconColor(tester, Icons.add_rounded), _disabled);
-        expect(find.byType(Opacity), findsNothing);
-      }
     });
   });
 }

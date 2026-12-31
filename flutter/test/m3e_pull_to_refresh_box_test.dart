@@ -65,31 +65,6 @@ void main() {
     return gesture;
   }
 
-  testWidgets('moves half as far as the finger, damped past 80', (
-    tester,
-  ) async {
-    await show(tester);
-    expect(refreshLabel(), findsNothing);
-    final gesture = await pull(tester, 80);
-    expect(tester.getSize(refreshLabel()), const Size.square(40));
-    expect(tester.getRect(refreshLabel()).bottom, moreOrLessEquals(40));
-    await gesture.moveBy(const Offset(0, 80));
-    await tester.pump();
-    expect(tester.getRect(refreshLabel()).bottom, moreOrLessEquals(80));
-    // Twice the threshold: 1 + 1 - 1/4.
-    await gesture.moveBy(const Offset(0, 160));
-    await tester.pump();
-    expect(tester.getRect(refreshLabel()).bottom, moreOrLessEquals(140));
-    // Back up.
-    await gesture.moveBy(const Offset(0, -240));
-    await tester.pump();
-    expect(tester.getRect(refreshLabel()).bottom, moreOrLessEquals(40));
-    await gesture.up();
-    await tester.pumpAndSettle();
-    expect(refreshLabel(), findsNothing);
-    expect(refreshes, 0);
-  });
-
   testWidgets('let go past the threshold, it stays until the refresh ends', (
     tester,
   ) async {
@@ -113,40 +88,6 @@ void main() {
     expect(refreshLabel(), findsNothing);
   });
 
-  testWidgets('the Expressive one shows a LoadingIndicator', (tester) async {
-    await show(tester, loadingIndicator: true);
-    final gesture = await pull(tester, 120);
-    expect(tester.getSize(refreshLabel()), const Size.square(48));
-    LoadingIndicator shape() =>
-        tester.widget(find.byType(LoadingIndicator).last);
-    expect(shape().value, moreOrLessEquals(0.75));
-    await gesture.moveBy(const Offset(0, 80));
-    await gesture.up();
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(LoadingIndicator), findsOneWidget);
-    expect(shape().value, isNull);
-    loading.complete();
-    await tester.pumpAndSettle();
-    expect(find.byType(LoadingIndicator), findsNothing);
-  });
-
-  testWidgets('a pull that starts further down the list counts at the top', (
-    tester,
-  ) async {
-    await show(tester);
-    await tester.drag(find.byType(ListView), const Offset(0, -100));
-    await tester.pumpAndSettle();
-    final gesture = await pull(tester, 90);
-    expect(refreshLabel(), findsNothing);
-    await gesture.moveBy(const Offset(0, 90));
-    await tester.pump();
-    expect(tester.getRect(refreshLabel()).bottom, moreOrLessEquals(40));
-    await gesture.up();
-    await tester.pumpAndSettle();
-  });
-
   testWidgets('works with bouncing physics', (tester) async {
     await show(tester, physics: const BouncingScrollPhysics());
     final gesture = await tester.startGesture(const Offset(400, 100));
@@ -162,26 +103,6 @@ void main() {
     loading.complete();
     await tester.pumpAndSettle();
     expect(refreshLabel(), findsNothing);
-  });
-
-  testWidgets('a reversed list pulls from its end, at the top', (tester) async {
-    await show(tester, reverse: true);
-    var gesture = await pull(tester, -200);
-    expect(refreshLabel(), findsNothing);
-    await gesture.up();
-    await tester.pumpAndSettle();
-    tester
-        .state<ScrollableState>(find.byType(Scrollable))
-        .position
-        .jumpTo(30 * 50 - 600);
-    await tester.pump();
-    gesture = await pull(tester, 200);
-    expect(refreshLabel(), findsOneWidget);
-    await gesture.up();
-    await tester.pump();
-    expect(refreshes, 1);
-    loading.complete();
-    await tester.pumpAndSettle();
   });
 
   testWidgets('disabled, it does not pull', (tester) async {

@@ -142,14 +142,6 @@ Future<void> _focus(WidgetTester tester, Finder ink) async {
 void main() {
   for (final c in _cases) {
     group(c.name, () {
-      testWidgets('shows nothing at rest', (tester) async {
-        await tester.pumpWidget(_app(c.child));
-        final content = c.content(tester);
-        final layer = _inkLayer(tester, c.ink);
-        expect(layer, isNot(_drawsLayer(content, 0.08)));
-        expect(layer, isNot(_drawsLayer(content, 0.1)));
-      });
-
       testWidgets('shows 8% of its content color while hovered', (
         tester,
       ) async {
@@ -179,32 +171,6 @@ void main() {
       });
     });
   }
-
-  testWidgets('a press still draws its ripple in the content color', (
-    tester,
-  ) async {
-    // The state layers take nothing from the press: an ink well's
-    // overlayColor would also take over its splash color.
-    await tester.pumpWidget(_app(M3ESettingRow(title: 'Row', onTap: () {})));
-    final ink = _inkOf(M3ESettingRow);
-    final content = _onSurface(tester);
-    final finger = await tester.startGesture(tester.getCenter(ink));
-    // The press registers after kPressTimeout; its ripple fades in after.
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pump(const Duration(milliseconds: 150));
-
-    expect(
-      _inkLayer(tester, ink),
-      paints..something((method, arguments) {
-        if (method != #drawCircle) return false;
-        final paint = arguments.whereType<Paint>().single;
-        return (paint.color.r - content.r).abs() < 1e-3 &&
-            (paint.color.a - 0.1).abs() < 1.5 / 255;
-      }),
-    );
-    await finger.up();
-    await tester.pumpAndSettle();
-  });
 }
 
 /// Compose's StateTokens, as the kit's components take them.

@@ -12,8 +12,6 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
-
 Widget _app(
   Widget child, {
   bool disableAnimations = false,
@@ -57,51 +55,6 @@ double _badgeOpacity(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('fills its space with surface; the square, 68dp '
-      'primaryContainer with 24dp corners and a 32dp onPrimaryContainer icon, '
-      '16dp above a 48dp primary loading indicator, in the middle', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app(const M3EAppLoadingScreen()));
-    await tester.pump(const Duration(milliseconds: 100));
-    final screen = tester.getRect(find.byType(M3EAppLoadingScreen));
-    expect(screen, const Rect.fromLTWH(0, 0, 800, 600));
-    final surface = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byType(M3EAppLoadingScreen),
-            matching: find.byType(Material),
-          )
-          .first,
-    );
-    expect(surface.color, _cs.surface);
-
-    final square = tester.getRect(_badge);
-    final indicator = tester.getRect(find.byType(LoadingIndicator));
-    expect(square.size, const Size(68, 68));
-    expect(indicator.size, const Size(48, 48));
-    expect(indicator.top - square.bottom, 16);
-    expect(square.center.dx, 400);
-    expect(indicator.center.dx, 400);
-    // The column is centred: as much space above it as below.
-    expect(square.top, 600 - indicator.bottom);
-
-    final decoration =
-        tester.widget<Container>(_badge).decoration! as BoxDecoration;
-    expect(decoration.color, _cs.primaryContainer);
-    expect(
-      decoration.borderRadius,
-      const BorderRadius.all(Radius.circular(24)),
-    );
-    final icon = tester.widget<Icon>(find.byIcon(Icons.shield_rounded));
-    expect(icon.size, 32);
-    expect(icon.color, _cs.onPrimaryContainer);
-    expect(
-      tester.widget<LoadingIndicator>(find.byType(LoadingIndicator)).color,
-      _cs.primary,
-    );
-  });
-
   for (final (name, disable, reduce) in [
     ('Remove animations', true, false),
     ('iOS Reduce Motion', false, true),

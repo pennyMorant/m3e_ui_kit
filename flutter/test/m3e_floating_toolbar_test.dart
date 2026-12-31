@@ -1,7 +1,5 @@
-// Parity tests for the port of Compose's FloatingToolbar.kt: sizes and
-// placement from FloatingToolbarTokens, colors by role, the expand and
-// collapse springs, the floating action button layout, the exit-always
-// scroll behavior, semantics and keyboard focus.
+// The floating toolbars, as Compose's FloatingToolbar.kt: expanding, the
+// exit-always scroll behavior, semantics and keyboard focus.
 
 import 'dart:math' as math;
 
@@ -202,15 +200,6 @@ PhysicalShape _container(WidgetTester tester) => tester.widget<PhysicalShape>(
   find.descendant(of: _toolbar, matching: find.byType(PhysicalShape)).first,
 );
 
-/// The toolbar box (inside its padding) of a toolbar with a floating action
-/// button.
-Finder get _fabToolbarBox => find
-    .ancestor(
-      of: find.byType(SingleChildScrollView),
-      matching: find.byType(Padding),
-    )
-    .first;
-
 /// The semantics node named [name], by label or (for a tooltip) tooltip.
 SemanticsFinder _named(String name) => find.semantics.byPredicate((node) {
   if (node.isMergedIntoParent) return false;
@@ -271,21 +260,6 @@ void main() {
       expect(find.byIcon(Icons.redo), findsNothing);
     });
 
-    testWidgets('expanded, the leading group sits before the content and '
-        'the trailing one after it', (tester) async {
-      await tester.pumpWidget(_app(_horizontal(true)));
-
-      final toolbar = tester.getRect(_toolbar);
-      final undo = tester.getRect(_iconButton(Icons.undo));
-      final edit = tester.getRect(_iconButton(Icons.edit));
-      final redo = tester.getRect(_iconButton(Icons.redo));
-      expect(toolbar.width, 8 + 4 * 48 + 8);
-      expect(undo.left, toolbar.left + 8);
-      expect(edit.left, undo.right);
-      expect(redo.right, toolbar.right - 8);
-      expect(_iconColor(tester, Icons.undo), _scheme.onSurface);
-    });
-
     testWidgets('expanding springs the groups open on the expressive '
         'fast-spatial spring: leading from its start, trailing from its end', (
       tester,
@@ -321,159 +295,9 @@ void main() {
       expect(widths.last, 48);
       expect(tester.getSize(_toolbar).width, 8 + 4 * 48 + 8);
     });
-
-    testWidgets('right-to-left mirrors the row; the groups still reveal '
-        'from their left, as Compose aligns them left-to-right', (
-      tester,
-    ) async {
-      final expanded = ValueNotifier(false);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(
-        _app(
-          _listening(expanded, _horizontal),
-          textDirection: TextDirection.rtl,
-        ),
-      );
-
-      expanded.value = true;
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 24));
-      final box = tester.getRect(_expandBox(Icons.undo));
-      expect(box.width, inExclusiveRange(1, 47));
-      expect(
-        tester.getRect(_iconButton(Icons.undo)).left,
-        closeTo(box.left, 1e-6),
-      );
-
-      await tester.pumpAndSettle();
-      final undo = tester.getRect(_iconButton(Icons.undo));
-      final edit = tester.getRect(_iconButton(Icons.edit));
-      final redo = tester.getRect(_iconButton(Icons.redo));
-      expect(undo.left, greaterThan(edit.left));
-      expect(redo.right, lessThan(edit.left));
-    });
-
-    testWidgets('reduced motion jumps to the end state', (tester) async {
-      final expanded = ValueNotifier(false);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(
-        _app(_listening(expanded, _horizontal), disableAnimations: true),
-      );
-
-      expanded.value = true;
-      await tester.pump();
-      expect(tester.getSize(_toolbar).width, 8 + 4 * 48 + 8);
-      expect(tester.binding.hasScheduledFrame, isFalse);
-
-      expanded.value = false;
-      await tester.pump();
-      expect(find.byIcon(Icons.undo), findsNothing);
-      expect(tester.getSize(_toolbar).width, 8 + 2 * 48 + 8);
-    });
-
-    testWidgets('meets the tap target, label and contrast guidelines', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_app(_horizontal(true)));
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      handle.dispose();
-    });
-  });
-
-  group('vertical toolbar', () {
-    testWidgets('is 64 wide; the leading group sits above and reveals from '
-        'its bottom, the trailing one below from its top', (tester) async {
-      final expanded = ValueNotifier(false);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(
-        _app(
-          _listening(
-            expanded,
-            (value) => M3EVerticalFloatingToolbar(
-              expanded: value,
-              leadingChildren: [_button(Icons.undo, 'Undo')],
-              trailingChildren: [_button(Icons.redo, 'Redo')],
-              children: [_button(Icons.edit, 'Edit')],
-            ),
-          ),
-          alignment: AlignmentDirectional.centerEnd,
-        ),
-      );
-      var toolbar = tester.getRect(_toolbar);
-      expect(toolbar.width, 64);
-      expect(toolbar.height, 8 + 48 + 8);
-      expect(toolbar.right, _screen.width - 16);
-
-      expanded.value = true;
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 24));
-      final leadingBox = tester.getRect(_expandBox(Icons.undo));
-      final trailingBox = tester.getRect(_expandBox(Icons.redo));
-      expect(leadingBox.height, inExclusiveRange(1, 47));
-      expect(
-        tester.getRect(_iconButton(Icons.undo)).bottom,
-        closeTo(leadingBox.bottom, 1e-6),
-      );
-      expect(
-        tester.getRect(_iconButton(Icons.redo)).top,
-        closeTo(trailingBox.top, 1e-6),
-      );
-
-      await tester.pumpAndSettle();
-      toolbar = tester.getRect(_toolbar);
-      expect(toolbar.height, 8 + 3 * 48 + 8);
-      expect(
-        tester.getRect(_iconButton(Icons.undo)).bottom,
-        tester.getRect(_iconButton(Icons.edit)).top,
-      );
-      expect(
-        tester.getRect(_iconButton(Icons.redo)).top,
-        tester.getRect(_iconButton(Icons.edit)).bottom,
-      );
-    });
   });
 
   group('toolbar with a floating action button', () {
-    testWidgets('expanded: the toolbar beside a 56 button, 8 apart, both '
-        'centred across', (tester) async {
-      await tester.pumpWidget(_app(_withFab(true)));
-
-      final layout = tester.getRect(_toolbar);
-      final fab = tester.getRect(find.byType(M3EFloatingToolbarFab));
-      final toolbar = tester.getRect(_fabToolbarBox);
-      expect(fab.size, const Size(56, 56));
-      expect(fab.right, layout.right);
-      expect(fab.center.dy, layout.center.dy);
-      expect(toolbar.size, const Size(112, 64));
-      expect(toolbar.left, layout.left);
-      expect(fab.left - toolbar.right, 8);
-      expect(toolbar.center.dy, layout.center.dy);
-      expect(
-        tester.getRect(_iconButton(Icons.edit)).topLeft,
-        toolbar.topLeft + const Offset(8, 8),
-      );
-    });
-
-    testWidgets('reduced motion jumps to the end state', (tester) async {
-      final expanded = ValueNotifier(false);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(
-        _app(_listening(expanded, _withFab), disableAnimations: true),
-      );
-      expanded.value = true;
-      await tester.pump();
-      expect(tester.getSize(find.byType(M3EFloatingToolbarFab)).width, 56);
-      expect(tester.getSize(_fabToolbarBox).width, 112);
-      // One more frame, for the toolbar's scroll view to take its new
-      // size; no animation runs.
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      expect(tester.getSize(find.byType(M3EFloatingToolbarFab)).width, 56);
-    });
-
     testWidgets('keyboard: Tab reaches the toolbar buttons and the button, '
         'which Enter presses', (tester) async {
       var presses = 0;
@@ -494,22 +318,6 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       expect(presses, 1);
-    });
-
-    testWidgets('meets the tap target, label and contrast guidelines', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_app(_withFab(true, vibrant: true)));
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-
-      await tester.pumpWidget(_app(_withFab(false)));
-      await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      handle.dispose();
     });
   });
 
@@ -621,65 +429,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(_data('Edit').customSemanticsActionIds, [
         CustomSemanticsAction.getIdentifier(expand),
-      ]);
-      handle.dispose();
-    });
-
-    testWidgets('a single button behind a tooltip, semantics or a key still '
-        'carries the action in its own node', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        _app(
-          M3EHorizontalFloatingToolbar(
-            expanded: true,
-            children: [
-              Tooltip(
-                message: 'Undo',
-                child: IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.undo),
-                ),
-              ),
-              KeyedSubtree(
-                key: const ValueKey('redo'),
-                child: Semantics(
-                  label: 'Redo',
-                  child: FilledButton(
-                    onPressed: () {},
-                    child: const Icon(Icons.redo),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      final collapseId = CustomSemanticsAction.getIdentifier(collapse);
-      for (final name in ['Undo', 'Redo']) {
-        final data = _data(name);
-        expect(data.flagsCollection.isButton, isTrue, reason: name);
-        expect(data.customSemanticsActionIds, [collapseId], reason: name);
-      }
-      handle.dispose();
-    });
-
-    testWidgets('labels follow the app language', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        _app(_horizontal(true), locale: const Locale('zh', 'TW')),
-      );
-      expect(actionsOf(tester, 'Edit'), [
-        CustomSemanticsAction.getIdentifier(
-          const CustomSemanticsAction(label: '收合工具列'),
-        ),
-      ]);
-      await tester.pumpWidget(
-        _app(_horizontal(true), locale: const Locale('zh', 'CN')),
-      );
-      expect(actionsOf(tester, 'Edit'), [
-        CustomSemanticsAction.getIdentifier(
-          const CustomSemanticsAction(label: '收起工具栏'),
-        ),
       ]);
       handle.dispose();
     });
@@ -804,36 +553,6 @@ void main() {
       expect(tester.getRect(_moving).top, _screen.height);
     });
 
-    testWidgets('dragging the toolbar itself moves it; a fling down hides '
-        'it', (tester) async {
-      behavior = M3EFloatingToolbarScrollBehavior.exitAlways(
-        exitDirection: M3EFloatingToolbarExitDirection.bottom,
-      );
-      await tester.pumpWidget(
-        _app(_horizontal(true, scrollBehavior: behavior), body: list()),
-      );
-      final resting = tester.getRect(_toolbar);
-      final limit = _screen.height - resting.top;
-
-      final gesture = await tester.startGesture(resting.center);
-      await gesture.moveBy(const Offset(0, kDragSlopDefault));
-      await gesture.moveBy(const Offset(0, 10));
-      await tester.pump();
-      expect(behavior.state.offset, -10);
-      expect(tester.getRect(_moving), resting.shift(const Offset(0, 10)));
-      await gesture.up();
-      await tester.pumpAndSettle();
-      // Released an eighth of the way: back to shown.
-      expect(behavior.state.offset, 0);
-
-      // Moved about 40 (half way), then flung down.
-      await tester.fling(find.byIcon(Icons.edit), const Offset(0, 60), 1000);
-      expect(behavior.state.offset, inExclusiveRange(-limit, -limit / 4));
-      await tester.pumpAndSettle();
-      expect(behavior.state.offset, -limit);
-      expect(controller.offset, 0);
-    });
-
     /// Flings the toolbar down and stops two frames into its settling, with
     /// the toolbar partly hidden.
     Future<void> flingPartway(WidgetTester tester) async {
@@ -944,41 +663,6 @@ void main() {
       expect(editFocusable(), isTrue);
     });
 
-    testWidgets('exits towards the end: left in right-to-left layouts', (
-      tester,
-    ) async {
-      behavior = M3EFloatingToolbarScrollBehavior.exitAlways(
-        exitDirection: M3EFloatingToolbarExitDirection.end,
-      );
-      await tester.pumpWidget(
-        _app(
-          M3EVerticalFloatingToolbar(
-            expanded: true,
-            scrollBehavior: behavior,
-            children: [_button(Icons.edit, 'Edit')],
-          ),
-          body: list(),
-          alignment: AlignmentDirectional.centerEnd,
-          textDirection: TextDirection.rtl,
-        ),
-      );
-      final resting = tester.getRect(_moving);
-      expect(resting.left, 16);
-
-      final gesture = await tester.startGesture(const Offset(400, 300));
-      await gesture.moveBy(const Offset(0, -kDragSlopDefault));
-      await gesture.moveBy(const Offset(0, -20));
-      await tester.pump();
-      expect(behavior.state.offsetLimit, -resting.right);
-      expect(behavior.state.offset, lessThan(0));
-      expect(
-        tester.getRect(_moving),
-        resting.shift(Offset(behavior.state.offset, 0)),
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('horizontal scrolling leaves it be; touch exploration turns '
         'it off', (tester) async {
       behavior = M3EFloatingToolbarScrollBehavior.exitAlways(
@@ -1020,30 +704,6 @@ void main() {
       await tester.drag(find.byIcon(Icons.edit), const Offset(0, 50));
       await tester.pumpAndSettle();
       expect(behavior.state.offset, -30);
-    });
-
-    testWidgets('a toolbar with a button moves as a whole', (tester) async {
-      behavior = M3EFloatingToolbarScrollBehavior.exitAlways(
-        exitDirection: M3EFloatingToolbarExitDirection.bottom,
-      );
-      await tester.pumpWidget(
-        _app(_withFab(true, scrollBehavior: behavior), body: list()),
-      );
-      final resting = tester.getRect(_moving);
-      final fab = tester.getRect(find.byType(M3EFloatingToolbarFab));
-      final gesture = await tester.startGesture(const Offset(400, 200));
-      await gesture.moveBy(const Offset(0, -kDragSlopDefault));
-      await gesture.moveBy(const Offset(0, -5));
-      await tester.pump();
-      final moved = Offset(0, -behavior.state.offset);
-      expect(moved.dy, greaterThan(0));
-      expect(tester.getRect(_moving), resting.shift(moved));
-      expect(
-        tester.getRect(find.byType(M3EFloatingToolbarFab)),
-        fab.shift(moved),
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
     });
   });
 

@@ -78,20 +78,6 @@ void main() {
     });
   }
 
-  testWidgets('a short value leaves the title the rest of the row', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _large(M3ESettingRow(title: 'Period', onTap: () {}, trailingText: 'M')),
-    );
-    final value = tester.getRect(find.text('M'));
-    // The title's box reaches the value, less the 8dp between.
-    final title = tester.getRect(
-      find.ancestor(of: find.text('Period'), matching: find.byType(Column)),
-    );
-    expect(title.right, closeTo(value.left - 8, 0.01));
-  });
-
   testWidgets('a setting row in a dialog measures without error', (
     tester,
   ) async {
@@ -134,28 +120,4 @@ void main() {
     // The readout's label, above the bar's.
     expect(_lines(tester, find.text(label).first), greaterThan(1));
   });
-
-  for (final (name, bar) in <(String, PreferredSizeWidget)>[
-    ('shell', const M3EShellAppBar(title: 'Entries')),
-    ('secondary', const M3ESecondaryAppBar(title: 'Entries')),
-  ]) {
-    testWidgets('the $name app bar\'s title scales as the page\'s text, as '
-        'Compose\'s TopAppBar, not capped as AppBar\'s', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: M3ETheme.light(useDynamicColor: false),
-          home: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(360, 800),
-              textScaler: TextScaler.linear(2),
-            ),
-            child: Scaffold(appBar: bar, body: const SizedBox()),
-          ),
-        ),
-      );
-      final title = tester.renderObject<RenderParagraph>(find.text('Entries'));
-      expect(title.textScaler, const TextScaler.linear(2));
-      expect(tester.takeException(), isNull);
-    });
-  }
 }

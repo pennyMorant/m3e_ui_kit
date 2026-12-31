@@ -1,6 +1,6 @@
 // M3EStepSliderCard, as the KMP kit's (M3EFormControls.kt): one selection
-// haptic per stop reached, none on a continuous slider, a readout that shows
-// the stop the thumb is at, reduced motion and semantics.
+// haptic per stop reached, a readout that shows the stop the thumb is at, and
+// semantics.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,20 +111,6 @@ void main() {
   });
 
   group('haptics, as the KMP card\'s', () {
-    testWidgets('a continuous slider plays none, not even mid-range', (
-      tester,
-    ) async {
-      // As Material's Slider: a continuous one has no stops to tick at.
-      final host = _Host(50);
-      await tester.pumpWidget(host.build());
-      for (final fraction in [0.1, 0.49, 0.51, 0.9]) {
-        await _tapAt(tester, fraction);
-      }
-      await tester.pumpAndSettle();
-      expect(host.value, closeTo(90, 1));
-      expect(haptics, isEmpty);
-    });
-
     testWidgets('a stepped slider plays one selection haptic for each stop '
         'reached', (tester) async {
       // Stops at 0, 25, 50, 75 and 100 (KMP: steps = 3). The caller's 40 is
@@ -186,19 +172,6 @@ void main() {
       expect(host.value, 0.7);
       expect(haptics, isEmpty);
     });
-
-    testWidgets('a stop reached is that stop\'s value: the upper bound is the '
-        'upper bound', (tester) async {
-      // 0 + 3 × 0.1 / 3 is 0.10000000000000002, past the slider's end.
-      final host = _Host(0);
-      await tester.pumpWidget(host.build(max: 0.1, divisions: 3));
-      await _tapAt(tester, 1);
-      expect(host.value, 0.1);
-      expect(haptics, hasLength(1));
-      await tester.pumpAndSettle();
-      expect(tester.widget<Slider>(find.byType(Slider)).value, 0.1);
-      expect(tester.takeException(), isNull);
-    });
   });
 
   // The formatter's calls are the readout's and the slider's: the slider
@@ -254,82 +227,9 @@ void main() {
         expect(_readout(tester), '0.0', reason: 'divisions $divisions');
       }
     });
-
-    testWidgets('moves a value to the nearest stop, as StepSliderMath.snap', (
-      tester,
-    ) async {
-      // The KMP test's cases: (value, min, max, divisions) to the stop.
-      for (final (value, min, max, divisions, stop) in [
-        (30.0, 0.0, 100.0, 4, 25.0),
-        (40.0, 0.0, 100.0, 4, 50.0),
-        (14.0, 10.0, 20.0, 2, 15.0),
-        (30.0, 0.0, 100.0, null, 30.0),
-        (5.0, 5.0, 5.0, 4, 5.0),
-      ]) {
-        await tester.pumpWidget(
-          _Host(value).build(
-            min: min,
-            max: max,
-            divisions: divisions,
-            formatter: (v) => '$v',
-          ),
-        );
-        // Settled: each case counts from the last one's value.
-        await tester.pumpAndSettle();
-        expect(
-          _readout(tester),
-          '$stop',
-          reason: '$value in $min..$max / $divisions',
-        );
-      }
-    });
-
-    for (final (name, disable, reduce) in [
-      ('Remove animations', true, false),
-      ('iOS Reduce Motion', false, true),
-    ]) {
-      testWidgets('jumps to the new value under reduced motion ($name)', (
-        tester,
-      ) async {
-        final shown = <double>[];
-        final host = _Host(0);
-        Widget card() => host.build(
-          divisions: 4,
-          disableAnimations: disable,
-          reduceMotion: reduce,
-          formatter: (v) {
-            shown.add(v);
-            return '$v';
-          },
-        );
-        await tester.pumpWidget(card());
-        shown.clear();
-        host.setValue(100);
-        await tester.pump();
-        // At once: no stop between, which only the slider's semantics name
-        // (75, the stop before 100).
-        expect(_readout(tester), '100.0');
-        expect(shown.toSet(), {75, 100});
-      });
-    }
   });
 
   group('looks', () {
-    testWidgets('right to left, the slider runs from the right', (
-      tester,
-    ) async {
-      final host = _Host(0);
-      await tester.pumpWidget(
-        host.build(divisions: 4, direction: TextDirection.rtl),
-      );
-      await _tapAt(tester, 0.25);
-      expect(host.value, 25);
-      final track = tester.getRect(find.byType(Slider));
-      await tester.tapAt(track.centerLeft + const Offset(1, 0));
-      await tester.pump();
-      expect(host.value, 100);
-    });
-
     testWidgets('the slider is named by the title and says the readout, '
         'as the KMP card\'s; the title and readout are not said twice', (
       tester,

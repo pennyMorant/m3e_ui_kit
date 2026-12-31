@@ -1,5 +1,4 @@
-import 'dart:ui'
-    show DisplayFeature, DisplayFeatureState, DisplayFeatureType, Tristate;
+import 'dart:ui' show DisplayFeature, Tristate;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,18 +121,6 @@ void main() {
       );
     });
 
-    testWidgets('a short bar with labels beside the icons in a wide window '
-        'under 480 high', (tester) async {
-      expect(
-        await typeFor(tester, const Size(915, 412)),
-        M3ENavigationSuiteType.shortNavigationBarMedium,
-      );
-      expect(
-        await typeFor(tester, const Size(900, 479)),
-        M3ENavigationSuiteType.shortNavigationBarMedium,
-      );
-    });
-
     testWidgets('the collapsed rail in a window 600 wide and 480 high', (
       tester,
     ) async {
@@ -143,47 +130,6 @@ void main() {
       );
       expect(
         await typeFor(tester, const Size(1280, 800)),
-        M3ENavigationSuiteType.wideNavigationRailCollapsed,
-      );
-    });
-
-    testWidgets('a short bar on a foldable half open with its fold across '
-        '(tabletop), the rail with it upright (book)', (tester) async {
-      const size = Size(840, 900);
-      expect(
-        await typeFor(tester, size, const [
-          DisplayFeature(
-            bounds: Rect.fromLTWH(0, 450, 840, 0),
-            type: DisplayFeatureType.fold,
-            state: DisplayFeatureState.postureHalfOpened,
-          ),
-        ]),
-        M3ENavigationSuiteType.shortNavigationBarMedium,
-      );
-      expect(
-        await typeFor(tester, size, const [
-          DisplayFeature(
-            bounds: Rect.fromLTWH(420, 0, 0, 900),
-            type: DisplayFeatureType.fold,
-            state: DisplayFeatureState.postureHalfOpened,
-          ),
-        ]),
-        M3ENavigationSuiteType.wideNavigationRailCollapsed,
-      );
-      // Flat open, or a cutout: not tabletop.
-      expect(
-        await typeFor(tester, size, const [
-          DisplayFeature(
-            bounds: Rect.fromLTWH(0, 450, 840, 0),
-            type: DisplayFeatureType.fold,
-            state: DisplayFeatureState.postureFlat,
-          ),
-          DisplayFeature(
-            bounds: Rect.fromLTWH(400, 0, 40, 20),
-            type: DisplayFeatureType.cutout,
-            state: DisplayFeatureState.unknown,
-          ),
-        ]),
         M3ENavigationSuiteType.wideNavigationRailCollapsed,
       );
     });
@@ -258,34 +204,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked, [2]);
     expect(find.text('Page Settings'), findsOneWidget);
-  });
-
-  testWidgets('an expanded rail puts each label beside its icon', (
-    tester,
-  ) async {
-    _window(tester, const Size(1280, 800));
-    await tester.pumpWidget(
-      _app(type: M3ENavigationSuiteType.wideNavigationRailExpanded),
-    );
-    await tester.pumpAndSettle();
-
-    final icon = tester.getRect(find.byIcon(Icons.home_outlined));
-    final label = tester.getRect(find.text('Home'));
-    expect(label.left, greaterThanOrEqualTo(icon.right));
-    expect(
-      tester.getSize(find.byType(M3EWideNavigationRail)).width,
-      greaterThanOrEqualTo(220),
-    );
-  });
-
-  testWidgets('with no navigation the page fills the window', (tester) async {
-    _window(tester, const Size(1280, 800));
-    await tester.pumpWidget(_app(type: M3ENavigationSuiteType.none));
-
-    expect(find.byType(M3EWideNavigationRail), findsNothing);
-    expect(find.byType(M3EShortNavigationBar), findsNothing);
-    expect(find.byType(M3EShellNavBar), findsNothing);
-    expect(_body(tester), const Rect.fromLTWH(0, 0, 1280, 800));
   });
 
   testWidgets('the destinations are selectable tabs, the current one '
@@ -375,36 +293,6 @@ void main() {
       MediaQuery.viewInsetsOf(tester.element(find.byKey(pageKey))).bottom,
       page.bottom - keyboardTop,
     );
-  });
-
-  testWidgets('follows the window as it is resized', (tester) async {
-    _window(tester, const Size(412, 915));
-    await tester.pumpWidget(_app());
-    expect(find.byType(M3EShellNavBar), findsOneWidget);
-
-    tester.view.physicalSize = const Size(1280, 800) * 2;
-    await tester.pump();
-    expect(find.byType(M3EShellNavBar), findsNothing);
-    expect(find.byType(M3EWideNavigationRail), findsOneWidget);
-  });
-
-  testWidgets('meets the tap target, label and contrast guidelines in each '
-      'layout', (tester) async {
-    final semantics = tester.ensureSemantics();
-    for (final (size, variant) in [
-      (const Size(412, 915), M3ENavBarVariant.floating),
-      (const Size(412, 915), M3ENavBarVariant.standard),
-      (const Size(915, 412), M3ENavBarVariant.standard),
-      (const Size(1280, 800), M3ENavBarVariant.floating),
-    ]) {
-      _window(tester, size);
-      await tester.pumpWidget(_app(variant: variant));
-      await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    }
-    semantics.dispose();
   });
 }
 

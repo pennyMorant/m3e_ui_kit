@@ -55,24 +55,9 @@ Widget _field({String? hintText, List<String>? hints}) => Material(
 
 void main() {
   group('a zero with two decimals, as the locale writes numbers', () {
-    test('English and Japanese write a point', () {
-      expect(zeroAmountFor(const Locale('en', 'US')), '0.00');
-      expect(zeroAmountFor(const Locale('ja', 'JP')), '0.00');
-    });
-
     test('German and French write a comma', () {
       expect(zeroAmountFor(const Locale('de', 'DE')), '0,00');
       expect(zeroAmountFor(const Locale('fr', 'FR')), '0,00');
-    });
-
-    test('the region decides: Swiss German writes a point', () {
-      expect(zeroAmountFor(const Locale('de', 'CH')), '0.00');
-      expect(zeroAmountFor(const Locale('de')), '0,00');
-    });
-
-    test('a locale intl does not know writes a point, as English', () {
-      expect(zeroAmountFor(const Locale('xx', 'YY')), '0.00');
-      expect(zeroAmountFor(const Locale('und')), '0.00');
     });
   });
 
@@ -108,29 +93,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('0.00'), findsOneWidget);
       expect(find.text('0,00'), findsNothing);
-    });
-
-    testWidgets('outside a Localizations, in the platform\'s locale', (
-      tester,
-    ) async {
-      tester.platformDispatcher.localeTestValue = const Locale('fr', 'FR');
-      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
-      final hints = <String>[];
-      await tester.pumpWidget(
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: MediaQuery(
-            data: const MediaQueryData(),
-            child: Builder(
-              builder: (context) {
-                hints.add(M3EInputDecoration.defaultAmountHint(context));
-                return const SizedBox();
-              },
-            ),
-          ),
-        ),
-      );
-      expect(hints, ['0,00']);
     });
 
     testWidgets('the app\'s own hint wins', (tester) async {

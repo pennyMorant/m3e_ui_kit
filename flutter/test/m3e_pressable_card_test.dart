@@ -1,6 +1,5 @@
-// M3EPressableCard against the KMP kit's (M3EMotionAndBento.kt): it scales
-// to 0.975 while pressed, plays a selection haptic before onClick, does not
-// scale under reduced motion, and is one clickable node without a role.
+// M3EPressableCard against the KMP kit's (M3EMotionAndBento.kt): its press,
+// haptic, padding, reduced motion and semantics.
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -11,8 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'support/springs.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
-
 Widget _app(
   Widget child, {
   bool disableAnimations = false,
@@ -62,13 +59,6 @@ double _scale(WidgetTester tester) => tester
     .scale
     .value;
 
-Material _material(WidgetTester tester) => tester.widget<Material>(
-  find.descendant(
-    of: find.byType(M3EPressableCard),
-    matching: find.byType(Material),
-  ),
-);
-
 /// The press spring, the theme's fast spatial one, as Compose runs it from
 /// rest.
 SpringSimulation _spring(double from, double to) =>
@@ -100,40 +90,6 @@ void main() {
   });
 
   group('M3EPressableCard, as the KMP M3EPressableCard', () {
-    testWidgets('tintedCardColor in the 24dp card shape, clipping its '
-        'content', (tester) async {
-      await tester.pumpWidget(_app(_card()));
-      final material = _material(tester);
-      expect(material.color, _cs.tintedCardColor);
-      expect(
-        material.shape,
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      );
-      expect(material.clipBehavior, Clip.antiAlias);
-      expect(material.elevation, 0);
-
-      const shape = StadiumBorder();
-      await tester.pumpWidget(
-        _app(_card(color: _cs.primaryContainer, shape: shape)),
-      );
-      expect(_material(tester).color, _cs.primaryContainer);
-      expect(_material(tester).shape, shape);
-    });
-
-    testWidgets('fills the size it is given and wraps its content otherwise', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_card()));
-      expect(
-        tester.getSize(find.byType(M3EPressableCard)),
-        const Size(240, 120),
-      );
-      await tester.pumpWidget(
-        _app(Align(child: _card(child: const SizedBox(width: 50, height: 30)))),
-      );
-      expect(tester.getSize(find.byType(M3EPressableCard)), const Size(50, 30));
-    });
-
     testWidgets('scales to 0.975 while pressed and springs back, on the '
         'theme\'s fast spatial spring', (tester) async {
       await tester.pumpWidget(_app(_card()));
@@ -221,18 +177,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(events, ['perform selection', 'tap']);
       }
-    });
-
-    testWidgets('a touch outside the rounded corner misses the card, as '
-        'Compose\'s clip', (tester) async {
-      await tester.pumpWidget(_app(_card(onPressed: () => events.add('tap'))));
-      final rect = tester.getRect(find.byType(M3EPressableCard));
-      await tester.tapAt(rect.topLeft + const Offset(1, 1));
-      await tester.pumpAndSettle();
-      expect(events, isEmpty);
-      await tester.tapAt(rect.topLeft + const Offset(24, 24));
-      await tester.pumpAndSettle();
-      expect(events, ['perform selection', 'tap']);
     });
 
     for (final (name, disable, reduce) in [

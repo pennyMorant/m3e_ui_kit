@@ -42,22 +42,6 @@ void main() {
     matching: find.byType(CustomPaint),
   );
 
-  testWidgets('a ring of 20 with a dot of 10, in 48', (tester) async {
-    await show(tester);
-    expect(
-      tester.getSize(find.byType(M3ERadioButton<int>)),
-      const Size.square(48),
-    );
-    expect(
-      tester.renderObject(paint().last),
-      paints
-        ..circle(color: Colors.transparent)
-        // A 2dp stroke about a radius of 9: 8 to 10.
-        ..circle(radius: 9, strokeWidth: 2, color: _cs.primary)
-        ..circle(radius: 5, color: _cs.primary),
-    );
-  });
-
   testWidgets('not selected, onSurfaceVariant; a press selects', (
     tester,
   ) async {

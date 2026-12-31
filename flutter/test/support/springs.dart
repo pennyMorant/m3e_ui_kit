@@ -12,14 +12,6 @@ const M3EMotionScheme expressive = M3EMotionScheme.expressive;
 double springProgress(SpringDescription spring, Duration elapsed) =>
     SpringSimulation(spring, 0, 1, 0).x(elapsed.inMicroseconds / 1e6);
 
-/// [from] to [to], [spring]'s progress [elapsed] in.
-double springValue(
-  SpringDescription spring,
-  Duration elapsed, {
-  required double from,
-  required double to,
-}) => from + (to - from) * springProgress(spring, elapsed);
-
 /// A scheme whose six springs are critically damped (no overshoot) and of
 /// different speeds, so a component's progress at a given time shows which
 /// of the six it moves with.

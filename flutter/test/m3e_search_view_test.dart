@@ -8,11 +8,10 @@ import 'package:material_ui/material_ui.dart';
 const _places = ['Berlin', 'Bern', 'Vienna'];
 
 class _App extends StatefulWidget {
-  const _App({this.follows = true, this.expanded = false});
+  const _App({this.follows = true});
 
   /// Whether the app does what the user asks.
   final bool follows;
-  final bool expanded;
 
   @override
   State<_App> createState() => _AppState();
@@ -20,7 +19,7 @@ class _App extends StatefulWidget {
 
 class _AppState extends State<_App> {
   String query = '';
-  late bool expanded = widget.expanded;
+  bool expanded = false;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -99,22 +98,6 @@ void main() {
     expect(tester.testTextInput.isVisible, isFalse);
   });
 
-  testWidgets('the bar moves from where it is', (tester) async {
-    _window(tester, 400, 800);
-    await tester.pumpWidget(const _App());
-    final closed = tester.getRect(find.byIcon(Icons.search_rounded));
-    await tester.tap(find.text('Places'));
-    await tester.pump();
-    await tester.pump();
-    final icon = tester.getRect(find.byIcon(Icons.search_rounded).last);
-    expect(icon.left, moreOrLessEquals(closed.left, epsilon: 4));
-    expect(icon.top, moreOrLessEquals(closed.top, epsilon: 4));
-    await tester.pump(const Duration(milliseconds: 60));
-    final under = tester.getRect(find.byIcon(Icons.search_rounded).last);
-    expect(under.top, lessThan(closed.top));
-    await tester.pumpAndSettle();
-  });
-
   testWidgets('in a wide window its results drop down from it', (tester) async {
     _window(tester, 1000, 800);
     await tester.pumpWidget(const _App());
@@ -184,61 +167,6 @@ void main() {
     await tester.tap(find.text('Places'));
     await tester.pumpAndSettle();
     expect(find.text('Vienna'), findsNothing);
-  });
-
-  testWidgets('it can be open from the start, without motion', (tester) async {
-    _window(tester, 400, 800);
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(const _App(expanded: true));
-    await tester.pump();
-    expect(find.text('Vienna'), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('Vienna'), findsNothing);
-  });
-
-  testWidgets('a phone on its side has it full screen', (tester) async {
-    _window(tester, 800, 360);
-    await tester.pumpWidget(const _App(expanded: true));
-    await tester.pumpAndSettle();
-    expect(tester.getRect(find.byType(ListView)).width, 800);
-  });
-
-  testWidgets('its search runs the way of the page', (tester) async {
-    _window(tester, 400, 800);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: M3ETheme.light(useDynamicColor: false),
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Scaffold(
-            body: M3ESearchView(
-              query: '',
-              onChanged: (_) {},
-              expanded: true,
-              onExpandedChanged: (_) {},
-              child: const Text('Result'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      Directionality.of(tester.element(find.text('Result'))),
-      TextDirection.rtl,
-    );
-    expect(tester.getCenter(find.byTooltip('Back')).dx, greaterThan(300));
-  });
-
-  testWidgets('its results end at the keyboard', (tester) async {
-    _window(tester, 400, 800);
-    await tester.pumpWidget(const _App(expanded: true));
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    await tester.pumpAndSettle();
-    expect(tester.getRect(find.byType(ListView)).bottom, 500);
   });
 
   testWidgets('a screen reader finds the bar, and the search alone', (

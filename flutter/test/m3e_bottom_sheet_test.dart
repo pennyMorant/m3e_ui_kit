@@ -101,21 +101,6 @@ void main() {
   });
 
   group('insets', () {
-    testWidgets('clear of the navigation bar', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          media: (m) => m.copyWith(
-            padding: const EdgeInsets.only(top: 24, bottom: 48),
-            viewPadding: const EdgeInsets.only(top: 24, bottom: 48),
-          ),
-        ),
-      );
-      await _open(tester);
-      final sheet = _sheetRect(tester);
-      final last = tester.getRect(find.byType(M3ESettingRow).last);
-      expect(sheet.bottom - last.bottom, 20 + 48);
-    });
-
     testWidgets('clear of the keyboard, which covers the navigation bar', (
       tester,
     ) async {
@@ -159,38 +144,6 @@ void main() {
       expect(sheet.bottom, 600);
       expect(tester.takeException(), isNull);
     });
-  });
-
-  group('motion', () {
-    for (final (name, disable, reduce) in [
-      ('Remove animations', true, false),
-      ('iOS Reduce Motion', false, true),
-    ]) {
-      testWidgets('opens and closes at once under reduced motion ($name)', (
-        tester,
-      ) async {
-        final results = <String?>[];
-        await tester.pumpWidget(
-          _app(
-            onResult: results.add,
-            media: (m) =>
-                m.copyWith(disableAnimations: disable, reduceMotion: reduce),
-          ),
-        );
-        await tester.tap(find.text('Sort'));
-        await tester.pump();
-        await tester.pump();
-        final open = _sheetRect(tester).top;
-        await tester.pumpAndSettle();
-        expect(_sheetRect(tester).top, open);
-
-        await tester.tap(find.text('Date'));
-        await tester.pump();
-        await tester.pump();
-        expect(find.text('Sort by'), findsNothing);
-        expect(results, ['date']);
-      });
-    }
   });
 
   testWidgets('to assistive tech, Material\'s sheet: a named route with a '

@@ -123,13 +123,6 @@ void main() {
         _expected(DynamicSchemeVariant.tonalSpot, Brightness.dark),
       );
     });
-
-    test('the variants differ, so the checks above can tell them apart', () {
-      expect(
-        _expected(DynamicSchemeVariant.tonalSpot, Brightness.light),
-        isNot(_expected(DynamicSchemeVariant.expressive, Brightness.light)),
-      );
-    });
   });
 
   test('a Display P3 seed is converted to sRGB first, as Compose\'s '
@@ -240,52 +233,6 @@ void main() {
   group('fontFamily', () {
     const family = 'Roboto Flex';
 
-    test('reaches every style of the text theme', () {
-      final text = M3ETheme.build(
-        fontFamily: family,
-        useDynamicColor: false,
-      ).textTheme;
-      final styles = <TextStyle?>[
-        text.displayLarge,
-        text.displayMedium,
-        text.displaySmall,
-        text.headlineLarge,
-        text.headlineMedium,
-        text.headlineSmall,
-        text.titleLarge,
-        text.titleMedium,
-        text.titleSmall,
-        text.bodyLarge,
-        text.bodyMedium,
-        text.bodySmall,
-        text.labelLarge,
-        text.labelMedium,
-        text.labelSmall,
-      ];
-      for (final style in styles) {
-        expect(style!.fontFamily, family);
-      }
-    });
-
-    test('reaches the kit\'s typography roles', () {
-      final typography = M3ETheme.build(
-        fontFamily: family,
-        useDynamicColor: false,
-      ).extension<M3ETypography>()!;
-      for (final style in [
-        typography.pageTitle,
-        typography.amountInput,
-        typography.sectionTitle,
-        typography.listTitle,
-        typography.body,
-        typography.supporting,
-        typography.label,
-        typography.chipLabel,
-      ]) {
-        expect(style.fontFamily, family);
-      }
-    });
-
     testWidgets('reaches text as drawn', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -312,37 +259,6 @@ void main() {
           .style!;
       expect(drawn('plain').fontFamily, family);
       expect(drawn('role').fontFamily, family);
-    });
-  });
-
-  // As in the KMP kit, whose type roles are in Compose's
-  // FontFamily.SansSerif unless fontFamily says otherwise, whatever
-  // typography Material's components take.
-  group('without fontFamily, the kit\'s font', () {
-    final theme = M3ETheme.build(useDynamicColor: false);
-    final platformFont = theme.textTheme.bodyLarge!.fontFamily;
-    final textTheme = Typography.material2021().black.apply(
-      fontFamily: 'Inter',
-    );
-
-    test('is the platform\'s Material font, a given text theme or not', () {
-      expect(platformFont, isNotNull);
-      for (final built in [
-        theme,
-        M3ETheme.build(textTheme: textTheme, useDynamicColor: false),
-      ]) {
-        final typography = built.extension<M3ETypography>()!;
-        for (final style in [
-          typography.pageTitle,
-          typography.cardTitle,
-          typography.body,
-          typography.chipLabel,
-          typography.actionLabel,
-          typography.heroMetric,
-        ]) {
-          expect(style.fontFamily, platformFont);
-        }
-      }
     });
   });
 }

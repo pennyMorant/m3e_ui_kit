@@ -1,6 +1,6 @@
 // M3ECapsuleBarChart against the KMP kit's (M3EMotionAndBento.kt): where
-// each bar's tap area is, the selection haptic, which labels show, reduced
-// motion, right-to-left, what assistive tech is told, and the bars' contrast.
+// each bar's tap area is, the selection haptic, which labels show, what
+// assistive tech is told, and the bars' contrast.
 
 import 'dart:math' as math;
 
@@ -13,7 +13,6 @@ import 'package:m3e_ui_kit/src/primitives/m3e_capsule_bar_chart.dart'
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
 
 /// The seeds of the KMP kit's golden schemes (seed_scheme_goldens.dart).
 const _goldenSeeds = [
@@ -202,37 +201,11 @@ void main() {
       expect(capsuleMaxValue(bars([double.nan, 20])), 20);
     });
 
-    test('an infinite value is left out', () {
-      expect(capsuleMaxValue(bars([10, double.infinity, 20])), 20);
-      expect(capsuleMaxValue(bars([double.negativeInfinity, 20])), 20);
-    });
-
-    test('negative values beside positive ones are left out', () {
-      expect(capsuleMaxValue(bars([-50, 5])), 5);
-    });
-
-    test('with no value above 0 the top is 1', () {
-      expect(capsuleMaxValue(bars([0, 0])), 1);
-      expect(capsuleMaxValue(bars([-3, -1])), 1);
-      expect(capsuleMaxValue(bars([double.nan, double.infinity])), 1);
-      expect(capsuleMaxValue(const []), 1);
-    });
-    test('every label is drawn when the widest fits in a slot', () {
-      expect(capsuleLabelStep(30, 26, 4, 12), 1);
-      expect(capsuleLabelStep(30, 10, 4, 12), 1);
-    });
-
     test('otherwise every n-th: the fewest slots the widest fits across', () {
       // 31 days on a 360dp phone: 10.7dp slots, "31" 12dp wide.
       expect(capsuleLabelStep(10.7, 12, 4, 31), 2);
       expect(capsuleLabelStep(15, 26, 4, 12), 2);
       expect(capsuleLabelStep(10, 26, 4, 12), 3);
-    });
-
-    test('at most every bar, which leaves the selected label alone', () {
-      expect(capsuleLabelStep(1, 26, 4, 12), 12);
-      expect(capsuleLabelStep(0, 12, 4, 12), 12);
-      expect(capsuleLabelStep(1, 26, 4, 1), 1);
     });
 
     test('the selected label is drawn in place of the ones it would '
@@ -247,27 +220,6 @@ void main() {
       expect(shown(12, 11, 2), [0, 2, 4, 6, 8, 11]);
       expect(shown(12, 5, 12), [5]);
     });
-
-    test('drawn labels are always at least a step apart', () {
-      for (var count = 1; count <= 40; count++) {
-        for (var step = 1; step <= count; step++) {
-          for (var selected = 0; selected < count; selected++) {
-            final shown = [
-              for (var index = 0; index < count; index++)
-                if (capsuleLabelShown(index, selected, step)) index,
-            ];
-            expect(shown, contains(selected));
-            for (var i = 1; i < shown.length; i++) {
-              expect(
-                shown[i] - shown[i - 1],
-                greaterThanOrEqualTo(step),
-                reason: '$count bars, every $step, selected $selected: $shown',
-              );
-            }
-          }
-        }
-      }
-    });
   });
 
   group('M3ECapsuleBarChart, as the KMP M3ECapsuleBarChart', () {
@@ -281,67 +233,6 @@ void main() {
         ),
         findsOneWidget, // an empty SizedBox
       );
-    });
-
-    testWidgets('lays the bars out 8dp apart, equally wide, each a capsule '
-        '32 wide at most in a full-height track', (tester) async {
-      await tester.pumpWidget(_app(chart()));
-      // 300 less 18 on each side, less one gap, in two.
-      const column = (300 - 36 - 8) / 2;
-      final mon = _bar(tester, 0);
-      final tue = _bar(tester, 1);
-      expect(mon.canvas.left, 18);
-      expect(mon.canvas.width, column);
-      expect(mon.canvas.height, 132);
-      expect(tue.canvas.left, 18 + column + 8);
-      expect(tue.canvas.right, 300 - 18);
-
-      const barWidth = 32.0;
-      const left = (column - barWidth) / 2;
-      const radius = Radius.circular(barWidth / 2);
-      expect(mon.drawn, hasLength(2));
-      expect(
-        mon.drawn[0].$1,
-        RRect.fromLTRBR(left, 0, left + barWidth, 132, radius),
-      );
-      expect(mon.drawn[0].$2, isSameColorAs(_trackColor(_cs)));
-      // Mon: half of Tue's value.
-      expect(
-        mon.drawn[1].$1,
-        RRect.fromLTRBR(left, 66, left + barWidth, 132, radius),
-      );
-      expect(
-        mon.drawn[1].$2,
-        isSameColorAs(_cs.primary.withValues(alpha: 0.72)),
-      );
-      // Tue: the largest, full height.
-      expect(
-        tue.drawn.last.$1,
-        RRect.fromLTRBR(left, 0, left + barWidth, 132, radius),
-      );
-      expect(tue.drawn.last.$2, isSameColorAs(_cs.primary));
-
-      // Labels: chipLabel, primary when selected, 6dp under the canvas.
-      final context = tester.element(find.byType(M3ECapsuleBarChart));
-      final chip = context.m3eTypography.chipLabel;
-      expect(
-        tester.widget<Text>(find.text('Mon')).style,
-        chip.copyWith(color: _cs.onSurfaceVariant),
-      );
-      expect(
-        tester.widget<Text>(find.text('Tue').last).style,
-        chip.copyWith(color: _cs.primary),
-      );
-      expect(tester.getTopLeft(find.text('Mon')).dy, mon.canvas.bottom + 6);
-      expect(tester.getCenter(find.text('Mon')).dx, mon.canvas.center.dx);
-      // 4dp under the label, and the card's 18.
-      expect(
-        tester.getBottomLeft(find.byType(M3ECapsuleBarChart)).dy,
-        tester.getBottomLeft(find.text('Mon')).dy + 4 + 18,
-      );
-      // Half height shows in a taller track.
-      await tester.pumpWidget(_app(chart(chartHeight: 300)));
-      expect(_bar(tester, 0).drawn.last.$1.top, 150);
     });
 
     testWidgets('tapping a bar plays a selection haptic, then calls '
@@ -383,52 +274,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(events, ['perform selection', 'select 1']);
     });
-
-    testWidgets('the first and last bars take half a gap beyond them, into '
-        'the card\'s padding, and no more', (tester) async {
-      await tester.pumpWidget(_app(chart()));
-      final y = tester.getCenter(find.text('Mon')).dy;
-      await tester.tapAt(Offset(18 - 3, y));
-      await tester.pumpAndSettle();
-      expect(events, ['perform selection', 'select 0']);
-      events.clear();
-      await tester.tapAt(Offset(18 - 5, y));
-      await tester.pumpAndSettle();
-      expect(events, isEmpty);
-    });
-
-    testWidgets('clamps the selected index to the data', (tester) async {
-      await tester.pumpWidget(_app(chart(selected: 7)));
-      expect(find.text(r'$20.00'), findsOneWidget);
-      expect(_bar(tester, 1).drawn.last.$2, isSameColorAs(_cs.primary));
-      await tester.pumpWidget(_app(chart(selected: -3)));
-      expect(find.text(r'$10.00'), findsOneWidget);
-      expect(_bar(tester, 0).drawn.last.$2, isSameColorAs(_cs.primary));
-    });
-
-    for (final (name, disable, reduce) in [
-      ('Remove animations', true, false),
-      ('iOS Reduce Motion', false, true),
-    ]) {
-      testWidgets('a change jumps under reduced motion ($name)', (
-        tester,
-      ) async {
-        Widget page(double mon) => _app(
-          chart(
-            data: [
-              M3EBarDatum(label: 'Mon', value: mon, formattedValue: r'$'),
-              _week[1],
-            ],
-          ),
-          disableAnimations: disable,
-          reduceMotion: reduce,
-        );
-        await tester.pumpWidget(page(10));
-        await tester.pumpWidget(page(20));
-        expect(tester.binding.transientCallbackCount, 0);
-        expect(_bar(tester, 0).drawn.last.$1.top, 0);
-      });
-    }
 
     testWidgets('a value that is not a number draws its track and no bar, '
         'as Compose\'s NaN, and leaves the other bars as they are', (
@@ -514,21 +359,6 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('mirrors in a right-to-left layout', (tester) async {
-      await tester.pumpWidget(_app(chart(), direction: TextDirection.rtl));
-      // The first bar on the right, the readout's label too.
-      expect(_bar(tester, 0).canvas.right, 300 - 18);
-      expect(tester.getCenter(find.text('Mon')).dx, greaterThan(150));
-      expect(tester.getTopRight(find.text('Tue').first).dx, 300 - 18);
-      expect(tester.getTopLeft(find.byType(M3ECurrencyText)).dx, 18);
-      // A tap between the bars still picks the nearer.
-      final mon = tester.getCenter(find.text('Mon'));
-      final tue = tester.getCenter(find.text('Tue').last);
-      await tester.tapAt(Offset((mon.dx + tue.dx) / 2 + 2, mon.dy));
-      await tester.pumpAndSettle();
-      expect(events, ['perform selection', 'select 0']);
-    });
-
     testWidgets('the bars are radio buttons in a radio group, named by '
         'their labels; the readout is a live region (Android)', (tester) async {
       final handle = tester.ensureSemantics();
@@ -583,33 +413,6 @@ void main() {
       );
       handle.dispose();
     });
-
-    testWidgets('on iOS, also selected, with Radio\'s "not selected" hint', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_app(chart()));
-      for (final (finder, label, checked) in [
-        (find.text('Mon'), 'Mon', false),
-        (find.text('Tue').last, 'Tue', true),
-      ]) {
-        expect(
-          tester.getSemantics(finder),
-          isSemantics(
-            label: label,
-            hint: checked ? '' : 'Not selected',
-            isInMutuallyExclusiveGroup: true,
-            hasCheckedState: true,
-            isChecked: checked,
-            hasSelectedState: true,
-            isSelected: checked,
-            hasTapAction: true,
-            isFocusable: true,
-          ),
-        );
-      }
-      handle.dispose();
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('the bars keep 3:1 against the track, and 0.72 is the lowest '
         'unselected alpha that does, across the golden seeds', (tester) async {

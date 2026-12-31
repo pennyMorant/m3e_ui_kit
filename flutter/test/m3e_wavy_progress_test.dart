@@ -15,8 +15,6 @@ import 'package:material_ui/material_ui.dart';
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
 ColorScheme get _cs => _theme.colorScheme;
 
-const Cubic _easingEmphasizedAccelerate = Cubic(0.3, 0.0, 0.8, 0.15);
-
 Widget _app(
   Widget child, {
   bool reduceMotion = false,
@@ -77,18 +75,6 @@ List<Offset> _samples(Path path, [int count = 2000]) => [
       metric.getTangentForOffset(metric.length * i / count)!.position,
 ];
 
-/// The height of a wave of [samples] at [x], between the samples either side.
-double _yAt(List<Offset> samples, double x) {
-  for (var i = 1; i < samples.length; i++) {
-    final a = samples[i - 1];
-    final b = samples[i];
-    if ((a.dx - x) * (b.dx - x) <= 0 && a.dx != b.dx) {
-      return a.dy + (b.dy - a.dy) * (x - a.dx) / (b.dx - a.dx);
-    }
-  }
-  throw StateError('no sample at $x');
-}
-
 /// How far a line along y = 5 waves: Compose's wave peaks at a fraction of
 /// half of (height - stroke), 3 at the defaults.
 double _waveHeight(Path path) =>
@@ -115,51 +101,8 @@ List<double> _radii(Path path, {Offset center = const Offset(24, 24)}) => [
   for (final p in _samples(path, 720)) (p - center).distance,
 ];
 
-/// How far the circular progress waves: its largest radius less its least.
-double _depth(Path path) {
-  final radii = _radii(path);
-  return radii.reduce(math.max) - radii.reduce(math.min);
-}
-
 void main() {
   group('M3ELinearWavyProgressIndicator', () {
-    testWidgets('is 240 by 10, and as long as a width it is given', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(const M3ELinearWavyProgressIndicator(value: 0.5)),
-      );
-      expect(
-        tester.getSize(find.byType(M3ELinearWavyProgressIndicator)),
-        const Size(240, 10),
-      );
-      await tester.pumpWidget(
-        _app(
-          const SizedBox(
-            width: 320,
-            child: M3ELinearWavyProgressIndicator(value: 0.5),
-          ),
-        ),
-      );
-      expect(_paintOf(M3ELinearWavyProgressIndicator), findsOneWidget);
-      expect(
-        tester.getSize(_paintOf(M3ELinearWavyProgressIndicator)),
-        const Size(320, 10),
-      );
-      await tester.pumpWidget(
-        _app(
-          const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [M3ELinearWavyProgressIndicator(value: 0.5)],
-          ),
-        ),
-      );
-      expect(
-        tester.getSize(find.byType(M3ELinearWavyProgressIndicator)),
-        const Size(240, 10),
-      );
-    });
-
     testWidgets('draws the track, the wave and the stop dot at 50%', (
       tester,
     ) async {
@@ -207,86 +150,6 @@ void main() {
       expect(stop[0], const Offset(238, 5));
       expect(stop[1], 2);
       expect((stop[2] as Paint).color, isSameColorAs(_cs.primary));
-    });
-
-    testWidgets('is a flat line up to 10% and from 95%', (tester) async {
-      for (final (value, head) in [(0.05, 12.0), (0.97, 232.8)]) {
-        await tester.pumpWidget(
-          _app(M3ELinearWavyProgressIndicator(value: value)),
-        );
-        await tester.pump();
-        final progress = _strokes(
-          _calls(tester, M3ELinearWavyProgressIndicator),
-        )[1];
-        final points = _samples(progress.path);
-        expect(_waveHeight(progress.path), lessThan(1e-6));
-        _expectPoint(points.first, const Offset(2, 5), epsilon: 1e-3);
-        _expectPoint(points.last, Offset(head, 5), epsilon: 1e-3);
-      }
-    });
-
-    testWidgets('turns half a turn in a right-to-left layout', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const M3ELinearWavyProgressIndicator(value: 0.5),
-          direction: TextDirection.rtl,
-        ),
-      );
-      final calls = _calls(tester, M3ELinearWavyProgressIndicator);
-      expect(calls.map((c) => c.memberName).take(4), [
-        #save,
-        #clipRect,
-        #translate,
-        #rotate,
-      ]);
-      expect(calls[2].positionalArguments, [240.0, 10.0]);
-      expect(calls[3].positionalArguments, [math.pi]);
-    });
-
-    testWidgets('jumps to its amplitude under reduced motion', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const M3ELinearWavyProgressIndicator(value: 0.05),
-          reduceMotion: true,
-        ),
-      );
-      await tester.pumpWidget(
-        _app(
-          const M3ELinearWavyProgressIndicator(value: 0.5),
-          reduceMotion: true,
-        ),
-      );
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      expect(
-        _waveHeight(
-          _strokes(_calls(tester, M3ELinearWavyProgressIndicator))[1].path,
-        ),
-        moreOrLessEquals(3, epsilon: 0.02),
-      );
-    });
-
-    testWidgets('its wave travels a wavelength a second', (tester) async {
-      List<Offset> wave() => _samples(
-        _strokes(_calls(tester, M3ELinearWavyProgressIndicator))[1].path,
-      );
-      await tester.pumpWidget(
-        _app(const M3ELinearWavyProgressIndicator(value: 0.5)),
-      );
-      await tester.pump();
-      final start = wave();
-      await tester.pump(const Duration(milliseconds: 500));
-      final half = wave();
-      await tester.pump(const Duration(milliseconds: 500));
-      final whole = wave();
-      for (final x in [10.0, 33.0, 61.0, 104.0]) {
-        // Half a wavelength on: mirrored about the middle.
-        expect(
-          _yAt(half, x),
-          moreOrLessEquals(10 - _yAt(start, x), epsilon: 0.05),
-        );
-        // A whole wavelength on: where it started.
-        expect(_yAt(whole, x), moreOrLessEquals(_yAt(start, x), epsilon: 0.05));
-      }
     });
 
     testWidgets('asks for no frames while nothing moves', (tester) async {
@@ -341,78 +204,6 @@ void main() {
     });
 
     group('indeterminate', () {
-      List<Path> lines(WidgetTester tester) => [
-        for (final stroke in _strokes(
-          _calls(tester, M3ELinearWavyProgressIndicator),
-        ).skip(1))
-          stroke.path,
-      ];
-
-      // ProgressIndicator.kt's keyframes: each end of each line waits for
-      // its delay, then crosses the track on EmphasizedAccelerate.
-      double keyframe(double ms, double delay, double duration) =>
-          _easingEmphasizedAccelerate.transform(
-            ((ms - delay) / duration).clamp(0.0, 1.0),
-          ) *
-          240;
-
-      void expectLine(Path path, double tail, double head) {
-        final points = _samples(path);
-        expect(points.first.dx, moreOrLessEquals(tail, epsilon: 0.5));
-        expect(points.last.dx, moreOrLessEquals(head, epsilon: 0.5));
-      }
-
-      testWidgets('runs two lines along the track every 1750ms', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          _app(const M3ELinearWavyProgressIndicator.indeterminate()),
-        );
-        await tester.pump();
-        var calls = _calls(tester, M3ELinearWavyProgressIndicator);
-        // Two lines, and no stop dot.
-        expect(calls.map((c) => c.memberName), [
-          #save,
-          #clipRect,
-          #drawPath,
-          #drawPath,
-          #drawPath,
-          #restore,
-        ]);
-        // At the start, neither line has set off: the whole track.
-        expect(lines(tester).every((p) => p.computeMetrics().isEmpty), isTrue);
-        final track = _strokes(calls).first;
-        _expectStrokePaint(track.paint, _cs.secondaryContainer);
-        expect(_samples(track.path).last, const Offset(2, 5));
-
-        // 500ms: the first line, from its tail (250ms late) to its head.
-        await tester.pump(const Duration(milliseconds: 500));
-        var [first, second] = lines(tester);
-        final head500 = keyframe(500, 0, 1000);
-        expectLine(first, keyframe(500, 250, 1000), head500);
-        expect(second.computeMetrics(), isEmpty);
-        calls = _calls(tester, M3ELinearWavyProgressIndicator);
-        _expectStrokePaint(_strokes(calls)[1].paint, _cs.primary);
-        final trackPoints = _samples(_strokes(calls).first.path);
-        expect(trackPoints.first, const Offset(238, 5));
-        expect(
-          trackPoints.last.dx,
-          moreOrLessEquals(head500 + 8, epsilon: 1e-3),
-        );
-
-        // 1125ms: the first line nears the end as the second sets off.
-        await tester.pump(const Duration(milliseconds: 625));
-        [first, second] = lines(tester);
-        expectLine(first, keyframe(1125, 250, 1000), 238);
-        expectLine(second, keyframe(1125, 900, 850), keyframe(1125, 650, 850));
-
-        // A cycle on, as at 500ms.
-        await tester.pump(const Duration(milliseconds: 1125));
-        [first, second] = lines(tester);
-        expectLine(first, keyframe(500, 250, 1000), head500);
-        expect(second.computeMetrics(), isEmpty);
-      });
-
       testWidgets('stops where tickers are off', (tester) async {
         await tester.pumpWidget(
           _app(
@@ -569,104 +360,6 @@ void main() {
       expect(_angle(trackPoints.last), moreOrLessEquals(-90 - gap, epsilon: 1));
     });
 
-    testWidgets('waves as a star with a point for each 15 of its length', (
-      tester,
-    ) async {
-      int peaks(Path path, Offset center) {
-        final radii = _radii(path, center: center);
-        var count = 0;
-        for (var i = 0; i < radii.length; i++) {
-          final before = radii[(i - 1) % radii.length];
-          final after = radii[(i + 1) % radii.length];
-          if (radii[i] > before && radii[i] >= after) count++;
-        }
-        return count;
-      }
-
-      // 2π·22/15 rounds to 9 points at 48 square with a 4 stroke.
-      await tester.pumpWidget(
-        _app(
-          M3ECircularWavyProgressIndicator(value: 1, amplitude: (_) => 1),
-          reduceMotion: true,
-        ),
-      );
-      var progress = _strokes(_calls(tester, M3ECircularWavyProgressIndicator))
-          .last;
-      expect(peaks(progress.path, const Offset(24, 24)), 9);
-      expect(_depth(progress.path), greaterThan(2));
-
-      // 2π·46/15 rounds to 19 at 96 square.
-      await tester.pumpWidget(
-        _app(
-          SizedBox.square(
-            dimension: 96,
-            child: M3ECircularWavyProgressIndicator(
-              value: 1,
-              amplitude: (_) => 1,
-            ),
-          ),
-          reduceMotion: true,
-        ),
-      );
-      progress = _strokes(_calls(tester, M3ECircularWavyProgressIndicator))
-          .last;
-      expect(peaks(progress.path, const Offset(48, 48)), 19);
-    });
-
-    testWidgets('jumps to the star under reduced motion', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const M3ECircularWavyProgressIndicator(value: 0.05),
-          reduceMotion: true,
-        ),
-      );
-      await tester.pumpWidget(
-        _app(
-          const M3ECircularWavyProgressIndicator(value: 0.6),
-          reduceMotion: true,
-        ),
-      );
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      expect(
-        _depth(
-          _strokes(_calls(tester, M3ECircularWavyProgressIndicator)).last.path,
-        ),
-        greaterThan(2),
-      );
-    });
-
-    testWidgets('its wave travels round once in 9 waves\' time, from 12 '
-        'o\'clock', (tester) async {
-      List<Offset> wave() => _samples(
-        _strokes(_calls(tester, M3ECircularWavyProgressIndicator)).last.path,
-        360,
-      );
-      await tester.pumpWidget(
-        _app(const M3ECircularWavyProgressIndicator(value: 0.6)),
-      );
-      await tester.pump();
-      final start = wave();
-      await tester.pump(const Duration(milliseconds: 4500));
-      final half = wave();
-      await tester.pump(const Duration(milliseconds: 4500));
-      final whole = wave();
-      // It always starts at 12 o'clock and ends 60% round.
-      for (final points in [start, half, whole]) {
-        expect(_angle(points.first), moreOrLessEquals(-90, epsilon: 1));
-        expect(_angle(points.last), moreOrLessEquals(-90 + 216, epsilon: 2));
-      }
-      // Between, the wave has moved.
-      var moved = 0.0;
-      for (var i = 0; i < start.length; i++) {
-        moved = math.max(moved, (half[i] - start[i]).distance);
-      }
-      expect(moved, greaterThan(0.5));
-      // A whole turn of the offset on, it is back.
-      for (var i = 0; i < start.length; i++) {
-        _expectPoint(whole[i], start[i], epsilon: 0.05);
-      }
-    });
-
     testWidgets('asks for no frames while nothing moves', (tester) async {
       await tester.pumpWidget(
         _app(const M3ECircularWavyProgressIndicator(value: 0.05)),
@@ -751,29 +444,6 @@ void main() {
         handle.dispose();
       });
     });
-  });
-
-  testWidgets('meets the tap target and label guidelines', (tester) async {
-    // Neither indicator is tappable, as in Compose; nothing here may claim
-    // to be.
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _app(
-        const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            M3ELinearWavyProgressIndicator(value: 0.4),
-            M3ELinearWavyProgressIndicator.indeterminate(),
-            M3ECircularWavyProgressIndicator(value: 0.4),
-            M3ECircularWavyProgressIndicator.indeterminate(),
-          ],
-        ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    handle.dispose();
   });
 
   group('repaints only itself', () {

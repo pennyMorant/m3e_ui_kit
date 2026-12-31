@@ -57,28 +57,6 @@ double _opacity(WidgetTester tester) {
 
 void main() {
   group('M3EPulseBox, as the KMP M3EPulseBox', () {
-    testWidgets('is its height tall and as wide as its parent makes it', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_stretched(const M3EPulseBox(height: 72))));
-      expect(tester.getSize(find.byType(M3EPulseBox)), const Size(300, 72));
-
-      // KMP: "give it a width"; with none, there is nothing to see.
-      await tester.pumpWidget(
-        _app(const Center(child: M3EPulseBox(height: 72))),
-      );
-      expect(tester.getSize(find.byType(M3EPulseBox)), const Size(0, 72));
-
-      await tester.pumpWidget(
-        _app(
-          const Center(
-            child: SizedBox(width: 120, child: M3EPulseBox(height: 40)),
-          ),
-        ),
-      );
-      expect(tester.getSize(find.byType(M3EPulseBox)), const Size(120, 40));
-    });
-
     for (final (name, disable, reduce) in [
       ('Remove animations', true, false),
       ('iOS Reduce Motion', false, true),

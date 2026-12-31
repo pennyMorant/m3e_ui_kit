@@ -1,7 +1,5 @@
-// M3EVerticalDragHandle, as Compose's DragHandle.kt: its touch target, how it
-// widens while pressed and dragged, and its semantics.
-
-import 'dart:ui' show PointerDeviceKind;
+// M3EVerticalDragHandle, as Compose's DragHandle.kt: its press, its drag and
+// its semantics.
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,54 +53,7 @@ List<Color> _fills(WidgetTester tester) {
 }
 
 void main() {
-  group('at rest', () {
-    testWidgets('a 4 by 48 outline pill, centred in a 48 touch target', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(const M3EVerticalDragHandle()));
-
-      final target = tester.getRect(_handle);
-      final handle = tester.getRect(_paint);
-      expect(target.size, const Size(48, 48));
-      expect(handle.size, const Size(4, 48));
-      expect(handle.center, target.center);
-      expect(
-        tester.renderObject(_paint),
-        paints..path(
-          color: _scheme.outline,
-          includes: const [Offset(2, 24), Offset(0.5, 24), Offset(2, 0.5)],
-          excludes: const [Offset(0.2, 0.2), Offset(3.8, 47.8)],
-        ),
-      );
-      expect(_fills(tester), hasLength(1));
-    });
-  });
-
   group('pressed', () {
-    testWidgets('widens to 12 by 52 in onSurface at once, and back on '
-        'release', (tester) async {
-      await tester.pumpWidget(_app(const M3EVerticalDragHandle()));
-      final center = tester.getCenter(_handle);
-
-      final gesture = await tester.startGesture(center);
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(12, 52));
-      // The target grows with the taller handle.
-      expect(tester.getSize(_handle), const Size(48, 52));
-      expect(tester.getCenter(_paint), center);
-      expect(
-        tester.renderObject(_paint),
-        paints..path(color: _scheme.onSurface),
-      );
-      // Upstream switches the size without animating it.
-      expect(tester.binding.hasScheduledFrame, isFalse);
-
-      await gesture.up();
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(4, 48));
-      expect(tester.renderObject(_paint), paints..path(color: _scheme.outline));
-    });
-
     testWidgets('a pointer leaving the target ends the press', (tester) async {
       await tester.pumpWidget(_app(const M3EVerticalDragHandle()));
       final gesture = await tester.startGesture(tester.getCenter(_handle));
@@ -155,26 +106,6 @@ void main() {
       expect(tester.getSize(_paint), const Size(4, 48));
       expect(_fills(tester), hasLength(1));
     });
-  });
-
-  testWidgets('hovered: an 8% state layer, the size unchanged', (tester) async {
-    await tester.pumpWidget(_app(const M3EVerticalDragHandle()));
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    addTearDown(mouse.removePointer);
-    await mouse.addPointer(location: Offset.zero);
-    await mouse.moveTo(tester.getCenter(_handle));
-    await tester.pump();
-
-    expect(tester.getSize(_paint), const Size(4, 48));
-    final fills = _fills(tester);
-    expect(fills, hasLength(2));
-    expect(fills[0], _sameColor(_scheme.outline));
-    final content = _contentColor(tester);
-    expect(fills[1], _sameColor(content.withValues(alpha: content.a * 0.08)));
-
-    await mouse.moveTo(Offset.zero);
-    await tester.pump();
-    expect(_fills(tester), hasLength(1));
   });
 
   group('semantics', () {

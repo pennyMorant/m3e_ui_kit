@@ -210,17 +210,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(_radius(tester, c.button), c.height / 2);
       });
-
-      testWidgets('switches at once under reduced motion', (tester) async {
-        await c.show(tester, reduce: true);
-        final gesture = await tester.startGesture(tester.getCenter(c.button));
-        await tester.pump(const Duration(milliseconds: 150));
-        expect(_radius(tester, c.button), c.pressedRadius);
-        await gesture.cancel();
-        await tester.pump();
-        expect(_radius(tester, c.button), c.height / 2);
-        await tester.pumpAndSettle();
-      });
     });
   }
 

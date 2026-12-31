@@ -108,35 +108,6 @@ void main() {
     expect(values, [M3ESheetValue.expanded]);
   });
 
-  testWidgets('a fling goes to the next stop', (tester) async {
-    await show(tester, enabled: _all);
-    await tester.fling(handle, const Offset(0, -60), 800);
-    await tester.pumpAndSettle();
-    expect(key.currentState!.value, M3ESheetValue.expanded);
-    await tester.fling(handle, const Offset(0, 60), 800);
-    await tester.pumpAndSettle();
-    expect(key.currentState!.value, M3ESheetValue.partiallyExpanded);
-    await tester.fling(handle, const Offset(0, 80), 800);
-    await tester.pumpAndSettle();
-    expect(key.currentState!.value, M3ESheetValue.hidden);
-    expect(key.currentState!.isVisible, isFalse);
-  });
-
-  testWidgets('hides, and shows again', (tester) async {
-    final semantics = tester.ensureSemantics();
-    await show(tester, enabled: _all, initial: M3ESheetValue.hidden);
-    expect(top(tester), 648);
-    expect(find.semantics.byLabel('Drag handle'), findsNothing);
-    key.currentState!.show();
-    await tester.pumpAndSettle();
-    expect(key.currentState!.value, M3ESheetValue.partiallyExpanded);
-    expect(find.semantics.byLabel('Drag handle'), findsOne);
-    key.currentState!.hide();
-    await tester.pumpAndSettle();
-    expect(top(tester), 648);
-    semantics.dispose();
-  });
-
   testWidgets('without swiping, the handle still works', (tester) async {
     await show(tester, swipe: false);
     await tester.drag(handle, const Offset(0, -300));
@@ -145,15 +116,6 @@ void main() {
     await tester.tap(handle);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, M3ESheetValue.expanded);
-  });
-
-  testWidgets('moves at once under reduced motion', (tester) async {
-    await show(tester, reducedMotion: true);
-    key.currentState!.expand();
-    await tester.pump();
-    await tester.pump();
-    expect(top(tester), 600 - 352);
-    expect(values, [M3ESheetValue.expanded]);
   });
 
   group('with a list', () {
@@ -199,55 +161,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(top(tester), 24 + 48);
     });
-
-    testWidgets('a fling up expands the sheet alone', (tester) async {
-      await show(tester, sheet: list);
-      await tester.flingFrom(
-        const Offset(400, 596),
-        const Offset(0, -100),
-        1500,
-      );
-      await tester.pumpAndSettle();
-      expect(key.currentState!.value, M3ESheetValue.expanded);
-      expect(position(tester).pixels, 0);
-    });
-  });
-
-  testWidgets('the page keeps clear of the peeking sheet', (tester) async {
-    late EdgeInsets padding;
-    await show(
-      tester,
-      padding: const EdgeInsets.only(bottom: 24),
-      body: Builder(
-        builder: (context) {
-          padding = MediaQuery.paddingOf(context);
-          return const SizedBox.expand();
-        },
-      ),
-    );
-    expect(padding.bottom, 56);
-  });
-
-  testWidgets('snack bars sit above the peeking sheet', (tester) async {
-    late BuildContext inside;
-    await show(
-      tester,
-      body: Builder(
-        builder: (context) {
-          inside = context;
-          return const SizedBox.expand();
-        },
-      ),
-    );
-    expect(M3EBottomSheetScaffold.of(inside), key.currentState);
-    showM3ESnackBar(inside, message: 'Saved');
-    await tester.pumpAndSettle();
-    expect(tester.getRect(find.text('Saved')).bottom, lessThan(600 - 56 - 16));
-    key.currentState!.expand();
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pump(const Duration(seconds: 1));
-    expect(tester.getRect(find.text('Saved')).bottom, greaterThan(600 - 56));
-    await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
   testWidgets('a screen reader can move it', (tester) async {

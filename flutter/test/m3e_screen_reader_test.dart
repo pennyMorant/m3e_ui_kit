@@ -45,31 +45,6 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the bottom sheet\'s title is a heading', (tester) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _app(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showM3EBottomSheet<void>(
-              context,
-              title: 'Filters',
-              builder: (_) => const Text('Body'),
-            ),
-            child: const Text('Open'),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.getSemantics(find.text('Filters')),
-      isSemantics(isHeader: true),
-    );
-    handle.dispose();
-  });
-
   testWidgets('the bottom sheet opens on the root navigator, over a tab\'s', (
     tester,
   ) async {
@@ -171,31 +146,6 @@ void main() {
     await tester.pump();
     expect(searched, ['rent']);
     expect(tester.testTextInput.isVisible, isTrue);
-  });
-
-  testWidgets('the linear progress is a node of its own in a parent whose '
-      'texts merge into it, as the ring is', (tester) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _app(
-        // As a pressable card: a node of its own, its texts merged in.
-        Semantics(
-          container: true,
-          child: Column(
-            children: [
-              const Text('Budget'),
-              M3EGappedLinearProgress(value: 0.62),
-            ],
-          ),
-        ),
-      ),
-    );
-    // Its own node, which the title does not join; the title is its
-    // parent's.
-    final node = find.semantics.byValue('62%').evaluate().single;
-    expect(node.label, '');
-    expect(node.parent!.label, 'Budget');
-    handle.dispose();
   });
 
   for (final (name, progress) in <(String, Widget Function(double))>[

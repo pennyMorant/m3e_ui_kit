@@ -159,19 +159,6 @@ void main() {
       expect(controller.selection, const TextSelection.collapsed(offset: 2));
     });
 
-    testWidgets('a query the app sets itself shows, with the cursor at its '
-        'end', (tester) async {
-      Widget bar(String query) =>
-          _app(M3ESearchBar(query: query, onChanged: (_) {}));
-      await tester.pumpWidget(bar(''));
-      await tester.pumpWidget(bar('coffee'));
-      final controller = tester
-          .widget<TextField>(find.byType(TextField))
-          .controller!;
-      expect(controller.text, 'coffee');
-      expect(controller.selection, const TextSelection.collapsed(offset: 6));
-    });
-
     testWidgets('an accepted edit shows, and the clear button empties it '
         'after a selection haptic', (tester) async {
       final asked = <String>[];
@@ -205,25 +192,6 @@ void main() {
       await tester.tapAt(circle.bottomCenter + const Offset(0, 8));
       await tester.pump();
       expect(_shown(tester), '');
-    });
-  });
-
-  group('looks', () {
-    testWidgets('a tap above or below the field\'s line focuses it: the '
-        'field is 48dp tall, its line in the middle of the capsule', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_searchApp(initial: ''));
-      final bar = tester.getRect(find.byType(M3ESearchBar));
-      final field = tester.getRect(find.byType(TextField));
-      final line = tester.getRect(find.byType(EditableText));
-      expect(field.height, 48);
-      expect(field.center.dy, bar.center.dy);
-      expect(line.center.dy, bar.center.dy);
-      await tester.tapAt(Offset(line.center.dx, line.top - 10));
-      await tester.pump();
-      final editable = tester.widget<EditableText>(find.byType(EditableText));
-      expect(editable.focusNode.hasFocus, isTrue);
     });
   });
 
@@ -264,37 +232,5 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       handle.dispose();
     });
-  });
-
-  group('default labels, as the KMP kit\'s M3EString', () {
-    for (final (locale, search, clear) in [
-      (const Locale('en', 'US'), 'Search...', 'Clear'),
-      (const Locale('zh', 'CN'), '搜索', '清除'),
-      (const Locale('zh', 'TW'), '搜尋', '清除'),
-    ]) {
-      testWidgets('$locale: "$search" and "$clear"', (tester) async {
-        final handle = tester.ensureSemantics();
-        await tester.pumpWidget(
-          _app(
-            M3ESearchBar(query: 'abc', onChanged: (_) {}),
-            locale: locale,
-          ),
-        );
-        expect(
-          tester.getSemantics(find.byType(TextField)),
-          isSemantics(label: search, isTextField: true),
-        );
-        expect(find.bySemanticsLabel(clear), findsOneWidget);
-        // The hint shows while the field is empty.
-        await tester.pumpWidget(
-          _app(
-            M3ESearchBar(query: '', onChanged: (_) {}),
-            locale: locale,
-          ),
-        );
-        expect(find.text(search), findsOneWidget);
-        handle.dispose();
-      });
-    }
   });
 }

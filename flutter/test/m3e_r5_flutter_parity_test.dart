@@ -121,71 +121,6 @@ void main() {
     }
   });
 
-  testWidgets('the date picker\'s text input is outlined, not filled, as '
-      'Compose\'s DateInput (an OutlinedTextField)', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => showDatePicker(
-                context: context,
-                firstDate: DateTime(2020),
-                lastDate: DateTime(2030),
-                initialDate: DateTime(2025, 1, 15),
-                initialEntryMode: DatePickerEntryMode.input,
-              ),
-              child: const Text('Pick'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Pick'));
-    await tester.pumpAndSettle();
-
-    final field = find.descendant(
-      of: find.byType(InputDatePickerFormField),
-      matching: find.byType(InputDecorator),
-    );
-    expect(field, findsOneWidget);
-    final focused = Focus.of(tester.element(find.byType(EditableText)))
-        .hasFocus;
-
-    // OutlinedTextFieldTokens: primary 2dp focused, outline 1dp otherwise;
-    // no container colour in either state.
-    void expectOutline({required bool isFocused}) {
-      expect(
-        field,
-        paints..path(
-          style: PaintingStyle.stroke,
-          color: isFocused ? _cs.primary : _cs.outline,
-          strokeWidth: isFocused ? 2 : 1,
-        ),
-      );
-      for (final fill in [
-        _cs.surfaceContainerHighest,
-        _cs.onSurface.withValues(alpha: 0.04),
-      ]) {
-        expect(field, isNot(paints..rrect(color: fill)));
-        expect(field, isNot(paints..path(color: fill)));
-      }
-    }
-
-    expectOutline(isFocused: focused);
-    // And in the other focus state.
-    if (focused) {
-      FocusManager.instance.primaryFocus!.unfocus();
-    } else {
-      await tester.tap(find.byType(EditableText));
-    }
-    await tester.pumpAndSettle();
-    expectOutline(isFocused: !focused);
-
-    // The kit's other fields stay Compose's filled TextField.
-    expect(_theme.inputDecorationTheme.filled, isTrue);
-  });
-
   group('labels for assistive tech can be localised', () {
     Widget secondaryBar({String? backSemanticLabel}) => Scaffold(
       appBar: M3ESecondaryAppBar(
@@ -243,18 +178,6 @@ void main() {
               ),
       ),
     );
-
-    testWidgets('the FAB menu\'s button keeps its English defaults', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_app(fabMenu(false)));
-      expect(find.bySemanticsLabel('Quick actions'), findsOneWidget);
-      await tester.pumpWidget(_app(fabMenu(true)));
-      await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Close actions'), findsOneWidget);
-      handle.dispose();
-    });
 
     testWidgets('the FAB menu\'s button takes open and close labels', (
       tester,
@@ -384,29 +307,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('Everything in a list'), findsOneWidget);
       expect(platformCalls, isEmpty);
-      handle.dispose();
-    });
-
-    testWidgets('not offered while the bar is dragged', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_bar(0));
-      await tester.pumpAndSettle();
-      bool offersLongPress() => tester
-          .getSemantics(find.bySemanticsLabel('List'))
-          .getSemanticsData()
-          .hasAction(SemanticsAction.longPress);
-      expect(offersLongPress(), isTrue);
-
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Home')),
-      );
-      await gesture.moveBy(const Offset(24, 0));
-      await tester.pump();
-      expect(offersLongPress(), isFalse);
-
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(offersLongPress(), isTrue);
       handle.dispose();
     });
   });

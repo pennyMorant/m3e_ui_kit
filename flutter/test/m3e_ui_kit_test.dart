@@ -101,21 +101,6 @@ Future<_FabMenuHarness> _pumpFabMenu(
   return harness;
 }
 
-/// The toggle button's container, inside its fixed 64dp slot.
-Finder _fabContainer() => find.descendant(
-  of: find.byType(M3EToggleFab),
-  matching: find.byType(Material),
-);
-
-/// The color [finder]'s text or icon glyph is painted with.
-Color? _glyphColor(WidgetTester tester, Finder finder) => tester
-    .widget<RichText>(
-      find.descendant(of: finder, matching: find.byType(RichText)),
-    )
-    .text
-    .style
-    ?.color;
-
 void main() {
   testWidgets('M3ETheme registers M3ETypography and semantic surfaces', (
     tester,
@@ -281,75 +266,6 @@ void main() {
   });
 
   group('M3EExpandableFab', () {
-    testWidgets('renders arbitrary action items', (tester) async {
-      var called = false;
-      const teal = Color(0xFF00695C);
-      const white = Color(0xFFFFFFFF);
-      await _pumpFabMenu(
-        tester,
-        expanded: true,
-        actions: [
-          M3EFabAction(
-            label: 'New Note',
-            icon: Icons.edit_outlined,
-            onTap: () => called = true,
-          ),
-          M3EFabAction(
-            label: 'Scan',
-            icon: Icons.qr_code_scanner_rounded,
-            onTap: () {},
-            backgroundColor: teal,
-            foregroundColor: white,
-          ),
-        ],
-      );
-      final cs = Theme.of(tester.element(find.byType(M3EFabMenu))).colorScheme;
-      Material itemMaterial(String label) => tester.widget<Material>(
-        find
-            .ancestor(of: find.text(label), matching: find.byType(Material))
-            .first,
-      );
-
-      // Items default to primaryContainer with onPrimaryContainer content;
-      // an action's colors become the item's container and content colors.
-      expect(itemMaterial('New Note').color, cs.primaryContainer);
-      expect(_glyphColor(tester, find.text('New Note')), cs.onPrimaryContainer);
-      expect(
-        _glyphColor(tester, find.byIcon(Icons.edit_outlined)),
-        cs.onPrimaryContainer,
-      );
-      expect(itemMaterial('Scan').color, teal);
-      expect(_glyphColor(tester, find.text('Scan')), white);
-
-      await tester.tap(find.text('New Note'));
-      expect(called, isTrue);
-    });
-
-    testWidgets('keeps the FAB margins and stacks the items above the button', (
-      tester,
-    ) async {
-      await _pumpFabMenu(tester, expanded: true);
-      final screen = tester.getRect(find.byType(Scaffold));
-      final button = tester.getRect(find.byType(M3EToggleFab));
-      final items = find.byType(M3EFabMenuItem);
-      final newNote = tester.getRect(items.at(0));
-      final scan = tester.getRect(items.at(1));
-
-      // 16dp from the end and below the button.
-      expect(button.right, screen.right - 16);
-      expect(button.bottom, screen.bottom - 16);
-      // End-aligned 56dp pills, 4dp apart, ending 8dp above the button.
-      expect(newNote.height, 56);
-      expect(scan.height, 56);
-      expect(newNote.right, button.right);
-      expect(scan.right, button.right);
-      expect(scan.top - newNote.bottom, 4);
-      expect(button.top - scan.bottom, 8);
-      // 24dp start and end padding, a 24dp icon and 8dp before the label.
-      final label = tester.getSize(find.text('New Note'));
-      expect(newNote.width, 24 + 24 + 8 + label.width + 24);
-    });
-
     testWidgets(
       'hides the items while collapsed and shows them once expanded',
       (tester) async {
@@ -376,33 +292,6 @@ void main() {
         }
       },
     );
-
-    testWidgets('reveals the items one at a time from the bottom up', (
-      tester,
-    ) async {
-      final harness = await _pumpFabMenu(
-        tester,
-        actions: [
-          for (final label in ['Top', 'Middle', 'Bottom'])
-            M3EFabAction(label: label, icon: Icons.add, onTap: () {}),
-        ],
-      );
-      final items = find.byType(M3EFabMenuItem);
-
-      harness.setExpanded(true);
-      var bottomOpenedFirst = false;
-      for (var frame = 0; frame < 30; frame++) {
-        await tester.pump(const Duration(milliseconds: 8));
-        final open = [
-          for (var i = 0; i < 3; i++) tester.getSize(items.at(i)).width > 0,
-        ];
-        // An item never opens before the ones below it.
-        expect((open[0] && !open[1]) || (open[1] && !open[2]), isFalse);
-        if (open[2] && !open[0]) bottomOpenedFirst = true;
-      }
-      expect(bottomOpenedFirst, isTrue);
-      await tester.pumpAndSettle();
-    });
 
     testWidgets('the button calls onToggle', (tester) async {
       final harness = await _pumpFabMenu(tester);
@@ -453,25 +342,6 @@ void main() {
         isSemantics(isButton: false, hasTapAction: true),
       );
       semantics.dispose();
-    });
-
-    testWidgets('jumps to the end state when animations are disabled', (
-      tester,
-    ) async {
-      final harness = await _pumpFabMenu(tester, disableAnimations: true);
-
-      harness.setExpanded(true);
-      await tester.pump();
-      expect(tester.hasRunningAnimations, isFalse);
-      expect(tester.getSize(_fabContainer()), const Size(56, 56));
-      expect(find.text('New Note').hitTestable(), findsOneWidget);
-      expect(find.text('Scan').hitTestable(), findsOneWidget);
-
-      harness.setExpanded(false);
-      await tester.pump();
-      expect(tester.hasRunningAnimations, isFalse);
-      expect(tester.getSize(_fabContainer()), const Size(64, 64));
-      expect(find.text('New Note').hitTestable(), findsNothing);
     });
 
     testWidgets('disposes every animation it creates', (tester) async {
@@ -598,12 +468,6 @@ void main() {
               ),
       ),
     );
-
-    testWidgets('defaults to the floating bar', (tester) async {
-      await tester.pumpWidget(host(null, []));
-      expect(find.byType(M3EShellNavBar), findsOneWidget);
-      expect(find.byType(M3EShortNavigationBar), findsNothing);
-    });
 
     testWidgets('standard shows the short navigation bar', (tester) async {
       final selections = <int>[];

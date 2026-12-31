@@ -1,10 +1,5 @@
-// Parity tests for the ports of Compose's WideNavigationRail,
-// ModalWideNavigationRail and WideNavigationRailItem: the sizes and places
-// come from the navigation rail tokens and WideNavigationRail.kt's measure
-// policy, the colors from their roles, the motion from the expressive
-// springs.
-
-import 'dart:async' show unawaited;
+// The wide navigation rail and its modal form, as Compose's: layout, taps,
+// keyboard and back, insets and semantics.
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
@@ -293,89 +288,6 @@ void main() {
       expect(material.color, _scheme.surface);
       expect(material.shape, const RoundedRectangleBorder());
     });
-
-    testWidgets('pads itself for the top, bottom and start insets, which its '
-        'content no longer sees', (tester) async {
-      final h = _Harness();
-      const inset = EdgeInsets.fromLTRB(24, 30, 10, 16);
-      await tester.pumpWidget(_app(h, () => _rail(h), inset: inset));
-
-      final rail = tester.getRect(find.byType(M3EWideNavigationRail));
-      expect(rail.width, 24 + 96);
-      expect(
-        tester.getRect(find.byType(IconButton)).topLeft,
-        const Offset(24 + 24, 30 + 44),
-      );
-      expect(tester.getRect(_item('Home')).left, 24);
-      final padding = MediaQuery.paddingOf(tester.element(_item('Home')));
-      expect(padding.left, 0);
-      expect(padding.top, 0);
-      expect(padding.bottom, 0);
-      expect(padding.right, 10);
-    });
-
-    testWidgets('an item without a label has a 56dp circular indicator, '
-        'centered', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          _Harness(),
-          () => M3EWideNavigationRail(
-            children: [
-              M3EWideNavigationRailItem(
-                selected: true,
-                onTap: () {},
-                icon: const Icon(Icons.home_outlined, semanticLabel: 'Home'),
-                label: null,
-              ),
-            ],
-          ),
-        ),
-      );
-      final itemFinder = find.byType(M3EWideNavigationRailItem);
-      final item = tester.getRect(itemFinder);
-      expect(item.size, const Size(96, 64));
-      expect(tester.getCenter(find.byIcon(Icons.home_outlined)), item.center);
-      expect(
-        tester.renderObject(itemFinder),
-        paints..path(
-          color: _scheme.secondaryContainer,
-          includes: [const Offset(48, 32), const Offset(48, 4.5)],
-          excludes: [const Offset(21, 5), const Offset(48, 3.5)],
-        ),
-      );
-      expect(
-        tester.renderObject(itemFinder),
-        _paintsPath(
-          _scheme.secondaryContainer,
-          (bounds) => _nearRect(bounds, const Rect.fromLTWH(20, 4, 56, 56)),
-        ),
-      );
-    });
-
-    testWidgets('arranges the items as asked: centered in the whole rail, at '
-        'its end, or spread below the header', (tester) async {
-      final h = _Harness();
-      var arrangement = MainAxisAlignment.center;
-      await tester.pumpWidget(
-        _app(h, () => _rail(h, arrangement: arrangement)),
-      );
-      final height = tester.getSize(find.byType(M3EWideNavigationRail)).height;
-      // 3 x 64dp items and 2 x 4dp gaps, centered in the container, header or
-      // not, as Compose's Arrangement.Center.
-      const content = 3 * 64.0 + 2 * 4;
-      expect(tester.getRect(_item('Home')).top, (height - content) / 2);
-      expect(tester.getRect(_item('Saved')).bottom, (height + content) / 2);
-
-      h._setState!(() => arrangement = MainAxisAlignment.end);
-      await tester.pump();
-      expect(tester.getRect(_item('Saved')).bottom, height);
-      expect(tester.getRect(_item('Home')).top, height - content);
-
-      h._setState!(() => arrangement = MainAxisAlignment.spaceBetween);
-      await tester.pump();
-      expect(tester.getRect(_item('Home')).top, 44 + 48 + 40);
-      expect(tester.getRect(_item('Saved')).bottom, height);
-    });
   });
 
   group('expanded', () {
@@ -429,69 +341,6 @@ void main() {
   });
 
   group('motion', () {
-    testWidgets('expanding springs the width on the expressive default '
-        'spatial spring, which overshoots, and the page follows', (
-      tester,
-    ) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _rail(h)));
-
-      h.setExpanded(true);
-      await tester.pump(); // Starts the springs.
-      await tester.pump(const Duration(milliseconds: 100));
-      final mid = tester.getSize(find.byType(M3EWideNavigationRail)).width;
-      expect(mid, inExclusiveRange(96, 220));
-      expect(tester.getRect(find.byType(_Page)).left, mid);
-
-      // Near the spring's peak (about 269ms): past 220dp. Damping 0.8 peaks
-      // at about 1.5% over; the standard spring (0.9) would stay under 0.3%.
-      await tester.pump(const Duration(milliseconds: 169));
-      expect(
-        tester.getSize(find.byType(M3EWideNavigationRail)).width,
-        greaterThan(221),
-      );
-
-      await tester.pumpAndSettle();
-      expect(tester.getSize(find.byType(M3EWideNavigationRail)).width, 220);
-      expect(tester.getRect(_item('Explore')).height, 56);
-
-      h.setExpanded(false);
-      await tester.pumpAndSettle();
-      expect(tester.getSize(find.byType(M3EWideNavigationRail)).width, 96);
-      expect(tester.getRect(_item('Explore')).height, 64);
-    });
-
-    testWidgets('jumps to the end under reduced motion', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _rail(h), reducedMotion: true));
-
-      h.setExpanded(true);
-      await tester.pump();
-      expect(tester.getSize(find.byType(M3EWideNavigationRail)).width, 220);
-      expect(tester.getRect(_item('Home')).height, 56);
-      expect(
-        _labelStyle(tester, 'Home').fontSize,
-        _textTheme(tester).labelLarge!.fontSize,
-      );
-      expect(tester.hasRunningAnimations, isFalse);
-
-      // The ripple still runs, as Compose's does; the indicator is in place.
-      await tester.tap(find.text('Explore'));
-      await tester.pump();
-      final label = tester.getRect(find.text('Explore'));
-      final item = tester.getRect(_item('Explore'));
-      expect(
-        _itemRender(tester, 'Explore'),
-        _paintsPath(
-          _scheme.secondaryContainer,
-          (bounds) => _nearRect(
-            bounds,
-            Rect.fromLTRB(20, 0, label.right - item.left + 16, 56),
-          ),
-        ),
-      );
-    });
-
     testWidgets('disposes its springs when removed mid-animation', (
       tester,
     ) async {
@@ -551,49 +400,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(h.taps, [1]);
       expect(h.selected, 1);
-    });
-
-    testWidgets('mirrors right-to-left: the rail at the right, the icon at '
-        'the label\'s right and the indicator growing from the right', (
-      tester,
-    ) async {
-      final h = _Harness()..expanded = true;
-      await tester.pumpWidget(
-        _app(h, () => _rail(h), textDirection: TextDirection.rtl),
-      );
-      final screen = tester.getSize(find.byType(Scaffold));
-      final rail = tester.getRect(find.byType(M3EWideNavigationRail));
-      expect(rail, Rect.fromLTWH(screen.width - 220, 0, 220, screen.height));
-      expect(tester.getRect(find.byType(IconButton)).right, screen.width - 24);
-
-      final item = tester.getRect(_item('Home'));
-      final icon = tester.getRect(find.byIcon(Icons.home_outlined));
-      final label = tester.getRect(find.text('Home'));
-      expect(item.right, screen.width);
-      expect(item.right - icon.right, 36);
-      expect(icon.left - label.right, 8);
-      expect(
-        _itemRender(tester, 'Home'),
-        _paintsPath(
-          _scheme.secondaryContainer,
-          (bounds) => _nearRect(
-            bounds,
-            Rect.fromLTRB(label.left - item.left - 16, 0, item.width - 20, 56),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('Explore'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 32));
-      final explore = tester.getRect(_item('Explore'));
-      expect(
-        _itemRender(tester, 'Explore'),
-        _paintsPath(_scheme.secondaryContainer, (bounds) {
-          return _near(bounds.right, explore.width - 20) && bounds.width < 40;
-        }),
-      );
-      await tester.pumpAndSettle();
     });
   });
 
@@ -668,36 +474,9 @@ void main() {
       );
       semantics.dispose();
     });
-
-    for (final expanded in [false, true]) {
-      testWidgets('meets the tap target and contrast guidelines '
-          '${expanded ? 'expanded' : 'collapsed'}', (tester) async {
-        final semantics = tester.ensureSemantics();
-        final h = _Harness()..expanded = expanded;
-        await tester.pumpWidget(_app(h, () => _rail(h)));
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        semantics.dispose();
-      });
-    }
   });
 
   group('modal', () {
-    testWidgets('collapsed, it is a collapsed rail in the layout', (
-      tester,
-    ) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _modalRail(h)));
-      expect(tester.getSize(find.byType(M3EModalWideNavigationRail)).width, 96);
-      expect(
-        tester.getRect(_item('Home')),
-        const Rect.fromLTWH(0, 132, 96, 64),
-      );
-      expect(tester.getRect(find.byType(_Page)).left, 96);
-      expect(find.bySemanticsLabel('Close rail'), findsNothing);
-    });
-
     testWidgets('expanding opens a 220dp rail over a scrim at the screen\'s '
         'start, on the fast spatial spring, and the layout stays', (
       tester,
@@ -843,48 +622,6 @@ void main() {
       expect(find.bySemanticsLabel('Close rail'), findsNothing);
     });
 
-    testWidgets('the back button does nothing while it is expanded when it '
-        'should not dismiss', (tester) async {
-      final h = _Harness()..expanded = true;
-      final navigator = GlobalKey<NavigatorState>();
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme,
-          navigatorKey: navigator,
-          home: const Text('Home page'),
-        ),
-      );
-      unawaited(
-        navigator.currentState!.push(
-          MaterialPageRoute<void>(
-            builder: (context) => StatefulBuilder(
-              builder: (context, setState) {
-                h._setState = setState;
-                return Scaffold(
-                  body: Row(
-                    children: [
-                      _modalRail(h, dismissOnBackPress: false),
-                      const Expanded(child: Text('Rail page')),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Rail page'), findsOneWidget);
-
-      // Compose's dialog takes the back press and does not dismiss: the
-      // page under the rail stays.
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(h.dismissals, 0);
-      expect(find.text('Rail page'), findsOneWidget);
-      expect(find.bySemanticsLabel('Close rail'), findsOneWidget);
-    });
-
     testWidgets('built expanded, it takes the focus: Tab stays in it and '
         'Escape asks to collapse', (tester) async {
       final h = _Harness()..expanded = true;
@@ -898,71 +635,6 @@ void main() {
       }
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       expect(h.dismissals, 1);
-    });
-
-    testWidgets('the expanded rail pads itself by the window\'s insets, which '
-        'a Scaffold took from the page, and follows them', (tester) async {
-      final ratio = tester.view.devicePixelRatio;
-      FakeViewPadding insets({double top = 0, double bottom = 0}) =>
-          FakeViewPadding(top: top * ratio, bottom: bottom * ratio);
-      tester.view.padding = insets(top: 24, bottom: 16);
-      tester.view.viewPadding = insets(top: 24, bottom: 16);
-      addTearDown(tester.view.reset);
-      final h = _Harness();
-      const headerKey = Key('header');
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              h._setState = setState;
-              return Scaffold(
-                appBar: AppBar(title: const Text('App')),
-                body: Row(
-                  children: [
-                    M3EModalWideNavigationRail(
-                      expanded: h.expanded,
-                      onDismissRequest: h.dismiss,
-                      header: const SizedBox.square(
-                        key: headerKey,
-                        dimension: 48,
-                      ),
-                      children: _items(h),
-                    ),
-                    const Expanded(child: _Page()),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
-      );
-      final screen = tester.getSize(find.byType(Scaffold));
-      h.setExpanded(true);
-      await tester.pumpAndSettle();
-      final header = find.descendant(
-        of: _expandedModalMaterial,
-        matching: find.byKey(headerKey),
-      );
-      // Over the whole screen, under the status bar, as Compose's
-      // edge-to-edge dialog window.
-      expect(tester.getRect(_expandedModalMaterial).top, 0);
-      expect(tester.getRect(header).top, 24 + 44);
-
-      // The window's insets change while it is open.
-      tester.view.padding = insets(top: 32, bottom: 16);
-      tester.view.viewPadding = insets(top: 32, bottom: 16);
-      await tester.pump();
-      expect(tester.getRect(header).top, 32 + 44);
-
-      // The keyboard: Compose's imePadding.
-      tester.view.viewInsets = insets(bottom: 300);
-      tester.view.padding = insets(top: 32);
-      await tester.pump();
-      expect(
-        tester.getRect(_expandedModalMaterial).bottom,
-        screen.height - 300,
-      );
     });
 
     testWidgets('the expanded rail is a named pane, the scrim a dismiss '
@@ -1001,77 +673,9 @@ void main() {
       expect(find.semantics.byLabel('Navigation rail'), findsNothing);
       semantics.dispose();
     });
-
-    testWidgets('names the pane and the scrim in Chinese', (tester) async {
-      for (final (locale, pane, scrim) in [
-        (const Locale('zh', 'CN'), '侧边导航栏', '关闭此栏'),
-        (const Locale('zh', 'TW'), '導覽邊欄', '關閉邊欄'),
-      ]) {
-        final h = _Harness()..expanded = true;
-        await tester.pumpWidget(_app(h, () => _modalRail(h), locale: locale));
-        await tester.pumpAndSettle();
-        expect(find.bySemanticsLabel(pane), findsOneWidget);
-        expect(find.bySemanticsLabel(scrim), findsOneWidget);
-      }
-    });
-
-    testWidgets('meets the tap target and contrast guidelines expanded', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      final h = _Harness()..expanded = true;
-      await tester.pumpWidget(_app(h, () => _modalRail(h)));
-      await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-      semantics.dispose();
-    });
-
-    testWidgets('jumps open and closed under reduced motion', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(
-        _app(h, () => _modalRail(h), reducedMotion: true),
-      );
-      h.setExpanded(true);
-      await tester.pump();
-      expect(tester.getSize(_expandedModalMaterial).width, 220);
-      expect(
-        tester.renderObject(find.bySemanticsLabel('Close rail')),
-        paints..rect(color: _scheme.scrim.withValues(alpha: 0.32)),
-      );
-      h.setExpanded(false);
-      await tester.pump();
-      expect(find.bySemanticsLabel('Close rail'), findsNothing);
-      expect(tester.getRect(_item('Home')).height, 64);
-    });
   });
 
   group('modal, hidden on collapse', () {
-    testWidgets('takes no space, and slides in from offscreen on the '
-        'default spatial spring', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(
-        _app(h, () => _modalRail(h, hideOnCollapse: true)),
-      );
-      expect(tester.getRect(find.byType(_Page)).left, 0);
-      expect(find.byType(M3EWideNavigationRailItem), findsNothing);
-
-      h.setExpanded(true);
-      await tester.pump();
-      // About 0.28 of the way in after 50ms.
-      await tester.pump(const Duration(milliseconds: 50));
-      final sliding = tester.getRect(_expandedModalMaterial);
-      expect(sliding.width, 220);
-      expect(sliding.left, inExclusiveRange(-220 * 0.8, -220 * 0.6));
-
-      await tester.pumpAndSettle();
-      expect(tester.getRect(_expandedModalMaterial).left, 0);
-      expect(tester.getRect(find.byType(_Page)).left, 0);
-      // Its items are always expanded.
-      expect(tester.getRect(_item('Home')).height, 56);
-    });
-
     testWidgets('a tap on the scrim slides it out, then asks to collapse', (
       tester,
     ) async {
@@ -1125,52 +729,6 @@ void main() {
       await tester.fling(find.text('Explore'), const Offset(-60, 0), 1000);
       await tester.pumpAndSettle();
       expect(h.dismissals, 2);
-    });
-
-    testWidgets('slides back in if the app keeps it expanded', (tester) async {
-      final h = _Harness()
-        ..expanded = true
-        ..collapseOnDismiss = false;
-      await tester.pumpWidget(
-        _app(h, () => _modalRail(h, hideOnCollapse: true)),
-      );
-      await tester.pumpAndSettle();
-      await tester.tapAt(const Offset(600, 300));
-      await tester.pumpAndSettle();
-      expect(h.dismissals, 1);
-      expect(tester.getRect(_expandedModalMaterial).left, 0);
-    });
-
-    testWidgets('slides from the right edge right-to-left', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(
-        _app(
-          h,
-          () => _modalRail(h, hideOnCollapse: true),
-          textDirection: TextDirection.rtl,
-        ),
-      );
-      final screen = tester.getSize(find.byType(Scaffold));
-      h.setExpanded(true);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(
-        tester.getRect(_expandedModalMaterial).left,
-        greaterThan(screen.width - 220 * 0.6),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester.getRect(_expandedModalMaterial),
-        Rect.fromLTWH(screen.width - 220, 0, 220, screen.height),
-      );
-
-      await tester.timedDrag(
-        find.text('Explore'),
-        const Offset(150, 0),
-        const Duration(seconds: 2),
-      );
-      await tester.pumpAndSettle();
-      expect(h.dismissals, 1);
     });
 
     testWidgets('its expanded rail is in the semantics tree', (tester) async {

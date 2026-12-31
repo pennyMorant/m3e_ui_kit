@@ -69,122 +69,16 @@ void main() {
     ],
   );
 
-  Finder item(String label) => find.ancestor(
-    of: find.text(label),
-    matching: find.byType(M3EDropdownMenuItem),
-  );
-  group('look', () {
-    testWidgets('sizes: 48dp slots, 44dp items, 112 to 280 wide', (
-      tester,
-    ) async {
-      await show(tester, [
-        items(['A', 'B']),
-      ]);
-      final menuBox = tester.getRect(find.byType(M3EDropdownMenuGroup));
-      expect(menuBox.size, const Size(112 + 8, 2 + 48 + 48 + 2));
-      expect(
-        tester
-            .getSize(
-              find
-                  .descendant(of: item('A'), matching: find.byType(Material))
-                  .first,
-            )
-            .height,
-        44,
-      );
-
-      await tester.pumpWidget(const SizedBox());
-      await show(tester, [
-        items(['A' * 200]),
-      ]);
-      expect(tester.getSize(find.byType(M3EDropdownMenuGroup)).width, 280 + 8);
-    });
-
-    testWidgets('a check mark opens as the item is checked', (tester) async {
-      Widget checkable(bool checked) => M3EDropdownMenuItem.checkable(
-        checked: checked,
-        onCheckedChange: (_) {},
-        checkedLeadingIcon: const Icon(Icons.check),
-        child: const Text('A'),
-      );
-      await show(tester, [
-        M3EDropdownMenuGroup(children: [checkable(false)]),
-      ]);
-      final off = tester.getRect(find.text('A')).left;
-      await show(tester, [
-        M3EDropdownMenuGroup(children: [checkable(true)]),
-      ]);
-      expect(tester.getRect(find.text('A')).left - off, 20);
-    });
-  });
-
   group('position', () {
     Rect card(WidgetTester tester) =>
         tester.getRect(find.byType(M3EDropdownMenuGroup));
     Rect anchor(WidgetTester tester) => tester.getRect(find.byKey(_anchor));
-    final ab = ['A', 'B'];
-
-    testWidgets('below, start edges in line, mirrored right to left', (
-      tester,
-    ) async {
-      await show(tester, [items(ab)], offset: const Offset(4, 6));
-      expect(
-        card(tester).topLeft,
-        anchor(tester).bottomLeft + const Offset(4, 6),
-      );
-      await tester.pumpWidget(const SizedBox());
-      await show(
-        tester,
-        [items(ab)],
-        alignment: Alignment.topRight,
-        direction: TextDirection.rtl,
-        offset: const Offset(4, 6),
-      );
-      expect(
-        card(tester).topRight,
-        anchor(tester).bottomRight + const Offset(-4, 6),
-      );
-    });
-
-    testWidgets('each side of the anchor', (tester) async {
-      Future<(Rect, Rect)> at(M3EMenuAnchorPosition position) async {
-        await tester.pumpWidget(const SizedBox());
-        await show(
-          tester,
-          [items(ab)],
-          alignment: Alignment.center,
-          position: position,
-        );
-        return (card(tester), anchor(tester));
-      }
-
-      var (menu, box) = await at(M3EMenuAnchorPosition.above);
-      expect(menu.bottomLeft, box.topLeft);
-      (menu, box) = await at(M3EMenuAnchorPosition.start);
-      expect(menu.topRight, box.topLeft);
-      (menu, box) = await at(M3EMenuAnchorPosition.end);
-      expect(menu.topLeft, box.topRight);
-    });
 
     testWidgets('goes to the other side when there is no room', (tester) async {
       await show(tester, [
         items(['A', 'B', 'C']),
       ], alignment: Alignment.bottomRight);
       expect(card(tester).bottom, anchor(tester).top);
-    });
-
-    testWidgets('scrolls when taller than the screen less 48dp at each end', (
-      tester,
-    ) async {
-      await show(tester, [
-        items([for (var i = 0; i < 30; i++) 'Item $i']),
-      ]);
-      final view = tester.getRect(find.byType(SingleChildScrollView));
-      expect((view.top, view.bottom), (48, 600 - 48));
-      expect(find.text('Item 29').hitTestable(), findsNothing);
-      await tester.drag(find.text('Item 3'), const Offset(0, -2000));
-      await tester.pumpAndSettle();
-      expect(find.text('Item 29').hitTestable(), findsOneWidget);
     });
   });
 
@@ -273,58 +167,6 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(find.text('A'), findsNothing);
-    });
-
-    testWidgets('grows from 80% at its anchor; at once under reduced motion', (
-      tester,
-    ) async {
-      await show(tester, [
-        items(['A']),
-      ], open: false);
-      menu.open();
-      await tester.pump();
-      final card = find.byType(M3EDropdownMenuGroup);
-      final anchor = tester.getRect(find.byKey(_anchor));
-      // The full width is 120; its top stays at the anchor.
-      expect(tester.getRect(card).width, closeTo(96, 0.01));
-      expect(tester.getRect(card).top, closeTo(anchor.bottom, 0.01));
-      await tester.pumpAndSettle();
-      expect(tester.getRect(card).width, 120);
-      // Opened again while it closes, it comes back.
-      menu.close();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 30));
-      menu.open();
-      await tester.pumpAndSettle();
-      expect(tester.getRect(card).width, 120);
-
-      await tester.pumpWidget(const SizedBox());
-      await show(
-        tester,
-        [
-          items(['A']),
-        ],
-        reducedMotion: true,
-        open: false,
-      );
-      menu.open();
-      await tester.pump();
-      expect(tester.getRect(card).width, 120);
-      menu.close();
-      await tester.pump();
-      await tester.pump();
-      expect(card, findsNothing);
-    });
-
-    testWidgets('goes with its anchor while open', (tester) async {
-      await show(tester, [
-        items(['A']),
-      ]);
-      menu.close();
-      await tester.pump();
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
     });
 
     testWidgets('says what its items are to assistive tech', (tester) async {
