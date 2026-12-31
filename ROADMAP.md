@@ -35,8 +35,8 @@ test first, then the fix.
 
 ## 4. The project is ready for others
 
-- [ ] A security policy and a code of conduct
-- [ ] What each kit has and lacks, as a table that a script keeps right
+- [x] A security policy and a code of conduct
+- [x] What each kit has and lacks, as a table that a script keeps right
 
 ## 5. Release 0.1.0
 

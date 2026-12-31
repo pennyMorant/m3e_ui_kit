@@ -2,4 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: The guide
     url: https://github.com/pennyMorant/m3e_ui_kit/tree/main/docs
-    about: Theming and every component, with examples for both kits.
+    about: Theming and every component, with examples for each kit.
+  - name: A security problem
+    url: https://github.com/pennyMorant/m3e_ui_kit/security/policy
+    about: Report it in private, not in an issue.

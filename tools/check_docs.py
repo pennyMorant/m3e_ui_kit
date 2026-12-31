@@ -35,6 +35,9 @@
   tools/guide_shots.py put into docs/images/ under that name, for the kits
   that have it; every component of docs/components/ has one, and every
   picture is shown somewhere.
+- The table of the kits in docs/components.md. Each kit's column names every
+  public component of that kit, as tools/check_examples.py finds them, and
+  no `M3E` name that the kit does not have.
 - Relative links in the pages of docs/ and the READMEs point at files that
   exist, and at a heading of theirs where they name one.
 
@@ -47,6 +50,8 @@ the lines that show its pictures.
 import re
 import sys
 from pathlib import Path
+
+import check_examples
 
 ROOT = Path(__file__).resolve().parent.parent
 KMP_SRC = ROOT / "kmp/m3e-uikit/src"
@@ -600,6 +605,54 @@ def check_pictures(fix):
 
 
 # --------------------------------------------------------------------------
+# The table of the kits
+
+# Components the table leaves out: no component to look for, or part of one.
+NOT_IN_TABLE = {
+    "KMP": {"M3ETheme"},
+    "Flutter": {
+        "M3ELegacyMaterialBridge",
+        # Parts of the component whose name they start with.
+        "M3EAppBarOverflowIndicator", "M3EDropdownMenuItem", "M3EDropdownMenuLabel", "M3EFabMenuItem",
+        "M3EFloatingToolbarFab", "M3EFloatingToolbarVerticalNestedScroll", "M3EShortNavigationBarItem",
+        "M3ESplitButtonLeadingButton", "M3ESplitButtonTrailingButton", "M3ESplitButtonTrailingIcon",
+        "M3EWideNavigationRailItem",
+    },
+    "SwiftUI": {"m3eTheme"},
+    "NSH": {"M3EIcon", "M3EText"},
+}
+# The table's columns in order: how to list the kit's components, and where
+# everything else it declares is.
+COLUMNS = {
+    "KMP": (check_examples.kmp, ("kmp/m3e-uikit/src/commonMain", ".kt")),
+    "Flutter": (check_examples.flutter, ("flutter/api", ".api")),
+    "SwiftUI": (check_examples.swiftui, ("swift/Sources", ".swift")),
+    "NSH": (check_examples.nsh, ("nsh/src", ".ts", ".tsx")),
+}
+
+
+def check_table():
+    page = "docs/components.md"
+    lines = (ROOT / page).read_text(encoding="utf-8").split("\n")
+    rows = [line.strip("| ").split(" | ") for line in lines if line.startswith("| ")][1:]
+    problems = [f"{page}: the row {row[0]} has {len(row)} cells, not 5" for row in rows if len(row) != 5]
+    if problems or len(rows) < 40:
+        return problems or [f"{page}: found only {len(rows)} rows of the table of the kits"]
+    for column, (kit, (read, source)) in enumerate(COLUMNS.items(), 1):
+        components, _ = read()
+        named = set(re.findall(r"\b(?:M3E|m3e|showM3E)\w+", " ".join(row[column] for row in rows)))
+        source = check_examples.text(*source)
+        declared = {name for name in named if re.search(rf"\b(?:class|enum|object|struct) {name}\b|\b{name}[(<]", source)}
+        for name in sorted(components - named - NOT_IN_TABLE[kit]):
+            problems.append(f"{page}: the table does not name {kit}'s {name}")
+        for name in sorted(named - components - declared):
+            problems.append(f"{page}: the table names {name}, which {kit} does not have")
+        for name in sorted(NOT_IN_TABLE[kit] - components):
+            problems.append(f"tools/check_docs.py: NOT_IN_TABLE lists {name}, which {kit} does not have")
+    return problems
+
+
+# --------------------------------------------------------------------------
 # Links
 
 LINK = re.compile(r"\]\(([^)\s]+)\)")
@@ -640,13 +693,13 @@ def check_links():
 
 def main(argv):
     fix = "--fix" in argv
-    problems = check_kdoc() + check_snippets(fix) + check_pictures(fix) + check_links()
+    problems = check_kdoc() + check_snippets(fix) + check_pictures(fix) + check_table() + check_links()
     for p in problems:
         print(p)
     if problems:
         print(f"{len(problems)} documentation problem(s)", file=sys.stderr)
         return 2
-    print("docs OK: KMP KDoc complete, guide snippets match their sources, pictures are there, links resolve")
+    print("docs OK: KMP KDoc complete, guide snippets match their sources, pictures are there, the table of the kits is complete, links resolve")
     return 0
 
 

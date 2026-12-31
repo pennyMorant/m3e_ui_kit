@@ -75,6 +75,8 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 
 | Component | Compose (KMP) | Flutter | SwiftUI | NSH |
 |---|---|---|---|---|
+| Buttons | Compose's `Button`, `FilledTonalButton`, `ElevatedButton`, `OutlinedButton`, `TextButton` | Flutter's `FilledButton`, `FilledButton.tonal`, `ElevatedButton`, `OutlinedButton`, `TextButton` | — (iOS's `Button`) | `M3EButton` |
+| Icon button | Compose's `IconButton`, `IconToggleButton` | Flutter's `IconButton` | — (iOS's `Button`) | `M3EIconButton` |
 | Confirm button | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` | `M3EConfirmButton` |
 | Pill segmented control | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` | `M3EPillSegmentedControl` |
 | Selectable pills | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` | `M3ESelectablePillGroup`, `M3ESelectablePillChip` |
@@ -85,13 +87,15 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Chips | Compose's `AssistChip`, `FilterChip`, `InputChip`, `SuggestionChip` | Flutter's `ActionChip`, `FilterChip`, `InputChip`, `ChoiceChip` | — | `M3EChip` |
 | Cards | Compose's `Card`, `ElevatedCard`, `OutlinedCard` | Flutter's `Card`, `Card.outlined`, `Card.filled` | — | `M3ECard` |
 | Carousel | Compose's `HorizontalMultiBrowseCarousel`, `HorizontalCenteredHeroCarousel`, `HorizontalUncontainedCarousel` | `M3ECarousel` | `M3ECarousel` | `M3ECarousel` |
-| Date and time pickers | Compose's `DatePickerDialog`, `DateRangePicker`, `TimePickerDialog` | Flutter's `showDatePicker`, `showDateRangePicker`, `showTimePicker` | — (iOS's `DatePicker`) | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3ETimePickerDialog` |
+| Date and time pickers | Compose's `DatePickerDialog`, `DateRangePicker`, `TimePickerDialog` | Flutter's `showDatePicker`, `showDateRangePicker`, `showTimePicker` | — (iOS's `DatePicker`) | `M3EDatePicker`, `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3ETimePickerDialog` |
 | Floating action button | Compose's `FloatingActionButton`, its sizes and extended forms | Flutter's `FloatingActionButton` | — | `M3EFab` |
 | Add button | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` | `M3EAddFab` |
 | Toggle buttons | Compose's `ToggleButton` (+ `ElevatedToggleButton`, `FilledTonalToggleButton`, `OutlinedToggleButton`) | `M3EToggleButton` (+ `M3EElevatedToggleButton`, `M3EFilledTonalToggleButton`, `M3EOutlinedToggleButton`) | — | `M3EToggleButton` |
 | Button groups | Compose's `ButtonGroup` | `M3EButtonGroup` | — | `M3EButtonGroup` |
 | Split button | Compose's `SplitButtonLayout` | `M3ESplitButtonLayout` | — | `M3ESplitButton` |
 | Menu | Compose's `DropdownMenuPopup`, `DropdownMenuGroup` | `M3EDropdownMenu`, `M3EDropdownMenuGroup` | — (iOS's `Menu`) | `M3EDropdownMenu` |
+| Checkbox | Compose's `Checkbox` | Flutter's `Checkbox` | — (iOS's `Toggle`) | `M3ECheckbox` |
+| Switch, alone | Compose's `Switch` | Flutter's `Switch` | — (iOS's `Toggle`) | `M3ESwitch` |
 | Radio button | Compose's `RadioButton` | `M3ERadioButton` | — (a `Picker`) | `M3ERadioGroup` |
 | List items | Compose's `ListItem`, `SegmentedListItem` | `M3EListItem`, `M3ESegmentedListItem` | — (iOS's `List`) | `M3EListItem`, `M3ESegmentedList` |
 | Swipe to dismiss | Compose's `SwipeToDismissBox` | `M3ESwipeToDismissBox` | — (iOS's `swipeActions`) | `M3ESwipeToDismissBox` |
@@ -123,6 +127,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Rich tooltip | Compose's `TooltipBox`, `RichTooltip` | `M3ERichTooltip` | — (a `popover`) | `M3ERichTooltip` |
 | Empty state | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` | `M3EEmptyStateCard` |
 | Error state | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` | `M3EErrorStateCard`, `M3EInlineErrorCard` |
+| Loading indicator | Compose's `LoadingIndicator` | Flutter's `LoadingIndicator` | — (iOS's `ProgressView`) | `M3ELoadingIndicator` |
 | Page skeleton | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` | `M3EPageSkeleton`, `M3EPulseBox` |
 | App loading screen | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` | `M3EAppLoadingScreen` |
 | Pull to refresh | Compose's `PullToRefreshBox` | `M3EPullToRefreshBox` | — (iOS's `refreshable`) | — (NSH's `Scroll` with `onRefresh`) |
@@ -135,7 +140,7 @@ Compose's, pass `padding: EdgeInsets.symmetric(horizontal: 24, vertical:
 | Bar chart | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` | `M3ECapsuleBarChart` |
 | Pressable card | `M3EPressableCard` | `M3EPressableCard` | `M3EPressableCard` | `M3EPressableCard` |
 | Badges | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge`, `M3EScallopedBadge` | `M3EIconBadge` | `M3EIconBadge`, `M3EExpressiveBadge` |
-| Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge` and others | `M3EDashedVerticalLine` only | `M3EShape`, `M3EExpressiveBadge`, `M3EDashedVerticalLine` |
+| Decorative shapes | `M3EExpressiveShapes`, `M3EExpressiveBadge`, `M3EDashedVerticalLine` and others | `M3EExpressiveShapes`, `M3EExpressiveBadge`, `M3EDashedVerticalLine` and others | `M3EDashedVerticalLine` only | `M3EShape`, `M3EExpressiveBadge`, `M3EDashedVerticalLine` |
 
 The NSH kit's components are in [its README](../nsh/README.md), with their
 examples in its [example app](../nsh/example/App.tsx); the pages above show
