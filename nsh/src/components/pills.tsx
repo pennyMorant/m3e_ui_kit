@@ -182,7 +182,8 @@ export function M3EExpandablePillTile<T extends string | number>(props: {
           flexDirection: "row",
           alignItems: "center",
           gap: 12,
-          minHeight: 56,
+          // A list item's, of one line or two.
+          minHeight: props.subtitle ? 72 : 56,
           paddingHorizontal: 16,
           paddingVertical: 10,
         }}

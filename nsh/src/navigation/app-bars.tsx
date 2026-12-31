@@ -214,7 +214,7 @@ export function M3ESecondaryAppBar(
           style={{ position: "absolute", start: 0, top: 0, bottom: 0, justifyContent: "center" }}
         >
           <If when={props.onBack}>
-            <View style={{ marginStart: 12, marginEnd: 8 }} class="rtl:-scale-x-100">
+            <View style={{ marginStart: 16, marginEnd: 8 }} class="rtl:-scale-x-100">
               <M3EIconButton
                 variant="tonal"
                 accessibilityLabel={m3eString("back")}

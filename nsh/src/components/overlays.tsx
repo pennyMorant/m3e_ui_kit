@@ -12,16 +12,24 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { colorScheme, type JSX, safeArea, Scroll, View } from "nsh";
+import { colorScheme, type JSX, safeArea, Scroll, View, windowSize } from "nsh";
 import { Dialog, Sheet } from "nsh/base";
 import { CircleBadge } from "../primitives/badge";
+import { DIALOG_DIM } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { m3eColors, M3ERadius, withAlpha } from "../theme/theme";
 import { M3EButton } from "./button";
 
-/** The dimming behind the kit's overlays. */
+/** The dimming behind the kit's sheets. */
 const scrim = () => withAlpha(m3eColors().scrim, colorScheme() === "dark" ? 0.56 : 0.36);
+
+/** The width Android gives a dialog's window (`config_prefDialogWidth`), and Compose's 560 at the most. */
+const dialogWidth = () => {
+  const { width, height } = windowSize();
+  const [short, long] = [Math.min(width, height), Math.max(width, height)];
+  return short >= 600 ? 560 : long >= 640 && short >= 480 ? 440 : 320;
+};
 
 /** Asks before an action. Either button closes it, as Escape, back and a press outside do. */
 export function M3EConfirmDialog(props: {
@@ -49,12 +57,11 @@ export function M3EConfirmDialog(props: {
       accessibilityDescription={props.message}
       animation="fade"
       android={{ statusBarTranslucent: true }}
-      backdropStyle={{ backgroundColor: scrim() }}
+      backdropStyle={{ backgroundColor: DIALOG_DIM }}
       style={{
         margin: "auto",
-        width: "88%",
-        minWidth: 280,
-        maxWidth: 560,
+        width: dialogWidth(),
+        maxWidth: "92%",
         maxHeight: "88%",
         padding: 24,
         alignItems: "center",

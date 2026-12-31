@@ -46,6 +46,13 @@ export const elevation = {
   3: "0 1px 3px rgba(0,0,0,0.3), 0 4px 8px 3px rgba(0,0,0,0.15)",
 } as const;
 
+/** `elevation`'s shadow at `strength` of its darkness, as Compose's with a `spotColor` that is part clear. */
+export const softShadow = (level: keyof typeof elevation, strength: number): string =>
+  elevation[level].replace(/[\d.]+(?=\))/g, (alpha) => String(+(Number(alpha) * strength).toFixed(4)));
+
+/** What Android dims by behind a dialog's window. */
+export const DIALOG_DIM = "rgba(0,0,0,0.6)";
+
 /** How far presses count outside a control drawn `size` high, for a finger's 48 points. */
 export const touchSlop = (size: number): number => Math.max(0, (48 - size) / 2);
 

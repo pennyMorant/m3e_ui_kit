@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { colorScheme, type JSX, keyboardFrame, safeArea, View, windowSize } from "nsh";
+import { type JSX, keyboardFrame, safeArea, View, windowSize } from "nsh";
 import { Dialog } from "nsh/base";
+import { DIALOG_DIM } from "../primitives/look";
 import { m3eString } from "../theme/strings";
-import { m3eColors, withAlpha } from "../theme/theme";
+import { m3eColors } from "../theme/theme";
 import { M3EButton } from "./button";
 
 /** The dialog around a date or a time picker: Compose's `DatePickerDialog` and `TimePickerDialog`. */
@@ -38,7 +39,7 @@ export function PickerDialog(props: {
       accessibilityLabel={props.label}
       animation="fade"
       android={{ statusBarTranslucent: true }}
-      backdropStyle={{ backgroundColor: withAlpha(m3eColors().scrim, colorScheme() === "dark" ? 0.56 : 0.36) }}
+      backdropStyle={{ backgroundColor: DIALOG_DIM }}
       style={{
         margin: "auto",
         // Right above the keyboard while there is one, its buttons in sight.

@@ -28,7 +28,7 @@ import {
 } from "nsh";
 import { Tab, Tabs } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
-import { animateNextLayout, elevation, stateStyles } from "../primitives/look";
+import { animateNextLayout, softShadow, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { isDark, m3eColors, M3EMotion, m3eTransition, withAlpha } from "../theme/theme";
 import { DestinationIcon, type M3ENavigationProps } from "./destination";
@@ -188,7 +188,8 @@ export function M3EShellNavBar(props: M3ENavigationProps & { style?: M3EShellNav
         borderWidth: 0.6,
         borderColor: withAlpha(m3eColors().outlineVariant, isDark() ? 0.22 : 0.3),
         backgroundColor: props.style?.containerColor ?? m3eColors().surfaceContainer,
-        boxShadow: props.style?.elevation === 0 ? "none" : elevation[props.style?.elevation ?? 3],
+        boxShadow:
+          props.style?.elevation === 0 ? "none" : softShadow(props.style?.elevation ?? 3, isDark() ? 0.45 : 0.2),
       }}
     >
       <Canvas

@@ -67,6 +67,8 @@ export function M3EInputField(props: {
   const line = signal<ViewRef>();
   const message = () => props.error ?? props.help;
   const outlined = () => props.variant === "outlined";
+  // Compose's: 1 around an outlined field or one in error, and 2 as it is focused.
+  const border = () => (outlined() || props.error ? 1 : 2);
   /** From the field's edge to its text, less the border: 16, or 52 past an icon. */
   const pad = (icon: boolean, border: number) => (icon ? 52 : 16) - border;
   const accent = () =>
@@ -102,7 +104,7 @@ export function M3EInputField(props: {
             minHeight: 56,
             borderRadius: M3ERadius.tile,
             // The border and the padding are 16 together, so that the text stays put as the field is focused.
-            borderWidth: outlined() ? 1 : 2,
+            borderWidth: border(),
             borderColor: props.error
               ? m3eColors().error
               : !outlined()
@@ -110,9 +112,9 @@ export function M3EInputField(props: {
                 : props.disabled
                   ? withAlpha(m3eColors().onSurface, 0.12)
                   : m3eColors().outline,
-            paddingStart: pad(!!props.leadingIcon, outlined() ? 1 : 2),
-            paddingEnd: pad(!!props.trailingIcon, outlined() ? 1 : 2),
-            paddingVertical: props.multiline ? (outlined() ? 15 : 14) : 0,
+            paddingStart: pad(!!props.leadingIcon, border()),
+            paddingEnd: pad(!!props.trailingIcon, border()),
+            paddingVertical: props.multiline ? 16 - border() : 0,
             backgroundColor: outlined() ? "transparent" : m3eColors().surfaceContainerHigh,
             color: props.disabled ? disabledContent() : m3eColors().onSurface,
             placeholderColor: props.disabled ? disabledContent() : m3eColors().onSurfaceVariant,
@@ -186,13 +188,17 @@ export function M3EAmountField(props: {
           gap: 4,
           minHeight: 76,
           borderRadius: M3ERadius.tile,
-          borderWidth: 2,
+          borderWidth: props.error ? 1 : 2,
           borderColor: props.error ? m3eColors().error : "transparent",
-          paddingHorizontal: 14,
+          paddingHorizontal: props.error ? 15 : 14,
           backgroundColor: m3eColors().surfaceContainerHigh,
           ...m3eTransition("border-color", M3EMotion.fastEffects),
         }}
-        focusWithinStyle={{ borderColor: props.error ? m3eColors().error : m3eColors().primary }}
+        focusWithinStyle={{
+          borderColor: props.error ? m3eColors().error : m3eColors().primary,
+          borderWidth: 2,
+          paddingHorizontal: 14,
+        }}
       >
         <M3EText role="featuredMetric" color={props.disabled ? disabledContent() : m3eColors().primary}>
           {props.currencySymbol ?? "$"}
