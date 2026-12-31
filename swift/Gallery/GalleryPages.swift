@@ -88,6 +88,8 @@ private struct FormsPage: View {
     @State private var summary = true
     @State private var amount = "12.50"
     @State private var note = "Lunch with Sam"
+    @State private var pin = "1234"
+    @State private var pinShown = false
     @State private var alert = 80.0
 
     var body: some View {
@@ -100,6 +102,12 @@ private struct FormsPage: View {
             M3EFormCard("New entry") {
                 M3EAmountField("Amount", text: $amount)
                 M3EInputField("Note", text: $note, supportingText: Text("Shown on the receipt"))
+                M3EInputField("PIN", text: $pin, isSecure: !pinShown) {
+                    Button(pinShown ? "Hide PIN" : "Show PIN", systemImage: pinShown ? "eye.slash" : "eye") {
+                        pinShown.toggle()
+                    }
+                    .labelStyle(.iconOnly)
+                }
             }
             M3EStepSliderCard("Budget alert", value: $alert, in: 0...100, step: 10, subtitle: Text("Warn me when I reach it")) { "\(Int($0))%" }
         }

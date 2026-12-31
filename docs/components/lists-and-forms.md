@@ -402,6 +402,80 @@ var body: some View {
 }
 ```
 
+For a password, the field hides its text, tells a password manager what it
+is for, and hands the keyboard's action key to the app. Compose takes these
+as `OutlinedTextField` does (`visualTransformation`, `keyboardActions`) with
+a `contentType`; Flutter has `obscureText`, `onSubmitted` and
+`autofillHints`; SwiftUI has `isSecure`, and its own modifiers for the rest.
+A button at the field's end shows the text:
+
+<!-- snippet: kmp/password -->
+```kotlin
+var password by remember { mutableStateOf("") }
+var shown by remember { mutableStateOf(false) }
+M3EInputField(
+    value = password,
+    onValueChange = { password = it },
+    label = "Password",
+    visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+    keyboardActions = KeyboardActions(onGo = { signIn(password) }),
+    contentType = ContentType.Password,
+    trailingIcon = {
+        IconButton(onClick = { shown = !shown }) {
+            Icon(
+                if (shown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                contentDescription = if (shown) "Hide password" else "Show password",
+            )
+        }
+    },
+)
+```
+
+<!-- snippet: flutter/password -->
+```dart
+String password = '';
+bool shown = false;
+
+@override
+Widget build(BuildContext context) {
+  return M3EInputField(
+    value: password,
+    onChanged: (text) => setState(() => password = text),
+    labelText: 'Password',
+    obscureText: !shown,
+    textInputAction: TextInputAction.go,
+    onSubmitted: signIn,
+    autofillHints: const [AutofillHints.password],
+    suffixIcon: IconButton(
+      onPressed: () => setState(() => shown = !shown),
+      tooltip: shown ? 'Hide password' : 'Show password',
+      icon: Icon(
+        shown ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+      ),
+    ),
+  );
+}
+```
+
+<!-- snippet: swift/password -->
+```swift
+@State private var password = ""
+@State private var shown = false
+
+var body: some View {
+    M3EInputField("Password", text: $password, isSecure: !shown) {
+        Button(shown ? "Hide password" : "Show password", systemImage: shown ? "eye.slash" : "eye") {
+            shown.toggle()
+        }
+        .labelStyle(.iconOnly)
+    }
+    .textContentType(.password)
+    .submitLabel(.go)
+    .onSubmit(signIn)
+}
+```
+
 ## Search bar
 
 A borderless search capsule. The query you pass in is what it shows, so the

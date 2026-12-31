@@ -21,7 +21,8 @@ import SwiftUI
 /// anywhere on the row. Hide the label above it with SwiftUI's
 /// `labelsHidden()`; it still names the field. Set the keyboard with
 /// SwiftUI's own modifiers (`keyboardType(_:)`, `textContentType(_:)`,
-/// `submitLabel(_:)`), the other kits' `keyboardOptions`.
+/// `submitLabel(_:)`), the other kits' `keyboardOptions`, and act on its
+/// return key with `onSubmit(of:_:)`.
 ///
 /// Where the other kits draw the field on an inset surface with an outline
 /// that thickens on focus and turns red in error, iOS draws a grouped
@@ -38,6 +39,7 @@ public struct M3EInputField<Trailing: View>: View {
     private let supportingText: Text?
     private let isError: Bool
     private let axis: Axis
+    private let isSecure: Bool
     private let systemImage: String?
     private let trailing: Trailing
 
@@ -46,6 +48,8 @@ public struct M3EInputField<Trailing: View>: View {
     @Environment(\.labelsVisibility) private var labelsVisibility
     @Environment(\.locale) private var locale
     @Environment(\.isEnabled) private var isEnabled
+    /// Which of the two fields has the keyboard: true for the hidden one.
+    @FocusState private var focus: Bool?
 
     /// A field labelled with a localized key, with a view at its end.
     ///
@@ -60,6 +64,8 @@ public struct M3EInputField<Trailing: View>: View {
     ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
+    ///   - isSecure: whether the field hides its text, for a password. It
+    ///     is then on one line, whatever `axis` says.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
     ///   - trailing: a view at the field's end, such as a button; its
     ///     buttons are borderless.
@@ -70,12 +76,13 @@ public struct M3EInputField<Trailing: View>: View {
         supportingText: Text? = nil,
         isError: Bool = false,
         axis: Axis = .horizontal,
+        isSecure: Bool = false,
         systemImage: String? = nil,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.init(
             title: Text(titleKey), text: text, prompt: prompt, supportingText: supportingText,
-            isError: isError, axis: axis, systemImage: systemImage, trailing: trailing()
+            isError: isError, axis: axis, isSecure: isSecure, systemImage: systemImage, trailing: trailing()
         )
     }
 
@@ -93,6 +100,8 @@ public struct M3EInputField<Trailing: View>: View {
     ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
+    ///   - isSecure: whether the field hides its text, for a password. It
+    ///     is then on one line, whatever `axis` says.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
     ///   - trailing: a view at the field's end, such as a button; its
     ///     buttons are borderless.
@@ -104,18 +113,19 @@ public struct M3EInputField<Trailing: View>: View {
         supportingText: Text? = nil,
         isError: Bool = false,
         axis: Axis = .horizontal,
+        isSecure: Bool = false,
         systemImage: String? = nil,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.init(
             title: Text(title), text: text, prompt: prompt, supportingText: supportingText,
-            isError: isError, axis: axis, systemImage: systemImage, trailing: trailing()
+            isError: isError, axis: axis, isSecure: isSecure, systemImage: systemImage, trailing: trailing()
         )
     }
 
     private init(
         title: Text, text: Binding<String>, prompt: Text?, supportingText: Text?,
-        isError: Bool, axis: Axis, systemImage: String?, trailing: Trailing
+        isError: Bool, axis: Axis, isSecure: Bool, systemImage: String?, trailing: Trailing
     ) {
         self.title = title
         self._text = text
@@ -123,6 +133,7 @@ public struct M3EInputField<Trailing: View>: View {
         self.supportingText = supportingText
         self.isError = isError
         self.axis = axis
+        self.isSecure = isSecure
         self.systemImage = systemImage
         self.trailing = trailing
     }
@@ -146,7 +157,7 @@ public struct M3EInputField<Trailing: View>: View {
                         .foregroundStyle(FormsDisabled.style(.secondary, isEnabled: isEnabled))
                         .accessibilityHidden(true)
                 }
-                TextField(text: $text, prompt: fieldPrompt, axis: axis) { title }
+                field
                     // iOS drops a field's name for its prompt, and an empty
                     // prompt leaves it none.
                     .accessibilityLabel(title)
@@ -170,6 +181,18 @@ public struct M3EInputField<Trailing: View>: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Showing or hiding the text swaps the field: keep the keyboard up.
+        .onChange(of: isSecure) { if focus != nil { focus = isSecure } }
+    }
+
+    @ViewBuilder private var field: some View {
+        if isSecure {
+            SecureField(text: $text, prompt: fieldPrompt) { title }
+                .focused($focus, equals: true)
+        } else {
+            TextField(text: $text, prompt: fieldPrompt, axis: axis) { title }
+                .focused($focus, equals: false)
+        }
     }
 
     /// The field's prompt. With none, iOS shows the field's name in it; the
@@ -193,6 +216,8 @@ extension M3EInputField where Trailing == EmptyView {
     ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
+    ///   - isSecure: whether the field hides its text, for a password. It
+    ///     is then on one line, whatever `axis` says.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
     public init(
         _ titleKey: LocalizedStringKey,
@@ -201,11 +226,12 @@ extension M3EInputField where Trailing == EmptyView {
         supportingText: Text? = nil,
         isError: Bool = false,
         axis: Axis = .horizontal,
+        isSecure: Bool = false,
         systemImage: String? = nil
     ) {
         self.init(
             titleKey, text: text, prompt: prompt, supportingText: supportingText,
-            isError: isError, axis: axis, systemImage: systemImage, trailing: { EmptyView() }
+            isError: isError, axis: axis, isSecure: isSecure, systemImage: systemImage, trailing: { EmptyView() }
         )
     }
 
@@ -222,6 +248,8 @@ extension M3EInputField where Trailing == EmptyView {
     ///     VoiceOver hears "Invalid input" after the field's text.
     ///   - axis: `.horizontal` to keep the text on one line, scrolling;
     ///     `.vertical` to wrap it onto more lines as it grows.
+    ///   - isSecure: whether the field hides its text, for a password. It
+    ///     is then on one line, whatever `axis` says.
     ///   - systemImage: an SF Symbol before the field, or nil for none.
     @_disfavoredOverload
     public init<S: StringProtocol>(
@@ -231,11 +259,12 @@ extension M3EInputField where Trailing == EmptyView {
         supportingText: Text? = nil,
         isError: Bool = false,
         axis: Axis = .horizontal,
+        isSecure: Bool = false,
         systemImage: String? = nil
     ) {
         self.init(
             title, text: text, prompt: prompt, supportingText: supportingText,
-            isError: isError, axis: axis, systemImage: systemImage, trailing: { EmptyView() }
+            isError: isError, axis: axis, isSecure: isSecure, systemImage: systemImage, trailing: { EmptyView() }
         )
     }
 }

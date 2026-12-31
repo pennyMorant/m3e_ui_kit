@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
@@ -70,6 +71,8 @@ import androidx.compose.material.icons.rounded.SpaceBar
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.VerticalSplit
 import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.Web
 import androidx.compose.material.icons.rounded.WebAsset
@@ -139,6 +142,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -1002,6 +1008,8 @@ private fun NavigationSuiteDemo() {
 private fun FormCardDemo() {
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
+    var pin by rememberSaveable { mutableStateOf("1234") }
+    var pinShown by rememberSaveable { mutableStateOf(false) }
     M3EFormCard(title = "New expense") {
         M3EAmountField(
             value = amount,
@@ -1015,6 +1023,22 @@ private fun FormCardDemo() {
             onValueChange = { note = it },
             label = "Note",
             placeholder = "What was it for?",
+        )
+        Spacer(Modifier.height(12.dp))
+        M3EInputField(
+            value = pin,
+            onValueChange = { pin = it },
+            label = "PIN",
+            visualTransformation = if (pinShown) VisualTransformation.None else PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+            trailingIcon = {
+                IconButton(onClick = { pinShown = !pinShown }) {
+                    Icon(
+                        if (pinShown) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                        contentDescription = if (pinShown) "Hide PIN" else "Show PIN",
+                    )
+                }
+            },
         )
     }
 }

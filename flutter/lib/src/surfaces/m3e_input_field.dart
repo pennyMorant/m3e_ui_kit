@@ -53,9 +53,12 @@ class M3EInputField extends StatefulWidget {
     this.singleLine = true,
     this.keyboardType,
     this.textInputAction,
+    this.onSubmitted,
+    this.obscureText = false,
+    this.autofillHints,
     this.prefixIcon,
     this.suffixIcon,
-  });
+  }) : assert(!obscureText || singleLine, 'A hidden text is on one line');
 
   /// The text the field shows.
   final String value;
@@ -96,6 +99,21 @@ class M3EInputField extends StatefulWidget {
 
   /// The keyboard's action key, or `null` for the platform's default.
   final TextInputAction? textInputAction;
+
+  /// Called with the field's text when the keyboard's action key is
+  /// pressed, as [TextField.onSubmitted]: the KMP field's
+  /// `keyboardActions`.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Whether the field hides its text, for a password: the KMP field's
+  /// `PasswordVisualTransformation`. The keyboard then neither corrects nor
+  /// suggests words. Only for a [singleLine] field.
+  final bool obscureText;
+
+  /// What the field is for, such as [AutofillHints.password], so that a
+  /// password manager can fill it, or `null` for no word of it: the KMP
+  /// field's `contentType`.
+  final Iterable<String>? autofillHints;
 
   /// A widget at the start of the field, or `null` for none, as
   /// [InputDecoration.prefixIcon]: the KMP field's `leadingIcon`. An [Icon]
@@ -189,6 +207,11 @@ class _M3EInputFieldState extends State<M3EInputField>
       maxLines: w.singleLine ? 1 : null,
       keyboardType: w.keyboardType,
       textInputAction: w.textInputAction,
+      onSubmitted: w.onSubmitted,
+      obscureText: w.obscureText,
+      autocorrect: !w.obscureText,
+      enableSuggestions: !w.obscureText,
+      autofillHints: w.autofillHints,
       style: style,
       cursorColor: w.isError ? cs.error : null,
       decoration: _withError(decoration, w.isError).copyWith(
@@ -272,6 +295,7 @@ class M3EAmountField extends StatefulWidget {
     this.currencySymbol = r'$',
     this.isError = false,
     this.hintText,
+    this.onSubmitted,
   });
 
   /// The text the field shows.
@@ -304,6 +328,10 @@ class M3EAmountField extends StatefulWidget {
   /// [M3EInputDecoration.defaultAmountHint].
   final String? hintText;
 
+  /// Called with the field's text when the keyboard's action key is
+  /// pressed: the KMP field's `keyboardActions`.
+  final ValueChanged<String>? onSubmitted;
+
   @override
   State<M3EAmountField> createState() => _M3EAmountFieldState();
 }
@@ -335,6 +363,7 @@ class _M3EAmountFieldState extends State<M3EAmountField>
         enabled: w.enabled,
         maxLines: 1,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        onSubmitted: w.onSubmitted,
         style: context.m3eTypography.amountInput,
         cursorColor: w.isError ? cs.error : null,
         decoration: _withError(decoration, w.isError),

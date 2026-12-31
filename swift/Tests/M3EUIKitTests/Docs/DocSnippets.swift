@@ -255,6 +255,27 @@ struct FormExample: View {
     // [END form]
 }
 
+struct PasswordExample: View {
+    var signIn: () -> Void = {}
+
+    // [START password]
+    @State private var password = ""
+    @State private var shown = false
+
+    var body: some View {
+        M3EInputField("Password", text: $password, isSecure: !shown) {
+            Button(shown ? "Hide password" : "Show password", systemImage: shown ? "eye.slash" : "eye") {
+                shown.toggle()
+            }
+            .labelStyle(.iconOnly)
+        }
+        .textContentType(.password)
+        .submitLabel(.go)
+        .onSubmit(signIn)
+    }
+    // [END password]
+}
+
 struct RangeSliderExample: View {
     // [START range_slider]
     @State private var price = 100.0...350.0

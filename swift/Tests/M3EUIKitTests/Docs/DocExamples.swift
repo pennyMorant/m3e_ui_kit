@@ -29,6 +29,7 @@ enum DocExamples {
         // Lists and forms
         ("segmented_card_list", AnyView(SegmentedCardListExample())),
         ("form", AnyView(FormExample())),
+        ("password", AnyView(PasswordExample())),
         ("search_bar", AnyView(SearchBarExample())),
         // Navigation
         ("nav_bar", AnyView(NavBarExample())),

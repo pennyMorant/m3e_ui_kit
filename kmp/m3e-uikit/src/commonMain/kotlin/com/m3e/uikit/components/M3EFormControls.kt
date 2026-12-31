@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -35,17 +36,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.rememberM3EHaptics
@@ -92,6 +96,14 @@ import kotlin.math.floor
  *   `error`.
  * @param singleLine whether the field keeps its text on one line.
  * @param keyboardOptions the software keyboard's options for the field.
+ * @param visualTransformation how the field shows its text, as
+ *   `OutlinedTextField`'s: `PasswordVisualTransformation()` hides a
+ *   password, and tells assistive tech that it is one.
+ * @param keyboardActions what the keyboard's action key does, as
+ *   `OutlinedTextField`'s: by default it goes to the next field or closes
+ *   the keyboard, as [keyboardOptions]' `imeAction` says.
+ * @param contentType what the field is for, such as `ContentType.Password`,
+ *   so that a password manager can fill it, or `null` for no word of it.
  * @param leadingIcon content at the start of the field, or `null` for none,
  *   as `OutlinedTextField`'s `leadingIcon`.
  * @param trailingIcon content at the end of the field, or `null` for none,
@@ -109,6 +121,9 @@ fun M3EInputField(
     isError: Boolean = false,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    contentType: ContentType? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
@@ -131,7 +146,8 @@ fun M3EInputField(
             onValueChange = onValueChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .fieldNameSemantics(label),
+                .fieldNameSemantics(label)
+                .then(if (contentType == null) Modifier else Modifier.semantics { this.contentType = contentType }),
             enabled = enabled,
             singleLine = singleLine,
             isError = isError,
@@ -147,7 +163,9 @@ fun M3EInputField(
             },
             leadingIcon = leadingIcon,
             trailingIcon = trailingIcon,
+            visualTransformation = visualTransformation,
             keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
             shape = M3ERadius.tileShape,
             colors = fieldColors(cs),
         )
@@ -192,6 +210,8 @@ fun M3EInputField(
  * @param placeholder the hint shown while the field is empty; by default
  *   [M3EAmountFieldDefaults.placeholder], a zero with two decimals as the
  *   current locale writes numbers.
+ * @param keyboardActions what the decimal keyboard's action key does, as
+ *   `OutlinedTextField`'s: by default it closes the keyboard.
  */
 @Composable
 fun M3EAmountField(
@@ -203,6 +223,7 @@ fun M3EAmountField(
     currencySymbol: String = "$",
     isError: Boolean = false,
     placeholder: String = M3EAmountFieldDefaults.placeholder(),
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     val cs = MaterialTheme.colorScheme
     val typography = M3EThemeTokens.typography
@@ -245,6 +266,7 @@ fun M3EAmountField(
                 )
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardActions = keyboardActions,
             shape = M3ERadius.tileShape,
             colors = fieldColors(cs),
         )

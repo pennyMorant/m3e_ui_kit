@@ -495,6 +495,8 @@ class _CardsDemo extends StatefulWidget {
 class _CardsDemoState extends State<_CardsDemo> {
   String _amount = '';
   String _note = '';
+  String _pin = '1234';
+  bool _pinShown = false;
   String _currency = 'USD';
   String _period = 'Month';
   int _taps = 0;
@@ -520,6 +522,23 @@ class _CardsDemoState extends State<_CardsDemo> {
                 onChanged: (text) => setState(() => _note = text),
                 labelText: 'Note',
                 hintText: 'What was it for?',
+              ),
+              const SizedBox(height: 12),
+              M3EInputField(
+                value: _pin,
+                onChanged: (text) => setState(() => _pin = text),
+                labelText: 'PIN',
+                obscureText: !_pinShown,
+                keyboardType: TextInputType.number,
+                suffixIcon: IconButton(
+                  onPressed: () => setState(() => _pinShown = !_pinShown),
+                  tooltip: _pinShown ? 'Hide PIN' : 'Show PIN',
+                  icon: Icon(
+                    _pinShown
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                  ),
+                ),
               ),
             ],
           ),

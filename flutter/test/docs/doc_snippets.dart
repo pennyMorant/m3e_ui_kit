@@ -335,6 +335,44 @@ class _FormDemoState extends State<FormDemo> {
   // [END form]
 }
 
+class PasswordDemo extends StatefulWidget {
+  const PasswordDemo({super.key, required this.signIn});
+
+  final ValueChanged<String> signIn;
+
+  @override
+  State<PasswordDemo> createState() => _PasswordDemoState();
+}
+
+class _PasswordDemoState extends State<PasswordDemo> {
+  ValueChanged<String> get signIn => widget.signIn;
+
+  // [START password]
+  String password = '';
+  bool shown = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return M3EInputField(
+      value: password,
+      onChanged: (text) => setState(() => password = text),
+      labelText: 'Password',
+      obscureText: !shown,
+      textInputAction: TextInputAction.go,
+      onSubmitted: signIn,
+      autofillHints: const [AutofillHints.password],
+      suffixIcon: IconButton(
+        onPressed: () => setState(() => shown = !shown),
+        tooltip: shown ? 'Hide password' : 'Show password',
+        icon: Icon(
+          shown ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+        ),
+      ),
+    );
+  }
+  // [END password]
+}
+
 Widget addFabSnippet(VoidCallback addEntry) {
   // [START add_fab]
   return Scaffold(

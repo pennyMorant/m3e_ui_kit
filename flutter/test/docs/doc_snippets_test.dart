@@ -170,6 +170,24 @@ void main() {
       expect(find.text('New expense'), findsOneWidget);
     });
 
+    testWidgets('password', (tester) async {
+      String? signedIn;
+      await _show(
+        tester,
+        snippets.PasswordDemo(signIn: (text) => signedIn = text),
+      );
+      bool hidden() =>
+          tester.widget<EditableText>(find.byType(EditableText)).obscureText;
+      await tester.enterText(find.byType(TextField), 'secret');
+      await tester.pump();
+      expect(hidden(), isTrue);
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expect(hidden(), isFalse);
+      await tester.testTextInput.receiveAction(TextInputAction.go);
+      expect(signedIn, 'secret');
+    });
+
     testWidgets('add FAB', (tester) async {
       var added = 0;
       await tester.pumpWidget(

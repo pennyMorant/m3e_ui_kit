@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
@@ -21,8 +22,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.AnnotatedString
 import com.m3e.uikit.platform.M3EHapticsConfig
 import com.m3e.uikit.shell.M3ENavDestination
 import com.m3e.uikit.theme.M3ETheme
@@ -186,6 +189,21 @@ class DocSnippetsUiTest : UiTest() {
         onNodeWithContentDescription("Note").performTextInput("Coffee")
         onNodeWithText("12.50").assertExists()
         onNodeWithText("Coffee").assertExists()
+    }
+
+    @Test
+    fun password() = runComposeUiTest {
+        var signedIn: String? = null
+        setContent { M3ETheme(useDynamicColor = false) { PasswordSnippet { signedIn = it } } }
+        val field = onNodeWithContentDescription("Password")
+        field.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        field.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentType))
+        field.performTextInput("secret")
+        field.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("••••••")))
+        onNodeWithContentDescription("Show password").performClick()
+        field.assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("secret")))
+        field.performImeAction()
+        assertEquals("secret", signedIn)
     }
 
     @Test

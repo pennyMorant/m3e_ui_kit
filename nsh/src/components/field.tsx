@@ -59,6 +59,8 @@ export function M3EInputField(props: {
   trailingIcon?: M3ETinted;
   keyboardType?: InputProps["keyboardType"];
   returnKeyType?: InputProps["returnKeyType"];
+  /** What the field is for, such as `"current-password"`, so that a password manager can fill it. */
+  autoComplete?: InputProps["autoComplete"];
   onSubmit?: () => void;
   ref?: (input: InputRef) => void;
 }): JSX.Element {
@@ -89,6 +91,7 @@ export function M3EInputField(props: {
           masked={props.masked}
           keyboardType={props.keyboardType}
           returnKeyType={props.returnKeyType}
+          autoComplete={props.autoComplete}
           accessibilityLabel={props.label}
           accessibilityState={{ invalid: !!props.error }}
           accessibilityDescribedBy={message() ? (line() ?? null) : null}
