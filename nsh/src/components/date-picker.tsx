@@ -26,7 +26,6 @@ import {
 } from "nsh";
 import { Button } from "nsh/base";
 import { direction } from "../primitives/direction";
-import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
 import { follow, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
@@ -94,10 +93,7 @@ function Day(props: {
       .join(", ");
   return (
     <Button
-      onPress={() => {
-        M3EHaptics.selection();
-        props.onPick();
-      }}
+      onPress={() => props.onPick()}
       disabled={props.disabled}
       accessibilityLabel={label()}
       accessibilityState={{ selected: props.picked }}
@@ -194,10 +190,7 @@ function Calendar(
       {probe}
       <View style={{ height: 56, flexDirection: "row", alignItems: "center" }}>
         <Button
-          onPress={() => {
-            M3EHaptics.selection();
-            choosing.update((open) => !open);
-          }}
+          onPress={() => choosing.update((open) => !open)}
           expanded={choosing()}
           accessibilityLabel={`${title()}, ${m3eString(choosing() ? "chooseDay" : "chooseYear")}`}
           style={{
@@ -352,10 +345,7 @@ function Years(props: { range: [number, number]; year: number; onPick: (year: nu
                     <If when={year() <= last} else={<View style={{ width: 72 }} />}>
                       <Button
                         accessibilityState={{ selected: picked() }}
-                        onPress={() => {
-                          M3EHaptics.selection();
-                          props.onPick(year());
-                        }}
+                        onPress={() => props.onPick(year())}
                         hitSlop={{ top: 6, bottom: 6 }}
                         style={{
                           width: 72,

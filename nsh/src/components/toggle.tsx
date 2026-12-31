@@ -14,7 +14,6 @@
 
 import { type JSX, signal, View, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { animateNextLayout, elevation, type M3ETinted, stateStyles, touchSlop } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { disabledContent, m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
@@ -145,10 +144,7 @@ export function M3EToggleButton(props: {
       corners={props.on ? [12, 12] : [HEIGHT / 2, HEIGHT / 2]}
       pressedCorners={[8, 8]}
       style={props.style}
-      onPress={() => {
-        M3EHaptics.selection();
-        props.onChange(!props.on);
-      }}
+      onPress={() => props.onChange(!props.on)}
     />
   );
 }
@@ -220,10 +216,7 @@ export function M3EButtonGroup(props: {
               pressedCorners={props.connected ? connected(4) : [8, 8]}
               onPressDown={() => press(index())}
               onPressUp={() => press(null)}
-              onPress={() => {
-                M3EHaptics.selection();
-                item().onPress();
-              }}
+              onPress={() => item().onPress()}
               style={{ flexGrow: grow(index()), flexShrink: 1, flexBasis: 0, paddingHorizontal: 12 }}
             />
           );

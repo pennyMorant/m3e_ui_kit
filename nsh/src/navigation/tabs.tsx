@@ -26,7 +26,6 @@ import {
   View,
 } from "nsh";
 import { Tab, Tabs } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { direction } from "../primitives/direction";
 import { type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
@@ -96,10 +95,7 @@ export function M3ETabRow(props: {
             <Tab
               selected={selected()}
               disabled={tab().disabled}
-              onPress={() => {
-                if (!selected()) M3EHaptics.selection();
-                props.onSelect(index());
-              }}
+              onPress={() => props.onSelect(index())}
               onLayout={({ bounds }) => measured(index(), { x: bounds.origin.x, tab: bounds.size.width })}
               style={{
                 ...(props.scrollable ? { minWidth: 90 } : { flex: 1 }),

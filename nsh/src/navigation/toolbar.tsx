@@ -14,7 +14,6 @@
 
 import { type JSX, View } from "nsh";
 import { Button, Toolbar } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { animateNextLayout, elevation, type M3ETinted, stateStyles } from "../primitives/look";
 import { m3eColors, M3EMotion, m3eTransition } from "../theme/theme";
 import { M3EIconButton } from "../components/icon-button";
@@ -103,10 +102,7 @@ export function M3EFloatingToolbar(props: {
         {(fab) => (
           <Button
             accessibilityLabel={fab().label}
-            onPress={() => {
-              M3EHaptics.impact("light");
-              fab().onPress();
-            }}
+            onPress={() => fab().onPress()}
             style={{
               width: expanded() ? 56 : 80,
               height: expanded() ? 56 : 80,

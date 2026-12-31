@@ -14,7 +14,6 @@
 
 import { type JSX, View, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { disabledContent, m3eColors, M3EMotion, m3eTransition } from "../theme/theme";
@@ -94,10 +93,7 @@ function ItemBody(props: M3EListItemProps & { top: number; bottom: number }): JS
   return (
     <If when={props.onPress} else={<View style={style()}>{content()}</View>}>
       <Button
-        onPress={() => {
-          M3EHaptics.selection();
-          props.onPress?.();
-        }}
+        onPress={() => props.onPress?.()}
         disabled={props.disabled}
         role={props.selected === undefined ? "button" : "radio"}
         accessibilityState={props.selected === undefined ? {} : { checked: props.selected }}

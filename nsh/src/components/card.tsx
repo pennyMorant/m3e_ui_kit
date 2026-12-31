@@ -14,7 +14,6 @@
 
 import { type JSX, View, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { elevation, stateStyles } from "../primitives/look";
 import { blend, m3eColors, M3EMotion, m3eTransition, withAlpha } from "../theme/theme";
 
@@ -55,10 +54,7 @@ export function M3ECard(props: {
   return (
     <If when={props.onPress} else={<View style={look()}>{props.children}</View>}>
       <Button
-        onPress={() => {
-          M3EHaptics.selection();
-          props.onPress?.();
-        }}
+        onPress={() => props.onPress?.()}
         disabled={props.disabled}
         accessibilityLabel={props.accessibilityLabel}
         style={look()}

@@ -14,7 +14,6 @@
 
 import { type JSX, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { type M3ETinted, stateStyles } from "../primitives/look";
 import { disabledContent, m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
 
@@ -65,10 +64,7 @@ export function M3EIconButton(props: {
   const states = () => stateStyles(colors().container, colors().content);
   return (
     <Button
-      onPress={() => {
-        M3EHaptics.selection();
-        props.onPress();
-      }}
+      onPress={() => props.onPress()}
       disabled={props.disabled}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityState={props.selected === undefined ? {} : { pressed: props.selected }}

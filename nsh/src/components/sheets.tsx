@@ -94,6 +94,7 @@ export function M3EOptionSheet<T extends string | number>(props: {
               trailing: option.value === props.value ? (color) => <M3EIcon name="check" color={color} /> : undefined,
               selected: option.value === props.value,
               onPress: () => {
+                M3EHaptics.selection();
                 if (option.value !== props.value) props.onChange(option.value);
                 props.onOpenChange(false);
               },
@@ -174,7 +175,6 @@ export function M3EBottomSheetScaffold(props: {
     const next = Math.abs(velocity) >= FLING ? velocity < 0 : from ? moved < THRESHOLD : moved < -THRESHOLD;
     if (next === props.expanded) settle(velocity);
     else {
-      M3EHaptics.selection();
       props.onExpandedChange(next);
       // The app has kept it where it was.
       if (props.expanded !== next) settle(velocity);
@@ -248,10 +248,7 @@ export function M3EBottomSheetScaffold(props: {
           <Button
             accessibilityLabel={m3eString("dragHandle")}
             expanded={props.expanded}
-            onPress={() => {
-              M3EHaptics.selection();
-              props.onExpandedChange(!props.expanded);
-            }}
+            onPress={() => props.onExpandedChange(!props.expanded)}
             style={{ height: 48, alignItems: "center", justifyContent: "center", borderRadius: 24 }}
             {...stateStyles(null, m3eColors().onSurface)}
           >

@@ -96,10 +96,7 @@ export function M3ESwitch(props: {
       checked={props.checked}
       disabled={props.disabled}
       accessibilityLabel={props.accessibilityLabel}
-      onChange={({ checked }) => {
-        M3EHaptics.selection();
-        props.onChange(checked);
-      }}
+      onChange={({ checked }) => props.onChange(checked)}
       hitSlop={8}
       class="group self-start"
       {...switchParts(props)}
@@ -127,10 +124,7 @@ export function M3ECheckbox(props: {
     <Checkbox
       checked={props.checked}
       disabled={props.disabled}
-      onChange={({ checked }) => {
-        M3EHaptics.selection();
-        props.onChange(checked);
-      }}
+      onChange={({ checked }) => props.onChange(checked)}
       class="group"
       style={{ flexDirection: "row", alignItems: "center", gap: 15, minHeight: 48, paddingStart: 15 }}
       indicatorStyle={{
@@ -193,10 +187,7 @@ export function M3ERadioGroup<T extends string | number>(props: {
             <Radio
               checked={checked()}
               disabled={choice().disabled}
-              onChange={() => {
-                M3EHaptics.selection();
-                props.onChange(choice().value);
-              }}
+              onChange={() => props.onChange(choice().value)}
               class="group"
               style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 48, paddingStart: 14 }}
             >

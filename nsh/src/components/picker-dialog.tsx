@@ -68,12 +68,7 @@ export function PickerDialog(props: {
       >
         {props.extra}
         <View style={{ flex: 1 }} />
-        <M3EButton
-          variant="text"
-          haptic="selection"
-          label={m3eString("cancel")}
-          onPress={() => props.onOpenChange(false)}
-        />
+        <M3EButton variant="text" label={m3eString("cancel")} onPress={() => props.onOpenChange(false)} />
         <M3EButton
           variant="text"
           label={m3eString("ok")}

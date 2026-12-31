@@ -66,7 +66,7 @@ export function M3EEmptyStateCard(props: {
       }
       action={
         props.actionLabel && props.onAction ? (
-          <M3EButton variant="tonal" label={props.actionLabel} onPress={() => props.onAction?.()} />
+          <M3EButton variant="tonal" haptic="light" label={props.actionLabel} onPress={() => props.onAction?.()} />
         ) : undefined
       }
     />
@@ -92,7 +92,14 @@ export function M3EErrorStateCard(props: {
           icon={(color) => <M3EIcon name="errorOutline" color={color} />}
         />
       }
-      action={<M3EButton variant="tonal" label={props.retryLabel ?? m3eString("retry")} onPress={props.onRetry} />}
+      action={
+        <M3EButton
+          variant="tonal"
+          haptic="light"
+          label={props.retryLabel ?? m3eString("retry")}
+          onPress={props.onRetry}
+        />
+      }
     />
   );
 }
@@ -111,7 +118,12 @@ export function M3EInlineErrorCard(props: { message: string; onRetry: () => void
     >
       <M3EIcon name="errorOutline" color={m3eColors().error} />
       <M3EText style={{ flex: 1, marginStart: 12, marginEnd: 8 }}>{props.message}</M3EText>
-      <M3EButton variant="tonal" label={props.retryLabel ?? m3eString("retry")} onPress={props.onRetry} />
+      <M3EButton
+        variant="tonal"
+        haptic="light"
+        label={props.retryLabel ?? m3eString("retry")}
+        onPress={props.onRetry}
+      />
     </View>
   );
 }

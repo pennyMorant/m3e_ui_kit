@@ -72,8 +72,12 @@ Differences from the other kits:
 - A flexible app bar is part of a page that scrolls, `M3EFlexibleAppBarPage`.
 
 They follow the light and the dark appearance, right-to-left layouts and
-reduced motion, play the kit's haptics on phones, and have their own words in
-English and Chinese.
+reduced motion, and have their own words in English and Chinese.
+
+On phones the kit's own components play haptics, as in the other kits: the
+confirm button, the pills, the setting rows, the floating bar and so on.
+Material's components play none, as in Compose; give an `M3EButton` one with
+`haptic`, or call `M3EHaptics.selection()` where you want it.
 **An app with its own haptics setting must pass it on:
 `M3EHaptics.enabled = hapticsOn`**, at the start and at each change.
 An icon is a function of the colour it should have, so that it dims with

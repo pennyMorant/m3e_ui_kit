@@ -266,7 +266,10 @@ export function M3ESearchView(props: {
                   </View>
                 </View>
               )}
-              onPress={() => props.onOpenChange(false)}
+              onPress={() => {
+                M3EHaptics.selection();
+                props.onOpenChange(false);
+              }}
               style={{ marginStart: 8 }}
             />
             <Input
@@ -304,6 +307,7 @@ export function M3ESearchView(props: {
                 accessibilityLabel={m3eString("clear")}
                 icon={(color) => <M3EIcon name="close" color={color} />}
                 onPress={() => {
+                  M3EHaptics.selection();
                   props.onChange("");
                   input?.focus();
                 }}

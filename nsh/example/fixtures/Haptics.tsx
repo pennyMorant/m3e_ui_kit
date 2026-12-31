@@ -2,13 +2,23 @@
 import { mount, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { Haptics } from "nsh/mobile";
-import { M3EExpandablePillTile, M3EHaptics, M3EPressableCard, M3EToggleRow } from "m3e-ui-kit";
+import {
+  M3EButton,
+  M3EConfirmButton,
+  M3EExpandablePillTile,
+  M3EHaptics,
+  M3EIconButton,
+  M3EListItem,
+  M3EPressableCard,
+  M3EToggleRow,
+} from "m3e-ui-kit";
 
 function App() {
   const played = signal(0);
   const pressed = signal(0);
   const enabled = signal(true);
   Haptics.selection = () => played.update((count) => count + 1);
+  Haptics.impact = () => played.update((count) => count + 1);
   const choice = signal("a");
   const choices = [
     { value: "a", label: "Alpha" },
@@ -47,6 +57,10 @@ function App() {
         onChange={choice.set}
         enableHaptics={false}
       />
+      <M3EButton label="Button" onPress={press} />
+      <M3EIconButton accessibilityLabel="Icon" icon={() => <View />} onPress={press} />
+      <M3EListItem title="Item" onPress={press} />
+      <M3EConfirmButton label="Confirm" onPress={press} />
       <Text>{`played ${played()}, pressed ${pressed()}`}</Text>
     </View>
   );

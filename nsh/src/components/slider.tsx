@@ -206,7 +206,6 @@ export function M3ESlider(props: M3ESliderProps): JSX.Element {
     const next = Array.isArray(value) ? value[1] : value;
     if (next === (last ?? props.value)) return;
     last = next;
-    if (props.divisions) M3EHaptics.selection();
     props.onChange(next);
   };
   const end = () => {
@@ -376,7 +375,6 @@ export function M3ERangeSlider(props: {
     const before = last ?? props.value;
     if (next[0] === before[0] && next[1] === before[1]) return;
     last = next;
-    if (props.divisions) M3EHaptics.selection();
     props.onChange(next);
   };
   return (
@@ -485,7 +483,10 @@ export function M3EStepSliderCard(props: {
       </View>
       <M3ESlider
         value={props.value}
-        onChange={props.onChange}
+        onChange={(value) => {
+          M3EHaptics.selection();
+          props.onChange(value);
+        }}
         min={props.min}
         max={props.max}
         divisions={props.divisions}

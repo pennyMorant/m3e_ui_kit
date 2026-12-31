@@ -27,7 +27,6 @@ import {
 } from "nsh";
 import { Button } from "nsh/base";
 import { direction } from "../primitives/direction";
-import { M3EHaptics } from "../primitives/haptics";
 import { m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
 import { hero, multiBrowse, shownOf, type Strategy, strategyOf, uncontained } from "./keylines";
 
@@ -254,10 +253,7 @@ export function M3ECarousel(props: {
               <Button
                 class="group"
                 accessibilityLabel={props.itemLabel?.(index)}
-                onPress={() => {
-                  M3EHaptics.selection();
-                  props.onPress?.(index);
-                }}
+                onPress={() => props.onPress?.(index)}
                 style={fill}
               >
                 {props.item(index, mask)}

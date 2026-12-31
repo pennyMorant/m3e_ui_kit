@@ -310,10 +310,7 @@ export function NavigationItem(
     <Tab
       selected={props.selected}
       accessibilityLabel={destination().label}
-      onPress={() => {
-        if (!props.selected) M3EHaptics.selection();
-        props.onPress();
-      }}
+      onPress={() => props.onPress()}
       class="group"
       style={{ alignItems: "center", justifyContent: "center", ...props.style }}
     >

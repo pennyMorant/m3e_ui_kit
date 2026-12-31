@@ -13,7 +13,6 @@
 // limitations under the License.
 
 import { createAnimatedValue, type JSX, reduceMotion, signal, View } from "nsh";
-import { M3EHaptics } from "../primitives/haptics";
 import { direction } from "../primitives/direction";
 import { animateNextLayout, type M3ETinted } from "../primitives/look";
 import { m3eColors, M3EMotion } from "../theme/theme";
@@ -61,7 +60,6 @@ export function M3ESwipeToDismissBox(props: {
   };
   const act = async (action: M3ESwipeAction, side: 1 | -1, velocity = 0) => {
     if (gone()) return;
-    M3EHaptics.selection();
     if (action.dismisses ?? true) {
       gone.set(true);
       await settle(side * width(), velocity);

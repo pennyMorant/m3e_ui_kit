@@ -124,10 +124,7 @@ export function M3EFab(props: {
   const states = () => stateStyles(colors().container, colors().content);
   return (
     <Button
-      onPress={() => {
-        M3EHaptics.impact("light");
-        props.onPress();
-      }}
+      onPress={() => props.onPress()}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
       style={{
         flexDirection: "row",

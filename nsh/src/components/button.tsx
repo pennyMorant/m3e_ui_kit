@@ -38,7 +38,7 @@ export interface M3EButtonProps {
   icon?: (color: string) => JSX.Element;
   /** Its least height: 40 by default. The corners it takes while pressed follow it, as Compose's do. */
   height?: number;
-  /** Its haptic on a phone: a light impact by default. */
+  /** A haptic to play when pressed, on a phone: none by default, as in Compose. */
   haptic?: "selection" | "light" | "medium" | "none";
   /** Where it sits: `flex`, `alignSelf`, margins. */
   style?: ViewStyle;
@@ -80,7 +80,7 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
   const content = () => (off() ? disabledContent() : colors().content);
   const states = () => stateStyles(colors().container, colors().content);
   const press = () => {
-    const haptic = props.haptic ?? "light";
+    const haptic = props.haptic ?? "none";
     if (haptic === "selection") M3EHaptics.selection();
     else if (haptic !== "none") M3EHaptics.impact(haptic);
     props.onPress();
@@ -149,6 +149,7 @@ export function M3EConfirmButton(props: {
       onPress={props.onPress}
       disabled={props.disabled}
       loading={props.loading}
+      haptic="light"
       height={52}
       style={{ alignSelf: "stretch" }}
     />

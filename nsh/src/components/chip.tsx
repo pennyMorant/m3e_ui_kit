@@ -14,7 +14,6 @@
 
 import { type JSX, View, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
 import { animateNextLayout, elevation, type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
@@ -72,14 +71,10 @@ export function M3EChip(props: {
   const side = (icon: boolean) => (icon ? 8 : variant() === "input" ? 12 : 16);
   // Compose's expressive shapes: a chip that is chosen becomes a pill.
   const corner = () => (selected() ? 16 : chooses() ? 12 : 8);
-  const remove = () => {
-    M3EHaptics.selection();
-    props.onRemove?.();
-  };
+  const remove = () => props.onRemove?.();
   return (
     <Button
       onPress={() => {
-        M3EHaptics.selection();
         // The check makes room for itself.
         if (variant() === "filter" && !props.icon) animateNextLayout(M3EMotion.fastSpatial);
         props.onPress();

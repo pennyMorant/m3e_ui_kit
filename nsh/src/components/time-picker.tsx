@@ -26,7 +26,6 @@ import {
   View,
 } from "nsh";
 import { Button, Input } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
 import { stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
@@ -109,7 +108,6 @@ function Dial(props: {
       } else if (props.hour >= 12) value += 12;
     }
     if (value === (part === "hour" ? props.hour : props.minute)) return;
-    M3EHaptics.selection();
     props.onChange(part, value);
   };
   let start = { x: 0, y: 0 };
@@ -222,7 +220,6 @@ function Period(props: { after: boolean; height: number; onChange: (after: boole
         accessibilityState={{ checked: picked() }}
         onPress={() => {
           if (picked()) return;
-          M3EHaptics.selection();
           props.onChange(after);
         }}
         hitSlop={{ left: 4, right: 4 }}
@@ -333,7 +330,6 @@ export function M3ETimePickerDialog(props: {
         accessibilityLabel={`${m3eString(of === "hour" ? "selectHour" : "selectMinutes")}, ${face(of)}`}
         onPress={() => {
           if (picked()) return;
-          M3EHaptics.selection();
           part.set(of);
         }}
         style={{

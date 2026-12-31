@@ -26,6 +26,7 @@ import {
 } from "nsh";
 import { M3EIconButton } from "../components/icon-button";
 import { M3EDropdownMenu } from "../components/menu";
+import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
 import { type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
@@ -218,7 +219,10 @@ export function M3ESecondaryAppBar(
                 variant="tonal"
                 accessibilityLabel={m3eString("back")}
                 icon={(color) => <M3EIcon name="arrowBack" color={color} />}
-                onPress={() => props.onBack?.()}
+                onPress={() => {
+                  M3EHaptics.selection();
+                  props.onBack?.();
+                }}
               />
             </View>
           </If>

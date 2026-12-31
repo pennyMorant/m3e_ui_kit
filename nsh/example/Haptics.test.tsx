@@ -38,3 +38,13 @@ test("a tile without its haptics plays none", async () => {
   await app.waitFor("role:radio[Beta]", { state: "gone" });
   await app.waitFor("played 0, pressed 0");
 });
+
+test("Material's components play none, the kit's own do", async () => {
+  const app = await open("./fixtures/Haptics.tsx", { platform: "ios" });
+  await app.press("Button");
+  await app.press("Icon");
+  await app.press("Item");
+  await app.waitFor("played 0, pressed 3");
+  await app.press("Confirm");
+  await app.waitFor("played 1, pressed 4");
+});

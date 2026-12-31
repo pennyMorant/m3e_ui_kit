@@ -14,7 +14,6 @@
 
 import { type JSX, signal, View, type ViewStyle } from "nsh";
 import { Button, Menu, MenuItem } from "nsh/base";
-import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
 import { elevation, follow, type M3ETinted, stateStyles, touchSlop } from "../primitives/look";
 import { M3EText } from "../primitives/text";
@@ -82,10 +81,7 @@ function Item(props: { item: M3EMenuItem; first: boolean; last: boolean; vibrant
       disabled={props.item.disabled}
       checked={props.item.checked}
       closeOnSelect={props.item.closes ?? true}
-      onSelect={() => {
-        M3EHaptics.selection();
-        props.item.onSelect();
-      }}
+      onSelect={() => props.item.onSelect()}
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -261,10 +257,7 @@ export function M3ESplitButton(props: {
   return (
     <View style={{ flexDirection: "row", gap: 2, alignSelf: "flex-start" }}>
       <Button
-        onPress={() => {
-          M3EHaptics.impact("light");
-          props.onPress();
-        }}
+        onPress={() => props.onPress()}
         disabled={props.disabled}
         hitSlop={{ top: touchSlop(40), bottom: touchSlop(40) }}
         style={{
