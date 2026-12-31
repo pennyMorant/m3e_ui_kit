@@ -74,6 +74,8 @@ Differences from the other kits:
 They follow the light and the dark appearance, right-to-left layouts and
 reduced motion, play the kit's haptics on phones, and have their own words in
 English and Chinese.
+**An app with its own haptics setting must pass it on:
+`M3EHaptics.enabled = hapticsOn`**, at the start and at each change.
 An icon is a function of the colour it should have, so that it dims with
 its control: `icon={(color) => <MyIcon color={color} />}`.
 

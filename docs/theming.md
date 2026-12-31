@@ -558,7 +558,10 @@ Button("Save") {
 }
 ```
 
-One switch turns all of them off, for a setting in the app:
+One switch turns all of them off, for a setting in the app. **If your app has
+such a setting, give it to the kit too**, at the start and at each change: the
+kit cannot know of it, and goes on playing its own. In NSH it is
+`M3EHaptics.enabled = hapticsOn`.
 
 <!-- snippet: kmp/haptics_setting -->
 ```kotlin

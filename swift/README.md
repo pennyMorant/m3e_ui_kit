@@ -97,7 +97,9 @@ notch) belong to Material's look and stay in the other two kits.
 
 `M3EHaptics.shared` plays the kit's haptics (`selection`, `light`,
 `medium`, `heavy`), at most one every 55 milliseconds, and nothing while
-`isEnabled` is false. The few labels the kit supplies itself (Back, Retry,
+`isEnabled` is false. **An app with its own haptics setting must pass it on:
+`M3EHaptics.shared.isEnabled = hapticsOn`**, at the start and at each change.
+The few labels the kit supplies itself (Back, Retry,
 Cancel, …) are in English and in simplified or traditional Chinese, as in
 the other kits; `tools/check_kits.py` keeps the three tables, and the iOS
 haptics of this kit and the KMP kit's iOS side, alike.

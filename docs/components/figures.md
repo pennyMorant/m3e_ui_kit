@@ -325,13 +325,19 @@ A card that shrinks slightly while pressed and springs back, and plays a
 selection haptic when tapped, without a ripple. Screen readers read its
 content as one tappable item.
 
+It has no padding unless given one (`contentPadding` in Compose, `padding` in
+Flutter and SwiftUI, `style`'s in NSH). `enableHaptics = false` leaves out this card's
+haptic; [one switch](../theming.md#haptics) turns off the whole kit's. For a
+picture or a wash behind the content, leave the padding out and put a `Box`,
+`Stack` or `ZStack` in the card: the card clips it to its corners.
+
 <!-- picture: pressable_card -->
 <table><tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/pressable_card-material-dark.webp"><img src="../images/pressable_card-material-light.webp" width="360" alt="Pressable card, Flutter and Compose"></picture><br><sub>Flutter and Compose</sub></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/pressable_card-ios-dark.webp"><img src="../images/pressable_card-ios-light.webp" width="360" alt="Pressable card, SwiftUI"></picture><br><sub>SwiftUI</sub></td></tr></table>
 
 <!-- snippet: kmp/pressable_card -->
 ```kotlin
-M3EPressableCard(onClick = openBudget) {
-    Column(Modifier.padding(16.dp)) {
+M3EPressableCard(onClick = openBudget, contentPadding = PaddingValues(16.dp)) {
+    Column {
         Text("Budget", style = M3EThemeTokens.typography.cardTitle)
         Text("$180 left", style = M3EThemeTokens.typography.supporting)
     }
@@ -342,15 +348,13 @@ M3EPressableCard(onClick = openBudget) {
 ```dart
 return M3EPressableCard(
   onPressed: openBudget,
-  child: Padding(
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Budget', style: context.m3eTypography.cardTitle),
-        Text(r'$180 left', style: context.m3eTypography.supporting),
-      ],
-    ),
+  padding: const EdgeInsets.all(16),
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Budget', style: context.m3eTypography.cardTitle),
+      Text(r'$180 left', style: context.m3eTypography.supporting),
+    ],
   ),
 );
 ```
@@ -360,12 +364,14 @@ return M3EPressableCard(
 @Environment(\.m3eTypography) private var type
 
 var body: some View {
-    M3EPressableCard(action: openBudget) {
+    M3EPressableCard(
+        padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
+        action: openBudget
+    ) {
         VStack(alignment: .leading) {
             Text("Budget").font(type.cardTitle)
             Text("$180 left").font(type.supporting)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

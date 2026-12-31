@@ -800,10 +800,12 @@ class M3EPillSegmentedControl<T> extends StatelessWidget
   final double? itemMinWidth
   final void Function(T) onChanged
 class M3EPressableCard extends StatefulWidget
-  const M3EPressableCard({Key? key, required void Function() onPressed, ShapeBorder? shape, Color? color, required Widget child})
+  const M3EPressableCard({Key? key, required void Function() onPressed, ShapeBorder? shape, Color? color, EdgeInsetsGeometry padding = EdgeInsets.zero, bool enableHaptics = true, required Widget child})
   final Color? color
+  final EdgeInsetsGeometry padding
   final ShapeBorder? shape
   final Widget child
+  final bool enableHaptics
   final void Function() onPressed
 class M3EPullToRefreshBox extends StatefulWidget
   const M3EPullToRefreshBox({Key? key, required Future<void> Function() onRefresh, bool enabled = true, double threshold = 80, double maxDistance = 80, double edgeOffset = 0, Color? containerColor, Color? color, String? semanticsLabel, bool Function(ScrollNotification) notificationPredicate = defaultScrollNotificationPredicate, required Widget child})

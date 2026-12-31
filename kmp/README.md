@@ -68,6 +68,10 @@ language; each has a parameter for the app's own translation. The amount
 field's placeholder, a zero with two decimals, is written as the locale
 writes numbers ("0,00" in German).
 
+**An app with its own haptics setting must pass it on:
+`M3EHapticsConfig.enabled = hapticsOn`**, at the start and at each change. The
+kit plays haptics by itself, and cannot know of the app's setting.
+
 ## Modules
 
 - `:m3e-uikit` — Reusable Compose Multiplatform UI Kit library:

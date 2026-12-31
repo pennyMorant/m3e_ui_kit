@@ -27,10 +27,20 @@ If parts of your app (or its dependencies) still import
 `package:flutter/material.dart`, wrap them in `MaterialUiCompatibilityBridge`
 (from `material_ui`) so they resolve the same theme.
 
-An app that cannot migrate yet can still take the kit page by page: put
-`M3ELegacyMaterialBridge` (from `package:m3e_ui_kit/legacy_material.dart`) in
-its `MaterialApp.builder`, and leave `material_ui` out of its pubspec. See
-[Theming](https://github.com/pennyMorant/m3e_ui_kit/blob/main/docs/theming.md#an-app-still-on-fluttermaterialdart).
+An app that cannot migrate yet can still take the kit page by page, with
+`M3ELegacyMaterialBridge` (from `package:m3e_ui_kit/legacy_material.dart`);
+leave `material_ui` out of its pubspec.
+
+## Before you start
+
+- **An app still on `package:flutter/material.dart` must put
+  `M3ELegacyMaterialBridge` in its `MaterialApp.builder`**, and so must its
+  widget tests that pump a page alone. Without it the kit's widgets do not
+  find the app's colours and language. See
+  [An app still on `flutter/material.dart`](https://github.com/pennyMorant/m3e_ui_kit/blob/main/docs/theming.md#an-app-still-on-fluttermaterialdart).
+- **An app with its own haptics setting must pass it on:
+  `M3EHaptics.enabled = hapticsOn;`**, at the start and at each change. The
+  kit plays haptics by itself, and cannot know of the app's setting.
 
 ## What's Included
 

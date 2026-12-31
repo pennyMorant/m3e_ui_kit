@@ -2,7 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart'
-    show OverflowBoxFit, RenderProxyBox, SemanticsRole;
+    show
+        BoxHitTestResult,
+        OverflowBoxFit,
+        RenderProxyBox,
+        RenderStack,
+        SemanticsRole,
+        StackParentData;
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
@@ -478,7 +484,7 @@ class _CapsuleBarState extends State<_CapsuleBar>
       hint: apple && !selected
           ? WidgetsLocalizations.of(context).radioButtonUnselectedLabel
           : null,
-      child: Stack(
+      child: _BarStack(
         // A label wider than the slot is not cut.
         clipBehavior: Clip.none,
         children: [
@@ -505,6 +511,48 @@ class _CapsuleBarState extends State<_CapsuleBar>
         ],
       ),
     );
+  }
+}
+
+/// A bar's column under its ink layer. The ink layer covers the slot and is
+/// on top, so it takes the taps. The column under it is hit too, so that a
+/// tap found by the label (as in tests: `tap(find.text(label))`) reaches the
+/// bar without a warning.
+class _BarStack extends Stack {
+  const _BarStack({super.clipBehavior, super.children});
+
+  @override
+  RenderStack createRenderObject(BuildContext context) => _RenderBarStack(
+    alignment: alignment,
+    textDirection: textDirection ?? Directionality.maybeOf(context),
+    fit: fit,
+    clipBehavior: clipBehavior,
+  );
+}
+
+class _RenderBarStack extends RenderStack {
+  _RenderBarStack({
+    super.alignment,
+    super.textDirection,
+    super.fit,
+    super.clipBehavior,
+  });
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    var isHit = false;
+    for (var child = lastChild; child != null; child = childBefore(child)) {
+      final box = child;
+      isHit =
+          result.addWithPaintOffset(
+            offset: (box.parentData! as StackParentData).offset,
+            position: position,
+            hitTest: (result, transformed) =>
+                box.hitTest(result, position: transformed),
+          ) ||
+          isHit;
+    }
+    return isHit;
   }
 }
 

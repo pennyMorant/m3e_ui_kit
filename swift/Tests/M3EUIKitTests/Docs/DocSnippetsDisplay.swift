@@ -158,12 +158,14 @@ struct PressableCardExample: View {
     @Environment(\.m3eTypography) private var type
 
     var body: some View {
-        M3EPressableCard(action: openBudget) {
+        M3EPressableCard(
+            padding: EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16),
+            action: openBudget
+        ) {
             VStack(alignment: .leading) {
                 Text("Budget").font(type.cardTitle)
                 Text("$180 left").font(type.supporting)
             }
-            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

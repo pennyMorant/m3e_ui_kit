@@ -78,15 +78,13 @@ Widget pressableCardSnippet(BuildContext context, VoidCallback openBudget) {
   // [START pressable_card]
   return M3EPressableCard(
     onPressed: openBudget,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Budget', style: context.m3eTypography.cardTitle),
-          Text(r'$180 left', style: context.m3eTypography.supporting),
-        ],
-      ),
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Budget', style: context.m3eTypography.cardTitle),
+        Text(r'$180 left', style: context.m3eTypography.supporting),
+      ],
     ),
   );
   // [END pressable_card]

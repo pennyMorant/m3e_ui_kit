@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -839,8 +840,8 @@ fun CapsuleBarChartSnippet() {
 @Composable
 fun PressableCardSnippet(openBudget: () -> Unit) {
     // [START pressable_card]
-    M3EPressableCard(onClick = openBudget) {
-        Column(Modifier.padding(16.dp)) {
+    M3EPressableCard(onClick = openBudget, contentPadding = PaddingValues(16.dp)) {
+        Column {
             Text("Budget", style = M3EThemeTokens.typography.cardTitle)
             Text("$180 left", style = M3EThemeTokens.typography.supporting)
         }

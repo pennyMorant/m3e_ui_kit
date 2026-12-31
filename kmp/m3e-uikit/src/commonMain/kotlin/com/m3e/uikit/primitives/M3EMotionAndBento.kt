@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -83,13 +84,18 @@ private val StaggerGlide = 12.dp
  * layer in its content colour, as any clickable Surface does. Under reduced
  * motion it does not scale.
  *
- * @param onClick called when the card is clicked, after a selection haptic.
+ * @param onClick called when the card is clicked, after its selection haptic.
  * @param modifier the [Modifier] for the card.
  * @param shape the card's shape, which also clips its content; the kit's
  *   `cardShape` by default.
  * @param containerColor the card's colour; the extended `tintedCardColor` by
  *   default.
- * @param content the card's content, inside its surface.
+ * @param contentPadding the space between the card's edges and [content];
+ *   none by default. It is part of the card, so it takes clicks.
+ * @param enableHaptics whether a click plays the card's selection haptic;
+ *   [com.m3e.uikit.platform.M3EHapticsConfig.enabled] silences the whole kit
+ *   instead.
+ * @param content the card's content, inside its surface and [contentPadding].
  */
 @Composable
 fun M3EPressableCard(
@@ -97,6 +103,8 @@ fun M3EPressableCard(
     modifier: Modifier = Modifier,
     shape: Shape = M3ERadius.cardShape,
     containerColor: Color = M3EThemeTokens.extendedColors.tintedCardColor,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    enableHaptics: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val reducedMotion = rememberReducedMotionEnabled()
@@ -131,14 +139,17 @@ fun M3EPressableCard(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = {
-                    haptics.selectionClick()
+                    if (enableHaptics) haptics.selectionClick()
                     onClick()
                 },
             ),
         shape = shape,
         color = containerColor,
-        content = content,
-    )
+    ) {
+        // The minimum size a modifier gives the card reaches the content, as
+        // it does without a padding.
+        Box(Modifier.padding(contentPadding), propagateMinConstraints = true) { content() }
+    }
 }
 
 /**

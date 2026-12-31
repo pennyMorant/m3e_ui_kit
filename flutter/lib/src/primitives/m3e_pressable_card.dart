@@ -17,7 +17,8 @@ import 'm3e_state_layer.dart';
 /// The scale is its only press feedback: it has no ripple. While a pointer
 /// hovers it, or it has keyboard focus, it shows Compose's ripple state
 /// layer in its content color: 8% hovered, 10% focused. Under reduced motion
-/// it does not scale. A tap plays a selection haptic, then calls [onPressed].
+/// it does not scale. A tap plays a selection haptic, unless [enableHaptics]
+/// is false, then calls [onPressed].
 ///
 /// Like Compose's `Surface`, it clips [child] to [shape], and gives it the
 /// content color Compose's `contentColorFor` gives [color] (onSurface on the
@@ -31,10 +32,12 @@ class M3EPressableCard extends StatefulWidget {
     required this.onPressed,
     this.shape,
     this.color,
+    this.padding = EdgeInsets.zero,
+    this.enableHaptics = true,
     required this.child,
   });
 
-  /// Called when the card is tapped, after a selection haptic; KMP's
+  /// Called when the card is tapped, after its selection haptic; KMP's
   /// `onClick`.
   final VoidCallback onPressed;
 
@@ -46,7 +49,16 @@ class M3EPressableCard extends StatefulWidget {
   /// [M3EColorSchemeX.tintedCardColor] when null.
   final Color? color;
 
-  /// The card's content, inside its surface.
+  /// The space between the card's edges and [child], KMP's `contentPadding`;
+  /// none by default. It is part of the card, so it takes taps.
+  final EdgeInsetsGeometry padding;
+
+  /// Whether a tap plays the card's selection haptic. Defaults to true.
+  ///
+  /// `M3EHaptics.enabled` silences the whole kit instead.
+  final bool enableHaptics;
+
+  /// The card's content, inside its surface and [padding].
   final Widget child;
 
   @override
@@ -86,7 +98,7 @@ class _M3EPressableCardState extends State<M3EPressableCard>
   }
 
   void _handleTap() {
-    M3EHaptics.selectionClick();
+    if (widget.enableHaptics) M3EHaptics.selectionClick();
     widget.onPressed();
   }
 
@@ -131,7 +143,7 @@ class _M3EPressableCardState extends State<M3EPressableCard>
               focusColor: contentColor.withValues(
                 alpha: m3eFocusStateLayerOpacity,
               ),
-              child: widget.child,
+              child: Padding(padding: widget.padding, child: widget.child),
             ),
           ),
         ),

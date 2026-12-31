@@ -102,6 +102,9 @@ export function M3EPressableCard(props: {
   accessibilityLabel?: string;
   /** `surfaceContainer` by default. */
   color?: string;
+  /** Whether a press plays the card's haptic: true by default. `M3EHaptics.enabled` silences the whole kit instead. */
+  enableHaptics?: boolean;
+  /** Its `padding` is the space around the content: none by default. */
   style?: import("nsh").ViewStyle;
   children?: JSX.Element;
 }): JSX.Element {
@@ -110,7 +113,7 @@ export function M3EPressableCard(props: {
   return (
     <Button
       onPress={() => {
-        M3EHaptics.selection();
+        if (props.enableHaptics ?? true) M3EHaptics.selection();
         props.onPress();
       }}
       accessibilityLabel={props.accessibilityLabel}

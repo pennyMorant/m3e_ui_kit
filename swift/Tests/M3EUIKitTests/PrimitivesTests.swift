@@ -117,6 +117,10 @@ struct DisplayPressableCardTests {
         let haptics = M3EHaptics(now: { ContinuousClock().now }, play: { events.append("haptic \($0)") })
         DisplayPress.tap(haptics: haptics) { events.append("action") }
         #expect(events == ["haptic selection", "action"])
+
+        events.removeAll()
+        DisplayPress.tap(haptics: nil) { events.append("action") }
+        #expect(events == ["action"])
     }
 }
 
@@ -687,6 +691,16 @@ struct DisplayRenderTests {
             scheme
         )
         #expect(size.width == 300 && size.height > 40)
+    }
+
+    @Test("Pressable card: its padding is part of the card", arguments: schemes)
+    func pressableCardPadding(scheme: ColorScheme) throws {
+        let padding = EdgeInsets(top: 20, leading: 10, bottom: 40, trailing: 30)
+        let content = Color.red.frame(width: 50, height: 30)
+        let plain = try renderedSize(M3EPressableCard(action: {}) { content }, scheme)
+        #expect(plain.width == 50 && plain.height == 30)
+        let padded = try renderedSize(M3EPressableCard(padding: padding, action: {}) { content }, scheme)
+        #expect(padded.width == 90 && padded.height == 90)
     }
 
     @Test("Staggered entrance", arguments: schemes)

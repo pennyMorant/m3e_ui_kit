@@ -500,6 +500,14 @@ void main() {
       expect(events, isEmpty);
     });
 
+    testWidgets('a bar\'s label is under a tap on it, so a test can tap the '
+        'text without a warning', (tester) async {
+      await tester.pumpWidget(_app(chart()));
+      expect(find.text('Mon').hitTestable(), findsOneWidget);
+      // The readout and the bar's own label.
+      expect(find.text('Tue').hitTestable(), findsNWidgets(2));
+    });
+
     testWidgets('a tap between two bars picks the nearer', (tester) async {
       await tester.pumpWidget(_app(chart()));
       // Halfway between the two bars' centres is the middle of the 8dp gap

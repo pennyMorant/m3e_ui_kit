@@ -20,7 +20,7 @@ let last = 0;
 
 /** Plays `haptic` on a phone, unless one has just played, as the other kits do. */
 function play(haptic: () => void): void {
-  if (platform.desktop) return;
+  if (platform.desktop || !M3EHaptics.enabled) return;
   const now = Date.now();
   if (now - last < M3ETokens.hapticsMinIntervalMs) return;
   last = now;
@@ -29,6 +29,8 @@ function play(haptic: () => void): void {
 
 /** The kit's haptics: a selection changing, and a press of some weight. */
 export const M3EHaptics = {
+  /** Whether the kit plays haptics: give it the app's own setting. */
+  enabled: true,
   selection: () => play(() => Haptics.selection()),
   impact: (weight: HapticImpact) => play(() => Haptics.impact(weight)),
-} as const;
+};

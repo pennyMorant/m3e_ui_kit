@@ -5,8 +5,8 @@ import SwiftUI
 ///
 /// While pressed it scales to 97.5% (the kit's press scale) and springs
 /// back when let go, with no highlight, as in the other kits. A tap plays a
-/// selection haptic, then calls `action`. Under Reduce Motion it does not
-/// scale.
+/// selection haptic, unless `enableHaptics` is false, then calls `action`.
+/// Under Reduce Motion it does not scale.
 ///
 /// On iOS the card is a continuous rounded rectangle, 24 points by default,
 /// filled with the tint's wash (``M3EExtendedColors/tintedCardColor``) as in
@@ -15,6 +15,8 @@ import SwiftUI
 public struct M3EPressableCard<Content: View>: View {
     private let cornerRadius: CGFloat
     private let background: Color?
+    private let padding: EdgeInsets
+    private let enableHaptics: Bool
     private let action: () -> Void
     private let content: Content
 
@@ -27,16 +29,24 @@ public struct M3EPressableCard<Content: View>: View {
     ///     also clip its content; ``M3ERadius/card`` (24) by default.
     ///   - background: the card's colour; the tint's wash
     ///     (``M3EExtendedColors/tintedCardColor``) by default.
-    ///   - action: what a tap does, after a selection haptic.
-    ///   - content: the card's content. The card adds no padding of its own.
+    ///   - padding: the space between the card's edges and its content; none
+    ///     by default. It is part of the card, so it takes taps.
+    ///   - enableHaptics: whether a tap plays the card's selection haptic;
+    ///     ``M3EHaptics/isEnabled`` silences the whole kit instead.
+    ///   - action: what a tap does, after the selection haptic.
+    ///   - content: the card's content.
     public init(
         cornerRadius: CGFloat = M3ERadius.card,
         background: Color? = nil,
+        padding: EdgeInsets = EdgeInsets(),
+        enableHaptics: Bool = true,
         action: @escaping () -> Void,
         @ViewBuilder content: () -> Content
     ) {
         self.cornerRadius = cornerRadius
         self.background = background
+        self.padding = padding
+        self.enableHaptics = enableHaptics
         self.action = action
         self.content = content()
     }
@@ -44,9 +54,10 @@ public struct M3EPressableCard<Content: View>: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         Button {
-            DisplayPress.tap(haptics: M3EHaptics.shared, action: action)
+            DisplayPress.tap(haptics: enableHaptics ? M3EHaptics.shared : nil, action: action)
         } label: {
             content
+                .padding(padding)
                 .background(background ?? colors.tintedCardColor, in: shape)
                 .clipShape(shape)
                 .contentShape(shape)
@@ -71,10 +82,10 @@ enum DisplayPress {
         isPressed && !reduceMotion ? pressedScale : 1
     }
 
-    /// A tap: a selection haptic, then `action`.
+    /// A tap: a selection haptic, if it has `haptics`, then `action`.
     @MainActor
-    static func tap(haptics: M3EHaptics, action: () -> Void) {
-        haptics.selectionClick()
+    static func tap(haptics: M3EHaptics?, action: () -> Void) {
+        haptics?.selectionClick()
         action()
     }
 }

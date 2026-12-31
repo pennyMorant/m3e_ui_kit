@@ -264,6 +264,56 @@ void main() {
       expect(events, ['perform selection', 'tap']);
     });
 
+    testWidgets('without its haptic a tap only calls onPressed', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          M3EPressableCard(
+            onPressed: () => events.add('tap'),
+            enableHaptics: false,
+            child: const Text('Budget'),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(M3EPressableCard));
+      await tester.pumpAndSettle();
+      expect(events, ['tap']);
+    });
+
+    testWidgets('its padding is part of the card, follows the layout '
+        'direction and takes taps', (tester) async {
+      for (final direction in TextDirection.values) {
+        events.clear();
+        await tester.pumpWidget(
+          _app(
+            Align(
+              child: M3EPressableCard(
+                onPressed: () => events.add('tap'),
+                padding: const EdgeInsetsDirectional.fromSTEB(10, 20, 30, 40),
+                child: const SizedBox(
+                  key: Key('content'),
+                  width: 50,
+                  height: 30,
+                ),
+              ),
+            ),
+            direction: direction,
+          ),
+        );
+        final card = tester.getRect(find.byType(M3EPressableCard));
+        final content = tester.getRect(find.byKey(const Key('content')));
+        expect(card.size, const Size(90, 90));
+        expect(
+          content.topLeft - card.topLeft,
+          Offset(direction == TextDirection.ltr ? 10 : 30, 20),
+        );
+        await tester.tapAt(card.bottomCenter - const Offset(0, 8));
+        await tester.pumpAndSettle();
+        expect(events, ['perform selection', 'tap']);
+      }
+    });
+
     testWidgets('a touch outside the rounded corner misses the card, as '
         'Compose\'s clip', (tester) async {
       await tester.pumpWidget(_app(_card(onPressed: () => events.add('tap'))));
