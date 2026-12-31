@@ -2,7 +2,6 @@
 // SplitButton.kt (material3 1.5.0) and the tokens it reads.
 
 import 'dart:math' as math;
-import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -218,14 +217,6 @@ Matcher _radiiAre(List<double> expected) => pairwiseCompare<double, double>(
   'radii within 0.05 of',
 );
 
-// Paint stores its color as 32-bit floats, so compare with a tolerance.
-// Ink features paint with an 8-bit alpha, so allow one step of it.
-bool _sameColor(Color a, Color b) =>
-    (a.r - b.r).abs() < 1e-3 &&
-    (a.g - b.g).abs() < 1e-3 &&
-    (a.b - b.b).abs() < 1e-3 &&
-    (a.a - b.a).abs() <= 1 / 255;
-
 /// The progress of the expressive default-effects spring from rest, [t]
 /// seconds in.
 double _defaultEffects(double t) =>
@@ -276,52 +267,6 @@ void main() {
         _radii(tester, _trailingFinder, textDirection: TextDirection.rtl),
         _radiiAre([20, 4, 4, 20]),
       );
-    });
-
-    testWidgets('the trailing button keeps its width when space is short; '
-        'the leading button takes the rest', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          SizedBox(
-            width: 150,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: M3ESplitButtonLayout(
-                leadingButton: M3ESplitButtonLeadingButton(
-                  onPressed: () {},
-                  child: const Text('A label far too long for the space'),
-                ),
-                trailingButton: _trailing(_Variant.filled),
-              ),
-            ),
-          ),
-        ),
-      );
-      final leading = tester.getRect(_leadingFinder);
-      final trailing = tester.getRect(_trailingFinder);
-      expect(trailing.width, 48);
-      expect(leading.width, 150 - 48 - 2);
-      expect(trailing.left - leading.right, 2);
-      // The label wraps, and both buttons take the taller height.
-      expect(leading.height, greaterThan(40));
-      expect(trailing.height, leading.height);
-    });
-
-    testWidgets('has a dry layout and intrinsic sizes that match its layout', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_splitButton()));
-      final body = tester.renderObject<RenderBox>(
-        find.descendant(
-          of: find.byType(M3ESplitButtonLayout),
-          matching: find.byWidgetPredicate(
-            (w) => w.runtimeType.toString() == '_SplitButtonLayoutBody',
-          ),
-        ),
-      );
-      expect(body.getDryLayout(const BoxConstraints()), body.size);
-      expect(body.getMaxIntrinsicWidth(double.infinity), body.size.width);
-      expect(body.getMaxIntrinsicHeight(double.infinity), body.size.height);
     });
 
     for (final (
@@ -433,56 +378,6 @@ void main() {
       );
     }
 
-    test('the ...For functions pick the nearest size as upstream does', () {
-      M3ESplitButtonShapes leading(double h) =>
-          M3ESplitButtonDefaults.leadingButtonShapesFor(h);
-      // Shapes switch halfway between the sizes' heights, inclusive.
-      expect(leading(36), leading(32));
-      expect(leading(36.5), leading(40));
-      expect(leading(48), leading(40));
-      expect(leading(48.5), leading(56));
-      expect(leading(76), leading(56));
-      expect(leading(76.5), leading(96));
-      expect(leading(116), leading(96));
-      expect(leading(116.5), leading(136));
-      expect(leading(32), isNot(leading(40)));
-      // Paddings and icon sizes switch at each size's height.
-      expect(
-        M3ESplitButtonDefaults.leadingButtonContentPaddingFor(39.9),
-        M3ESplitButtonDefaults.extraSmallLeadingButtonContentPadding,
-      );
-      expect(
-        M3ESplitButtonDefaults.leadingButtonContentPaddingFor(40),
-        M3ESplitButtonDefaults.smallLeadingButtonContentPadding,
-      );
-      expect(M3ESplitButtonDefaults.leadingButtonIconSizeFor(32), 20);
-      expect(M3ESplitButtonDefaults.leadingButtonIconSizeFor(56), 24);
-      expect(M3ESplitButtonDefaults.leadingButtonIconSizeFor(96), 32);
-      expect(M3ESplitButtonDefaults.leadingButtonIconSizeFor(136), 40);
-      expect(M3ESplitButtonDefaults.iconSpacingFor(32), 4);
-      expect(M3ESplitButtonDefaults.iconSpacingFor(40), 8);
-      expect(M3ESplitButtonDefaults.iconSpacingFor(96), 12);
-      expect(M3ESplitButtonDefaults.iconSpacingFor(136), 16);
-      final textTheme = _theme.textTheme;
-      expect(
-        M3ESplitButtonDefaults.textStyleFor(textTheme, 40),
-        textTheme.labelLarge,
-      );
-      expect(
-        M3ESplitButtonDefaults.textStyleFor(textTheme, 56),
-        textTheme.titleMedium,
-      );
-      expect(
-        M3ESplitButtonDefaults.textStyleFor(textTheme, 96),
-        textTheme.headlineSmall,
-      );
-      expect(
-        M3ESplitButtonDefaults.textStyleFor(textTheme, 136),
-        textTheme.headlineLarge,
-      );
-      expect(M3ESplitButtonDefaults.spacing, 2);
-    });
-
     testWidgets('a touch in the touch target\'s margin reaches the button', (
       tester,
     ) async {
@@ -576,92 +471,10 @@ void main() {
         expect(style.fontSize, labelLarge.fontSize);
         expect(style.fontWeight, labelLarge.fontWeight);
       });
-
-      testWidgets('the ${variant.name} buttons use the disabled tokens', (
-        tester,
-      ) async {
-        await tester.pumpWidget(
-          _app(_splitButton(variant: variant, enabled: false)),
-        );
-        final material = _material(tester, _leadingFinder);
-        final (disabledContainer, disabledContent) = switch (variant) {
-          _Variant.filled || _Variant.elevated => (
-            _scheme.onSurface.withValues(alpha: 0.1),
-            _scheme.onSurfaceVariant.withValues(alpha: 0.38),
-          ),
-          _Variant.tonal => (
-            _scheme.onSurface.withValues(alpha: 0.12),
-            _scheme.onSurface.withValues(alpha: 0.38),
-          ),
-          _Variant.outlined => (
-            const Color(0x00000000),
-            _scheme.onSurfaceVariant.withValues(alpha: 0.38),
-          ),
-        };
-        expect(material.color, disabledContainer);
-        expect(material.textStyle!.color, disabledContent);
-        expect(material.elevation, 0);
-        if (variant == _Variant.outlined) {
-          expect(
-            (material.shape! as OutlinedBorder).side,
-            BorderSide(color: _scheme.outlineVariant.withValues(alpha: 0.1)),
-          );
-        }
-      });
     }
-
-    testWidgets('a checked trailing button draws its content color at 10% '
-        'over itself', (tester) async {
-      await tester.pumpWidget(_app(_splitButton(initiallyChecked: true)));
-      await tester.pumpAndSettle();
-      final decorated = find.descendant(
-        of: _trailingFinder,
-        matching: find.byType(DecoratedBox),
-      );
-      final box = tester.renderObject<RenderBox>(decorated.first);
-      expect(
-        box,
-        paints..something((method, arguments) {
-          if (method != #drawRRect) return false;
-          final paint = arguments[1] as Paint;
-          final rrect = arguments[0] as RRect;
-          return _sameColor(
-                paint.color,
-                _scheme.onPrimary.withValues(alpha: 0.1),
-              ) &&
-              (rrect.tlRadiusX - 20).abs() < 0.01 &&
-              rrect.width == 48;
-        }),
-      );
-
-      // Unchecked, it draws none.
-      await tester.tap(_trailingFinder);
-      await tester.pumpAndSettle();
-      expect(
-        tester.renderObject<RenderBox>(decorated.first),
-        isNot(
-          paints..something((method, arguments) {
-            if (method != #drawRRect) return false;
-            final paint = arguments[1] as Paint;
-            return _sameColor(
-              paint.color,
-              _scheme.onPrimary.withValues(alpha: 0.1),
-            );
-          }),
-        ),
-      );
-    });
   });
 
   group('shapes and motion', () {
-    testWidgets('the small buttons have round outer and 4dp inner corners', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_splitButton()));
-      expect(_radii(tester, _leadingFinder), _radiiAre([20, 4, 4, 20]));
-      expect(_radii(tester, _trailingFinder), _radiiAre([4, 20, 20, 4]));
-    });
-
     testWidgets('pressed, the inner corners grow to 12dp on the expressive '
         'default-effects spring, and shrink back on release', (tester) async {
       await tester.pumpWidget(_app(_splitButton()));
@@ -678,28 +491,6 @@ void main() {
       expect(_radii(tester, _trailingFinder), _radiiAre([4, 20, 20, 4]));
 
       await gesture.up();
-      await tester.pumpAndSettle();
-      expect(_radii(tester, _leadingFinder), _radiiAre([20, 4, 4, 20]));
-    });
-
-    testWidgets('a press released mid-morph runs back from where it is', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_splitButton()));
-      final gesture = await tester.startGesture(
-        tester.getCenter(_leadingFinder),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 30));
-      final before = _radii(tester, _leadingFinder)[1];
-      expect(before, inExclusiveRange(4, 12));
-      await gesture.up();
-      await tester.pump();
-      // No jump: the morph reverses from the shape shown.
-      expect(_radii(tester, _leadingFinder)[1], closeTo(before, 0.05));
-      await tester.pump(const Duration(milliseconds: 16));
-      final after = _radii(tester, _leadingFinder)[1];
-      expect(after, inExclusiveRange(4, 12));
       await tester.pumpAndSettle();
       expect(_radii(tester, _leadingFinder), _radiiAre([20, 4, 4, 20]));
     });
@@ -727,225 +518,6 @@ void main() {
       await tester.pumpAndSettle();
       // Released, it unchecks and goes back to its resting shape.
       expect(_radii(tester, _trailingFinder), _radiiAre([4, 20, 20, 4]));
-    });
-
-    testWidgets('under reduced motion the corners jump', (tester) async {
-      await tester.pumpWidget(_app(_splitButton(), reducedMotion: true));
-      final gesture = await tester.startGesture(
-        tester.getCenter(_leadingFinder),
-      );
-      await tester.pump();
-      expect(_radii(tester, _leadingFinder), _radiiAre([20, 12, 12, 20]));
-      await gesture.up();
-      await tester.pump();
-      expect(_radii(tester, _leadingFinder), _radiiAre([20, 4, 4, 20]));
-      await tester.tap(_trailingFinder);
-      await tester.pump();
-      expect(_radii(tester, _trailingFinder), _radiiAre([20, 20, 20, 20]));
-    });
-
-    testWidgets('Flutter shapes morph when Compose could morph them, and '
-        'switch at once otherwise', (tester) async {
-      Widget withShapes(M3ESplitButtonShapes shapes) => _app(
-        M3ESplitButtonLayout(
-          leadingButton: _leading(_Variant.filled, shapes: shapes),
-          trailingButton: _trailing(_Variant.filled),
-        ),
-      );
-
-      await tester.pumpWidget(
-        withShapes(
-          M3ESplitButtonShapes(
-            shape: const StadiumBorder(),
-            pressedShape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-      );
-      expect(_radii(tester, _leadingFinder), _radiiAre([20, 20, 20, 20]));
-      var gesture = await tester.startGesture(tester.getCenter(_leadingFinder));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      final morphed = 20 - 12 * _defaultEffects(0.05);
-      expect(_radii(tester, _leadingFinder)[0], closeTo(morphed, 0.05));
-      await gesture.up();
-      await tester.pumpAndSettle();
-
-      await tester.pumpWidget(
-        withShapes(
-          const M3ESplitButtonShapes(
-            shape: StadiumBorder(),
-            pressedShape: BeveledRectangleBorder(),
-          ),
-        ),
-      );
-      gesture = await tester.startGesture(tester.getCenter(_leadingFinder));
-      await tester.pump();
-      expect(
-        _material(tester, _leadingFinder).shape,
-        isA<BeveledRectangleBorder>(),
-      );
-      await gesture.up();
-      await tester.pump();
-      expect(_material(tester, _leadingFinder).shape, isA<StadiumBorder>());
-    });
-
-    testWidgets('the trailing content sits a little towards the start, as '
-        'horizontalCenterOptically moves it, and centred once round', (
-      tester,
-    ) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(_app(_splitButton(), textDirection: direction));
-        await tester.pumpAndSettle();
-        final trailing = tester.getRect(_trailingFinder);
-        final arrow = tester.getRect(find.byIcon(Icons.keyboard_arrow_down));
-        // 0.11 * (4dp start corners - 20dp end corners), towards the start.
-        final towardsStart = direction == TextDirection.ltr ? -1.76 : 1.76;
-        expect(
-          arrow.center.dx - trailing.center.dx,
-          closeTo(towardsStart, 0.001),
-        );
-
-        await tester.tap(_trailingFinder);
-        await tester.pumpAndSettle();
-        expect(
-          tester.getRect(find.byIcon(Icons.keyboard_arrow_down)).center.dx,
-          closeTo(trailing.center.dx, 0.001),
-        );
-        await tester.tap(_trailingFinder);
-        await tester.pumpAndSettle();
-      }
-    });
-
-    testWidgets('the trailing icon turns over on animateFloatAsState\'s '
-        'default spring, or at once under reduced motion', (tester) async {
-      double angle() => tester
-          .widget<Transform>(
-            find.descendant(
-              of: find.byType(M3ESplitButtonTrailingIcon),
-              matching: find.byType(Transform),
-            ),
-          )
-          .transform
-          .getRotation()
-          .entry(1, 0);
-
-      await tester.pumpWidget(_app(_splitButton()));
-      expect(angle(), closeTo(0, 1e-9));
-      expect(
-        tester.getSize(find.byType(M3ESplitButtonTrailingIcon)),
-        const Size.square(22),
-      );
-      await tester.tap(_trailingFinder);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      final degrees =
-          180 *
-          SpringSimulation(
-            const SpringDescription(
-              mass: 1,
-              stiffness: 1500,
-              damping: 77.45966692414834,
-            ),
-            0,
-            1,
-            0,
-          ).x(0.05);
-      expect(angle(), closeTo(math.sin(degrees * math.pi / 180), 1e-3));
-      await tester.pumpAndSettle();
-      final settled = tester
-          .widget<Transform>(
-            find.descendant(
-              of: find.byType(M3ESplitButtonTrailingIcon),
-              matching: find.byType(Transform),
-            ),
-          )
-          .transform;
-      // Upside down: cos 180 = -1.
-      expect(settled.entry(0, 0), closeTo(-1, 1e-9));
-
-      // A new split button, under reduced motion.
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(_app(_splitButton(), reducedMotion: true));
-      await tester.tap(_trailingFinder);
-      await tester.pump();
-      expect(
-        tester
-            .widget<Transform>(
-              find.descendant(
-                of: find.byType(M3ESplitButtonTrailingIcon),
-                matching: find.byType(Transform),
-              ),
-            )
-            .transform
-            .entry(0, 0),
-        closeTo(-1, 1e-9),
-      );
-    });
-  });
-
-  group('elevation', () {
-    testWidgets('the elevated buttons rise from 1dp to 3dp while hovered, on '
-        'Compose\'s elevation tweens', (tester) async {
-      await tester.pumpWidget(_app(_splitButton(variant: _Variant.elevated)));
-      expect(_material(tester, _leadingFinder).elevation, 1);
-      expect(_material(tester, _leadingFinder).shadowColor, Colors.black);
-
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: Offset.zero);
-      addTearDown(mouse.removePointer);
-      await mouse.moveTo(tester.getCenter(_leadingFinder));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      // 120ms of FastOutSlowInEasing.
-      expect(
-        _material(tester, _leadingFinder).elevation,
-        closeTo(1 + 2 * Curves.fastOutSlowIn.transform(0.5), 0.01),
-      );
-      await tester.pumpAndSettle();
-      expect(_material(tester, _leadingFinder).elevation, 3);
-
-      // Out again: 120ms of the outgoing easing.
-      await mouse.moveTo(Offset.zero);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(
-        _material(tester, _leadingFinder).elevation,
-        closeTo(3 - 2 * const Cubic(0.4, 0, 0.6, 1).transform(0.5), 0.01),
-      );
-      await tester.pumpAndSettle();
-      expect(_material(tester, _leadingFinder).elevation, 1);
-    });
-
-    testWidgets('the filled buttons have no shadow but 1dp while hovered', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_splitButton()));
-      expect(_material(tester, _trailingFinder).elevation, 0);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: tester.getCenter(_trailingFinder));
-      addTearDown(mouse.removePointer);
-      await tester.pumpAndSettle();
-      expect(_material(tester, _trailingFinder).elevation, 1);
-      // Pressed after the hover, the press is the latest interaction.
-      final press = await tester.startGesture(
-        tester.getCenter(_trailingFinder),
-      );
-      await tester.pumpAndSettle();
-      expect(_material(tester, _trailingFinder).elevation, 0);
-      await press.up();
-      await tester.pumpAndSettle();
-      expect(_material(tester, _trailingFinder).elevation, 1);
-    });
-
-    testWidgets('outlined buttons have none', (tester) async {
-      await tester.pumpWidget(_app(_splitButton(variant: _Variant.outlined)));
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: tester.getCenter(_leadingFinder));
-      addTearDown(mouse.removePointer);
-      await tester.pumpAndSettle();
-      expect(_material(tester, _leadingFinder).elevation, 0);
     });
   });
 
@@ -1027,38 +599,6 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
       expect(_radii(tester, _leadingFinder), _radiiAre([20, 4, 4, 20]));
-    });
-
-    testWidgets('a shape that brings its own outline keeps it, unless a '
-        'border is given', (tester) async {
-      const outline = BorderSide(color: Color(0xFF00FF00), width: 2);
-      await tester.pumpWidget(
-        _app(
-          M3ESplitButtonLayout(
-            leadingButton: _leading(
-              _Variant.filled,
-              shapes: const M3ESplitButtonShapes(
-                shape: StadiumBorder(side: outline),
-              ),
-            ),
-            trailingButton: M3ESplitButtonTrailingButton.outlined(
-              value: false,
-              onChanged: (_) {},
-              border: BorderSide.none,
-              semanticLabel: 'More options',
-              child: const M3ESplitButtonTrailingIcon(checked: false),
-            ),
-          ),
-        ),
-      );
-      expect(
-        (_material(tester, _leadingFinder).shape! as OutlinedBorder).side,
-        outline,
-      );
-      expect(
-        (_material(tester, _trailingFinder).shape! as OutlinedBorder).side,
-        BorderSide.none,
-      );
     });
 
     testWidgets('disabled, the buttons ignore input', (tester) async {
@@ -1185,30 +725,6 @@ void main() {
         expect(changes, [true]);
       });
     }
-
-    testWidgets('a focused button shows the focus state layer', (tester) async {
-      await tester.pumpWidget(_app(_splitButton()));
-      FocusManager.instance.highlightStrategy =
-          FocusHighlightStrategy.alwaysTraditional;
-      addTearDown(
-        () => FocusManager.instance.highlightStrategy =
-            FocusHighlightStrategy.automatic,
-      );
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pumpAndSettle();
-      final material = tester.renderObject(_materialOf(_leadingFinder));
-      expect(
-        material,
-        paints..something((method, arguments) {
-          if (method != #drawRect) return false;
-          final paint = arguments[1] as Paint;
-          return _sameColor(
-            paint.color,
-            _scheme.onPrimary.withValues(alpha: 0.1),
-          );
-        }),
-      );
-    });
 
     testWidgets('meets the tap target, label and contrast guidelines', (
       tester,

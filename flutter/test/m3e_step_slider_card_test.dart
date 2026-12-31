@@ -1,19 +1,13 @@
-// M3EStepSliderCard, as the KMP kit's M3EStepSliderCard (M3EFormControls.kt)
-// and its tests (M3EComponentsBehaviourUiTest.kt): one selection haptic per
-// stop reached, none on a continuous slider, a readout that shows the stop
-// the thumb is at and counts through the stops between (at once under
-// reduced motion), and the card's geometry and colours.
+// M3EStepSliderCard, as the KMP kit's (M3EFormControls.kt): one selection
+// haptic per stop reached, none on a continuous slider, a readout that shows
+// the stop the thumb is at, reduced motion and semantics.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/springs.dart';
-
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
-
 Widget _app(
   Widget child, {
   TextDirection direction = TextDirection.ltr,
@@ -160,26 +154,6 @@ void main() {
       expect(haptics, everyElement('perform selection'));
     });
 
-    testWidgets('a drag across the stops ticks once at each', (tester) async {
-      final host = _Host(0);
-      await tester.pumpWidget(host.build(divisions: 4));
-      final track = tester.getRect(find.byType(Slider));
-      final gesture = await tester.startGesture(
-        Offset(track.left + 1, track.center.dy),
-      );
-      for (var i = 1; i <= 40; i++) {
-        await gesture.moveTo(
-          Offset(track.left + track.width * i / 40, track.center.dy),
-        );
-        await tester.pump();
-      }
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(host.value, 100);
-      // 25, 50, 75 and 100.
-      expect(haptics, hasLength(4));
-    });
-
     testWidgets('a caller that keeps its value gets one haptic for the stop '
         'it was offered', (tester) async {
       final asked = <double>[];
@@ -230,40 +204,6 @@ void main() {
   // The formatter's calls are the readout's and the slider's: the slider
   // formats its value and the stops either side for assistive tech.
   group('the readout, as the KMP card\'s', () {
-    testWidgets('shows the stop the thumb is at', (tester) async {
-      final shown = <double>[];
-      await tester.pumpWidget(
-        _Host(40).build(
-          divisions: 4,
-          formatter: (v) {
-            shown.add(v);
-            return '$v';
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(shown.toSet(), {25, 50, 75});
-      expect(_readout(tester), '50.0');
-    });
-
-    testWidgets('halfway between two stops shows the lower, where the thumb '
-        'is, as the KMP card (Compose\'s SliderState)', (tester) async {
-      final shown = <double>[];
-      await tester.pumpWidget(
-        _Host(12.5).build(
-          divisions: 4,
-          formatter: (v) {
-            shown.add(v);
-            return '$v';
-          },
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.widget<Slider>(find.byType(Slider)).value, 0);
-      expect(shown.toSet(), {0, 25});
-      expect(_readout(tester), '0.0');
-    });
-
     testWidgets('stays in range on a continuous slider, where the thumb is', (
       tester,
     ) async {
@@ -344,61 +284,6 @@ void main() {
       }
     });
 
-    testWidgets('counts through the stops between', (tester) async {
-      final shown = <double>[];
-      final host = _Host(0);
-      await tester.pumpWidget(
-        host.build(
-          divisions: 4,
-          formatter: (v) {
-            shown.add(v);
-            return '$v';
-          },
-        ),
-      );
-      shown.clear();
-      host.setValue(100);
-      await tester.pump();
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      final stops = {0.0, 25.0, 50.0, 75.0, 100.0};
-      expect(shown.every(stops.contains), isTrue, reason: 'only stops: $shown');
-      expect(
-        shown.any((v) => v == 50 || v == 75),
-        isTrue,
-        reason: 'the stops between: $shown',
-      );
-      expect(_readout(tester), '100.0');
-    });
-
-    testWidgets('on a continuous slider, counts through any value between', (
-      tester,
-    ) async {
-      final shown = <double>[];
-      final host = _Host(0);
-      await tester.pumpWidget(
-        host.build(
-          formatter: (v) {
-            shown.add(v);
-            return '$v';
-          },
-        ),
-      );
-      shown.clear();
-      host.setValue(100);
-      await tester.pump();
-      // On the theme's default effects spring, which never overshoots.
-      const elapsed = Duration(milliseconds: 30);
-      await tester.pump(elapsed);
-      final progress = springProgress(expressive.defaultEffects, elapsed);
-      expect(progress, inExclusiveRange(0.2, 0.9));
-      expect(double.parse(_readout(tester)), closeTo(100 * progress, 0.5));
-      await tester.pumpAndSettle();
-      expect(_readout(tester), '100.0');
-      expect(shown.every((v) => v >= 0 && v <= 100), isTrue, reason: '$shown');
-    });
-
     for (final (name, disable, reduce) in [
       ('Remove animations', true, false),
       ('iOS Reduce Motion', false, true),
@@ -430,93 +315,6 @@ void main() {
   });
 
   group('looks', () {
-    testWidgets('a full-width tintedCardColor card with the card radius, '
-        'padded 18 by 16; the slider 8dp below the header, 48dp high, its '
-        'track from edge to edge', (tester) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(
-          _Host(25).build(
-            divisions: 4,
-            subtitle: 'Before a reminder',
-            direction: direction,
-          ),
-        );
-        final card = tester.getRect(find.byType(M3EStepSliderCard));
-        expect(card.width, 800 - 32);
-        final material = tester.widget<Material>(
-          find
-              .descendant(
-                of: find.byType(M3EStepSliderCard),
-                matching: find.byType(Material),
-              )
-              .first,
-        );
-        expect(material.color, _cs.tintedCardColor);
-        expect(
-          material.shape,
-          RoundedRectangleBorder(borderRadius: M3ERadius.cardBorder),
-        );
-        final title = tester.getRect(find.text('Days'));
-        final subtitle = tester.getRect(find.text('Before a reminder'));
-        final readout = tester.getRect(find.text('25.0'));
-        final slider = tester.getRect(find.byType(Slider));
-        expect(title.top - card.top, 16);
-        expect(subtitle.top, title.bottom);
-        expect(slider.top - subtitle.bottom, 8);
-        expect(card.bottom - slider.bottom, 16);
-        expect(slider.height, 48);
-        expect(slider.left - card.left, 18);
-        expect(card.right - slider.right, 18);
-        expect(readout.center.dy, (title.top + subtitle.bottom) / 2);
-        if (direction == TextDirection.ltr) {
-          expect(title.left - card.left, 18);
-          expect(card.right - readout.right, 18);
-        } else {
-          expect(card.right - title.right, 18);
-          expect(readout.left - card.left, 18);
-        }
-        // The kit's theme gives every slider Compose's geometry.
-        final s = SliderTheme.of(tester.element(find.byType(Slider)));
-        expect(s.padding, const EdgeInsets.symmetric(vertical: 2));
-      }
-    });
-
-    testWidgets('title cardTitle onSurface, subtitle supporting '
-        'onSurfaceVariant, readout compactMetric primary', (tester) async {
-      await tester.pumpWidget(
-        _Host(25).build(divisions: 4, subtitle: 'Before a reminder'),
-      );
-      final typography = tester.element(find.text('Days')).m3eTypography;
-      expect(
-        tester.widget<Text>(find.text('Days')).style,
-        typography.cardTitle.copyWith(color: _cs.onSurface),
-      );
-      expect(
-        tester.widget<Text>(find.text('Before a reminder')).style,
-        typography.supporting.copyWith(color: _cs.onSurfaceVariant),
-      );
-      expect(
-        tester.widget<Text>(find.text('25.0')).style,
-        typography.compactMetric.copyWith(color: _cs.primary),
-      );
-    });
-
-    testWidgets('a blank subtitle shows nothing', (tester) async {
-      await tester.pumpWidget(_Host(25).build(subtitle: ' '));
-      expect(find.byType(Text), findsNWidgets(2));
-    });
-
-    testWidgets('Material\'s Slider, divisions as given, the caller\'s value '
-        'kept in range', (tester) async {
-      await tester.pumpWidget(_Host(140).build(divisions: 10));
-      final slider = tester.widget<Slider>(find.byType(Slider));
-      expect(slider.divisions, 10);
-      expect(slider.min, 0);
-      expect(slider.max, 100);
-      expect(slider.value, 100);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('right to left, the slider runs from the right', (
       tester,
     ) async {

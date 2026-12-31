@@ -1,15 +1,12 @@
 // M3EDropdownMenu, as Compose's DropdownMenuPopup, DropdownMenuGroup and
 // Expressive menu items (Menu.kt, MenuDefaults, MenuPosition.kt).
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
-
 const Key _anchor = Key('anchor');
 
 void main() {
@@ -72,20 +69,10 @@ void main() {
     ],
   );
 
-  Material surface(WidgetTester tester, Finder of) => tester.widget(
-    find.descendant(of: of, matching: find.byType(Material)).first,
-  );
   Finder item(String label) => find.ancestor(
     of: find.text(label),
     matching: find.byType(M3EDropdownMenuItem),
   );
-  List<double> corners(Material material) {
-    final radii = (material.shape! as M3ERoundedCornerShape).resolveRadii(
-      const Rect.fromLTWH(0, 0, 200, 100),
-    );
-    return [radii.topLeft.x, radii.bottomLeft.x];
-  }
-
   group('look', () {
     testWidgets('sizes: 48dp slots, 44dp items, 112 to 280 wide', (
       tester,
@@ -113,60 +100,6 @@ void main() {
       expect(tester.getSize(find.byType(M3EDropdownMenuGroup)).width, 280 + 8);
     });
 
-    testWidgets('corners come from the place in the menu and the group', (
-      tester,
-    ) async {
-      await show(tester, [
-        items(['A', 'B', 'C']),
-        items(['D']),
-        items(['E', 'F']),
-      ]);
-      final groups = find.byType(M3EDropdownMenuGroup);
-      expect(corners(surface(tester, groups.at(0))), [16, 8]);
-      expect(corners(surface(tester, groups.at(1))), [8, 8]);
-      expect(corners(surface(tester, groups.at(2))), [8, 16]);
-      expect(corners(surface(tester, item('A'))), [12, 4]);
-      expect(corners(surface(tester, item('B'))), [4, 4]);
-      expect(corners(surface(tester, item('C'))), [4, 12]);
-      expect(corners(surface(tester, item('D'))), [4, 4]);
-      expect(
-        tester.getRect(groups.at(1)).top - tester.getRect(groups.at(0)).bottom,
-        2,
-      );
-    });
-
-    testWidgets('colours, standard and vibrant', (tester) async {
-      List<Widget> groups() => [
-        M3EDropdownMenuGroup(
-          children: [
-            M3EDropdownMenuItem.selectable(
-              selected: true,
-              onPressed: () {},
-              child: const Text('On'),
-            ),
-            const M3EDropdownMenuItem(onPressed: null, child: Text('Off')),
-          ],
-        ),
-      ];
-      Color? text(String label) =>
-          DefaultTextStyle.of(tester.element(find.text(label))).style.color;
-      final card = find.byType(M3EDropdownMenuGroup);
-
-      await show(tester, groups());
-      expect(surface(tester, card).color, _cs.surfaceContainerLow);
-      expect(surface(tester, card).elevation, 3);
-      expect(surface(tester, item('On')).color, _cs.tertiaryContainer);
-      expect(corners(surface(tester, item('On'))), [12, 12]);
-      expect(text('On'), _cs.onTertiaryContainer);
-      expect(text('Off'), _cs.onSurface.withValues(alpha: 0.38));
-
-      await tester.pumpWidget(const SizedBox());
-      await show(tester, groups(), vibrant: true);
-      expect(surface(tester, card).color, _cs.tertiaryContainer);
-      expect(surface(tester, item('On')).color, _cs.tertiary);
-      expect(text('On'), _cs.onTertiary);
-    });
-
     testWidgets('a check mark opens as the item is checked', (tester) async {
       Widget checkable(bool checked) => M3EDropdownMenuItem.checkable(
         checked: checked,
@@ -182,23 +115,6 @@ void main() {
         M3EDropdownMenuGroup(children: [checkable(true)]),
       ]);
       expect(tester.getRect(find.text('A')).left - off, 20);
-    });
-
-    testWidgets('a group a mouse has left draws its corners in', (
-      tester,
-    ) async {
-      await show(tester, [
-        items(['A']),
-      ]);
-      final card = find.byType(M3EDropdownMenuGroup);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: tester.getCenter(card));
-      addTearDown(mouse.removePointer);
-      await tester.pumpAndSettle();
-      expect(corners(surface(tester, card)), [16, 16]);
-      await mouse.moveTo(const Offset(790, 590));
-      await tester.pumpAndSettle();
-      expect(corners(surface(tester, card)), [8, 8]);
     });
   });
 

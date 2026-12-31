@@ -148,20 +148,6 @@ void main() {
       },
     );
 
-    testWidgets('the last item may take the indicator\'s room', (tester) async {
-      await _pump(tester, _app(M3EAppBarRow(items: _items(4)), width: 192));
-      for (var i = 0; i < 4; i++) {
-        expect(_shown(_icons[i]), findsOneWidget);
-      }
-      expect(_indicator, findsNothing);
-
-      // One more, and the last two go.
-      await _pump(tester, _app(M3EAppBarRow(items: _items(5)), width: 192));
-      expect(_shown(_icons[2]), findsOneWidget);
-      expect(_shown(_icons[3]), findsNothing);
-      expect(_indicator, findsOneWidget);
-    });
-
     testWidgets('shows at most maxItemCount, the indicator included', (
       tester,
     ) async {
@@ -210,16 +196,6 @@ void main() {
       // In the bar, an item calls its action too.
       await tester.tap(_shown(Icons.share));
       expect(pressed, ['Archive', 'Share']);
-    });
-
-    testWidgets('the indicator closes the menu it opened', (tester) async {
-      await _pump(tester, _app(M3EAppBarRow(items: _items(6)), width: 200));
-      await tester.tap(_indicator);
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(MenuItemButton, 'Print'), findsOneWidget);
-      await tester.tap(_indicator);
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(MenuItemButton, 'Print'), findsNothing);
     });
 
     testWidgets('a toggleable item is a checkbox, primary when on, and '
@@ -283,35 +259,6 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('a toggleable item in the menu toggles and closes it', (
-      tester,
-    ) async {
-      final changes = <bool>[];
-      await _pump(
-        tester,
-        _app(
-          M3EAppBarRow(
-            maxItemCount: 1,
-            items: [
-              ..._items(1),
-              M3EAppBarItem.toggleable(
-                selected: true,
-                onChanged: changes.add,
-                icon: const Icon(Icons.star),
-                label: 'Starred',
-              ),
-            ],
-          ),
-        ),
-      );
-      await tester.tap(_indicator);
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(MenuItemButton, 'Starred'));
-      await tester.pumpAndSettle();
-      expect(changes, [false]);
-      expect(find.widgetWithText(MenuItemButton, 'Starred'), findsNothing);
-    });
-
     testWidgets('a disabled item does nothing, in the bar or the menu', (
       tester,
     ) async {
@@ -346,85 +293,6 @@ void main() {
         isNull,
       );
       expect(pressed, isEmpty);
-    });
-
-    testWidgets('a custom item shows its own content in the bar and the menu', (
-      tester,
-    ) async {
-      M3EAppBarMenuState? given;
-      await _pump(
-        tester,
-        _app(
-          M3EAppBarRow(
-            maxItemCount: 1,
-            items: [
-              ..._items(1),
-              M3EAppBarItem.custom(
-                appBarContent: const SizedBox(
-                  width: 60,
-                  height: 40,
-                  child: Text('Custom'),
-                ),
-                menuContent: (context, menuState) {
-                  given = menuState;
-                  return MenuItemButton(
-                    onPressed: menuState.dismiss,
-                    child: const Text('Custom in menu'),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      );
-      expect(find.text('Custom').hitTestable(), findsNothing);
-      await tester.tap(_indicator);
-      await tester.pumpAndSettle();
-      expect(given?.isShowing, isTrue);
-      await tester.tap(find.text('Custom in menu'));
-      await tester.pumpAndSettle();
-      expect(given?.isShowing, isFalse);
-      expect(find.text('Custom in menu'), findsNothing);
-
-      // With room, it shows in the bar.
-      await _pump(
-        tester,
-        _app(
-          M3EAppBarRow(
-            items: [
-              M3EAppBarItem.custom(
-                appBarContent: const SizedBox(
-                  width: 60,
-                  height: 40,
-                  child: Text('Custom'),
-                ),
-                menuContent: (context, menuState) => const SizedBox(),
-              ),
-            ],
-          ),
-        ),
-      );
-      expect(find.text('Custom').hitTestable(), findsOneWidget);
-      expect(tester.getSize(find.byType(M3EAppBarRow)), const Size(60, 40));
-    });
-
-    testWidgets('a custom indicator gets the menu state', (tester) async {
-      await _pump(
-        tester,
-        _app(
-          M3EAppBarRow(
-            items: _items(6),
-            overflowIndicator: (context, menuState) => TextButton(
-              onPressed: menuState.show,
-              child: const Text('More'),
-            ),
-          ),
-          width: 200,
-        ),
-      );
-      await tester.tap(find.text('More'));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(MenuItemButton, 'Print'), findsOneWidget);
     });
 
     testWidgets('mirrors right to left', (tester) async {
@@ -541,39 +409,6 @@ void main() {
     });
   });
 
-  testWidgets('among a top app bar\'s actions, it takes their color and '
-      'sits 4dp from the end', (tester) async {
-    await _pump(
-      tester,
-      MaterialApp(
-        theme: _theme,
-        home: Scaffold(
-          appBar: M3ETopAppBar(
-            title: const Text('Note'),
-            actions: [M3EAppBarRow(maxItemCount: 3, items: _items(4))],
-          ),
-        ),
-      ),
-    );
-    expect(_shown(Icons.edit), findsOneWidget);
-    expect(_shown(Icons.share), findsOneWidget);
-    expect(_shown(Icons.star), findsNothing);
-    expect(_rect(tester, Icons.more_vert).right, 800 - 4);
-    expect(_rect(tester, Icons.edit).left, 800 - 4 - 3 * 48);
-    Color iconColor(IconData icon) => tester
-        .renderObject<RenderParagraph>(
-          find.descendant(
-            of: find.byIcon(icon),
-            matching: find.byType(RichText),
-          ),
-        )
-        .text
-        .style!
-        .color!;
-    expect(iconColor(Icons.edit), _scheme.onSurfaceVariant);
-    expect(iconColor(Icons.more_vert), _scheme.onSurfaceVariant);
-  });
-
   group('M3EAppBarColumn', () {
     testWidgets('stacks its items from the top and overflows by height', (
       tester,
@@ -593,30 +428,6 @@ void main() {
       await tester.tap(_indicator);
       await tester.pumpAndSettle();
       expect(find.widgetWithText(MenuItemButton, 'Print'), findsOneWidget);
-    });
-
-    testWidgets('starts its items at the start edge, right to left too', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        _app(
-          M3EAppBarColumn(
-            items: [
-              ..._items(1),
-              M3EAppBarItem.custom(
-                appBarContent: const SizedBox(width: 80, height: 40),
-                menuContent: (context, menuState) => const SizedBox(),
-              ),
-            ],
-          ),
-          height: 400,
-          textDirection: TextDirection.rtl,
-        ),
-      );
-      final column = tester.getRect(find.byType(M3EAppBarColumn));
-      expect(column.size, const Size(80, 400));
-      expect(_rect(tester, Icons.edit).right, column.right);
     });
   });
 

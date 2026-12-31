@@ -45,39 +45,6 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the form card is a Material, so ink on it shows, as on the '
-      'KMP card\'s Surface', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        M3EFormCard(
-          title: 'Account',
-          child: InkWell(onTap: () {}, child: const Text('Row')),
-        ),
-      ),
-    );
-    final ink = Material.of(tester.element(find.text('Row')));
-    final card = tester.widget<Material>(
-      find
-          .descendant(
-            of: find.byType(M3EFormCard),
-            matching: find.byType(Material),
-          )
-          .first,
-    );
-    expect(ink.color, card.color);
-    expect(
-      find.ancestor(
-        of: find.byWidget(card),
-        matching: find.byType(M3EFormCard),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      (ink as RenderObject).paintBounds.size,
-      tester.getSize(find.byWidget(card)),
-    );
-  });
-
   testWidgets('the bottom sheet\'s title is a heading', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(

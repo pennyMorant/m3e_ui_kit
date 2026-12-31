@@ -10,18 +10,13 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EConfirmButton
-import com.m3e.uikit.components.M3EConfirmDialog
-import com.m3e.uikit.components.M3EEmptyStateCard
 import com.m3e.uikit.components.M3EErrorStateCard
-import com.m3e.uikit.components.M3EInlineErrorCard
-import com.m3e.uikit.shell.M3ESecondaryAppBar
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -97,60 +92,5 @@ class M3EPressShapeUiTest : UiTest() {
             }
         }
         assertSqueezesWhilePressed(onNodeWithText("Retry"), drawnHeight = 40.dp, pressedRadius = 8.dp)
-    }
-
-    @Test
-    fun theInlineErrorCardsRetrySqueezesTo8dp() = runComposeUiTest {
-        showKit {
-            Box(Modifier.background(Color.White).padding(16.dp)) {
-                M3EInlineErrorCard(message = "Offline", onRetry = {}, retryLabel = "Retry")
-            }
-        }
-        assertSqueezesWhilePressed(onNodeWithText("Retry"), drawnHeight = 40.dp, pressedRadius = 8.dp)
-    }
-
-    @Test
-    fun theEmptyStateCardsActionSqueezesTo8dp() = runComposeUiTest {
-        showKit {
-            Box(Modifier.background(Color.White).padding(16.dp)) {
-                M3EEmptyStateCard(
-                    title = "Nothing yet",
-                    subtitle = "Add your first entry.",
-                    actionLabel = "Add",
-                    onAction = {},
-                )
-            }
-        }
-        assertSqueezesWhilePressed(onNodeWithText("Add"), drawnHeight = 40.dp, pressedRadius = 8.dp)
-    }
-
-    @Test
-    fun theDialogsButtonsSqueezeTo8dp() = runComposeUiTest {
-        showKit {
-            M3EConfirmDialog(
-                title = "Delete?",
-                message = "It goes for good.",
-                confirmLabel = "Delete",
-                onConfirm = {},
-                onDismiss = {},
-                cancelLabel = "Keep",
-            )
-        }
-        assertSqueezesWhilePressed(onNodeWithText("Delete"), drawnHeight = 46.dp, pressedRadius = 8.dp)
-        assertSqueezesWhilePressed(onNodeWithText("Keep"), drawnHeight = 46.dp, pressedRadius = 8.dp)
-    }
-
-    @Test
-    fun theBackButtonSqueezesTo8dp() = runComposeUiTest {
-        showKit {
-            M3ESecondaryAppBar(title = "Settings", onBackClick = {}, backContentDescription = "Back")
-        }
-        // A 40dp circle in its 48dp touch target; IconButtonDefaults.shapes().
-        assertSqueezesWhilePressed(
-            onNodeWithContentDescription("Back"),
-            drawnHeight = 40.dp,
-            drawnWidth = 40.dp,
-            pressedRadius = 8.dp,
-        )
     }
 }

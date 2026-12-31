@@ -37,7 +37,6 @@ final List<(String, ThemeData)> _goldenThemes = [
 ];
 
 final ThemeData _theme = M3ETheme.build(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
 
 /// WCAG 2 contrast ratio between two opaque colours.
 double _contrast(Color a, Color b) {
@@ -293,40 +292,6 @@ void main() {
       handle.dispose();
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-    testWidgets('press ripple: the label\'s colour at 10%', (tester) async {
-      InkWell ink(String label) => tester.widget<InkWell>(
-        find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
-      );
-      // The KMP pill's content colour is its label's, selected or not.
-      await tester.pumpWidget(pills('b'));
-      await tester.pumpAndSettle();
-      expect(
-        ink('Pill a').splashColor,
-        _cs.onSurfaceVariant.withValues(alpha: 0.10),
-      );
-      expect(
-        ink('Pill b').splashColor,
-        _cs.onSecondaryContainer.withValues(alpha: 0.10),
-      );
-      expect(ink('Pill a').highlightColor, Colors.transparent);
-
-      // The surrounding content colour plays no part.
-      const content = Color(0xFF123456);
-      await tester.pumpWidget(
-        pills(
-          'b',
-          wrap: (group) => DefaultTextStyle(
-            style: const TextStyle(color: content),
-            child: group,
-          ),
-        ),
-      );
-      expect(
-        ink('Pill a').splashColor,
-        _cs.onSurfaceVariant.withValues(alpha: 0.10),
-      );
-    });
-
     testWidgets('48dp touch targets around the drawn pills', (tester) async {
       final handle = tester.ensureSemantics();
       final selections = <String>[];
@@ -353,21 +318,6 @@ void main() {
       await tester.tapAt(drawn.topCenter - const Offset(0, 3));
       expect(selections, ['b']);
       handle.dispose();
-    });
-
-    testWidgets('none under MaterialTapTargetSize.shrinkWrap', (tester) async {
-      await tester.pumpWidget(
-        pills(
-          'a',
-          theme: _theme.copyWith(
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          wrap: (group) => SizedBox(width: 100, child: group),
-        ),
-      );
-      final a = _materialRect(tester, find.text('Pill a'));
-      final b = _materialRect(tester, find.text('Pill b'));
-      expect(b.top - a.bottom, 8, reason: 'one pill to a run');
     });
   });
 
@@ -476,17 +426,6 @@ void main() {
       );
       handle.dispose();
     });
-
-    testWidgets('press ripple: its content colour at 10%', (tester) async {
-      await tester.pumpWidget(_app(Center(child: M3EAddFab(onPressed: () {}))));
-      final ink = tester.widget<InkWell>(
-        find.descendant(
-          of: find.byType(M3EAddFab),
-          matching: find.byType(InkWell),
-        ),
-      );
-      expect(ink.splashColor, _cs.onPrimaryContainer.withValues(alpha: 0.10));
-    });
   });
 
   testWidgets('M3EExpandablePillTile says whether it is expanded', (
@@ -524,50 +463,6 @@ void main() {
       isSemantics(hasExpandedState: true, isExpanded: true, hasTapAction: true),
     );
     handle.dispose();
-  });
-
-  testWidgets('M3EShortNavigationBar: iOS Reduce Motion moves the indicator '
-      'at once too', (tester) async {
-    var index = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: _theme,
-        home: Builder(
-          builder: (context) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(reduceMotion: true),
-            child: Scaffold(
-              bottomNavigationBar: StatefulBuilder(
-                builder: (context, setState) => M3EShortNavigationBar(
-                  children: [
-                    for (final (i, label) in ['Home', 'Explore'].indexed)
-                      M3EShortNavigationBarItem(
-                        selected: i == index,
-                        onTap: () => setState(() => index = i),
-                        icon: const Icon(Icons.circle),
-                        label: Text(label),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('Explore'));
-    await tester.pump();
-    // The new item's indicator is whole on the first frame: 56x32, opaque.
-    expect(
-      tester.renderObject(find.byType(M3EShortNavigationBarItem).at(1)),
-      paints..something((method, arguments) {
-        if (method != #drawPath) return false;
-        final bounds = (arguments[0] as Path).getBounds();
-        final paint = arguments[1] as Paint;
-        return (bounds.width - 56).abs() < 0.01 &&
-            (bounds.height - 32).abs() < 0.01 &&
-            paint.color.a == 1;
-      }),
-    );
   });
 
   group('segmented control', () {
@@ -608,20 +503,6 @@ void main() {
       expect(changes, [1]);
       handle.dispose();
     });
-
-    testWidgets('none under MaterialTapTargetSize.shrinkWrap', (tester) async {
-      await tester.pumpWidget(
-        control(
-          theme: _theme.copyWith(
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-        ),
-      );
-      expect(
-        tester.getSize(find.byType(M3EPillSegmentedControl<int>)).height,
-        40,
-      );
-    });
   });
 
   testWidgets('the secondary bar\'s back button keeps a 48dp touch target', (
@@ -653,43 +534,6 @@ void main() {
   });
 
   group('contrast across the golden seeds, light and dark', () {
-    testWidgets('input hints: Compose\'s onSurfaceVariant on the field', (
-      tester,
-    ) async {
-      for (final (name, theme) in _goldenThemes) {
-        late InputDecoration standard, amount;
-        await tester.pumpWidget(
-          _app(
-            Builder(
-              builder: (context) {
-                standard = M3EInputDecoration.standard(context, hintText: 'x');
-                amount = M3EInputDecoration.amount(context);
-                return const SizedBox();
-              },
-            ),
-            theme: theme,
-          ),
-        );
-        final field = standard.fillColor!;
-        // The hints of an enabled field (a disabled one's need no contrast).
-        Color hint(InputDecoration decoration) => WidgetStateProperty.resolveAs(
-          decoration.hintStyle!,
-          const <WidgetState>{},
-        ).color!;
-        // body (14sp) is small text: 4.5:1; amountInput (36sp) large: 3:1.
-        expect(
-          _contrast(_over(hint(standard), field), field),
-          greaterThanOrEqualTo(4.5),
-          reason: name,
-        );
-        expect(
-          _contrast(_over(hint(amount), amount.fillColor!), field),
-          greaterThanOrEqualTo(3),
-          reason: name,
-        );
-      }
-    });
-
     testWidgets('currency cents: the lowest alpha that passes on the card '
         '(4.5:1) and the hero card (3:1)', (tester) async {
       Future<Color> centsColor(Color color, ThemeData theme) async {

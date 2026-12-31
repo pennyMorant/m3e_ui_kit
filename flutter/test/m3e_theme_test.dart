@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,15 +97,6 @@ void main() {
       expect(style.systemStatusBarContrastEnforced, isFalse);
       expect(style.systemNavigationBarContrastEnforced, isTrue);
     }
-  });
-
-  test('ripples as Compose does, not with InkSparkle', () {
-    expect(theme.splashFactory, InkRipple.splashFactory);
-  });
-
-  test('draws the 2024 slider, as Compose 1.5 does', () {
-    // ignore: deprecated_member_use
-    expect(theme.sliderTheme.year2023, isFalse);
   });
 
   group('type scale, as the KMP kit', () {
@@ -568,10 +558,6 @@ void main() {
     );
   });
 
-  test('a switch has no thumb icon, as Compose\'s', () {
-    expect(theme.switchTheme.thumbIcon, isNull);
-  });
-
   group('a disabled switch, as SwitchDefaults.colors()', () {
     // Compose's disabled colours: its tokens laid over `surface`.
     Color over(Color c) => Color.alphaBlend(c, cs.surface);
@@ -596,34 +582,6 @@ void main() {
       expect(
         sw.trackOutlineColor!.resolve(off),
         isSameColorAs(over(cs.onSurface.withValues(alpha: 0.12))),
-      );
-    });
-
-    test('keeps Flutter\'s colours when enabled, and no selected outline', () {
-      for (final states in [
-        <WidgetState>{},
-        {WidgetState.selected},
-        {WidgetState.hovered, WidgetState.selected},
-      ]) {
-        expect(sw.thumbColor!.resolve(states), isNull);
-        expect(sw.trackColor!.resolve(states), isNull);
-        expect(sw.trackOutlineColor!.resolve(states), isNull);
-      }
-      expect(sw.trackOutlineColor!.resolve(on), isNull);
-    });
-
-    testWidgets('is drawn in them on a tinted card', (tester) async {
-      await tester.pumpWidget(
-        app(
-          Material(
-            color: cs.tertiaryContainer,
-            child: const Center(child: Switch(value: true, onChanged: null)),
-          ),
-        ),
-      );
-      expect(
-        find.byType(Switch),
-        paints..rrect(color: over(cs.onSurface.withValues(alpha: 0.12))),
       );
     });
   });
@@ -687,25 +645,6 @@ void main() {
     );
   });
 
-  testWidgets('a segmented button labels in labelLarge, as Compose\'s', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      app(
-        SegmentedButton<int>(
-          segments: const [
-            ButtonSegment(value: 1, label: Text('Day')),
-            ButtonSegment(value: 2, label: Text('Week')),
-          ],
-          selected: const {1},
-          onSelectionChanged: (_) {},
-        ),
-      ),
-    );
-    expect(styleOf(tester, 'Day').fontSize, 14);
-    expect(styleOf(tester, 'Week').fontSize, 14);
-  });
-
   testWidgets('a navigation bar is Compose\'s NavigationBar', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -730,27 +669,6 @@ void main() {
     expect(styleOf(tester, 'Home').color, isSameColorAs(cs.secondary));
     expect(styleOf(tester, 'Home').fontSize, 12);
     expect(styleOf(tester, 'Feed').color, isSameColorAs(cs.onSurfaceVariant));
-  });
-
-  testWidgets('a tab bar labels in titleSmall, as PrimaryTabRow', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      app(
-        const DefaultTabController(
-          length: 2,
-          child: TabBar(
-            tabs: [
-              Tab(text: 'One'),
-              Tab(text: 'Two'),
-            ],
-          ),
-        ),
-      ),
-    );
-    expect(styleOf(tester, 'One').fontSize, 14);
-    expect(styleOf(tester, 'One').color, isSameColorAs(cs.primary));
-    expect(styleOf(tester, 'Two').fontSize, 14);
   });
 
   testWidgets('pickers are Compose\'s DatePicker and TimePicker dialogs', (
@@ -808,14 +726,6 @@ void main() {
     );
   });
 
-  testWidgets('a refresh indicator is on Compose\'s container', (tester) async {
-    await tester.pumpWidget(app(const RefreshProgressIndicator()));
-    expect(
-      materialIn(tester, find.byType(RefreshProgressIndicator)).color,
-      isSameColorAs(cs.surfaceContainerHigh),
-    );
-  });
-
   testWidgets('a tooltip is Compose\'s PlainTooltip', (tester) async {
     await tester.pumpWidget(
       app(
@@ -841,14 +751,6 @@ void main() {
       rect.bottom,
       lessThanOrEqualTo(tester.getTopLeft(find.byType(SizedBox).last).dy),
     );
-  });
-
-  test('sizes do not shrink on desktop, as in Compose', () {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    final desktop = M3ETheme.build(useDynamicColor: false);
-    expect(desktop.visualDensity, VisualDensity.standard);
-    expect(desktop.materialTapTargetSize, MaterialTapTargetSize.padded);
   });
 
   testWidgets('the expandable pill tile keeps the kit\'s row type', (

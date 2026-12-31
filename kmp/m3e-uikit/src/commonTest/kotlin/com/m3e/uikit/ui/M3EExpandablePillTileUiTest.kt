@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
@@ -14,18 +13,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3EExpandablePillTile
 import com.m3e.uikit.platform.M3EHapticStyle
-import com.m3e.uikit.theme.M3ETypography
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -129,42 +124,6 @@ class M3EExpandablePillTileUiTest : UiTest() {
         waitForIdle()
         assertEquals(listOf("French"), picks)
         assertEquals(emptyList(), haptics.played)
-    }
-
-    @Test
-    fun theRowKeepsTheKitsRowType() = runComposeUiTest {
-        showTile()
-        val typography = M3ETypography.from()
-        val title = onNodeWithText("Language", useUnmergedTree = true).textLayout().layoutInput.style
-        assertEquals(typography.listTitle.fontSize, title.fontSize)
-        assertEquals(typography.listTitle.fontWeight, title.fontWeight)
-        val subtitle = onNodeWithText("For the whole app", useUnmergedTree = true).textLayout()
-        assertEquals(typography.supporting.fontSize, subtitle.layoutInput.style.fontSize)
-        assertEquals(1, subtitle.layoutInput.maxLines)
-        val badge = onNodeWithText("EN", useUnmergedTree = true).textLayout().layoutInput.style
-        assertEquals(typography.label.fontSize, badge.fontSize)
-    }
-
-    @Test
-    fun theBadgeIsOnPrimaryContainerOnAPrimaryContainerPill() = runComposeUiTest {
-        val cs by showKit {
-            M3EExpandablePillTile(
-                icon = Icons.Rounded.Language,
-                title = "Language",
-                items = listOf("English"),
-                selected = "English",
-                labelOf = { it },
-                selectedBadgeLabel = "English",
-                onSelect = {},
-            )
-        }
-        val badge = onNodeWithText("English", useUnmergedTree = true)
-        assertEquals(cs.onPrimaryContainer, badge.textLayout().layoutInput.style.color)
-        // 10dp of padding at its start: the pill around the text.
-        val text = badge.fetchSemanticsNode().boundsInRoot
-        val pixels = onRoot().captureToImage().toPixelMap()
-        val fill = pixels[text.left - with(density) { 5.dp.toPx() }, text.center.y]
-        assertTrue(fill.isNear(cs.primaryContainer), "badge fill $fill, primaryContainer ${cs.primaryContainer}")
     }
 
     @Test

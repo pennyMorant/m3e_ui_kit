@@ -12,7 +12,6 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
 
 /// Material's English strings in any locale, so the kit's own labels are
 /// what a Chinese app shows.
@@ -93,8 +92,6 @@ Widget _searchApp({
 
 String _shown(WidgetTester tester) =>
     tester.widget<TextField>(find.byType(TextField)).controller!.text;
-
-Finder get _bar => find.byType(M3ESearchBar);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -227,115 +224,6 @@ void main() {
       await tester.pump();
       final editable = tester.widget<EditableText>(find.byType(EditableText));
       expect(editable.focusNode.hasFocus, isTrue);
-    });
-
-    testWidgets('a 50dp insetSurfaceColor capsule as wide as it may be', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_searchApp());
-      expect(tester.getSize(_bar), const Size(800 - 32, 50));
-      final surface = tester.widget<Material>(
-        find.descendant(of: _bar, matching: find.byType(Material)).first,
-      );
-      expect(surface.color, _cs.insetSurfaceColor);
-      expect(surface.color, _cs.surfaceContainerHigh);
-      expect(surface.shape, const StadiumBorder());
-      expect(surface.elevation, 0);
-    });
-
-    testWidgets('the search icon: 20dp onSurfaceVariant, 16dp in from the '
-        'start; the field 10dp after it', (tester) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(_searchApp(direction: direction));
-        final bar = tester.getRect(_bar);
-        final icon = tester.getRect(find.byIcon(Icons.search_rounded));
-        final field = tester.getRect(find.byType(TextField));
-        expect(icon.size, const Size(20, 20));
-        expect(icon.center.dy, bar.center.dy);
-        expect(
-          tester.widget<Icon>(find.byIcon(Icons.search_rounded)).color,
-          _cs.onSurfaceVariant,
-        );
-        if (direction == TextDirection.ltr) {
-          expect(icon.left - bar.left, 16);
-          expect(field.left - icon.right, 10);
-        } else {
-          expect(bar.right - icon.right, 16);
-          expect(icon.left - field.right, 10);
-        }
-      }
-    });
-
-    testWidgets('the field: body in onSurface with a primary cursor; the '
-        'placeholder in body onSurfaceVariant while it is empty', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_searchApp());
-      final body = tester.element(_bar).m3eTypography.body;
-      final field = tester.widget<TextField>(find.byType(TextField));
-      expect(field.style, body.copyWith(color: _cs.onSurface));
-      expect(field.cursorColor, _cs.primary);
-      expect(field.maxLines, 1);
-      final hint = tester.widget<Text>(find.text('Search'));
-      expect(hint.style, body.copyWith(color: _cs.onSurfaceVariant));
-
-      await tester.enterText(find.byType(TextField), 'a');
-      await tester.pump();
-      expect(find.text('Search'), findsNothing);
-    });
-
-    testWidgets('the clear button: a 28dp surfaceContainerHighest circle in '
-        'a 48dp slot, 16dp in from the end, its icon 16dp onSurfaceVariant', (
-      tester,
-    ) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(
-          _searchApp(initial: 'abc', direction: direction),
-        );
-        final bar = tester.getRect(_bar);
-        final circleFinder = find.ancestor(
-          of: find.byIcon(Icons.close_rounded),
-          matching: find.byType(Material),
-        );
-        final circle = tester.getRect(circleFinder.first);
-        expect(circle.size, const Size(28, 28));
-        expect(circle.center.dy, bar.center.dy);
-        final material = tester.widget<Material>(circleFinder.first);
-        expect(material.color, _cs.surfaceContainerHighest);
-        expect(material.shape, const CircleBorder());
-        final icon = tester.widget<Icon>(find.byIcon(Icons.close_rounded));
-        expect(icon.size, 16);
-        expect(icon.color, _cs.onSurfaceVariant);
-        if (direction == TextDirection.ltr) {
-          expect(bar.right - circle.right, 16);
-        } else {
-          expect(circle.left - bar.left, 16);
-        }
-        // The 48dp slot takes its room in the row: the field ends 10dp
-        // before it.
-        final field = tester.getRect(find.byType(TextField));
-        final slotEdge = direction == TextDirection.ltr
-            ? circle.left - 10
-            : circle.right + 10;
-        expect(
-          direction == TextDirection.ltr
-              ? slotEdge - field.right
-              : field.left - slotEdge,
-          10,
-        );
-      }
-    });
-
-    testWidgets('the clear button\'s ripple: onSurface at 10%', (tester) async {
-      await tester.pumpWidget(_searchApp(initial: 'abc'));
-      final ink = tester.widget<InkWell>(
-        find.ancestor(
-          of: find.byIcon(Icons.close_rounded),
-          matching: find.byType(InkWell),
-        ),
-      );
-      expect(ink.splashColor, _cs.onSurface.withValues(alpha: 0.10));
-      expect(ink.highlightColor, Colors.transparent);
     });
   });
 

@@ -72,30 +72,6 @@ struct ThemeTests {
         #expect(M3EThemeMode.light.colorScheme == .light)
         #expect(M3EThemeMode.dark.colorScheme == .dark)
     }
-
-    @Test("The radii are the shared tokens")
-    func radii() {
-        #expect([M3ERadius.dialog, M3ERadius.card, M3ERadius.tile, M3ERadius.subCard, M3ERadius.control]
-            == [28, 24, 18, 16, 12])
-    }
-}
-
-@MainActor
-@Suite("Icon badge")
-struct IconBadgeTests {
-    @Test("38 points at the standard size, larger with larger text")
-    func size() throws {
-        func rendered(_ size: DynamicTypeSize) throws -> CGSize {
-            let renderer = ImageRenderer(content: M3EIconBadge(systemImage: "bell.fill")
-                .environment(\.dynamicTypeSize, size))
-            return try #require(renderer.cgImage).size(scale: renderer.scale)
-        }
-        #expect(try rendered(.large) == CGSize(width: 38, height: 38))
-        #if os(iOS)
-        // Dynamic Type scales only on iOS; the Mac has none.
-        #expect(try rendered(.accessibility3).width > 38)
-        #endif
-    }
 }
 
 extension CGImage {

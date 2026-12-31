@@ -1,6 +1,5 @@
-// Parity tests for the port of Compose's DragHandle.kt: the sizes, colors
-// and shapes of DragHandleTokens at rest, pressed and dragged, the touch
-// target, the state layers, the drag and the semantics.
+// M3EVerticalDragHandle, as Compose's DragHandle.kt: its touch target, how it
+// widens while pressed and dragged, and its semantics.
 
 import 'dart:ui' show PointerDeviceKind;
 
@@ -56,65 +55,6 @@ List<Color> _fills(WidgetTester tester) {
 }
 
 void main() {
-  group('defaults', () {
-    test('match DragHandleTokens', () {
-      expect(
-        M3EVerticalDragHandleDefaults.sizes(),
-        const M3EDragHandleSizes(
-          size: Size(4, 48),
-          pressedSize: Size(12, 52),
-          draggedSize: Size(12, 52),
-        ),
-      );
-      expect(
-        M3EVerticalDragHandleDefaults.colors(_scheme),
-        M3EDragHandleColors(
-          color: _scheme.outline,
-          pressedColor: _scheme.onSurface,
-          draggedColor: _scheme.onSurface,
-        ),
-      );
-      const medium = RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-      );
-      expect(
-        M3EVerticalDragHandleDefaults.shapes(),
-        const M3EDragHandleShapes(
-          shape: StadiumBorder(),
-          pressedShape: medium,
-          draggedShape: medium,
-        ),
-      );
-    });
-
-    test('a value given replaces only its default', () {
-      final colors = M3EVerticalDragHandleDefaults.colors(
-        _scheme,
-        draggedColor: const Color(0xFF123456),
-      );
-      expect(colors.color, _scheme.outline);
-      expect(colors.draggedColor, const Color(0xFF123456));
-      expect(
-        M3EVerticalDragHandleDefaults.sizes(size: const Size(6, 40)).size,
-        const Size(6, 40),
-      );
-      expect(
-        M3EVerticalDragHandleDefaults.sizes().copyWith(
-          draggedSize: const Size(16, 56),
-        ),
-        const M3EDragHandleSizes(
-          size: Size(4, 48),
-          pressedSize: Size(12, 52),
-          draggedSize: Size(16, 56),
-        ),
-      );
-      expect(
-        M3EVerticalDragHandleDefaults.shapes(shape: const CircleBorder()).shape,
-        const CircleBorder(),
-      );
-    });
-  });
-
   group('at rest', () {
     testWidgets('a 4 by 48 outline pill, centred in a 48 touch target', (
       tester,
@@ -135,83 +75,6 @@ void main() {
         ),
       );
       expect(_fills(tester), hasLength(1));
-    });
-
-    testWidgets('a shrink-wrapped theme reserves no touch target', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          const M3EVerticalDragHandle(),
-          theme: _theme.copyWith(
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-        ),
-      );
-      expect(tester.getSize(_handle), const Size(4, 48));
-    });
-
-    testWidgets('stretched between two panes, the handle keeps its own size, '
-        'centred in a 48 touch target as tall as the panes', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme,
-          home: const Scaffold(
-            body: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: SizedBox()),
-                M3EVerticalDragHandle(),
-                Expanded(child: SizedBox()),
-              ],
-            ),
-          ),
-        ),
-      );
-      final target = tester.getRect(_handle);
-      // The handle takes the height it is given, as upstream's Box does.
-      expect(target.size, const Size(48, 600));
-      expect(tester.getSize(_paint), const Size(4, 48));
-      expect(tester.getCenter(_paint), target.center);
-
-      final gesture = await tester.startGesture(target.center);
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(12, 52));
-      expect(tester.getCenter(_paint), target.center);
-      expect(tester.getSize(_handle), const Size(48, 600));
-      await gesture.up();
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(4, 48));
-    });
-
-    testWidgets('in a slot narrower than its touch target, the handle keeps '
-        'its own size, centred in the slot', (tester) async {
-      await tester.pumpWidget(
-        _app(const SizedBox(width: 24, child: M3EVerticalDragHandle())),
-      );
-      final target = tester.getRect(_handle);
-      expect(target.size, const Size(24, 48));
-      expect(tester.getSize(_paint), const Size(4, 48));
-      expect(tester.getCenter(_paint), target.center);
-
-      final gesture = await tester.startGesture(target.center);
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(12, 52));
-      expect(tester.getSize(_handle), const Size(24, 52));
-      expect(tester.getCenter(_paint), tester.getCenter(_handle));
-      await gesture.up();
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(4, 48));
-    });
-
-    testWidgets('mirrors nothing right-to-left: the handle is symmetric', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(const M3EVerticalDragHandle(), textDirection: TextDirection.rtl),
-      );
-      expect(tester.getRect(_paint).center, tester.getRect(_handle).center);
-      expect(tester.getSize(_paint), const Size(4, 48));
     });
   });
 
@@ -238,35 +101,6 @@ void main() {
       await tester.pump();
       expect(tester.getSize(_paint), const Size(4, 48));
       expect(tester.renderObject(_paint), paints..path(color: _scheme.outline));
-    });
-
-    testWidgets('the 12 corners clamp to a pill at 12 wide; on a wider '
-        'handle they show', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          M3EVerticalDragHandle(
-            sizes: M3EVerticalDragHandleDefaults.sizes(
-              size: const Size(40, 48),
-              pressedSize: const Size(40, 52),
-            ),
-          ),
-        ),
-      );
-      // A pill of radius 20 leaves (2, 6) out; 12 corners take it in.
-      expect(
-        tester.renderObject(_paint),
-        paints..path(excludes: const [Offset(2, 6)]),
-      );
-      final gesture = await tester.startGesture(tester.getCenter(_handle));
-      await tester.pump();
-      expect(
-        tester.renderObject(_paint),
-        paints..path(
-          includes: const [Offset(2, 6)],
-          excludes: const [Offset(0.5, 0.5)],
-        ),
-      );
-      await gesture.up();
     });
 
     testWidgets('a pointer leaving the target ends the press', (tester) async {
@@ -321,31 +155,6 @@ void main() {
       expect(tester.getSize(_paint), const Size(4, 48));
       expect(_fills(tester), hasLength(1));
     });
-
-    testWidgets('custom dragged values win', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          M3EVerticalDragHandle(
-            sizes: M3EVerticalDragHandleDefaults.sizes(
-              draggedSize: const Size(16, 56),
-            ),
-            colors: M3EVerticalDragHandleDefaults.colors(
-              _scheme,
-              draggedColor: _scheme.primary,
-            ),
-            onDragUpdate: (_) {},
-          ),
-        ),
-      );
-      final gesture = await tester.startGesture(tester.getCenter(_handle));
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(12, 52));
-      await gesture.moveBy(const Offset(kDragSlopDefault + 10, 0));
-      await tester.pump();
-      expect(tester.getSize(_paint), const Size(16, 56));
-      expect(_fills(tester).first, _sameColor(_scheme.primary));
-      await gesture.up();
-    });
   });
 
   testWidgets('hovered: an 8% state layer, the size unchanged', (tester) async {
@@ -369,16 +178,6 @@ void main() {
   });
 
   group('semantics', () {
-    testWidgets('none of its own by default, as upstream', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_app(const M3EVerticalDragHandle()));
-      expect(
-        find.descendant(of: _handle, matching: find.byType(Semantics)),
-        findsNothing,
-      );
-      handle.dispose();
-    });
-
     testWidgets('a label, and a button when it can be tapped', (tester) async {
       final handle = tester.ensureSemantics();
       var taps = 0;

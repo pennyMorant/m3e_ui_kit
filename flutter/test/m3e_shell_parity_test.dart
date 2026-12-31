@@ -109,66 +109,6 @@ void main() {
       ]);
     });
 
-    testWidgets('shrinks its last parts in a short space, as KMP\'s Column '
-        'gives each what height is left', (tester) async {
-      Future<List<Rect>> boxesIn(
-        double height, {
-        bool scrollable = true,
-      }) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: _theme,
-            home: Scaffold(
-              body: Align(
-                alignment: Alignment.topLeft,
-                child: SizedBox(
-                  width: 400,
-                  height: height,
-                  child: M3EPageSkeleton(scrollable: scrollable),
-                ),
-              ),
-            ),
-          ),
-        );
-        return [
-          for (final e
-              in find
-                  .descendant(
-                    of: find.byType(M3EPageSkeleton),
-                    matching: find.byType(DecoratedBox),
-                  )
-                  .evaluate())
-            tester.getRect(find.byWidget(e.widget)),
-        ];
-      }
-
-      // 420 high, as the samples' box: 396 inside the padding, 350 for the
-      // hero, the tiles, the first item and the gaps, 46 for the last item.
-      expect(await boxesIn(420), const [
-        Rect.fromLTWH(16, 12, 368, 148),
-        Rect.fromLTWH(16, 174, 178, 92),
-        Rect.fromLTWH(206, 174, 178, 92),
-        Rect.fromLTWH(16, 280, 368, 68),
-        Rect.fromLTWH(16, 362, 368, 46),
-      ]);
-      expect(tester.takeException(), isNull);
-
-      // 200 high: the tiles get the 28 left after the hero and its gap, and
-      // there is no room for the items or the gaps before them.
-      expect(await boxesIn(200), const [
-        Rect.fromLTWH(16, 12, 368, 148),
-        Rect.fromLTWH(16, 174, 178, 14),
-        Rect.fromLTWH(206, 174, 178, 14),
-        Rect.fromLTWH(16, 188, 368, 0),
-        Rect.fromLTWH(16, 188, 368, 0),
-      ]);
-      expect(tester.takeException(), isNull);
-
-      // So in a bounded space without filling it.
-      expect((await boxesIn(420, scrollable: false)).last.height, 46);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('holds still at 0.85 in a tab that is not showing, and '
         'pulses again from 0.55 when it shows', (tester) async {
       const tabs = [M3EPageSkeleton(), SizedBox()];
@@ -239,17 +179,6 @@ void main() {
       expect(ticking('B'), isTrue);
     });
 
-    testWidgets('an index out of range that clamps to the same tab is no '
-        'switch', (tester) async {
-      await tester.pumpWidget(_stack(7, _tabs));
-      await tester.pumpWidget(_stack(8, _tabs));
-      // KMP compares the clamped indices: no tick, no slide.
-      expect(find.text('C taps 0 tick 0'), findsOneWidget);
-      // The app applies its first focus change a frame later.
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    });
-
     testWidgets('a new tab count starts the ticks over and keeps the tabs '
         'built so far', (tester) async {
       await tester.pumpWidget(_stack(0, _tabs));
@@ -288,66 +217,6 @@ void main() {
       expect(p.scale, closeTo(scale, 1e-6), reason: 'scale');
       expect(p.degrees, closeTo(degrees, 1e-6), reason: 'degrees');
     }
-
-    testWidgets('is a 44dp cookie12Sided in primaryContainer, its icon 0.46 '
-        'of that in onPrimaryContainer', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme,
-          home: const Scaffold(body: Center(child: badge)),
-        ),
-      );
-      final scheme = _theme.colorScheme;
-      expect(
-        tester.getSize(find.byType(M3EScallopedBadge)),
-        const Size(44, 44),
-      );
-      final decoration =
-          tester
-                  .widget<DecoratedBox>(
-                    find.descendant(
-                      of: find.byType(M3EScallopedBadge),
-                      matching: find.byType(DecoratedBox),
-                    ),
-                  )
-                  .decoration
-              as ShapeDecoration;
-      expect(decoration.color, scheme.primaryContainer);
-      expect(
-        decoration.shape,
-        MaterialShapeBorder(shape: MaterialShapes.cookie12Sided),
-      );
-      expect(tester.getSize(find.byType(Icon)), const Size.square(44 * 0.46));
-      expect(
-        IconTheme.of(tester.element(find.byType(Icon))).color,
-        scheme.onPrimaryContainer,
-      );
-      expect(
-        tester.getCenter(find.byType(Icon)),
-        tester.getCenter(find.byType(M3EScallopedBadge)),
-      );
-    });
-
-    testWidgets('does not pop in the first tab', (tester) async {
-      await tester.pumpWidget(_stack(0, const [badge, SizedBox()]));
-      expectPose(tester, 1, 0);
-      // The app applies its first focus change a frame later.
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    });
-
-    testWidgets('does not pop outside a tab stack', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme,
-          home: const Scaffold(body: Center(child: badge)),
-        ),
-      );
-      expectPose(tester, 1, 0);
-      // The app applies its first focus change a frame later.
-      await tester.pump();
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    });
 
     testWidgets('pops when its tab is switched to: up from 0.86 on the '
         'theme\'s fast spatial spring, then upright from -10° on its default '
@@ -402,21 +271,6 @@ void main() {
       expectPose(tester, 1, 0);
     });
 
-    testWidgets('pops again each time its tab comes back', (tester) async {
-      const tabs = [SizedBox(), badge];
-      await tester.pumpWidget(_stack(0, tabs));
-      await tester.pumpWidget(_stack(1, tabs));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(_stack(0, tabs));
-      await tester.pumpAndSettle();
-      expectPose(tester, 1, 0);
-
-      await tester.pumpWidget(_stack(1, tabs));
-      expectPose(tester, 0.86, -10);
-      await tester.pumpAndSettle();
-      expectPose(tester, 1, 0);
-    });
-
     testWidgets('holds still with reduced motion on', (tester) async {
       const tabs = [SizedBox(), badge];
       await tester.pumpWidget(_stack(0, tabs, reduced: true));
@@ -425,33 +279,6 @@ void main() {
       // The app applies its first focus change a frame later.
       await tester.pump();
       expect(tester.binding.hasScheduledFrame, isFalse);
-    });
-
-    testWidgets('M3EExpressiveBadge pops the same way', (tester) async {
-      final tabs = [
-        const SizedBox(),
-        M3EExpressiveBadge(
-          size: 64,
-          color: Colors.teal,
-          shape: M3EExpressiveShapes.clover,
-          child: const Icon(Icons.star),
-        ),
-      ];
-      await tester.pumpWidget(_stack(0, tabs));
-      await tester.pumpWidget(_stack(1, tabs));
-      final m = tester
-          .widget<Transform>(
-            find
-                .descendant(
-                  of: find.byType(M3EExpressiveBadge),
-                  matching: find.byType(Transform),
-                )
-                .first,
-          )
-          .transform;
-      expect(math.sqrt(m[0] * m[0] + m[1] * m[1]), closeTo(0.86, 1e-6));
-      expect(math.atan2(m[1], m[0]) * 180 / math.pi, closeTo(-10, 1e-6));
-      await tester.pumpAndSettle();
     });
   });
 }

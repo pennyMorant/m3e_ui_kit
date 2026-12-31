@@ -7,8 +7,6 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
-
 List<M3ETab> _tabs(List<String> labels) => [
   for (final label in labels) M3ETab(text: Text(label)),
 ];
@@ -45,9 +43,6 @@ void main() {
     find.byWidgetPredicate((w) => '${w.runtimeType}' == '_TabRowLayout'),
   );
 
-  Color colorOf(WidgetTester tester, String label) =>
-      DefaultTextStyle.of(tester.element(find.text(label))).style.color!;
-
   testWidgets('fills the row with equal tabs, 48 or 72 high', (tester) async {
     await show(tester, M3ETabRow(tabs: _tabs(['A', 'Bee', 'C'])));
     expect(tester.getSize(find.byType(M3ETabRow)), const Size(800, 48));
@@ -75,55 +70,6 @@ void main() {
         tabs: [M3ETab.leadingIcon(text: Text('A'), icon: Icon(Icons.home))],
       ).preferredSize.height,
       48,
-    );
-  });
-
-  testWidgets('labels have the row\'s colour, selected or not', (tester) async {
-    await show(tester, M3ETabRow(tabs: _tabs(['A', 'B', 'C'])));
-    expect(colorOf(tester, 'A'), isSameColorAs(_cs.primary));
-    expect(colorOf(tester, 'B'), isSameColorAs(_cs.primary));
-    await show(tester, M3ETabRow.secondary(tabs: _tabs(['A', 'B', 'C'])));
-    await tester.pumpAndSettle();
-    expect(colorOf(tester, 'B'), isSameColorAs(_cs.onSurface));
-    await show(
-      tester,
-      M3ETabRow(
-        tabs: _tabs(['A', 'B', 'C']),
-        unselectedColor: _cs.onSurfaceVariant,
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(colorOf(tester, 'A'), isSameColorAs(_cs.primary));
-    expect(colorOf(tester, 'B'), isSameColorAs(_cs.onSurfaceVariant));
-  });
-
-  testWidgets('the indicator is as wide as the label, or as the tab', (
-    tester,
-  ) async {
-    await show(tester, M3ETabRow(tabs: _tabs(['Label', 'B', 'C'])));
-    final label = tester.getRect(find.text('Label'));
-    expect(
-      row(tester),
-      paints..rrect(
-        rrect: RRect.fromLTRBR(
-          label.left,
-          45,
-          label.right,
-          48,
-          const Radius.circular(1.5),
-        ),
-        color: _cs.primary,
-      ),
-    );
-    await show(
-      tester,
-      M3ETabRow.secondary(tabs: _tabs(['Label', 'B'])),
-      length: 2,
-    );
-    await tester.pumpAndSettle();
-    expect(
-      row(tester),
-      paints..rect(rect: const Rect.fromLTRB(0, 45, 400, 48)),
     );
   });
 

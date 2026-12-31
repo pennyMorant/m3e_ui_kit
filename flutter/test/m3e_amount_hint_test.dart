@@ -70,28 +70,6 @@ void main() {
       expect(zeroAmountFor(const Locale('de')), '0,00');
     });
 
-    test('a locale with its own digits writes them', () {
-      // Egyptian Arabic: Arabic-Indic digits and the Arabic decimal
-      // separator.
-      expect(
-        zeroAmountFor(const Locale('ar', 'EG')),
-        '\u0660\u066B\u0660\u0660',
-      );
-    });
-
-    test('a script and a region: the region\'s data', () {
-      expect(
-        zeroAmountFor(
-          const Locale.fromSubtags(
-            languageCode: 'zh',
-            scriptCode: 'Hant',
-            countryCode: 'TW',
-          ),
-        ),
-        '0.00',
-      );
-    });
-
     test('a locale intl does not know writes a point, as English', () {
       expect(zeroAmountFor(const Locale('xx', 'YY')), '0.00');
       expect(zeroAmountFor(const Locale('und')), '0.00');

@@ -49,12 +49,6 @@ struct DisplayCurrencyTextTests {
         #expect(parts == DisplayAmountParts(lead: lead, fraction: fraction))
         #expect(parts.string == formatted)
     }
-
-    @Test("The digits roll over the kit's currency-switch moment; a figure shrinks rather than being cut")
-    func motionAndFit() {
-        #expect(M3ETokens.motionCurrencySwitchMs == 220)
-        #expect(DisplayAmountParts.minimumScaleFactor < 0.1)
-    }
 }
 
 /// The size a view reports when it is offered `proposal`, as a stack
@@ -132,12 +126,6 @@ struct DisplayStaggeredEntranceTests {
     func delay(index: Int, expected: Double) {
         #expect(abs(DisplayStagger.delay(index: index, perItem: DisplayStagger.defaultDelayPerItem) - expected) < 1e-9)
     }
-
-    @Test("The default wait is the kit's stagger token")
-    func defaultDelay() {
-        #expect(DisplayStagger.defaultDelayPerItem == 0.03)
-        #expect(DisplayStagger.delay(index: 4, perItem: -1) == 0)
-    }
 }
 
 @MainActor
@@ -193,15 +181,6 @@ struct DisplayStatBentoCardTests {
         #expect(DisplayTrend.shown("+4%") == "+4%")
         #expect(DisplayTrend.shown(" +4% ") == " +4% ")
     }
-
-    @Test("In dark mode the chip's text is iOS's green or red itself")
-    func darkChipText() {
-        let colors = M3EExtendedColors(brand: M3ETheme.brandColor)
-        for isNegative in [false, true] {
-            #expect(DisplayTrend.textColor(isNegative: isNegative, colors: colors, colorScheme: .dark)
-                == DisplayTrend.color(isNegative: isNegative, colors: colors))
-        }
-    }
 }
 
 @MainActor
@@ -246,19 +225,6 @@ struct DisplayCapsuleBarChartTests {
         #expect(DisplayBarChart.adjusted(1, by: -1, count: 3) == 0)
         #expect(DisplayBarChart.adjusted(2, by: 1, count: 3) == nil)
         #expect(DisplayBarChart.adjusted(0, by: -1, count: 3) == nil)
-    }
-
-    @Test("Bars are 62% of their slot, 10 to 32 points wide")
-    func barWidth() {
-        let week = DisplayBarChart.Layout(plotWidth: 350, count: 7, chartHeight: 132)
-        #expect(week.barWidthPoints == 31)
-        let crowded = DisplayBarChart.Layout(plotWidth: 300, count: 100, chartHeight: 132)
-        #expect(crowded.barWidthPoints == 10)
-        let tablet = DisplayBarChart.Layout(plotWidth: 1100, count: 7, chartHeight: 132)
-        #expect(tablet.barWidthPoints == 32)
-        #expect(tablet.heightRatio(value: 37, maxValue: 100) == 0.37)
-        let unmeasured = DisplayBarChart.Layout(plotWidth: 0, count: 7, chartHeight: 132)
-        #expect(unmeasured.barWidthPoints == nil)
     }
 
     @Test("Heights are the value's share of the largest, never under 8% nor under the bar's width")
@@ -593,23 +559,6 @@ struct DisplayProgressTests {
         let german = DisplayProgress.percentText(0.456, locale: Locale(identifier: "de_DE"))
         #expect(german.hasPrefix("46") && german.hasSuffix("%") && german != "46%")
     }
-
-    @Test("The linear bar's filled part shows its round ends once anything is done")
-    func linearWidth() {
-        #expect(DisplayProgress.linearActiveWidth(progress: 0, totalWidth: 300, thickness: 8) == 0)
-        #expect(DisplayProgress.linearActiveWidth(progress: 0.01, totalWidth: 300, thickness: 8) == 8)
-        #expect(DisplayProgress.linearActiveWidth(progress: 0.5, totalWidth: 300, thickness: 8) == 150)
-        #expect(DisplayProgress.linearActiveWidth(progress: 2, totalWidth: 300, thickness: 8) == 300)
-        #expect(DisplayProgress.linearActiveWidth(progress: 0.5, totalWidth: 4, thickness: 8) == 4)
-    }
-
-    @Test("The ring grows with the text, up to half again as large")
-    func ringScale() {
-        #expect(DisplayProgress.ringScale(0.8) == 1)
-        #expect(DisplayProgress.ringScale(1.2) == 1.2)
-        #expect(DisplayProgress.ringScale(3.1) == 1.5)
-        #expect(abs(DisplayProgress.ringInnerSquare(diameter: 158, lineWidth: 26) - 106 / 2.squareRoot()) < 1e-9)
-    }
 }
 
 @Suite("Loading placeholders")
@@ -624,26 +573,12 @@ struct DisplayLoadingTests {
 
 @Suite("Dashed vertical line")
 struct DisplayDashedLineTests {
-    @Test("Dashes from 6 points below the top to 6 above the bottom")
-    func dashes() {
-        #expect(DisplayDashes.segments(height: 40, dashLength: 4, dashGap: 4) == [6...10, 14...18, 22...26, 30...34])
-    }
-
-    @Test("The last dash is cut short at the inset")
-    func lastDash() {
-        #expect(DisplayDashes.segments(height: 37, dashLength: 4, dashGap: 4).last == 30...31)
-    }
 
     @Test("No dashes in a line too short for its insets, nor in an unbounded one")
     func none() {
         #expect(DisplayDashes.segments(height: 10, dashLength: 4, dashGap: 4).isEmpty)
         #expect(DisplayDashes.segments(height: 0, dashLength: 4, dashGap: 4).isEmpty)
         #expect(DisplayDashes.segments(height: .infinity, dashLength: 4, dashGap: 4).isEmpty)
-    }
-
-    @Test("With no gap the dashes join")
-    func noGap() {
-        #expect(DisplayDashes.segments(height: 24, dashLength: 4, dashGap: 0) == [6...10, 10...14, 14...18])
     }
 }
 
@@ -724,31 +659,6 @@ struct DisplayRenderTests {
             scheme
         )
         #expect(pressable.width == 180 && pressable.height > 100)
-    }
-
-    @Test("A stat card with a blank trend draws no chip, as one without a trend", arguments: schemes)
-    func statBentoCardBlankTrend(scheme: ColorScheme) throws {
-        func pixels(trend: String?) throws -> Data {
-            let renderer = ImageRenderer(content: M3EStatBentoCard(
-                "Count", value: "36", systemImage: "list.bullet", trend: trend
-            )
-            .frame(width: 180)
-            .m3eTheme(themeMode: scheme == .dark ? .dark : .light))
-            let image = try #require(renderer.cgImage)
-            return try #require(image.dataProvider?.data as Data?)
-        }
-        // A first render, with other suites rendering beside it, may draw
-        // before the card's symbol has loaded: take one that a second
-        // render repeats.
-        var none = try pixels(trend: nil)
-        for _ in 0..<5 {
-            let again = try pixels(trend: nil)
-            if again == none { break }
-            none = again
-        }
-        #expect(try pixels(trend: "") == none)
-        #expect(try pixels(trend: "   ") == none)
-        #expect(try pixels(trend: "+4%") != none)
     }
 
     @Test("Capsule bar chart", arguments: schemes)

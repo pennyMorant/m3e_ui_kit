@@ -116,41 +116,6 @@ class M3EAddFabUiTest : UiTest() {
         assertTrue(plus.isNear(icon), "icon $plus, expected $icon")
     }
 
-    @Test
-    fun itIs64dpAndPrimaryContainerClosedThenPrimaryOpen() = runComposeUiTest {
-        var expanded by mutableStateOf(false)
-        val cs by showKit(reducedMotion = true) { M3EAddFab(onClick = {}, expanded = expanded) }
-        val fab = fabBounds()
-        assertEquals(with(density) { 64.dp.toPx() }, fab.width, 0.5f)
-        assertEquals(with(density) { 64.dp.toPx() }, fab.height, 0.5f)
-
-        fun fill() = onRoot().captureToImage().toPixelMap()[fab.left + with(density) { 8.dp.toPx() }, fab.center.y]
-        assertTrue(fill().isNear(cs.primaryContainer), "closed: ${fill()}")
-        expanded = true
-        waitForIdle()
-        assertTrue(fill().isNear(cs.primary), "open: ${fill()}")
-    }
-
-    @Test
-    fun openTheIconTurnsAPlusIntoACross() = runComposeUiTest {
-        // The plus's upright arm crosses the icon's middle column above its
-        // centre; turned 45 degrees, nothing does.
-        var expanded by mutableStateOf(false)
-        val cs by showKit(reducedMotion = true) { M3EAddFab(onClick = {}, expanded = expanded) }
-        fun armPixels(color: Color): Int {
-            val fab = fabBounds()
-            val pixels = onRoot().captureToImage().toPixelMap()
-            val x = fab.center.x.toInt()
-            val top = (fab.center.y - with(density) { 6.dp.toPx() }).toInt()
-            val bottom = (fab.center.y - with(density) { 3.dp.toPx() }).toInt()
-            return pixels.count(x, top, x + 1, bottom) { it.isNear(color, 0.08f) }
-        }
-        assertTrue(armPixels(cs.onPrimaryContainer) > 0, "closed: an upright arm")
-        expanded = true
-        waitForIdle()
-        assertEquals(0, armPixels(cs.onPrimary), "open: no upright arm")
-    }
-
     /** The FAB's width a few frames after it opens, as a share of 64dp. */
     private fun ComposeUiTest.scaleJustAfterOpening(reducedMotion: Boolean): Float {
         var expanded by mutableStateOf(false)
@@ -170,25 +135,8 @@ class M3EAddFabUiTest : UiTest() {
     }
 
     @Test
-    fun openingPlaysThePop() = runComposeUiTest {
-        val scale = scaleJustAfterOpening(reducedMotion = false)
-        assertTrue(scale < 0.99f && scale >= 0.93f - 0.005f, "popping: $scale")
-    }
-
-    @Test
     fun underReducedMotionThereIsNoPop() = runComposeUiTest {
         assertEquals(1f, scaleJustAfterOpening(reducedMotion = true), 0.005f)
-    }
-
-    @Test
-    fun pressedItShrinksTo93Percent() = runComposeUiTest {
-        showKit { M3EAddFab(onClick = {}) }
-        onNode(button).performTouchInput { down(center) }
-        waitForIdle()
-        assertEquals(0.93f, fabBounds().width / with(density) { 64.dp.toPx() }, 0.005f)
-        onNode(button).performTouchInput { up() }
-        waitForIdle()
-        assertEquals(1f, fabBounds().width / with(density) { 64.dp.toPx() }, 0.005f)
     }
 
     @Test

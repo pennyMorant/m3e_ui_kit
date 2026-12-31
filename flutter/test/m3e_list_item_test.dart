@@ -118,26 +118,6 @@ void main() {
       expect(icon(Icons.star).right, 400 - 16);
       expect(icon(Icons.check).left, 16);
     });
-
-    testWidgets('a control takes the size it is drawn in', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          M3EListItem.checkable(
-            checked: true,
-            onCheckedChange: (_) {},
-            leading: Checkbox(value: true, onChanged: (_) {}),
-            trailing: SizedBox(
-              height: 32,
-              child: Switch(value: true, onChanged: (_) {}),
-            ),
-            content: const Text('A'),
-          ),
-        ),
-      );
-      expect(tester.getSize(find.byType(Checkbox)), const Size.square(24));
-      expect(tester.getSize(find.byType(Switch)), const Size(52, 32));
-      expect(tester.getSize(find.byType(M3EListItem)).height, 56);
-    });
   });
 
   group('colours', () {

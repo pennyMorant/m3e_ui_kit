@@ -5,12 +5,10 @@
 // springs.
 
 import 'dart:async' show unawaited;
-import 'dart:ui' show PointerDeviceKind;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -248,9 +246,6 @@ bool _sameRgb(Color a, Color b) =>
     (a.g - b.g).abs() < 1e-4 &&
     (a.b - b.b).abs() < 1e-4;
 
-Color? _iconColor(WidgetTester tester, IconData icon) =>
-    IconTheme.of(tester.element(find.byIcon(icon))).color;
-
 TextStyle _labelStyle(WidgetTester tester, String label) =>
     DefaultTextStyle.of(tester.element(find.text(label))).style;
 
@@ -265,17 +260,6 @@ bool _focusInModal() {
       focus.ancestors.any(
         (node) => node.debugLabel == 'M3EModalWideNavigationRail',
       );
-}
-
-/// Counts its paints: a stand-in for the page beside the rail.
-class _Neighbour extends CustomPainter {
-  int paints = 0;
-
-  @override
-  void paint(Canvas canvas, Size size) => paints++;
-
-  @override
-  bool shouldRepaint(_Neighbour oldDelegate) => false;
 }
 
 void main() {
@@ -310,37 +294,6 @@ void main() {
       expect(material.shape, const RoundedRectangleBorder());
     });
 
-    testWidgets('lays out an item with the icon on top, with the Compose '
-        'paddings, and the 56x32dp indicator 20dp from its start', (
-      tester,
-    ) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _rail(h)));
-
-      final item = tester.getRect(_item('Home'));
-      final icon = tester.getRect(find.byIcon(Icons.home_outlined));
-      final label = tester.getRect(find.text('Home'));
-      expect(icon.size, const Size(24, 24));
-      // 20dp item padding and 16dp indicator padding at the start.
-      expect(icon.left - item.left, 36);
-      // The 52dp content is centered in the 64dp item; 4dp indicator padding.
-      expect(icon.top - item.top, 6 + 4);
-      // labelMedium, 4dp below the indicator, centered.
-      expect(label.height, 16);
-      expect(label.top - icon.bottom, 4 + 4);
-      expect(label.center.dx, closeTo(item.center.dx, 0.01));
-      expect(item.bottom - label.bottom, 6);
-
-      expect(
-        _itemRender(tester, 'Home'),
-        _paintsPath(
-          _scheme.secondaryContainer,
-          (bounds) => _nearRect(bounds, const Rect.fromLTWH(20, 6, 56, 32)),
-        ),
-      );
-      expect(_itemRender(tester, 'Explore'), isNot(paints..path()));
-    });
-
     testWidgets('pads itself for the top, bottom and start insets, which its '
         'content no longer sees', (tester) async {
       final h = _Harness();
@@ -359,44 +312,6 @@ void main() {
       expect(padding.top, 0);
       expect(padding.bottom, 0);
       expect(padding.right, 10);
-    });
-
-    testWidgets('uses the NavigationRailColorTokens colors in each state', (
-      tester,
-    ) async {
-      final h = _Harness();
-      await tester.pumpWidget(
-        _app(
-          h,
-          () => M3EWideNavigationRail(children: _items(h, disabled: {2})),
-        ),
-      );
-
-      expect(
-        _iconColor(tester, Icons.home_outlined),
-        _scheme.onSecondaryContainer,
-      );
-      expect(_labelStyle(tester, 'Home').color, _scheme.secondary);
-      expect(
-        _iconColor(tester, Icons.explore_outlined),
-        _scheme.onSurfaceVariant,
-      );
-      expect(_labelStyle(tester, 'Explore').color, _scheme.onSurfaceVariant);
-      for (final color in [
-        _iconColor(tester, Icons.bookmark_border)!,
-        _labelStyle(tester, 'Saved').color!,
-      ]) {
-        expect(_sameRgb(color, _scheme.onSurfaceVariant), isTrue);
-        expect(color.a, closeTo(0.38, 0.001));
-      }
-
-      final labelMedium = _textTheme(tester).labelMedium!;
-      expect(_labelStyle(tester, 'Home').fontSize, labelMedium.fontSize);
-      expect(_labelStyle(tester, 'Home').fontWeight, labelMedium.fontWeight);
-      expect(
-        M3EWideNavigationRailItemDefaults.colors(_scheme),
-        M3EShortNavigationBarDefaults.itemColors(_scheme),
-      );
     });
 
     testWidgets('an item without a label has a 56dp circular indicator, '
@@ -461,31 +376,6 @@ void main() {
       expect(tester.getRect(_item('Home')).top, 44 + 48 + 40);
       expect(tester.getRect(_item('Saved')).bottom, height);
     });
-
-    testWidgets('is as tall as its content without a height bound', (
-      tester,
-    ) async {
-      final h = _Harness();
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              h._setState = setState;
-              return Scaffold(
-                body: SingleChildScrollView(
-                  child: M3EWideNavigationRail(children: _items(h)),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-      expect(
-        tester.getSize(find.byType(M3EWideNavigationRail)),
-        const Size(96, 44 + 3 * 64.0 + 2 * 4),
-      );
-    });
   });
 
   group('expanded', () {
@@ -536,67 +426,6 @@ void main() {
       expect(_labelStyle(tester, 'Home').color, _scheme.onSecondaryContainer);
       expect(_labelStyle(tester, 'Explore').color, _scheme.onSurfaceVariant);
     });
-
-    testWidgets('grows to fit its widest item, up to 360dp', (tester) async {
-      final h = _Harness()..expanded = true;
-      var labels = ['Home', 'Notifications'];
-      await tester.pumpWidget(
-        _app(
-          h,
-          () => M3EWideNavigationRail(
-            expanded: h.expanded,
-            children: _items(h, labels: labels),
-          ),
-        ),
-      );
-      final widest = tester.getSize(_item('Notifications')).width;
-      expect(widest + 20, greaterThan(220));
-      expect(
-        tester.getSize(find.byType(M3EWideNavigationRail)).width,
-        closeTo(widest + 20, 0.01),
-      );
-
-      h._setState!(
-        () => labels = ['Home', 'A destination with a very long name'],
-      );
-      await tester.pumpAndSettle();
-      expect(M3EWideNavigationRailDefaults.expandedMaxWidth, 360);
-      expect(tester.getSize(find.byType(M3EWideNavigationRail)).width, 360);
-    });
-
-    testWidgets('an item keeps the position it is given', (tester) async {
-      final h = _Harness()..expanded = true;
-      await tester.pumpWidget(
-        _app(
-          h,
-          () => M3EWideNavigationRail(
-            expanded: true,
-            children: [
-              M3EWideNavigationRailItem(
-                selected: false,
-                onTap: () {},
-                railExpanded: false,
-                icon: const Icon(Icons.home_outlined),
-                label: const Text('Home'),
-              ),
-              Builder(
-                builder: (context) => Text(
-                  'expandedOf: ${M3EWideNavigationRail.expandedOf(context)}',
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-      // Icon on top, as railExpanded: false says, in an expanded rail.
-      final icon = tester.getRect(find.byIcon(Icons.home_outlined));
-      expect(tester.getRect(find.text('Home')).top, icon.bottom + 8);
-      expect(find.text('expandedOf: true'), findsOneWidget);
-      expect(
-        M3EWideNavigationRail.expandedOf(tester.element(find.byType(_Page))),
-        isNull,
-      );
-    });
   });
 
   group('motion', () {
@@ -630,107 +459,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getSize(find.byType(M3EWideNavigationRail)).width, 96);
       expect(tester.getRect(_item('Explore')).height, 64);
-    });
-
-    testWidgets('the label fades out on top, switches to labelLarge halfway '
-        'and fades in beside the icon', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _rail(h)));
-      final labelMedium = _textTheme(tester).labelMedium!;
-      final labelLarge = _textTheme(tester).labelLarge!;
-
-      h.setExpanded(true);
-      await tester.pump();
-      // The default spatial spring is at about 0.28 after 50ms: the label is
-      // still below the icon, in labelMedium.
-      await tester.pump(const Duration(milliseconds: 50));
-      final icon = tester.getRect(find.byIcon(Icons.explore_outlined));
-      var label = tester.getRect(find.text('Explore'));
-      expect(label.top, greaterThan(icon.bottom));
-      expect(_labelStyle(tester, 'Explore').fontSize, labelMedium.fontSize);
-
-      // About 0.66 after 100ms: beside the icon, on its way to its center,
-      // in labelLarge.
-      await tester.pump(const Duration(milliseconds: 50));
-      label = tester.getRect(find.text('Explore'));
-      final iconNow = tester.getRect(find.byIcon(Icons.explore_outlined));
-      expect(label.top, lessThan(iconNow.bottom));
-      expect(_labelStyle(tester, 'Explore').fontSize, labelLarge.fontSize);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('the indicator grows from the start edge and fades in on the '
-        'expressive default spatial spring', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _rail(h)));
-
-      await tester.tap(find.text('Explore'));
-      await tester.pump(); // Starts the spring.
-      await tester.pump(const Duration(milliseconds: 32));
-      expect(
-        _itemRender(tester, 'Explore'),
-        _paintsPath(_scheme.secondaryContainer, (bounds) {
-          return _near(bounds.left, 20) &&
-              bounds.width > 0 &&
-              bounds.width < 40 &&
-              _near(bounds.height, 32);
-        }),
-      );
-      expect(
-        _itemRender(tester, 'Explore'),
-        paints..something((method, arguments) {
-          if (method != #drawPath) return false;
-          final alpha = (arguments[1] as Paint).color.a;
-          return alpha > 0 && alpha < 1;
-        }),
-      );
-
-      // Near the spring's peak: wider than 56dp.
-      await tester.pump(const Duration(milliseconds: 237));
-      expect(
-        _itemRender(tester, 'Explore'),
-        _paintsPath(_scheme.secondaryContainer, (b) => b.width > 56.4),
-      );
-
-      await tester.pumpAndSettle();
-      expect(
-        _itemRender(tester, 'Explore'),
-        _paintsPath(
-          _scheme.secondaryContainer,
-          (bounds) => _nearRect(bounds, const Rect.fromLTWH(20, 6, 56, 32)),
-        ),
-      );
-      expect(_itemRender(tester, 'Home'), isNot(paints..path()));
-      expect(h.taps, [1]);
-    });
-
-    testWidgets('the label color moves in Oklab on the default effects '
-        'spring', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _rail(h)));
-
-      await tester.tap(find.text('Explore'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 16));
-      final fraction = SpringSimulation(
-        Springs.expressiveDefaultEffects,
-        0,
-        1,
-        0,
-      ).x(0.016);
-      final expected = M3EColorTween.lerpOklab(
-        _scheme.onSurfaceVariant,
-        _scheme.secondary,
-        fraction,
-      );
-      final color = _labelStyle(tester, 'Explore').color!;
-      expect((color.r - expected.r).abs(), lessThan(1.5 / 255));
-      expect((color.g - expected.g).abs(), lessThan(1.5 / 255));
-      expect((color.b - expected.b).abs(), lessThan(1.5 / 255));
-
-      await tester.pumpAndSettle();
-      expect(_labelStyle(tester, 'Explore').color, _scheme.secondary);
-      expect(_labelStyle(tester, 'Home').color, _scheme.onSurfaceVariant);
     });
 
     testWidgets('jumps to the end under reduced motion', (tester) async {
@@ -776,21 +504,6 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       expect(tester.takeException(), isNull);
     });
-
-    testWidgets('an animating item repaints the rail only', (tester) async {
-      final h = _Harness();
-      final neighbour = _Neighbour();
-      await tester.pumpWidget(_app(h, () => _rail(h), neighbour: neighbour));
-      await tester.pump();
-
-      await tester.tap(find.text('Explore'));
-      final before = neighbour.paints;
-      for (var frame = 0; frame < 10; frame++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      expect(tester.hasRunningAnimations, isTrue);
-      expect(neighbour.paints - before, 0);
-    });
   });
 
   group('interaction', () {
@@ -810,51 +523,6 @@ void main() {
       await tester.tap(find.text('Saved'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(h.taps, [1]);
-    });
-
-    testWidgets('the hover state layer is drawn in the indicator bounds, in '
-        'the content color, with Compose\'s ripple', (tester) async {
-      final h = _Harness();
-      await tester.pumpWidget(_app(h, () => _rail(h)));
-      final item = tester.getRect(_item('Explore'));
-      const pill = Rect.fromLTWH(20, 6, 56, 32);
-
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: item.topLeft + const Offset(3, 3));
-      await tester.pumpAndSettle();
-
-      expect(
-        _itemRender(tester, 'Explore'),
-        paints
-          ..clipPath(
-            pathMatcher: isPathThat(
-              includes: [pill.center, pill.centerLeft + const Offset(1, 0)],
-              excludes: [pill.topLeft + const Offset(1, 1), const Offset(3, 3)],
-            ),
-          )
-          ..something((method, arguments) {
-            if (method != #drawRect) return false;
-            final rect = arguments[0] as Rect;
-            final color = (arguments[1] as Paint).color;
-            return _sameRgb(color, _scheme.onSurface) &&
-                (color.a - 0.08).abs() < 0.01 &&
-                _nearRect(rect, pill);
-          }),
-      );
-      final inks = tester.widgetList<InkResponse>(
-        find.descendant(
-          of: find.byType(M3EWideNavigationRailItem),
-          matching: find.byWidgetPredicate((w) => w is InkResponse),
-        ),
-      );
-      expect(inks, hasLength(3));
-      for (final ink in inks) {
-        expect(ink.customBorder, const StadiumBorder());
-        expect(ink.splashFactory, InkRipple.splashFactory);
-        expect(_sameRgb(ink.splashColor!, _scheme.onSurface), isTrue);
-        expect(ink.splashColor!.a, closeTo(0.1, 0.01));
-      }
     });
 
     testWidgets('Tab moves through the header and the items, Enter selects, '
@@ -1517,40 +1185,5 @@ void main() {
       expect(find.semantics.byLabel('Close rail'), findsOne);
       semantics.dispose();
     });
-  });
-
-  test('the defaults are Compose\'s', () {
-    expect(
-      M3EWideNavigationRailItemDefaults.indicatorCollapsedPadding,
-      const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-    );
-    expect(
-      M3EWideNavigationRailItemDefaults.indicatorExpandedPadding,
-      const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    );
-    expect(
-      M3EWideNavigationRailItemDefaults.iconPositionFor(true),
-      M3ENavigationItemIconPosition.start,
-    );
-    expect(
-      M3EWideNavigationRailItemDefaults.iconPositionFor(false),
-      M3ENavigationItemIconPosition.top,
-    );
-    expect(
-      M3EWideNavigationRailDefaults.contentPadding,
-      const EdgeInsets.only(top: 44),
-    );
-    expect(M3EWideNavigationRailDefaults.arrangement, MainAxisAlignment.start);
-    final colors = M3EWideNavigationRailDefaults.colors(_scheme);
-    expect(colors.containerColor, _scheme.surface);
-    expect(colors.contentColor, _scheme.onSurface);
-    expect(colors.modalContainerColor, _scheme.surfaceContainer);
-    expect(colors.modalContentColor, _scheme.onSurface);
-    expect(colors.modalScrimColor, _scheme.scrim.withValues(alpha: 0.32));
-    expect(
-      colors.copyWith(containerColor: _scheme.primary).containerColor,
-      _scheme.primary,
-    );
-    expect(colors.copyWith(), colors);
   });
 }

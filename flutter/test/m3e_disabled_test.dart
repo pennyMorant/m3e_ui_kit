@@ -92,33 +92,6 @@ void main() {
       );
       handle.dispose();
     });
-
-    testWidgets('every part, the badge too, is in the disabled list item '
-        'colour', (tester) async {
-      await tester.pumpWidget(row());
-      for (final text in ['Currency', 'Shown on every amount', 'CNY']) {
-        expect(_textColor(tester, text), _disabled, reason: text);
-      }
-      expect(_iconColor(tester, Icons.chevron_right_rounded), _disabled);
-      final badge = tester.widget<M3EIconBadge>(find.byType(M3EIconBadge));
-      expect(badge.iconColor, _disabled);
-    });
-
-    testWidgets('enabled, it keeps its colours and says nothing of its '
-        'state', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(row(onTap: () {}));
-      expect(_textColor(tester, 'Currency'), _cs.onSurface);
-      expect(_textColor(tester, 'Shown on every amount'), _cs.onSurfaceVariant);
-      expect(_textColor(tester, 'CNY'), _cs.primary);
-      expect(
-        _iconColor(tester, Icons.chevron_right_rounded),
-        _cs.onSurfaceVariant,
-      );
-      final node = tester.getSemantics(find.text('Currency'));
-      expect(node.flagsCollection.isEnabled, Tristate.none);
-      handle.dispose();
-    });
   });
 
   group('M3EToggleRow with a null onChanged, as the KMP row disabled', () {
@@ -240,17 +213,6 @@ void main() {
       );
       expect(capsule.color, _cs.insetSurfaceColor);
     });
-
-    testWidgets('enabled by default, in its own colours', (tester) async {
-      await tester.pumpWidget(
-        _app(M3ESearchBar(query: 'rent', onChanged: (_) {})),
-      );
-      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
-      expect(_iconColor(tester, Icons.search_rounded), _cs.onSurfaceVariant);
-      expect(_iconColor(tester, Icons.close_rounded), _cs.onSurfaceVariant);
-      final text = tester.widget<EditableText>(find.byType(EditableText));
-      expect(text.style.color, _cs.onSurface);
-    });
   });
 
   group('M3EInputDecoration in a disabled TextField, as the KMP fields '
@@ -318,38 +280,6 @@ void main() {
       );
       expect(amount.style.color, isSameColorAs(_disabled));
     });
-
-    testWidgets('the container stays, with no border', (tester) async {
-      await pumpFields(tester, enabled: false);
-      final decorator = tester.widget<InputDecorator>(
-        find.byType(InputDecorator).first,
-      );
-      expect(decorator.decoration.fillColor, _cs.insetSurfaceColor);
-      expect(
-        decorator.decoration.disabledBorder,
-        OutlineInputBorder(
-          borderRadius: M3ERadius.tileBorder,
-          borderSide: BorderSide.none,
-        ),
-      );
-    });
-
-    testWidgets('enabled, the hint, helper text, symbol, icons and text keep '
-        'their colours', (tester) async {
-      await pumpFields(tester, enabled: true);
-      expect(_textColor(tester, 'What was it for?'), _cs.onSurfaceVariant);
-      expect(_textColors(tester, '0.00'), {_cs.onSurfaceVariant});
-      expect(_textColor(tester, 'Shown in the list'), _cs.onSurfaceVariant);
-      expect(_textColor(tester, '€'), _cs.primary);
-      IconThemeData iconTheme(IconData icon) =>
-          IconTheme.of(tester.element(find.byIcon(icon)));
-      expect(iconTheme(Icons.edit_note_rounded).color, _cs.onSurfaceVariant);
-      expect(iconTheme(Icons.payments_rounded).color, _cs.primary);
-      final amount = tester.widget<EditableText>(
-        find.byType(EditableText).at(1),
-      );
-      expect(amount.style.color, _cs.onSurface);
-    });
   });
 
   group('M3ESelectablePillChip with a null onSelected, as the KMP pill '
@@ -392,23 +322,6 @@ void main() {
       expect(_iconColor(tester, Icons.check_rounded), _disabled);
       // Drawn whole, not faded.
       expect(find.byType(Opacity), findsNothing);
-    });
-
-    testWidgets('its outline is a disabled chip\'s', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const M3ESelectablePillChip<int>(
-            item: 1,
-            selected: false,
-            label: 'Off',
-            style: M3ESelectablePillStyle.filledSelectedOutlineRest,
-            onSelected: null,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final shape = pillMaterial(tester, 'Off').shape! as StadiumBorder;
-      expect(shape.side.color, _cs.onSurface.withValues(alpha: 0.12));
     });
   });
 

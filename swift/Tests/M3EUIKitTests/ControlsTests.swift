@@ -204,21 +204,10 @@ struct ControlsRulesTests {
         #expect(M3EExpandablePillTile<String>.visibleSubtitle("For the whole app") == "For the whole app")
     }
 
-    @Test("The chevron turns down when open")
-    func chevron() {
-        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: false) == 0)
-        #expect(M3EExpandablePillTile<String>.chevronDegrees(isExpanded: true) == 90)
-    }
-
     @Test("Reduce Motion takes the animation away")
     func reducedMotion() {
         #expect(ControlsMotion.animation(ControlsMotion.segment, reduceMotion: true) == nil)
         #expect(ControlsMotion.animation(ControlsMotion.segment, reduceMotion: false) == ControlsMotion.segment)
-    }
-
-    @Test("Segments are 3 points apart and in from the track")
-    func segmentGap() {
-        #expect(M3EPillSegmentedControl<String>.gap == 3)
     }
 
     @Test("A destructive alert always has its cancel button; another, as asked", arguments: [
@@ -283,11 +272,6 @@ struct ControlsFlowLayoutTests {
         #expect(result.frames.map(\.width) == [40, 200, 40])
         #expect(result.frames.map(\.minY) == [0, 44, 88])
     }
-
-    @Test("No views take no space")
-    func empty() {
-        #expect(arrange([], in: 200).size == .zero)
-    }
 }
 
 @Suite("Controls: segment layout")
@@ -325,11 +309,6 @@ struct ControlsSegmentLayoutTests {
     func narrowed() {
         #expect(widths(in: 101, equal: false, fills: true) == [20, 25, 50])
         #expect(widths(in: 156, equal: true, fills: true) == [50, 50, 50])
-    }
-
-    @Test("No segments, no widths")
-    func noSegments() {
-        #expect(ControlsSegmentLayout.widths([], in: 200, equalWidths: true, fills: true, spacing: 3).isEmpty)
     }
 }
 

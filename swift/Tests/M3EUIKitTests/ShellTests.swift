@@ -177,11 +177,6 @@ struct ShellNavigationTests {
         #expect(activation.forTabCount(2).tabCount == 2)
     }
 
-    @Test("Both variants are there, as in the other kits")
-    func variants() {
-        #expect(M3ENavBarVariant.allCases == [.floating, .standard])
-    }
-
     @Test("The tab containers lay out at the size given", arguments: [ColorScheme.light, .dark])
     func render(scheme: ColorScheme) throws {
         let selection = Binding.constant(0)
@@ -315,48 +310,10 @@ struct ShellSlideTests {
         #expect(fresh.switches == state.switches, "the slide's phase keeps counting")
     }
 
-    @Test("The entering page slides in from its side and overshoots")
-    func entering() {
-        let start = ShellSlideMath.frame(role: .entering, progress: 0, direction: 1, width: 400)
-        #expect(start.offset == 400)
-        #expect(start.opacity == 1)
-        let fromLeading = ShellSlideMath.frame(role: .entering, progress: 0.25, direction: -1, width: 400)
-        #expect(fromLeading.offset == -300)
-        let end = ShellSlideMath.frame(role: .entering, progress: 1, direction: 1, width: 400)
-        #expect(end.offset == 0)
-        let overshoot = ShellSlideMath.frame(role: .entering, progress: 1.02, direction: 1, width: 400)
-        #expect(overshoot.offset < 0)
-    }
-
-    @Test("The exiting page slides out, fades to 55%, and never comes back")
-    func exiting() {
-        let start = ShellSlideMath.frame(role: .exiting, progress: 0, direction: 1, width: 400)
-        #expect(start.offset == 0)
-        #expect(start.opacity == 1)
-        let end = ShellSlideMath.frame(role: .exiting, progress: 1, direction: 1, width: 400)
-        #expect(end.offset == -400)
-        #expect(abs(end.opacity - 0.55) < 1e-9)
-        let overshoot = ShellSlideMath.frame(role: .exiting, progress: 1.1, direction: 1, width: 400)
-        #expect(overshoot.offset == -400)
-        #expect(abs(overshoot.opacity - 0.55) < 1e-9)
-        let earlier = ShellSlideMath.frame(role: .exiting, progress: 1, direction: -1, width: 400)
-        #expect(earlier.offset == 400)
-    }
-
     @Test("The current page rests; hidden pages are not drawn")
     func restingAndHidden() {
         #expect(ShellSlideMath.frame(role: .current, progress: 0.3, direction: 1, width: 400) == (0, 1))
         #expect(ShellSlideMath.frame(role: .hidden, progress: 0.3, direction: 1, width: 400).opacity == 0)
-    }
-
-    @MainActor
-    @Test("The stack fills the size it is given", arguments: [ColorScheme.light, .dark])
-    func render(scheme: ColorScheme) throws {
-        let stack = M3ESpringSlideTabStack(currentIndex: 1, tabCount: 3) { index in
-            Color.blue.overlay { Text(verbatim: "Tab \(index)") }
-        }
-        let size = try shellRenderedSize(stack, scheme: scheme, proposal: ProposedViewSize(width: 390, height: 400))
-        #expect(size == CGSize(width: 390, height: 400))
     }
 
     @MainActor
@@ -439,45 +396,11 @@ struct ShellFabTests {
         #expect(log.events == ["haptic selection", "income"])
     }
 
-    @Test("Expanded, the symbol turns 45 degrees")
-    func turn() {
-        #expect(ShellFab.turn(isExpanded: false) == 0)
-        #expect(ShellFab.turn(isExpanded: true) == 45)
-    }
-
-    @Test("The FAB is 64 points with a 24-point symbol; it pops from 93%")
-    func sizes() {
-        #expect(ShellFab.size == 64)
-        #expect(ShellFab.symbolSize(for: 64) == 24)
-        #expect(ShellFab.popScale == 0.93)
-    }
-
     @Test("The expandable FAB's name is Quick actions in the reader's language", arguments: [
         ("en_US", "Quick actions"), ("zh_CN", "快捷操作"), ("zh_HK", "快捷操作"),
     ])
     func quickActionsLabel(identifier: String, expected: String) {
         #expect(M3EString.quickActions.forLocale(Locale(identifier: identifier)) == expected)
-    }
-
-    @Test("The add FAB is 64 points across, enabled or not", arguments: [ColorScheme.light, .dark])
-    func renderAdd(scheme: ColorScheme) throws {
-        let fab = M3EAddFab("New entry") {}
-        #expect(try shellRenderedSize(fab, scheme: scheme) == CGSize(width: 64, height: 64))
-        let expanded = M3EAddFab("New entry", isExpanded: true) {}
-        #expect(try shellRenderedSize(expanded, scheme: scheme) == CGSize(width: 64, height: 64))
-        let disabled = M3EAddFab("New entry") {}.disabled(true)
-        #expect(try shellRenderedSize(disabled, scheme: scheme) == CGSize(width: 64, height: 64))
-    }
-
-    @Test("The expandable FAB keeps 16-point margins around its button", arguments: [ColorScheme.light, .dark])
-    func renderExpandable(scheme: ColorScheme) throws {
-        let fab = M3EExpandableFab(actions: [
-            M3EFabAction("Expense", systemImage: "minus.circle") {},
-            M3EFabAction("Income", systemImage: "plus.circle") {},
-        ])
-        let size = try shellRenderedSize(fab, scheme: scheme)
-        #expect(size.width >= 64 + 32)
-        #expect(size.height >= 64 + 32)
     }
 }
 

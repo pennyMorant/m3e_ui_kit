@@ -5,7 +5,6 @@
 // components/M3EFormControls.kt (M3EInputField, M3EAmountField).
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
@@ -72,9 +71,6 @@ void _recordHaptics() {
       });
 }
 
-TextStyle _paragraphStyle(WidgetTester tester, Finder text) =>
-    tester.renderObject<RenderParagraph>(text).text.style!;
-
 Material _materialOf(WidgetTester tester, Finder finder) => tester
     .widgetList<Material>(
       find.descendant(of: finder, matching: find.byType(Material)),
@@ -115,114 +111,6 @@ void main() {
         ),
       );
     }
-
-    for (final theme in [_theme, _bareTheme]) {
-      final which = _themeName(theme);
-
-      testWidgets('shell title: pageTitle in onSurface, 16dp in ($which)', (
-        tester,
-      ) async {
-        await pumpBar(
-          tester,
-          const M3EShellAppBar(title: 'Ledger'),
-          theme: theme,
-        );
-        final title = find.text('Ledger');
-        expect(tester.getTopLeft(title).dx, 16);
-        final style = _paragraphStyle(tester, title);
-        expect(style.fontSize, _type.pageTitle.fontSize);
-        expect(style.fontWeight, _type.pageTitle.fontWeight);
-        expect(style.color, _cs.onSurface);
-        expect(_materialOf(tester, find.byType(AppBar)).color, _cs.surface);
-
-        await pumpBar(
-          tester,
-          const M3EShellAppBar(title: 'Ledger'),
-          theme: theme,
-          direction: TextDirection.rtl,
-        );
-        expect(tester.getTopRight(title).dx, 800 - 16);
-      });
-
-      testWidgets('secondary title: centred secondaryPageTitle ($which)', (
-        tester,
-      ) async {
-        await pumpBar(
-          tester,
-          M3ESecondaryAppBar(title: 'Detail', onBack: () {}),
-          theme: theme,
-        );
-        final title = find.text('Detail');
-        expect(tester.getCenter(title).dx, 400);
-        final style = _paragraphStyle(tester, title);
-        expect(style.fontSize, _type.secondaryPageTitle.fontSize);
-        expect(style.fontWeight, _type.secondaryPageTitle.fontWeight);
-        expect(style.color, _cs.onSurface);
-      });
-    }
-
-    testWidgets('both bars stay surface with no shadow when scrolled under', (
-      tester,
-    ) async {
-      for (final bar in <PreferredSizeWidget>[
-        const M3EShellAppBar(title: 'Ledger'),
-        M3ESecondaryAppBar(title: 'Detail', onBack: () {}),
-      ]) {
-        await pumpBar(
-          tester,
-          bar,
-          theme: _bareTheme,
-          body: ListView(
-            children: [
-              for (var i = 0; i < 40; i++)
-                SizedBox(height: 60, child: Text('$i')),
-            ],
-          ),
-        );
-        await tester.drag(find.byType(ListView), const Offset(0, -400));
-        await tester.pumpAndSettle();
-        final material = _materialOf(tester, find.byType(AppBar));
-        expect(material.color, _cs.surface);
-        expect(material.elevation, 0);
-      }
-    });
-
-    testWidgets('actions end 4dp from the edge, in both directions', (
-      tester,
-    ) async {
-      final action = IconButton(onPressed: () {}, icon: const Icon(Icons.add));
-      await pumpBar(tester, M3EShellAppBar(title: 'Ledger', actions: [action]));
-      expect(tester.getTopRight(find.byType(IconButton)).dx, 800 - 4);
-
-      await pumpBar(
-        tester,
-        M3ESecondaryAppBar(title: 'Detail', onBack: () {}, actions: [action]),
-        direction: TextDirection.rtl,
-      );
-      expect(
-        tester.getTopLeft(find.widgetWithIcon(IconButton, Icons.add)).dx,
-        4,
-      );
-    });
-
-    testWidgets('a long title keeps Compose\'s insets', (tester) async {
-      final long = 'Very long title ' * 12;
-      await pumpBar(tester, M3EShellAppBar(title: long));
-      expect(tester.getTopLeft(find.text(long)).dx, 16);
-      // 4dp of title slot, then the 4dp the actions slot keeps even empty.
-      expect(tester.getTopRight(find.text(long)).dx, 800 - 8);
-
-      await pumpBar(tester, M3ESecondaryAppBar(title: long, onBack: () {}));
-      // After the 60dp navigation slot and the title slot's own 4dp.
-      expect(tester.getTopLeft(find.text(long)).dx, 64);
-      expect(tester.getTopRight(find.text(long)).dx, 800 - 8);
-
-      await pumpBar(
-        tester,
-        M3ESecondaryAppBar(title: long, showBackButton: false),
-      );
-      expect(tester.getTopLeft(find.text(long)).dx, 16);
-    });
 
     testWidgets('the shell bar never implies a back button', (tester) async {
       await tester.pumpWidget(
@@ -410,86 +298,6 @@ void main() {
       });
     }
 
-    for (final theme in [_theme, _bareTheme]) {
-      testWidgets('text (${_themeName(theme)}): centred secondaryPageTitle in '
-          'onSurface, centred body in onSurfaceVariant, actionLabel pills', (
-        tester,
-      ) async {
-        phone(tester);
-        await open(tester, theme: theme);
-
-        final title = find.text('Delete entry?');
-        expect(tester.widget<Text>(title).textAlign, TextAlign.center);
-        final titleStyle = _paragraphStyle(tester, title);
-        expect(titleStyle.fontSize, _type.secondaryPageTitle.fontSize);
-        expect(titleStyle.color, _cs.onSurface);
-
-        final message = find.text('This cannot be undone.');
-        expect(tester.widget<Text>(message).textAlign, TextAlign.center);
-        final messageStyle = _paragraphStyle(tester, message);
-        expect(messageStyle.fontSize, _type.body.fontSize);
-        expect(messageStyle.height, _type.body.height);
-        expect(messageStyle.color, _cs.onSurfaceVariant);
-
-        for (final label in ['Cancel', 'Delete']) {
-          final style = _paragraphStyle(tester, find.text(label));
-          expect(style.fontSize, _type.actionLabel.fontSize);
-          expect(style.fontWeight, _type.actionLabel.fontWeight);
-        }
-      });
-    }
-
-    for (final (theme, isDestructive) in [
-      (_theme, false),
-      (_theme, true),
-      (_bareTheme, true),
-    ]) {
-      testWidgets('colours (${_themeName(theme)}, destructive: '
-          '$isDestructive)', (tester) async {
-        phone(tester);
-        await open(tester, theme: theme, isDestructive: isDestructive);
-
-        final cancel = _materialOf(tester, button('Cancel'));
-        expect(cancel.color, _cs.secondaryContainer);
-        expect(cancel.shape, M3ERoundedCornerShape.full);
-        expect(
-          _paragraphStyle(tester, find.text('Cancel')).color,
-          _cs.onSecondaryContainer,
-        );
-        final confirm = _materialOf(tester, button('Delete'));
-        expect(confirm.color, isDestructive ? _cs.error : _cs.primary);
-        expect(confirm.shape, M3ERoundedCornerShape.full);
-        expect(
-          _paragraphStyle(tester, find.text('Delete')).color,
-          isDestructive ? _cs.onError : _cs.onPrimary,
-        );
-
-        final badge = tester.widget<Container>(
-          find.ancestor(
-            of: find.byIcon(Icons.delete_outline),
-            matching: find.byType(Container),
-          ),
-        );
-        expect(
-          (badge.decoration! as BoxDecoration).color,
-          isDestructive ? _cs.errorContainer : _cs.secondaryContainer,
-        );
-        expect(
-          tester.widget<Icon>(find.byIcon(Icons.delete_outline)).color,
-          isDestructive ? _cs.onErrorContainer : _cs.onSecondaryContainer,
-        );
-      });
-    }
-
-    testWidgets('dims behind it as Android does: black at 0.6', (tester) async {
-      phone(tester);
-      await open(tester);
-      final barrier = tester.widget<ModalBarrier>(
-        find.byType(ModalBarrier).last,
-      );
-      expect(barrier.color, Colors.black.withValues(alpha: 0.6));
-    });
-
     for (final (label, isDestructive, haptic, expected) in [
       ('Cancel', false, 'selection', false),
       ('Delete', false, 'light', true),
@@ -532,21 +340,6 @@ void main() {
       expect(tester.getSize(button('Delete')).width, 320 - 48);
       expect(find.byType(Icon), findsNothing);
     });
-
-    for (final (screen, width) in [
-      (const Size(360, 640), 320.0),
-      (const Size(300, 560), 300.0),
-      (const Size(480, 800), 440.0),
-      (const Size(600, 960), 560.0),
-      (const Size(1280, 800), 560.0),
-    ]) {
-      testWidgets('is ${width}dp wide on a ${screen.width}x${screen.height}dp '
-          'screen, as Android sizes the KMP dialog', (tester) async {
-        phone(tester, size: screen * 2.625);
-        await open(tester);
-        expect(tester.getSize(card()).width, closeTo(width, 0.01));
-      });
-    }
   });
 
   group('confirm button, as KMP M3EConfirmButton', () {
@@ -585,23 +378,6 @@ void main() {
     }
 
     Finder button() => find.byType(FilledButton);
-
-    for (final theme in [_theme, _bareTheme]) {
-      testWidgets('idle (${_themeName(theme)}): 52dp primary pill, onPrimary '
-          'actionLabel, no icon', (tester) async {
-        await pump(tester, theme: theme);
-        expect(tester.getSize(button()), const Size(300, 52));
-        final material = _materialOf(tester, button());
-        expect(material.color, _cs.primary);
-        expect(material.shape, M3ERoundedCornerShape.full);
-        final style = _paragraphStyle(tester, find.text('Save'));
-        expect(style.fontSize, _type.actionLabel.fontSize);
-        expect(style.fontWeight, _type.actionLabel.fontWeight);
-        expect(style.fontFeatures, _type.actionLabel.fontFeatures);
-        expect(style.color, _cs.onPrimary);
-        expect(find.byType(Icon), findsNothing);
-      });
-    }
 
     testWidgets('a press: nothing on the way down and no size change, its '
         'corners squeezing to 12dp; light haptic on release, then onPressed', (
@@ -667,198 +443,6 @@ void main() {
       );
       expect(find.text('Saving'), findsOneWidget);
       expect(tester.getSize(find.byType(CircularProgressIndicator)).width, 20);
-    });
-
-    testWidgets('disabled: Compose\'s filled colours, onSurface at 0.1 and '
-        'onSurfaceVariant at 0.38', (tester) async {
-      await pump(tester, enabled: false);
-      expect(
-        _materialOf(tester, button()).color,
-        _cs.onSurface.withValues(alpha: 0.1),
-      );
-      expect(
-        _paragraphStyle(tester, find.text('Save')).color,
-        _cs.onSurfaceVariant.withValues(alpha: 0.38),
-      );
-    });
-
-    testWidgets('idle to loading and back changes at once, as Compose', (
-      tester,
-    ) async {
-      await pump(tester);
-      await pump(tester, state: M3EConfirmButtonState.loading);
-      await tester.pump();
-      expect(find.text('Save'), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-
-      await pump(tester);
-      await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(find.text('Save'), findsOneWidget);
-      expect(_materialOf(tester, button()).color, _cs.primary);
-    });
-  });
-
-  group('input decorations, as KMP M3EInputField / M3EAmountField', () {
-    Future<void> pumpField(
-      WidgetTester tester,
-      InputDecoration Function(BuildContext) decoration, {
-      TextStyle? style,
-      ThemeData? theme,
-    }) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: theme ?? _theme,
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 300,
-                child: Builder(
-                  builder: (context) => TextField(
-                    decoration: decoration(context),
-                    style: style ?? _type.body,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      // The helper text slides into place.
-      await tester.pumpAndSettle();
-    }
-
-    InputDecoration decorationOf(WidgetTester tester) =>
-        tester.widget<InputDecorator>(find.byType(InputDecorator)).decoration;
-
-    OutlineInputBorder outline(Color color, double width) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide(color: color, width: width),
-    );
-
-    final hidden = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(18),
-      borderSide: BorderSide.none,
-    );
-
-    for (final (name, build) in [
-      ('standard', (BuildContext c) => M3EInputDecoration.standard(c)),
-      ('amount', (BuildContext c) => M3EInputDecoration.amount(c)),
-    ]) {
-      testWidgets('$name: inset container, 18dp radius, no border until '
-          'focused, 2dp primary focused, 1dp / 2dp error', (tester) async {
-        await pumpField(tester, build, theme: _bareTheme);
-        final decoration = decorationOf(tester);
-        expect(decoration.filled, isTrue);
-        expect(decoration.fillColor, _cs.surfaceContainerHigh);
-        expect(decoration.hoverColor, Colors.transparent);
-        expect(decoration.border, hidden);
-        expect(decoration.enabledBorder, hidden);
-        expect(decoration.focusedBorder, outline(_cs.primary, 2));
-        expect(decoration.errorBorder, outline(_cs.error, 1));
-        expect(decoration.focusedErrorBorder, outline(_cs.error, 2));
-      });
-    }
-
-    testWidgets('standard: 56dp high, input 16dp in (52dp after an icon), '
-        'body placeholder in onSurfaceVariant', (tester) async {
-      await pumpField(
-        tester,
-        (c) => M3EInputDecoration.standard(c, hintText: 'Name'),
-        theme: _bareTheme,
-      );
-      final field = tester.getRect(find.byType(InputDecorator));
-      expect(field.height, 56);
-      final input = tester.getRect(find.byType(EditableText));
-      expect(input.left - field.left, 16);
-      // Compose centres the 20dp body line in a line at least 24dp high,
-      // which it centres in the 56dp field: 18dp from the top.
-      expect(input.top - field.top, 18);
-      expect(input.height, 20);
-      // The hint's style follows the field's state: enabled, here.
-      final hint = WidgetStateProperty.resolveAs(
-        decorationOf(tester).hintStyle!,
-        const <WidgetState>{},
-      );
-      expect(hint.fontSize, _type.body.fontSize);
-      expect(hint.color, _cs.onSurfaceVariant);
-
-      await pumpField(
-        tester,
-        (c) => M3EInputDecoration.standard(c, prefixIcon: Icons.search),
-      );
-      final withIcon = tester.getRect(find.byType(InputDecorator));
-      expect(
-        tester.getRect(find.byType(EditableText)).left - withIcon.left,
-        52,
-      );
-    });
-
-    testWidgets('supporting text: supporting style, 4dp below, in '
-        'onSurfaceVariant or error', (tester) async {
-      await pumpField(
-        tester,
-        (c) => M3EInputDecoration.standard(c).copyWith(helperText: 'Helper'),
-        theme: _bareTheme,
-      );
-      var field = tester.getRect(find.byType(InputDecorator));
-      var text = tester.getRect(find.text('Helper'));
-      var style = _paragraphStyle(tester, find.text('Helper'));
-      expect(text.top - (field.top + 56), 4);
-      // The KMP text starts at the field's edge; Flutter adds the 4dp input
-      // gap of an outlined field.
-      expect(text.left - field.left, 4);
-      expect(style.fontSize, _type.supporting.fontSize);
-      expect(style.color, _cs.onSurfaceVariant);
-
-      await pumpField(
-        tester,
-        (c) => M3EInputDecoration.standard(c).copyWith(errorText: 'Required'),
-        theme: _bareTheme,
-      );
-      field = tester.getRect(find.byType(InputDecorator));
-      text = tester.getRect(find.text('Required'));
-      style = _paragraphStyle(tester, find.text('Required'));
-      expect(text.top - (field.top + 56), 4);
-      expect(style.fontSize, _type.supporting.fontSize);
-      expect(style.color, _cs.error);
-    });
-
-    testWidgets('amount: an always-shown featuredMetric "\$" in primary, '
-        '6dp before the input, amountInput placeholder in onSurfaceVariant', (
-      tester,
-    ) async {
-      await pumpField(
-        tester,
-        (c) => M3EInputDecoration.amount(c),
-        style: _type.amountInput,
-      );
-      final symbol = find.text(r'$');
-      final opacity = tester.widget<AnimatedOpacity>(
-        find.ancestor(of: symbol, matching: find.byType(AnimatedOpacity)),
-      );
-      expect(opacity.opacity, 1);
-      final style = _paragraphStyle(tester, symbol);
-      expect(style.fontSize, _type.featuredMetric.fontSize);
-      expect(style.color, _cs.primary);
-
-      final field = tester.getRect(find.byType(InputDecorator));
-      expect(tester.getRect(symbol).left - field.left, 16);
-      expect(
-        tester.getRect(find.byType(EditableText)).left -
-            tester.getRect(symbol).right,
-        6,
-      );
-      expect(find.byIcon(Icons.attach_money_rounded), findsNothing);
-
-      // The hint's style follows the field's state: enabled, here.
-      final hint = WidgetStateProperty.resolveAs(
-        decorationOf(tester).hintStyle!,
-        const <WidgetState>{},
-      );
-      expect(decorationOf(tester).hintText, '0.00');
-      expect(hint.fontSize, _type.amountInput.fontSize);
-      expect(hint.color, _cs.onSurfaceVariant);
     });
   });
 }

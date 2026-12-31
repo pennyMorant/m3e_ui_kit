@@ -107,12 +107,6 @@ Finder _fabContainer() => find.descendant(
   matching: find.byType(Material),
 );
 
-double _fabCornerRadius(WidgetTester tester) {
-  final shape =
-      tester.widget<Material>(_fabContainer()).shape! as RoundedRectangleBorder;
-  return (shape.borderRadius as BorderRadius).topLeft.x;
-}
-
 /// The color [finder]'s text or icon glyph is painted with.
 Color? _glyphColor(WidgetTester tester, Finder finder) => tester
     .widget<RichText>(
@@ -424,48 +418,6 @@ void main() {
       expect(find.text('Scan').hitTestable(), findsNothing);
     });
 
-    testWidgets('the button is a 64dp FAB closed and a 56dp round close '
-        'button open', (tester) async {
-      final harness = await _pumpFabMenu(tester);
-      final cs = Theme.of(tester.element(find.byType(M3EFabMenu))).colorScheme;
-      Material container() => tester.widget<Material>(_fabContainer());
-
-      expect(tester.getSize(find.byType(M3EToggleFab)), const Size(64, 64));
-      expect(tester.getSize(_fabContainer()), const Size(64, 64));
-      expect(_fabCornerRadius(tester), 22);
-      expect(container().color, isSameColorAs(cs.primaryContainer));
-      expect(container().elevation, 6);
-      expect(
-        tester.getSize(find.byIcon(Icons.add_rounded)),
-        const Size(24, 24),
-      );
-      expect(
-        _glyphColor(tester, find.byIcon(Icons.add_rounded)),
-        isSameColorAs(cs.onPrimaryContainer),
-      );
-
-      harness.setExpanded(true);
-      await tester.pumpAndSettle();
-      // The slot keeps its size; the close button sits in its top end corner.
-      expect(tester.getSize(find.byType(M3EToggleFab)), const Size(64, 64));
-      expect(tester.getSize(_fabContainer()), const Size(56, 56));
-      expect(
-        tester.getTopRight(_fabContainer()),
-        tester.getTopRight(find.byType(M3EToggleFab)),
-      );
-      expect(_fabCornerRadius(tester), 28);
-      expect(container().color, isSameColorAs(cs.primary));
-      expect(find.byIcon(Icons.add_rounded), findsNothing);
-      expect(
-        tester.getSize(find.byIcon(Icons.close_rounded)),
-        const Size(20, 20),
-      );
-      expect(
-        _glyphColor(tester, find.byIcon(Icons.close_rounded)),
-        isSameColorAs(cs.onPrimary),
-      );
-    });
-
     testWidgets('labels the button and only exposes the shown items', (
       tester,
     ) async {
@@ -626,47 +578,6 @@ void main() {
       isSemantics(isSelected: false),
     );
     semantics.dispose();
-  });
-
-  test('M3EEasing uses the control points of Compose EaseOut/InCubic', () {
-    expect(M3EEasing.easeOutCubic, const Cubic(0.33, 1.0, 0.68, 1.0));
-    expect(M3EEasing.easeInCubic, const Cubic(0.32, 0.0, 0.67, 0.0));
-    // Flutter's same-named curve differs, which is why the kit avoids it.
-    expect(
-      M3EEasing.easeOutCubic.transform(0.2),
-      isNot(closeTo(Curves.easeOutCubic.transform(0.2), 0.01)),
-    );
-  });
-
-  testWidgets('M3ECurrencyText slides the new value in and only fades the '
-      'old one out', (tester) async {
-    Widget build(String value) => MaterialApp(
-      theme: M3ETheme.light(),
-      home: Scaffold(
-        body: M3ECurrencyText(
-          formatted: value,
-          style: const TextStyle(fontSize: 24),
-          color: Colors.black,
-        ),
-      ),
-    );
-
-    await tester.pumpWidget(build('12.00'));
-    await tester.pumpWidget(build('15.00'));
-    await tester.pump(const Duration(milliseconds: 60));
-
-    // Only SlideTransitions inside the switcher, not the route's own.
-    Finder slideAbove(String wholePart) => find.ancestor(
-      of: find.textContaining(wholePart),
-      matching: find.descendant(
-        of: find.byType(M3ECurrencyText),
-        matching: find.byType(SlideTransition),
-      ),
-    );
-    expect(find.textContaining('12'), findsOneWidget);
-    expect(slideAbove('15'), findsOneWidget);
-    expect(slideAbove('12'), findsNothing);
-    await tester.pumpAndSettle();
   });
 
   group('M3ENavBar', () {

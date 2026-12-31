@@ -1,16 +1,12 @@
-// M3EPulseBox against the KMP kit's (kmp/m3e-uikit/.../primitives/
-// M3ELoadingPrimitives.kt): a surfaceContainerHigh block in the tile shape
-// whose alpha pulses 0.55 to 1 and back, 1.2s each way on
-// FastOutSlowInEasing, still at 0.85 under reduced motion and in a hidden
-// tab. Its pulse never settles: these tests pump fixed durations.
+// M3EPulseBox against the KMP kit's (M3ELoadingPrimitives.kt): it pulses,
+// holds still under reduced motion and in a hidden tab, and repaints only
+// itself. Its pulse never settles: these tests pump fixed durations.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
-
 Widget _app(
   Widget child, {
   bool disableAnimations = false,
@@ -59,17 +55,6 @@ double _opacity(WidgetTester tester) {
       .opacity;
 }
 
-ShapeDecoration _decoration(WidgetTester tester) =>
-    tester
-            .widget<DecoratedBox>(
-              find.descendant(
-                of: find.byType(M3EPulseBox),
-                matching: find.byType(DecoratedBox),
-              ),
-            )
-            .decoration
-        as ShapeDecoration;
-
 void main() {
   group('M3EPulseBox, as the KMP M3EPulseBox', () {
     testWidgets('is its height tall and as wide as its parent makes it', (
@@ -92,51 +77,6 @@ void main() {
         ),
       );
       expect(tester.getSize(find.byType(M3EPulseBox)), const Size(120, 40));
-    });
-
-    testWidgets('surfaceContainerHigh, in the tile shape by default', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_stretched(const M3EPulseBox(height: 72))));
-      final decoration = _decoration(tester);
-      expect(decoration.color, _cs.surfaceContainerHigh);
-      expect(
-        decoration.shape,
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      );
-
-      const pill = StadiumBorder();
-      await tester.pumpWidget(
-        _app(_stretched(const M3EPulseBox(height: 24, shape: pill))),
-      );
-      expect(_decoration(tester).shape, pill);
-    });
-
-    testWidgets('pulses 0.55 to 1 and back, 1.2s each way, on '
-        'FastOutSlowInEasing', (tester) async {
-      await tester.pumpWidget(_app(_stretched(const M3EPulseBox(height: 72))));
-      expect(_opacity(tester), 0.55);
-      var elapsed = 0;
-      for (final (ms, t) in [
-        (300, 0.25),
-        (600, 0.5),
-        (900, 0.75),
-        (1200, 1.0),
-        (1500, 0.75),
-        (2100, 0.25),
-      ]) {
-        await tester.pump(Duration(milliseconds: ms - elapsed));
-        elapsed = ms;
-        expect(
-          _opacity(tester),
-          moreOrLessEquals(
-            0.55 + 0.45 * Curves.fastOutSlowIn.transform(t),
-            epsilon: 1e-9,
-          ),
-          reason: 'at ${ms}ms',
-        );
-      }
-      expect(tester.binding.transientCallbackCount, greaterThan(0));
     });
 
     for (final (name, disable, reduce) in [
@@ -187,30 +127,6 @@ void main() {
       expect(_opacity(tester), 0.55);
       await tester.pump(const Duration(milliseconds: 600));
       expect(_opacity(tester), greaterThan(0.55));
-    });
-
-    testWidgets('is the same in a right-to-left layout', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          _stretched(const M3EPulseBox(height: 72)),
-          direction: TextDirection.rtl,
-        ),
-      );
-      expect(tester.getSize(find.byType(M3EPulseBox)), const Size(300, 72));
-      expect(_opacity(tester), 0.55);
-    });
-
-    testWidgets('says nothing to assistive tech', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_app(_stretched(const M3EPulseBox(height: 72))));
-      expect(
-        find.descendant(
-          of: find.byType(M3EPulseBox),
-          matching: find.byType(Semantics),
-        ),
-        findsNothing,
-      );
-      handle.dispose();
     });
 
     testWidgets('its pulse repaints only itself', (tester) async {

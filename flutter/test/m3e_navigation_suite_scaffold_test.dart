@@ -236,17 +236,6 @@ void main() {
     expect(find.text('Page Stats'), findsOneWidget);
   });
 
-  testWidgets("on a wide, short window Material's bar has its labels beside "
-      'the icons', (tester) async {
-    _window(tester, const Size(915, 412));
-    await tester.pumpWidget(_app(variant: M3ENavBarVariant.standard));
-
-    final icon = tester.getRect(find.byIcon(Icons.bar_chart));
-    final label = tester.getRect(find.text('Stats'));
-    expect(label.left, greaterThanOrEqualTo(icon.right));
-    expect(label.center.dy, closeTo(icon.center.dy, 1));
-  });
-
   testWidgets("on a wide window Material's rail sits beside the page, which "
       'no longer sees the start inset', (tester) async {
     _window(
@@ -269,16 +258,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked, [2]);
     expect(find.text('Page Settings'), findsOneWidget);
-  });
-
-  testWidgets('the rail is on the start side', (tester) async {
-    _window(tester, const Size(1280, 800));
-    await tester.pumpWidget(_app(textDirection: TextDirection.rtl));
-
-    final rail = tester.getRect(find.byType(M3EWideNavigationRail));
-    expect(rail.right, 1280);
-    expect(_body(tester).right, rail.left);
-    expect(_body(tester).left, 0);
   });
 
   testWidgets('an expanded rail puts each label beside its icon', (

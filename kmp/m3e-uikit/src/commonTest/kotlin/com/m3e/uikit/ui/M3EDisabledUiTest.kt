@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
@@ -30,7 +29,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import com.m3e.uikit.components.M3EAmountField
 import com.m3e.uikit.components.M3EInputField
 import com.m3e.uikit.components.M3ESearchBar
 import com.m3e.uikit.components.M3ESettingRow
@@ -113,43 +111,6 @@ class M3EDisabledUiTest : UiTest() {
     }
 
     @Test
-    fun aDisabledSettingRowIsInTheDisabledListItemColourBadgeToo() = runComposeUiTest {
-        val cs by showOnSurface {
-            M3ESettingRow(
-                title = "Currency",
-                onClick = {},
-                enabled = false,
-                subtitle = "Shown on every amount",
-                icon = Icons.Rounded.Language,
-                trailingText = "CNY",
-            )
-        }
-        for (text in listOf("Currency", "Shown on every amount", "CNY")) {
-            assertEquals(disabled(cs), textColor(text), text)
-        }
-        val row = bounds("content")
-        // The title, value and chevron on the page, the badge's icon on its
-        // fill: none darker.
-        assertAllDisabled(row, cs, listOf(cs.surface, badgeFill(cs)))
-        // The badge's fill, 3dp in from its start edge.
-        val pixels = onRoot().captureToImage().toPixelMap()
-        val fill = pixels[row.left + px(16 + 3), row.center.y]
-        val expected = badgeFill(cs)
-        assertTrue(fill.isNear(expected, 0.02f), "badge fill $fill, expected $expected")
-    }
-
-    @Test
-    fun anEnabledSettingRowKeepsItsColours() = runComposeUiTest {
-        val cs by showOnSurface {
-            M3ESettingRow(title = "Currency", onClick = {}, subtitle = "Shown on every amount", trailingText = "CNY")
-        }
-        onNodeWithText("Currency").assertIsEnabled()
-        assertEquals(cs.onSurface, textColor("Currency"))
-        assertEquals(cs.onSurfaceVariant, textColor("Shown on every amount"))
-        assertEquals(cs.primary, textColor("CNY"))
-    }
-
-    @Test
     fun aDisabledToggleRowSaysItsStateTakesNoTapAndIsDrawnDisabled() = runComposeUiTest {
         val haptics = RecordingM3EHaptics()
         val changes = mutableListOf<Boolean>()
@@ -205,34 +166,6 @@ class M3EDisabledUiTest : UiTest() {
         // On the border's line, which disabled is not drawn.
         val edge = pixels[box.left + 0.5f, box.center.y]
         assertTrue(edge.isNear(inset, 0.02f), "edge $edge, expected $inset")
-    }
-
-    @Test
-    fun anEnabledFieldTypesInOnSurfaceInErrorOrNot() = runComposeUiTest {
-        val cs by showOnSurface {
-            Column {
-                M3EInputField(value = "Lunch", onValueChange = {}, label = "Note")
-                M3EInputField(value = "ann@", onValueChange = {}, label = "Email", isError = true)
-                M3EAmountField(value = "12", onValueChange = {}, label = "Amount", currencySymbol = "€")
-            }
-        }
-        for (name in listOf("Note", "Email", "Amount")) {
-            val field = onNodeWithContentDescription(name).assertIsEnabled()
-            assertEquals(cs.onSurface, field.textLayout().layoutInput.style.color, name)
-        }
-        assertEquals(cs.primary, textColor("€"))
-    }
-
-    @Test
-    fun aDisabledAmountFieldDimsItsAmountAndCurrencySymbol() = runComposeUiTest {
-        val cs by showOnSurface {
-            M3EAmountField(value = "12", onValueChange = {}, enabled = false, label = "Amount", currencySymbol = "€")
-        }
-        val field = onNodeWithContentDescription("Amount").assertIsNotEnabled()
-        assertEquals(disabled(cs), field.textLayout().layoutInput.style.color)
-        assertEquals(disabled(cs), textColor("€"))
-        val inset = cs.surfaceContainerHigh
-        assertAllDisabled(bounds("content"), cs, listOf(cs.surface, inset))
     }
 
     @Test

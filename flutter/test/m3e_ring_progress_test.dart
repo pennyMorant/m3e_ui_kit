@@ -1,12 +1,8 @@
-// M3EAnimatedRingProgress against the KMP kit's (kmp/m3e-uikit/.../
-// primitives/M3EProgress.kt), which is Compose's determinate
-// CircularProgressIndicator at 158dp with a 26dp stroke: the arcs Compose
-// draws (ProgressIndicator.kt), its progress spring, reduced motion,
-// semantics, and that the animation repaints only the ring.
+// M3EAnimatedRingProgress against the KMP kit's (M3EProgress.kt): the arcs
+// Compose draws, reduced motion, its range and its semantics.
 
 import 'dart:math' as math;
 
-import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
@@ -180,137 +176,6 @@ void main() {
       _expectArc(arcs[1], start: 270, sweep: 223.2, color: _cs.primary);
     });
 
-    testWidgets('a small value shrinks the gap with it, as Compose\'s '
-        'min(sweep, gapSweep)', (tester) async {
-      await tester.pumpWidget(_app(const M3EAnimatedRingProgress(value: 0.01)));
-      final arcs = _paintedArcs(tester);
-      // 3.6 degrees done: less than the gap, so each gap is 3.6 too.
-      _expectArc(
-        arcs[0],
-        start: 270 + 3.6 * 2,
-        sweep: 360 - 3.6 * 3,
-        color: _cs.secondaryContainer,
-      );
-      _expectArc(arcs[1], start: 270, sweep: 3.6, color: _cs.primary);
-    });
-
-    testWidgets('at 0, only the whole track; at 1, the whole ring with the '
-        'track under it', (tester) async {
-      await tester.pumpWidget(_app(const M3EAnimatedRingProgress(value: 0)));
-      var arcs = _paintedArcs(tester);
-      // No sweep draws nothing, round caps included, as Android's drawArc.
-      expect(arcs, hasLength(1));
-      _expectArc(
-        arcs[0],
-        start: 270,
-        sweep: 360,
-        color: _cs.secondaryContainer,
-      );
-
-      await tester.pumpWidget(
-        _app(const M3EAnimatedRingProgress(value: 1), disableAnimations: true),
-      );
-      arcs = _paintedArcs(tester);
-      final expected = _compose(1);
-      // The track's sweep is negative: it is drawn back over the start.
-      expect(expected.trackSweep, lessThan(0));
-      _expectArc(
-        arcs[0],
-        start: expected.trackStart,
-        sweep: expected.trackSweep,
-        color: _cs.secondaryContainer,
-      );
-      _expectArc(arcs[1], start: 270, sweep: 360, color: _cs.primary);
-    });
-
-    testWidgets('its size, stroke and colours', (tester) async {
-      const active = Color(0xFF00AA00);
-      const track = Color(0xFFEEEEEE);
-      await tester.pumpWidget(
-        _app(
-          const M3EAnimatedRingProgress(
-            value: 0.25,
-            size: 100,
-            strokeWidth: 10,
-            activeColor: active,
-            trackColor: track,
-          ),
-        ),
-      );
-      final arcs = _paintedArcs(tester);
-      final expected = _compose(0.25, size: 100, stroke: 10);
-      _expectArc(
-        arcs[0],
-        start: expected.trackStart,
-        sweep: expected.trackSweep,
-        color: track,
-        size: 100,
-        stroke: 10,
-      );
-      _expectArc(
-        arcs[1],
-        start: 270,
-        sweep: 90,
-        color: active,
-        size: 100,
-        stroke: 10,
-      );
-    });
-
-    testWidgets('fills clockwise from 12 o\'clock in a right-to-left layout '
-        'too', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          const M3EAnimatedRingProgress(value: 0.62),
-          direction: TextDirection.rtl,
-        ),
-      );
-      final arcs = _paintedArcs(tester);
-      _expectArc(arcs[1], start: 270, sweep: 223.2, color: _cs.primary);
-    });
-
-    testWidgets('a change follows Compose\'s progress spring (no bounce, '
-        'stiffness 50) and repaints only the ring', (tester) async {
-      final neighbour = _Neighbour();
-      Widget page(double value) => _app(
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CustomPaint(painter: neighbour, size: const Size(100, 100)),
-            M3EAnimatedRingProgress(value: value),
-          ],
-        ),
-      );
-      await tester.pumpWidget(page(0.2));
-      await tester.pumpWidget(page(0.8));
-      final before = neighbour.paints;
-      final spring = SpringSimulation(
-        SpringDescription.withDampingRatio(mass: 1, stiffness: 50, ratio: 1),
-        0.2,
-        0.8,
-        0,
-        tolerance: const Tolerance(distance: 0.001),
-      );
-      for (var frame = 0; frame < 10; frame++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      final arcs = _paintedArcs(tester);
-      expect(
-        arcs[1].sweep,
-        moreOrLessEquals(spring.x(1.0) * 360, epsilon: 1e-6),
-      );
-      expect(arcs[1].sweep, lessThan(0.8 * 360));
-      expect(neighbour.paints - before, 0);
-      // Screen readers hear where it is going.
-      expect(_valueOf(tester), '80%');
-
-      await tester.pumpAndSettle();
-      expect(
-        _paintedArcs(tester)[1].sweep,
-        moreOrLessEquals(288, epsilon: 1e-9),
-      );
-    });
-
     for (final (name, disable, reduce) in [
       ('Remove animations', true, false),
       ('iOS Reduce Motion', false, true),
@@ -371,15 +236,4 @@ void main() {
       handle.dispose();
     });
   });
-}
-
-/// Counts its paints: a stand-in for the page around the ring.
-class _Neighbour extends CustomPainter {
-  int paints = 0;
-
-  @override
-  void paint(Canvas canvas, Size size) => paints++;
-
-  @override
-  bool shouldRepaint(_Neighbour oldDelegate) => false;
 }

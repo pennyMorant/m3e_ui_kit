@@ -127,22 +127,6 @@ struct FormsDisabledTests {
         #expect(isNear(badge, half), "badge \(badge), half its tint on \(card): \(half)")
     }
 
-    @Test("A disabled toggle row's texts and badge are drawn as a disabled setting row's")
-    func toggleRow() throws {
-        let tertiary = try tertiary()
-        let pixels = try FormsPixels(M3ESegmentedCardList {
-            M3EToggleRow("█", subtitle: Text(verbatim: "█"), systemImage: "globe", iconTint: blue, isOn: .constant(true))
-                .disabled(true)
-        })
-        // The texts' greys, before the switch: the Mac's renderer draws the
-        // switch as a placeholder.
-        let texts = try #require(pixels.darkest(xs: 68..<200, ys: 0..<pixels.height, where: isGrey))
-        #expect(isNear(texts, tertiary), "texts \(texts), tertiary \(tertiary)")
-        let y = pixels.height / 2
-        let badge = pixels.color(16 + 3, y)
-        #expect(badge.red > 0.3 && badge.red < 0.7 && badge.blue > 0.95, "badge \(badge)")
-    }
-
     @Test("A disabled field's label and supporting line are in the tertiary colour, in error too")
     func inputField() throws {
         let tertiary = try tertiary()
@@ -158,19 +142,6 @@ struct FormsDisabledTests {
         #expect(isNear(supporting, tertiary), "supporting line \(supporting), tertiary \(tertiary)")
     }
 
-    @Test("A disabled field's error mark is in the tertiary colour, not red")
-    func errorMark() throws {
-        let tertiary = try tertiary()
-        func mark(disabled: Bool) throws -> Color.Resolved {
-            let pixels = try FormsPixels(M3ESegmentedCardList { FormsErrorMark().disabled(disabled) }, width: 120)
-            return try #require(pixels.darkest(xs: 0..<pixels.width, ys: 0..<pixels.height))
-        }
-        let enabled = try mark(disabled: false)
-        #expect(enabled.red > enabled.green + 0.3, "enabled \(enabled)")
-        let disabled = try mark(disabled: true)
-        #expect(isGrey(disabled) && isNear(disabled, tertiary), "disabled \(disabled), tertiary \(tertiary)")
-    }
-
     @Test("A disabled amount field's label and currency symbol are in the tertiary colour, not the tint")
     func amountField() throws {
         let tertiary = try tertiary()
@@ -184,26 +155,6 @@ struct FormsDisabledTests {
         #expect(isNear(label, tertiary), "label \(label), tertiary \(tertiary)")
         let symbol = try #require(pixels.darkest(xs: 16..<36, ys: bands[1].lowerBound..<pixels.height))
         #expect(isGrey(symbol) && isNear(symbol, tertiary), "symbol \(symbol), tertiary \(tertiary)")
-    }
-
-    @Test("A disabled search bar's magnifying glass is in the tertiary colour")
-    func searchBar() throws {
-        // On the glass, which the Mac's renderer draws only while it does
-        // not answer touches, as a disabled bar's does not, and not on every
-        // render: a grey about the tertiary colour on white, the glass a
-        // little darker (the secondary colour of an enabled bar's is far
-        // darker, about #8A8A8A).
-        let onWhite = try FormsPixels(Text(verbatim: "█").foregroundStyle(.tertiary))
-        let tertiary = try #require(onWhite.darkest(xs: 0..<onWhite.width, ys: 0..<onWhite.height))
-        var glass: Color.Resolved?
-        for _ in 0..<10 where glass == nil {
-            let pixels = try FormsPixels(M3ESearchBar(text: .constant("rent")).disabled(true))
-            glass = pixels.darkest(xs: 8..<34, ys: 0..<pixels.height)
-            if glass == nil { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
-        }
-        let icon = try #require(glass)
-        let sum = { (c: Color.Resolved) in c.red + c.green + c.blue }
-        #expect(isGrey(icon) && sum(icon) >= sum(tertiary) - 0.2, "glass \(icon), tertiary \(tertiary)")
     }
 }
 

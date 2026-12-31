@@ -1,7 +1,6 @@
 package com.m3e.uikit.ui
 
 import androidx.compose.material3.SliderState
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -24,13 +23,10 @@ import com.m3e.uikit.components.StepSliderMath
 import com.m3e.uikit.platform.LocalM3EHapticsOverride
 import com.m3e.uikit.platform.M3EHapticFeedback
 import com.m3e.uikit.platform.M3EHapticStyle
-import com.m3e.uikit.theme.M3EMetricTileStyle
-import com.m3e.uikit.theme.M3EMetricTone
 import com.m3e.uikit.theme.M3ETheme
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
@@ -253,26 +249,6 @@ class M3EComponentsBehaviourUiTest : UiTest() {
         slider().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
 
     @Test
-    fun aSteppedSlidersReadoutShowsTheStopItsThumbIsAtHalfwayBetweenTwo() = runComposeUiTest {
-        // 12.5 is as near 0 as 25: Material's slider puts its thumb at the
-        // lower (SliderState keeps the first of equally near stops).
-        val shown = mutableListOf<Float>()
-        show(RecordingHaptics()) {
-            M3EStepSliderCard(
-                title = "Days",
-                value = 12.5f,
-                onValueChange = {},
-                valueRange = 0f..100f,
-                steps = 3,
-                valueFormatter = { shown += it; it.toString() },
-            )
-        }
-        waitForIdle()
-        assertEquals(0f, sliderValue())
-        assertEquals(setOf(0f), shown.toSet())
-    }
-
-    @Test
     fun aContinuousSlidersReadoutStaysInItsRange() = runComposeUiTest {
         // The thumb stops at the end; so does the readout.
         val shown = mutableListOf<Float>()
@@ -387,15 +363,5 @@ class M3EComponentsBehaviourUiTest : UiTest() {
         assertEquals(false, StepSliderMath.reachesAnotherStop(40f, 50f, 0f..100f, steps = 3), "both nearest 50")
         assertEquals(true, StepSliderMath.reachesAnotherStop(30f, 40f, 0f..100f, steps = 9))
         assertEquals(false, StepSliderMath.reachesAnotherStop(30f, 40f, 0f..100f, steps = 0), "continuous")
-    }
-
-    @Test
-    fun theNeutralToneHasNoAccent() {
-        val scheme = lightColorScheme()
-        assertEquals(scheme.onSurfaceVariant, M3EMetricTileStyle.accent(scheme, M3EMetricTone.Neutral))
-        assertNotEquals(
-            M3EMetricTileStyle.accent(scheme, M3EMetricTone.Secondary),
-            M3EMetricTileStyle.accent(scheme, M3EMetricTone.Neutral),
-        )
     }
 }

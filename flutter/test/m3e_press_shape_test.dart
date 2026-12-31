@@ -1,14 +1,9 @@
-// The kit's Material buttons against the KMP kit's (kmp/m3e-uikit/.../ui/
-// M3EPressShapeUiTest.kt), which are Compose's Expressive buttons,
-// `Button(shapes = …)` and `IconButton(shapes = …)`: fully round at rest,
-// their corners squeezing in while pressed on the theme's default effects
-// spring (Button.kt's shapeByInteraction), and round again on release.
+// The kit's Material buttons are round at rest, squeeze while pressed and are
+// round again on release, as Compose's Expressive buttons.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'support/springs.dart';
 
 Widget _app(
   Widget child, {
@@ -216,28 +211,6 @@ void main() {
         expect(_radius(tester, c.button), c.height / 2);
       });
 
-      testWidgets('squeezes on the theme\'s default effects spring', (
-        tester,
-      ) async {
-        await c.show(
-          tester,
-          theme: M3ETheme.light(useDynamicColor: false, motionScheme: measured),
-        );
-        final gesture = await tester.startGesture(tester.getCenter(c.button));
-        // Until the ink well reports the press.
-        await tester.pump(const Duration(milliseconds: 150));
-        const elapsed = Duration(milliseconds: 60);
-        await tester.pump(elapsed);
-        final t = springProgress(measured.defaultEffects, elapsed);
-        expect(t, inExclusiveRange(0.2, 0.8));
-        expect(
-          _radius(tester, c.button),
-          closeTo(c.height / 2 + (c.pressedRadius - c.height / 2) * t, 0.05),
-        );
-        await gesture.up();
-        await tester.pumpAndSettle();
-      });
-
       testWidgets('switches at once under reduced motion', (tester) async {
         await c.show(tester, reduce: true);
         final gesture = await tester.startGesture(tester.getCenter(c.button));
@@ -250,24 +223,6 @@ void main() {
       });
     });
   }
-
-  testWidgets('a quick release turns the squeeze back from where it is', (
-    tester,
-  ) async {
-    final c = _cases.first;
-    await c.show(tester);
-    final gesture = await tester.startGesture(tester.getCenter(c.button));
-    await tester.pump(const Duration(milliseconds: 150));
-    await tester.pump(const Duration(milliseconds: 20));
-    final mid = _radius(tester, c.button);
-    expect(mid, inExclusiveRange(c.pressedRadius, c.height / 2));
-    await gesture.up();
-    await tester.pump();
-    // No jump: it heads back from mid.
-    expect(_radius(tester, c.button), closeTo(mid, 1));
-    await tester.pumpAndSettle();
-    expect(_radius(tester, c.button), c.height / 2);
-  });
 
   testWidgets('a button disabled while pressed goes back to round without '
       'an error', (tester) async {

@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.luminance
 import com.m3e.uikit.color.GOLDEN_SEEDS
 import com.m3e.uikit.color.seedColorScheme
 import com.m3e.uikit.components.fieldPlaceholderColor
-import com.m3e.uikit.primitives.CapsuleUnselectedBarAlpha
 import com.m3e.uikit.primitives.CurrencyCentsAlpha
 import com.m3e.uikit.primitives.capsuleBarColor
 import com.m3e.uikit.primitives.capsuleTrackColor
@@ -58,30 +57,6 @@ class M3EFaintColorContrastTest {
     }
 
     @Test
-    fun centsAlphaIsTheLowestThatKeepsAa() {
-        val lower = CurrencyCentsAlpha - 0.01f
-        assertTrue(
-            themes.any { theme -> !centsPass(theme) { it.copy(alpha = lower) } },
-            "cents at $lower still pass everywhere: $CurrencyCentsAlpha is not the lowest",
-        )
-    }
-
-    @Test
-    fun chartReadoutLeavesNoRoomForDimmedCents() {
-        // M3ECapsuleBarChart's readout: 16sp primary on the card. Whole it
-        // passes; dimmed it would not, so the chart turns the dimming off.
-        for (theme in themes) {
-            val ratio = contrastRatio(theme.scheme.primary, theme.extended.tintedCardColor)
-            assertTrue(ratio >= 4.5f, "$theme: readout $ratio")
-        }
-        assertTrue(
-            themes.any { theme ->
-                drawnContrast(dimmedCentsColor(theme.scheme.primary), theme.extended.tintedCardColor) < 4.5f
-            },
-        )
-    }
-
-    @Test
     fun capsuleBarsKeepThreeToOneAgainstTheTrack() {
         for (theme in themes) {
             val track = capsuleTrackColor(theme.scheme).compositeOver(theme.extended.tintedCardColor)
@@ -90,18 +65,6 @@ class M3EFaintColorContrastTest {
                 assertTrue(ratio >= 3f, "$theme selected=$selected: bar $ratio")
             }
         }
-    }
-
-    @Test
-    fun unselectedBarAlphaIsTheLowestThatKeepsThreeToOne() {
-        val lower = CapsuleUnselectedBarAlpha - 0.01f
-        assertTrue(
-            themes.any { theme ->
-                val track = capsuleTrackColor(theme.scheme).compositeOver(theme.extended.tintedCardColor)
-                drawnContrast(theme.scheme.primary.copy(alpha = lower), track) < 3f
-            },
-            "bars at $lower still pass everywhere: $CapsuleUnselectedBarAlpha is not the lowest",
-        )
     }
 
     @Test

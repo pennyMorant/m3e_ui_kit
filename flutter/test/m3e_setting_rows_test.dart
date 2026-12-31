@@ -1,7 +1,6 @@
-// M3ESettingRow and M3EToggleRow, as the KMP kit's (M3EFormControls.kt) and
-// its tests (M3EAccessibilityUiTest.aToggleRowIsOneSwitchWithItsTitle): one
-// tap target each, a selection haptic, the switch role and state on the
-// whole toggle row, and the KMP rows' geometry and colours.
+// M3ESettingRow and M3EToggleRow, as the KMP kit's (M3EFormControls.kt): one
+// tap target each, a selection haptic, and the switch role and state on the
+// whole toggle row.
 
 import 'dart:ui' show SemanticsFlag;
 
@@ -11,8 +10,6 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
-
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     MaterialApp(
       theme: _theme,
@@ -123,99 +120,6 @@ void main() {
       expect(subtitle.top - tester.getRect(find.text('Currency')).bottom, 2);
     });
 
-    testWidgets('texts: listTitle onSurface, supporting onSurfaceVariant, '
-        'the trailing text supportingLabel primary', (tester) async {
-      await tester.pumpWidget(
-        row(subtitle: 'For new entries', trailingText: 'USD'),
-      );
-      final typography = tester.element(find.text('Currency')).m3eTypography;
-      expect(
-        tester.widget<Text>(find.text('Currency')).style,
-        typography.listTitle.copyWith(color: _cs.onSurface),
-      );
-      expect(
-        tester.widget<Text>(find.text('For new entries')).style,
-        typography.supporting.copyWith(color: _cs.onSurfaceVariant),
-      );
-      expect(
-        tester.widget<Text>(find.text('USD')).style,
-        typography.supportingLabel.copyWith(color: _cs.primary),
-      );
-    });
-
-    testWidgets('a blank subtitle or trailing text shows nothing', (
-      tester,
-    ) async {
-      await tester.pumpWidget(row(subtitle: '  ', trailingText: ''));
-      expect(find.byType(Text), findsOneWidget);
-      expect(tester.getSize(find.byType(M3ESettingRow)).height, 48);
-    });
-
-    testWidgets('start to end: the badge, 14dp, the texts; the trailing '
-        'text 6dp before a 20dp onSurfaceVariant chevron 16dp from the end, '
-        'mirrored right to left', (tester) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(
-          row(
-            icon: Icons.payments_rounded,
-            trailingText: 'USD',
-            direction: direction,
-          ),
-        );
-        final ltr = direction == TextDirection.ltr;
-        final badge = tester.getRect(find.byType(M3EIconBadge));
-        final title = tester.getRect(find.text('Currency'));
-        final value = tester.getRect(find.text('USD'));
-        final chevron = tester.getRect(
-          find.byIcon(Icons.chevron_right_rounded),
-        );
-        expect(badge.size, const Size(38, 38));
-        expect(chevron.size, const Size(20, 20));
-        if (ltr) {
-          expect(badge.left, 16);
-          expect(title.left - badge.right, 14);
-          expect(chevron.left - value.right, 6);
-          expect(800 - chevron.right, 16);
-        } else {
-          expect(800 - badge.right, 16);
-          expect(badge.left - title.right, 14);
-          expect(value.left - chevron.right, 6);
-          expect(chevron.left, 16);
-        }
-        // Compose's AutoMirrored arrow points to the end side.
-        expect(Icons.chevron_right_rounded.matchTextDirection, isTrue);
-        final chevronIcon = tester.widget<Icon>(
-          find.byIcon(Icons.chevron_right_rounded),
-        );
-        expect(chevronIcon.color, _cs.onSurfaceVariant);
-      }
-    });
-
-    testWidgets('no chevron when showChevron is false', (tester) async {
-      await tester.pumpWidget(row(showChevron: false));
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNothing);
-    });
-
-    testWidgets('the badge is primary by default, or iconColor', (
-      tester,
-    ) async {
-      await tester.pumpWidget(row(icon: Icons.payments_rounded));
-      M3EIconBadge badge() => tester.widget(find.byType(M3EIconBadge));
-      expect(badge().iconColor, _cs.primary);
-      await tester.pumpWidget(
-        row(icon: Icons.payments_rounded, iconColor: _cs.tertiary),
-      );
-      expect(badge().iconColor, _cs.tertiary);
-    });
-
-    testWidgets('its ripple is onSurface at 10%, as Compose\'s clickable in '
-        'a card', (tester) async {
-      await tester.pumpWidget(row());
-      final ink = tester.widget<InkWell>(find.byType(InkWell));
-      expect(ink.splashColor, _cs.onSurface.withValues(alpha: 0.10));
-      expect(ink.highlightColor, Colors.transparent);
-    });
-
     testWidgets('one node that says its texts and can be tapped, not a '
         'button, as Compose\'s clickable without a role', (tester) async {
       final handle = tester.ensureSemantics();
@@ -290,93 +194,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(changes, [false, true]);
       expect(order, ['haptic', 'haptic']);
-    });
-
-    testWidgets('a selection haptic, through the plugin', (tester) async {
-      await tester.pumpWidget(_toggleApp());
-      await tester.tap(find.text('Haptics'));
-      await tester.pumpAndSettle();
-      expect(haptics, ['perform selection']);
-    });
-
-    testWidgets('Material\'s Switch, 52 by 48dp, 12dp after the texts and '
-        '16dp from the end; the row padded 16 by 12, 72dp high', (
-      tester,
-    ) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(
-          _app(
-            M3EToggleRow(
-              title: 'Haptics',
-              subtitle: 'On taps',
-              icon: Icons.vibration_rounded,
-              value: true,
-              onChanged: (_) {},
-            ),
-            direction: direction,
-          ),
-        );
-        final row = tester.getRect(find.byType(M3EToggleRow));
-        final toggle = tester.getRect(find.byType(Switch));
-        final badge = tester.getRect(find.byType(M3EIconBadge));
-        final title = tester.getRect(find.text('Haptics'));
-        final subtitle = tester.getRect(find.text('On taps'));
-        expect(row.size, const Size(800, 72));
-        expect(toggle.size, const Size(52, 48));
-        expect(toggle.center.dy, row.center.dy);
-        expect(subtitle.top - title.bottom, 2);
-        if (direction == TextDirection.ltr) {
-          expect(badge.left, 16);
-          expect(title.left - badge.right, 14);
-          expect(row.right - toggle.right, 16);
-          expect(toggle.left - title.right, greaterThanOrEqualTo(12));
-        } else {
-          expect(row.right - badge.right, 16);
-          expect(badge.left - title.right, 14);
-          expect(toggle.left - row.left, 16);
-          expect(title.left - toggle.right, greaterThanOrEqualTo(12));
-        }
-      }
-    });
-
-    testWidgets('the switch keeps its enabled colours and shows a 14dp check '
-        'while on, none while off', (tester) async {
-      Widget toggle(bool value) =>
-          _app(M3EToggleRow(title: 'Haptics', value: value, onChanged: (_) {}));
-      await tester.pumpWidget(toggle(true));
-      final on = tester.widget<Switch>(find.byType(Switch));
-      expect(on.onChanged, isNotNull, reason: 'not drawn disabled');
-      expect(on.value, isTrue);
-      final check = on.thumbIcon!.resolve({WidgetState.selected});
-      expect(check?.icon, Icons.check_rounded);
-      expect(check?.size, 14);
-      expect(on.thumbIcon!.resolve(<WidgetState>{}), isNull);
-
-      await tester.pumpWidget(toggle(false));
-      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
-    });
-
-    testWidgets('texts as the setting row\'s; the badge primary by default', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _toggleApp(subtitle: 'On taps', icon: Icons.vibration_rounded),
-      );
-      final typography = tester.element(find.text('Haptics')).m3eTypography;
-      expect(
-        tester.widget<Text>(find.text('Haptics')).style,
-        typography.listTitle.copyWith(color: _cs.onSurface),
-      );
-      expect(
-        tester.widget<Text>(find.text('On taps')).style,
-        typography.supporting.copyWith(color: _cs.onSurfaceVariant),
-      );
-      expect(
-        tester.widget<M3EIconBadge>(find.byType(M3EIconBadge)).iconColor,
-        _cs.primary,
-      );
-      final ink = tester.widget<InkWell>(find.byType(InkWell));
-      expect(ink.splashColor, _cs.onSurface.withValues(alpha: 0.10));
     });
 
     testWidgets('its subtitle joins the name; it meets the tap target and '

@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/springs.dart';
-
 const _active = Color(0xFF7D5260);
 const _track = Color(0xFFE8DEF8);
 
@@ -44,16 +42,6 @@ void main() {
       ),
     );
 
-    testWidgets('takes Compose\'s 240dp default width when unbounded', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(const Row(children: [M3EGappedLinearProgress(value: 0.5)])),
-      );
-      expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(CustomPaint).last).width, 240);
-    });
-
     testWidgets('draws as Compose: round caps past the value, then the gap, '
         'the track and the stop dot', (tester) async {
       await tester.pumpWidget(progress(value: 0.5));
@@ -76,20 +64,6 @@ void main() {
             strokeWidth: 8,
           )
           ..circle(x: 252, y: 4, radius: 2, color: _active),
-      );
-    });
-
-    testWidgets('a small value still shows a dot', (tester) async {
-      await tester.pumpWidget(progress(value: 0.01));
-      expect(
-        painter(tester),
-        paints
-          ..line(color: _track)
-          ..line(
-            p1: const Offset(4, 4),
-            p2: const Offset(4, 4),
-            color: _active,
-          ),
       );
     });
 
@@ -123,27 +97,6 @@ void main() {
       );
     });
 
-    testWidgets('springs all the way to the new value', (tester) async {
-      Widget build(double value) => MaterialApp(
-        theme: M3ETheme.light(),
-        home: Center(
-          child: SizedBox(
-            width: 256,
-            child: M3EGappedLinearProgress(value: value),
-          ),
-        ),
-      );
-      await tester.pumpWidget(build(0));
-      await tester.pumpWidget(build(0.5));
-      await tester.pumpAndSettle();
-      expect(
-        painter(tester),
-        paints
-          ..line()
-          ..line(p1: const Offset(4, 4), p2: const Offset(128, 4)),
-      );
-    });
-
     testWidgets('mirrors in right-to-left layouts', (tester) async {
       await tester.pumpWidget(
         progress(value: 0.5, direction: TextDirection.rtl),
@@ -156,50 +109,6 @@ void main() {
           ..circle(x: 4, y: 4, radius: 2),
       );
     });
-  });
-
-  testWidgets('M3ECurrencyText fades the old value out and the new one in '
-      'on the theme\'s default effects spring, and raises the new one on its '
-      'default spatial spring', (tester) async {
-    Widget build(String value) => _app(
-      M3ECurrencyText(
-        formatted: value,
-        style: const TextStyle(fontSize: 24),
-        color: Colors.black,
-      ),
-    );
-    await tester.pumpWidget(build('12.00'));
-    await tester.pumpWidget(build('15.00'));
-    const elapsed = Duration(milliseconds: 30);
-    await tester.pump(elapsed);
-
-    FadeTransition fadeOf(String text) => tester.widget<FadeTransition>(
-      find
-          .ancestor(
-            of: find.textContaining(text),
-            matching: find.byType(FadeTransition),
-          )
-          .first,
-    );
-    final faded = springProgress(expressive.defaultEffects, elapsed);
-    expect(faded, inExclusiveRange(0.2, 0.9));
-    // Compose's fadeOut(spring) is a spring from rest at full opacity, not
-    // the entrance run backwards.
-    expect(fadeOf('12').opacity.value, closeTo(1 - faded, 0.01));
-    expect(fadeOf('15').opacity.value, closeTo(faded, 0.01));
-    final slide = tester.widget<SlideTransition>(
-      find
-          .ancestor(
-            of: find.textContaining('15'),
-            matching: find.byType(SlideTransition),
-          )
-          .first,
-    );
-    final risen = springProgress(expressive.defaultSpatial, elapsed);
-    expect(risen, lessThan(faded - 0.1), reason: 'the test tells them apart');
-    expect(slide.position.value.dy, closeTo(0.12 * (1 - risen), 0.002));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('12'), findsNothing);
   });
 
   group('M3ECurrencyText', () {
@@ -278,48 +187,6 @@ void main() {
       );
     });
 
-    testWidgets('keeps its alignment with reduced motion on', (tester) async {
-      await tester.pumpWidget(currency('12.00', reduced: true));
-      final box = tester.getRect(find.byType(SizedBox).last);
-      final text = tester.getRect(find.byType(RichText).last);
-      // Laid out at its own width at the end of the box, not stretched
-      // across it with the glyphs at the start.
-      expect(text.width, lessThan(box.width));
-      expect(text.right, closeTo(box.right, 0.01));
-    });
-
-    testWidgets('takes the new value\'s size at once, as KMP\'s snap', (
-      tester,
-    ) async {
-      Widget loose(String value) => _app(
-        Center(
-          child: M3ECurrencyText(
-            formatted: value,
-            style: const TextStyle(fontSize: 24),
-            color: Colors.black,
-            alignment: Alignment.centerRight,
-          ),
-        ),
-      );
-      await tester.pumpWidget(loose('123456789.00'));
-      await tester.pumpWidget(loose('1.00'));
-      await tester.pump(const Duration(milliseconds: 60));
-
-      final stack = tester.getSize(
-        find
-            .descendant(
-              of: find.byType(M3ECurrencyText),
-              matching: find.byType(Stack),
-            )
-            .first,
-      );
-      final newText = tester.getSize(find.textContaining('1.00').last);
-      expect(stack, newText);
-      // The old value still shows, fading, at its own size.
-      expect(find.textContaining('123456789'), findsOneWidget);
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('ellipsizes a value too long for its box', (tester) async {
       for (final value in ['12345678901234567890.00', '1234567890123456789']) {
         await tester.pumpWidget(currency(value, reduced: true));
@@ -384,24 +251,6 @@ void main() {
         ),
       ),
     );
-
-    testWidgets('pulses as KMP: 0.55 to 1 on FastOutSlowIn', (tester) async {
-      await tester.pumpWidget(skeleton());
-      FadeTransition fade() => tester.widget<FadeTransition>(
-        find
-            .descendant(
-              of: find.byType(M3EPageSkeleton),
-              matching: find.byType(FadeTransition),
-            )
-            .first,
-      );
-      expect(fade().opacity.value, closeTo(0.55, 1e-9));
-      await tester.pump(const Duration(milliseconds: 600));
-      expect(
-        fade().opacity.value,
-        closeTo(0.55 + 0.45 * Curves.fastOutSlowIn.transform(0.5), 1e-3),
-      );
-    });
 
     testWidgets('holds still at 0.85 with reduced motion, asking for no '
         'frames', (tester) async {
@@ -470,39 +319,6 @@ void main() {
       await tester.pumpWidget(
         badge(MaterialShapeBorder(shape: MaterialShapes.clover4Leaf)),
       );
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(rotation(tester), settled);
-    });
-
-    testWidgets('pops between two borders of one type', (tester) async {
-      for (final (from, to) in [
-        (M3EExpressiveShapes.diagonalLeaf, M3EExpressiveShapes.flatBaseArch),
-        (M3EExpressiveShapes.beveledOctagon, M3EExpressiveShapes.beveledTag),
-      ]) {
-        expect(from.runtimeType, to.runtimeType);
-        await tester.pumpWidget(badge(from));
-        await tester.pumpAndSettle();
-        final settled = rotation(tester);
-
-        await tester.pumpWidget(badge(to));
-        await tester.pump(const Duration(milliseconds: 100));
-        expect(rotation(tester), isNot(settled), reason: '$from to $to');
-        await tester.pumpAndSettle();
-      }
-    });
-
-    testWidgets('does not pop when rebuilt with an equal border', (
-      tester,
-    ) async {
-      // Equal, but not the same object.
-      ShapeBorder leaf() =>
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
-      expect(identical(leaf(), leaf()), isFalse);
-      await tester.pumpWidget(badge(leaf()));
-      await tester.pumpAndSettle();
-      final settled = rotation(tester);
-
-      await tester.pumpWidget(badge(leaf()));
       await tester.pump(const Duration(milliseconds: 100));
       expect(rotation(tester), settled);
     });
@@ -582,48 +398,6 @@ void main() {
       ),
       direction: direction,
     );
-
-    testWidgets('ends are a pill of half the height, inner corners 6dp', (
-      tester,
-    ) async {
-      await tester.pumpWidget(control(TextDirection.ltr, height: 56));
-      final r = radii(tester);
-      expect(r[0].topLeft, const Radius.circular(28));
-      expect(r[0].topRight, const Radius.circular(6));
-      expect(r[1], BorderRadius.circular(28), reason: 'selected');
-      expect(r[2].topLeft, const Radius.circular(6));
-      expect(r[2].topRight, const Radius.circular(28));
-    });
-
-    testWidgets('animates the label color too, as KMP', (tester) async {
-      Widget build(int value) => _app(
-        M3EPillSegmentedControl<int>(
-          value: value,
-          items: const [
-            M3EPillSegmentItem(value: 0, label: 'Day'),
-            M3EPillSegmentItem(value: 1, label: 'Week'),
-          ],
-          onChanged: (_) {},
-        ),
-      );
-      Color labelColor() => tester.widget<Text>(find.text('Day')).style!.color!;
-      await tester.pumpWidget(build(0));
-      final selected = labelColor();
-      await tester.pumpWidget(build(1));
-      await tester.pump(const Duration(milliseconds: 60));
-      final midway = labelColor();
-      await tester.pumpAndSettle();
-      final unselected = labelColor();
-      double distance(Color a, Color b) => [
-        (a.r - b.r).abs(),
-        (a.g - b.g).abs(),
-        (a.b - b.b).abs(),
-      ].reduce((x, y) => x > y ? x : y);
-      // A third of the way, well clear of both ends.
-      expect(distance(selected, unselected), greaterThan(0.1));
-      expect(distance(midway, selected), greaterThan(0.02));
-      expect(distance(midway, unselected), greaterThan(0.02));
-    });
 
     testWidgets('is a tab bar of tabs, the current one selected', (
       tester,

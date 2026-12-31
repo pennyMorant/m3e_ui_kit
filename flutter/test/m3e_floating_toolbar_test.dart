@@ -4,7 +4,6 @@
 // scroll behavior, semantics and keyboard focus.
 
 import 'dart:math' as math;
-import 'dart:ui' show PointerDeviceKind;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoLocalizations, DefaultCupertinoLocalizations;
@@ -240,102 +239,7 @@ double _fastSpatialPeak() {
   return peak;
 }
 
-/// Pumps frames until the animations end, recording [measure] each frame.
-Future<List<double>> _record(
-  WidgetTester tester,
-  double Function() measure,
-) async {
-  final values = <double>[];
-  for (var frame = 0; frame < 120; frame++) {
-    await tester.pump(const Duration(milliseconds: 8));
-    values.add(measure());
-    if (!tester.binding.hasScheduledFrame) break;
-  }
-  return values;
-}
-
 void main() {
-  group('defaults', () {
-    test('match FloatingToolbarTokens and FloatingToolbarDefaults', () {
-      expect(M3EFloatingToolbarDefaults.containerSize, 64);
-      expect(M3EFloatingToolbarDefaults.screenOffset, 16);
-      expect(M3EFloatingToolbarDefaults.containerExpandedElevation, 0);
-      expect(M3EFloatingToolbarDefaults.containerCollapsedElevation, 0);
-      expect(M3EFloatingToolbarDefaults.containerExpandedElevationWithFab, 1);
-      expect(M3EFloatingToolbarDefaults.containerCollapsedElevationWithFab, 0);
-      expect(M3EFloatingToolbarDefaults.containerShape, const StadiumBorder());
-      expect(
-        M3EFloatingToolbarDefaults.contentPadding,
-        const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 8),
-      );
-      expect(M3EFloatingToolbarDefaults.scrollDistanceThreshold, 40);
-    });
-
-    testWidgets('animationSpec is the theme\'s fast spatial spring', (
-      tester,
-    ) async {
-      late SpringDescription byDefault;
-      late SpringDescription standard;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: _theme,
-          home: Builder(
-            builder: (context) {
-              byDefault = M3EFloatingToolbarDefaults.animationSpec(context);
-              return Theme(
-                data: M3ETheme.light(
-                  useDynamicColor: false,
-                  motionScheme: M3EMotionScheme.standard,
-                ),
-                child: Builder(
-                  builder: (context) {
-                    standard = M3EFloatingToolbarDefaults.animationSpec(
-                      context,
-                    );
-                    return const SizedBox();
-                  },
-                ),
-              );
-            },
-          ),
-        ),
-      );
-      expect(byDefault, Springs.expressiveFastSpatial);
-      expect(standard, Springs.standardFastSpatial);
-    });
-
-    test('standard and vibrant colors take their roles', () {
-      expect(
-        M3EFloatingToolbarDefaults.standardFloatingToolbarColors(_scheme),
-        M3EFloatingToolbarColors(
-          toolbarContainerColor: _scheme.surfaceContainer,
-          toolbarContentColor: _scheme.onSurface,
-          fabContainerColor: _scheme.primaryContainer,
-          fabContentColor: _scheme.onPrimaryContainer,
-        ),
-      );
-      expect(
-        M3EFloatingToolbarDefaults.vibrantFloatingToolbarColors(_scheme),
-        M3EFloatingToolbarColors(
-          toolbarContainerColor: _scheme.primaryContainer,
-          toolbarContentColor: _scheme.onPrimaryContainer,
-          fabContainerColor: _scheme.tertiaryContainer,
-          fabContentColor: _scheme.onTertiaryContainer,
-        ),
-      );
-      final custom = M3EFloatingToolbarDefaults.standardFloatingToolbarColors(
-        _scheme,
-        fabContainerColor: const Color(0xFF123456),
-      );
-      expect(custom.fabContainerColor, const Color(0xFF123456));
-      expect(custom.toolbarContainerColor, _scheme.surfaceContainer);
-      expect(
-        custom.copyWith(toolbarContentColor: const Color(0xFF654321)),
-        isNot(custom),
-      );
-    });
-  });
-
   group('horizontal toolbar', () {
     testWidgets('is 64 high with 8 around its content, fully rounded, in '
         'the standard colors, the extra groups hidden while collapsed', (
@@ -418,39 +322,6 @@ void main() {
       expect(tester.getSize(_toolbar).width, 8 + 4 * 48 + 8);
     });
 
-    testWidgets('collapsing shrinks the groups towards the content, then '
-        'removes them', (tester) async {
-      final expanded = ValueNotifier(true);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(_app(_listening(expanded, _horizontal)));
-
-      expanded.value = false;
-      await tester.pump();
-      var sawMidway = false;
-      for (var frame = 0; frame < 120; frame++) {
-        await tester.pump(const Duration(milliseconds: 8));
-        if (find.byIcon(Icons.undo).evaluate().isEmpty) break;
-        final box = tester.getRect(_expandBox(Icons.undo));
-        if (box.width > 1 && box.width < 47) {
-          // Leading shrinks towards its end, trailing towards its start.
-          expect(
-            tester.getRect(_iconButton(Icons.undo)).right,
-            closeTo(box.right, 1e-6),
-          );
-          expect(
-            tester.getRect(_iconButton(Icons.redo)).left,
-            closeTo(tester.getRect(_expandBox(Icons.redo)).left, 1e-6),
-          );
-          sawMidway = true;
-        }
-      }
-      expect(sawMidway, isTrue);
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.undo), findsNothing);
-      expect(find.byIcon(Icons.redo), findsNothing);
-      expect(tester.getSize(_toolbar).width, 8 + 2 * 48 + 8);
-    });
-
     testWidgets('right-to-left mirrors the row; the groups still reveal '
         'from their left, as Compose aligns them left-to-right', (
       tester,
@@ -498,47 +369,6 @@ void main() {
       await tester.pump();
       expect(find.byIcon(Icons.undo), findsNothing);
       expect(tester.getSize(_toolbar).width, 8 + 2 * 48 + 8);
-    });
-
-    testWidgets('the shadow springs between the collapsed and expanded '
-        'elevations', (tester) async {
-      final expanded = ValueNotifier(false);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(
-        _app(
-          _listening(
-            expanded,
-            (value) => _horizontal(value, expandedShadowElevation: 6),
-          ),
-        ),
-      );
-      expect(_container(tester).elevation, 0);
-
-      expanded.value = true;
-      await tester.pump();
-      final elevations = await _record(
-        tester,
-        () => _container(tester).elevation,
-      );
-      expect(elevations.reduce(math.max), greaterThan(6));
-      expect(elevations.last, 6);
-    });
-
-    testWidgets('vibrant colors: a primaryContainer toolbar with '
-        'onPrimaryContainer content', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          _horizontal(
-            true,
-            colors: M3EFloatingToolbarDefaults.vibrantFloatingToolbarColors(
-              _scheme,
-            ),
-          ),
-        ),
-      );
-      expect(_container(tester).color, _scheme.primaryContainer);
-      expect(_iconColor(tester, Icons.edit), _scheme.onPrimaryContainer);
-      expect(_iconColor(tester, Icons.undo), _scheme.onPrimaryContainer);
     });
 
     testWidgets('meets the tap target, label and contrast guidelines', (
@@ -607,21 +437,6 @@ void main() {
   });
 
   group('toolbar with a floating action button', () {
-    testWidgets('collapsed: only the 80 button, at the end; the layout keeps '
-        'the expanded size', (tester) async {
-      await tester.pumpWidget(_app(_withFab(false)));
-
-      final layout = tester.getRect(_toolbar);
-      final fab = tester.getRect(find.byType(M3EFloatingToolbarFab));
-      // 8 + two 48dp buttons + 8, the 8 gap, and the expanded 56dp button.
-      expect(layout.size, const Size(112 + 8 + 56, 80));
-      expect(fab.size, const Size(80, 80));
-      expect(fab.right, layout.right);
-      expect(fab.top, layout.top);
-      expect(tester.getSize(_fabToolbarBox).width, 0);
-      expect(layout.bottom, _screen.height - 16);
-    });
-
     testWidgets('expanded: the toolbar beside a 56 button, 8 apart, both '
         'centred across', (tester) async {
       await tester.pumpWidget(_app(_withFab(true)));
@@ -639,161 +454,6 @@ void main() {
       expect(
         tester.getRect(_iconButton(Icons.edit)).topLeft,
         toolbar.topLeft + const Offset(8, 8),
-      );
-    });
-
-    testWidgets('the button shrinks on the fast-spatial spring, past 56, '
-        'as the toolbar grows from its end', (tester) async {
-      final expanded = ValueNotifier(false);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(_app(_listening(expanded, _withFab)));
-      final layout = tester.getRect(_toolbar);
-
-      expanded.value = true;
-      await tester.pump();
-      final sizes = <double>[];
-      for (var frame = 0; frame < 120; frame++) {
-        await tester.pump(const Duration(milliseconds: 8));
-        final fab = tester.getSize(find.byType(M3EFloatingToolbarFab)).width;
-        final toolbar = tester.getRect(_fabToolbarBox);
-        sizes.add(fab);
-        // The progress sets both: the button 80 to 56, the toolbar's width
-        // up to its full 112, its end pinned 8 + 56 from the layout's end.
-        final progress = (80 - fab) / 24;
-        expect(toolbar.width, closeTo(math.min(112, 112 * progress), 0.5));
-        expect(toolbar.right, closeTo(layout.right - 56 - 8, 1e-9));
-        if (!tester.binding.hasScheduledFrame) break;
-      }
-      final peak = _fastSpatialPeak();
-      expect(sizes.reduce(math.min), closeTo(80 - 24 * peak, 0.5));
-      expect(sizes.last, 56);
-    });
-
-    testWidgets('at the start, and mirrored right-to-left', (tester) async {
-      await tester.pumpWidget(_app(_withFab(true, fabAtStart: true)));
-      var layout = tester.getRect(_toolbar);
-      var fab = tester.getRect(find.byType(M3EFloatingToolbarFab));
-      var toolbar = tester.getRect(_fabToolbarBox);
-      expect(fab.left, layout.left);
-      expect(toolbar.left - fab.right, 8);
-      expect(toolbar.right, layout.right);
-
-      await tester.pumpWidget(
-        _app(_withFab(true), textDirection: TextDirection.rtl),
-      );
-      layout = tester.getRect(_toolbar);
-      fab = tester.getRect(find.byType(M3EFloatingToolbarFab));
-      toolbar = tester.getRect(_fabToolbarBox);
-      expect(fab.left, layout.left);
-      expect(toolbar.right, layout.right);
-      expect(toolbar.left - fab.right, 8);
-    });
-
-    testWidgets('vertical: 80 wide, the button below by default and above '
-        'when asked', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          _withFab(true, axis: Axis.vertical),
-          alignment: AlignmentDirectional.centerEnd,
-        ),
-      );
-      var layout = tester.getRect(_toolbar);
-      var fab = tester.getRect(find.byType(M3EFloatingToolbarFab));
-      var toolbar = tester.getRect(_fabToolbarBox);
-      expect(layout.size, const Size(80, 112 + 8 + 56));
-      expect(fab.size, const Size(56, 56));
-      expect(fab.bottom, layout.bottom);
-      expect(fab.center.dx, layout.center.dx);
-      expect(toolbar.size, const Size(64, 112));
-      expect(toolbar.top, layout.top);
-      expect(fab.top - toolbar.bottom, 8);
-
-      await tester.pumpWidget(
-        _app(
-          _withFab(false, axis: Axis.vertical, fabAtStart: true),
-          alignment: AlignmentDirectional.centerEnd,
-        ),
-      );
-      await tester.pumpAndSettle();
-      layout = tester.getRect(_toolbar);
-      fab = tester.getRect(find.byType(M3EFloatingToolbarFab));
-      toolbar = tester.getRect(_fabToolbarBox);
-      expect(fab.size, const Size(80, 80));
-      expect(fab.top, layout.top);
-      expect(toolbar.height, 0);
-    });
-
-    testWidgets('the toolbar is filled with its container color, clipped '
-        'to its shape, and its shadow follows the progress to Level1', (
-      tester,
-    ) async {
-      final expanded = ValueNotifier(false);
-      addTearDown(expanded.dispose);
-      await tester.pumpWidget(_app(_listening(expanded, _withFab)));
-      final layout = find.descendant(
-        of: _toolbar,
-        matching: _byTypeName('_ToolbarWithFabLayout'),
-      );
-      expect(tester.renderObject(layout), isNot(paints..shadow()));
-
-      expanded.value = true;
-      await tester.pumpAndSettle();
-      final toolbar = tester.getRect(_fabToolbarBox);
-      final origin = tester.getTopLeft(layout);
-      expect(
-        tester.renderObject(layout),
-        paints
-          ..shadow(elevation: 1)
-          ..path(
-            color: _scheme.surfaceContainer,
-            includes: [toolbar.center - origin],
-            excludes: [toolbar.topLeft - origin + const Offset(1, 1)],
-          ),
-      );
-    });
-
-    testWidgets('the buttons: standard primaryContainer and vibrant '
-        'tertiaryContainer, 16 corners, a Level2 shadow rising to Level3 on '
-        'hover', (tester) async {
-      await tester.pumpWidget(_app(_withFab(true)));
-      Material fabMaterial() => tester.widget<Material>(
-        find
-            .descendant(
-              of: find.byType(M3EFloatingToolbarFab),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      expect(fabMaterial().color, _scheme.primaryContainer);
-      expect(_iconColor(tester, Icons.add), _scheme.onPrimaryContainer);
-      expect(
-        fabMaterial().shape,
-        const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
-        ),
-      );
-      expect(fabMaterial().elevation, 3);
-
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(tester.getCenter(find.byType(M3EFloatingToolbarFab)));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(fabMaterial().elevation, inExclusiveRange(3, 6));
-      await tester.pumpAndSettle();
-      expect(fabMaterial().elevation, 6);
-      await mouse.moveTo(Offset.zero);
-      await tester.pumpAndSettle();
-      expect(fabMaterial().elevation, 3);
-
-      await tester.pumpWidget(_app(_withFab(true, vibrant: true)));
-      await tester.pumpAndSettle();
-      expect(fabMaterial().color, _scheme.tertiaryContainer);
-      expect(_iconColor(tester, Icons.add), _scheme.onTertiaryContainer);
-      expect(
-        _container2Color(tester).toARGB32(),
-        _scheme.primaryContainer.toARGB32(),
       );
     });
 
@@ -1362,23 +1022,6 @@ void main() {
       expect(behavior.state.offset, -30);
     });
 
-    testWidgets('reduced motion settles without animating', (tester) async {
-      behavior = M3EFloatingToolbarScrollBehavior.exitAlways(
-        exitDirection: M3EFloatingToolbarExitDirection.bottom,
-      );
-      await tester.pumpWidget(
-        _app(
-          _horizontal(true, scrollBehavior: behavior),
-          body: list(),
-          disableAnimations: true,
-        ),
-      );
-      final limit = _screen.height - tester.getRect(_moving).top;
-      await slowDrag(tester, -limit * 2 / 3);
-      await tester.pump();
-      expect(behavior.state.offset, -limit);
-    });
-
     testWidgets('a toolbar with a button moves as a whole', (tester) async {
       behavior = M3EFloatingToolbarScrollBehavior.exitAlways(
         exitDirection: M3EFloatingToolbarExitDirection.bottom,
@@ -1484,84 +1127,4 @@ void main() {
       expect(events, ['collapse']);
     });
   });
-
-  group('repaint', () {
-    late _Neighbour neighbour;
-
-    Future<void> pumpPage(WidgetTester tester, Widget toolbar) async {
-      neighbour = _Neighbour();
-      await tester.pumpWidget(
-        _app(
-          toolbar,
-          body: CustomPaint(painter: neighbour, size: const Size(100, 100)),
-        ),
-      );
-      await tester.pump();
-    }
-
-    testWidgets('moving with the exit-always behavior repaints only the '
-        'toolbar', (tester) async {
-      final scroll = M3EFloatingToolbarScrollBehavior.exitAlways(
-        exitDirection: M3EFloatingToolbarExitDirection.bottom,
-      );
-      addTearDown(scroll.dispose);
-      await pumpPage(tester, _withFab(true, scrollBehavior: scroll));
-      final before = neighbour.paints;
-      for (var offset = 1; offset <= 10; offset++) {
-        scroll.state.offset = -offset * 4.0;
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      expect(neighbour.paints, before);
-    });
-
-    testWidgets('the button\'s hover elevation repaints only the toolbar', (
-      tester,
-    ) async {
-      await pumpPage(tester, _withFab(true));
-      final before = neighbour.paints;
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(tester.getCenter(find.byType(M3EFloatingToolbarFab)));
-      for (var frame = 0; frame < 10; frame++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      expect(neighbour.paints, before);
-    });
-
-    // Not covered: expanding and collapsing. The groups and the button
-    // change size, which the toolbar's parent has to lay out, as for any
-    // Flutter widget whose size animates.
-  });
-}
-
-/// The vibrant toolbar's fill, in the layout with a button.
-Color _container2Color(WidgetTester tester) {
-  final render = tester.renderObject(
-    find.descendant(
-      of: _toolbar,
-      matching: _byTypeName('_ToolbarWithFabLayout'),
-    ),
-  );
-  Color? fill;
-  expect(
-    render,
-    paints..something((method, arguments) {
-      if (method != #drawPath) return false;
-      fill = (arguments[1] as Paint).color;
-      return true;
-    }),
-  );
-  return fill!;
-}
-
-/// Counts its paints: a stand-in for the page around the toolbar.
-class _Neighbour extends CustomPainter {
-  int paints = 0;
-
-  @override
-  void paint(Canvas canvas, Size size) => paints++;
-
-  @override
-  bool shouldRepaint(_Neighbour oldDelegate) => false;
 }

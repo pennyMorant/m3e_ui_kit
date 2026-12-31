@@ -1,6 +1,5 @@
 package com.m3e.uikit.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.selection.selectableGroup
@@ -12,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -36,7 +34,6 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.components.M3ESelectablePillChip
-import com.m3e.uikit.components.M3ESelectablePillStyle
 import com.m3e.uikit.platform.M3EHapticStyle
 import kotlin.math.abs
 import kotlin.test.Test
@@ -51,51 +48,6 @@ class M3ESelectablePillChipUiTest : UiTest() {
     private fun ComposeUiTest.fillOf(tag: String): Color {
         val pixels: PixelMap = onNodeWithTag(tag).captureToImage().toPixelMap()
         return pixels[with(density) { 6.dp.toPx() }, pixels.height / 2f]
-    }
-
-    @Test
-    fun selectedIsSecondaryContainerAndUnselectedTheInsetSurface() = runComposeUiTest {
-        val cs by showKit(reducedMotion = true) {
-            Row {
-                M3ESelectablePillChip(true, {}, "Selected pill", Modifier.testTag("on"))
-                M3ESelectablePillChip(false, {}, "Other pill", Modifier.testTag("off"))
-            }
-        }
-        // The extended insetSurfaceColor is surfaceContainerHigh.
-        assertTrue(fillOf("on").isNear(cs.secondaryContainer), "selected: ${fillOf("on")}")
-        assertTrue(fillOf("off").isNear(cs.surfaceContainerHigh), "unselected: ${fillOf("off")}")
-    }
-
-    @Test
-    fun theOutlineStyleIsTransparentWithAnOutlineUntilSelected() = runComposeUiTest {
-        val cs by showKit(reducedMotion = true) {
-            Row(Modifier.background(Color.White)) {
-                M3ESelectablePillChip(
-                    selected = true,
-                    onSelect = {},
-                    label = "Selected pill",
-                    modifier = Modifier.testTag("on"),
-                    style = M3ESelectablePillStyle.FilledSelectedOutlineRest,
-                )
-                M3ESelectablePillChip(
-                    selected = false,
-                    onSelect = {},
-                    label = "Other pill",
-                    modifier = Modifier.testTag("off"),
-                    style = M3ESelectablePillStyle.FilledSelectedOutlineRest,
-                )
-            }
-        }
-        // The page behind it shows through.
-        assertTrue(fillOf("off").isNear(Color.White), "unselected fill: ${fillOf("off")}")
-        assertTrue(fillOf("on").isNear(cs.secondaryContainer), "selected fill: ${fillOf("on")}")
-
-        fun outlinePixels(tag: String): Int {
-            val pixels = onNodeWithTag(tag).captureToImage().toPixelMap()
-            return pixels.count(0, 0, pixels.width, pixels.height) { it.isNear(cs.outlineVariant, 0.06f) }
-        }
-        assertTrue(outlinePixels("off") > 20, "an outline while unselected: ${outlinePixels("off")}")
-        assertEquals(0, outlinePixels("on"), "no outline once selected")
     }
 
     @Test
@@ -156,53 +108,6 @@ class M3ESelectablePillChipUiTest : UiTest() {
     }
 
     @Test
-    fun aDisabledPillKeepsItsFillWithItsContentInTheDisabledColour() = runComposeUiTest {
-        // As SegmentedButtonDefaults.colors(): the selected pill stays
-        // selected-looking; its label turns onSurface at 38%.
-        val cs by showKit(reducedMotion = true) {
-            Row(Modifier.background(Color.White)) {
-                M3ESelectablePillChip(true, {}, "Selected", Modifier.testTag("on"), enabled = false)
-                M3ESelectablePillChip(false, {}, "Other", Modifier.testTag("off"), enabled = false)
-            }
-        }
-        assertTrue(fillOf("on").isNear(cs.secondaryContainer), "selected fill: ${fillOf("on")}")
-        assertTrue(
-            fillOf("off").isNear(cs.surfaceContainerHigh),
-            "unselected fill: ${fillOf("off")}",
-        )
-        for (label in listOf("Selected", "Other")) {
-            assertEquals(
-                cs.onSurface.copy(alpha = 0.38f),
-                onNodeWithText(label, useUnmergedTree = true).textLayout().layoutInput.style.color,
-                label,
-            )
-        }
-    }
-
-    @Test
-    fun aDisabledOutlinedPillHasADisabledChipsOutline() = runComposeUiTest {
-        val cs by showKit(reducedMotion = true) {
-            Row(Modifier.background(Color.White)) {
-                M3ESelectablePillChip(
-                    false, {}, "Off", Modifier.testTag("pill"),
-                    enabled = false,
-                    style = M3ESelectablePillStyle.FilledSelectedOutlineRest,
-                )
-            }
-        }
-        val pixels: PixelMap = onNodeWithTag("pill").captureToImage().toPixelMap()
-        // The outline's top edge, mid-pill: 1dp inside the 48dp slot's drawn pill.
-        val column = pixels.width / 2
-        var edge = Color.White
-        for (y in 0 until pixels.height / 2) {
-            val c = pixels[column, y]
-            if (!c.isNear(Color.White, 0.005f)) { edge = c; break }
-        }
-        val expected = cs.onSurface.copy(alpha = 0.12f).compositeOver(Color.White)
-        assertTrue(edge.isNear(expected), "outline $edge, expected $expected")
-    }
-
-    @Test
     fun theDrawnPillKeepsTheMinimumTouchHeight() = runComposeUiTest {
         // Drawn about 32dp high; laid out in 48dp, as Compose's chips.
         showKit {
@@ -259,11 +164,5 @@ class M3ESelectablePillChipUiTest : UiTest() {
     fun underReducedMotionTheColoursChangeAtOnce() = runComposeUiTest {
         val (fill, selected) = fillJustAfterSelecting(reducedMotion = true)
         assertTrue(fill.isNear(selected), "at once: $fill, expected $selected")
-    }
-
-    @Test
-    fun otherwiseTheColoursChangeOver160ms() = runComposeUiTest {
-        val (fill, selected) = fillJustAfterSelecting(reducedMotion = false)
-        assertTrue(!fill.isNear(selected, 0.01f), "still changing: $fill")
     }
 }

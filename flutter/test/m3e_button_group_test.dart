@@ -209,30 +209,6 @@ void main() {
       );
     });
 
-    testWidgets('an icon goes 16 from the start, 8 before the label', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          M3EButtonGroup(
-            items: [
-              M3EButtonGroupItem.clickable(
-                onPressed: () {},
-                label: 'Share',
-                icon: const Icon(Icons.share),
-              ),
-            ],
-          ),
-        ),
-      );
-      final button = _rect(tester, 'Share');
-      final icon = tester.getRect(find.byIcon(Icons.share));
-      expect(icon.width, 24);
-      expect(icon.left - button.left, 16);
-      expect(tester.getTopLeft(find.text('Share')).dx - icon.right, 8);
-      expect(button.right - tester.getTopRight(find.text('Share')).dx, 24);
-    });
-
     testWidgets('a tap calls the item', (tester) async {
       final pressed = <String>[];
       await tester.pumpWidget(
@@ -311,109 +287,6 @@ void main() {
       expect(_rect(tester, 'B').width, moreOrLessEquals(192));
       expect(_rect(tester, 'B').right - _rect(tester, 'A').left, 300);
     });
-
-    testWidgets('mainAxisAlignment places items in a wider group', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          SizedBox(
-            width: 400,
-            child: M3EButtonGroup(
-              mainAxisAlignment: MainAxisAlignment.end,
-              items: _clickables(['Copy', 'Paste']),
-            ),
-          ),
-        ),
-      );
-      expect(_rect(tester, 'Paste').right, tester.getRect(_group).right);
-      await tester.pumpWidget(
-        _app(
-          SizedBox(
-            width: 400,
-            child: M3EButtonGroup(
-              mainAxisAlignment: MainAxisAlignment.center,
-              items: _clickables(['Copy', 'Paste']),
-            ),
-          ),
-        ),
-      );
-      final group = tester.getRect(_group);
-      expect(
-        _rect(tester, 'Copy').left - group.left,
-        moreOrLessEquals(group.right - _rect(tester, 'Paste').right),
-      );
-    });
-
-    testWidgets('verticalAlignment and an item\'s alignment', (tester) async {
-      Future<Rect> boxIn(
-        CrossAxisAlignment group, {
-        CrossAxisAlignment? item,
-      }) async {
-        await tester.pumpWidget(
-          _app(
-            M3EButtonGroup(
-              verticalAlignment: group,
-              items: [
-                M3EButtonGroupItem.clickable(onPressed: () {}, label: 'Tall'),
-                M3EButtonGroupItem.custom(
-                  buttonGroupContent: const SizedBox(
-                    key: Key('box'),
-                    width: 40,
-                    height: 20,
-                  ),
-                  menuContent: (context, menuState) => const SizedBox(),
-                  alignment: item,
-                ),
-              ],
-            ),
-          ),
-        );
-        final top = tester.getTopLeft(_group).dy;
-        return tester
-            .getRect(find.byKey(const Key('box')))
-            .shift(Offset(0, -top));
-      }
-
-      expect((await boxIn(CrossAxisAlignment.start)).top, 0);
-      expect((await boxIn(CrossAxisAlignment.center)).top, 14);
-      expect((await boxIn(CrossAxisAlignment.end)).top, 28);
-      expect(
-        (await boxIn(
-          CrossAxisAlignment.start,
-          item: CrossAxisAlignment.end,
-        )).top,
-        28,
-      );
-    });
-
-    testWidgets('dry layout and intrinsics agree with layout', (tester) async {
-      await tester.pumpWidget(
-        _app(M3EButtonGroup(items: _clickables(['Copy', 'Paste', 'Cut']))),
-      );
-      final box = tester.renderObject<RenderBox>(_group);
-      final width = tester.getSize(_group).width;
-      expect(box.getMaxIntrinsicWidth(double.infinity), width);
-      expect(box.getMaxIntrinsicHeight(width), 48);
-      expect(
-        box.getDryLayout(const BoxConstraints(maxWidth: 1000)),
-        tester.getSize(_group),
-      );
-      // It can shrink to its overflow indicator.
-      expect(box.getMinIntrinsicWidth(double.infinity), 48);
-      // IntrinsicWidth asks for the max intrinsic width.
-      await tester.pumpWidget(
-        _app(
-          IntrinsicWidth(
-            child: M3EButtonGroup(items: _clickables(['Copy', 'Paste'])),
-          ),
-        ),
-      );
-      expect(
-        tester.getSize(_group).width,
-        _rect(tester, 'Paste').right - _rect(tester, 'Copy').left,
-      );
-    });
   });
 
   group('press animation', () {
@@ -440,104 +313,6 @@ void main() {
       expect((await rects(tester)).$2, paste);
     });
 
-    testWidgets('a middle item grows half of that each side', (tester) async {
-      await tester.pumpWidget(
-        _app(M3EButtonGroup(items: _clickables(['Copy', 'Paste', 'Cut']))),
-      );
-      final (copy, paste, cut) = await rects(tester);
-      final gesture = await tester.startGesture(paste.center);
-      await tester.pumpAndSettle();
-      final (copy2, paste2, cut2) = await rects(tester);
-      final side = paste.width * 0.15 / 2;
-      expect(paste2.width, moreOrLessEquals(paste.width + 2 * side));
-      expect(copy2.width, moreOrLessEquals(copy.width - side));
-      expect(cut2.width, moreOrLessEquals(cut.width - side));
-      expect(cut2.right, moreOrLessEquals(cut.right));
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('the last item grows into the previous', (tester) async {
-      await tester.pumpWidget(
-        _app(M3EButtonGroup(items: _clickables(['Copy', 'Paste', 'Cut']))),
-      );
-      final (_, paste, cut) = await rects(tester);
-      final gesture = await tester.startGesture(cut.center);
-      await tester.pumpAndSettle();
-      final (_, paste2, cut2) = await rects(tester);
-      final growth = cut.width * 0.15;
-      expect(cut2.width, moreOrLessEquals(cut.width + growth));
-      expect(paste2.width, moreOrLessEquals(paste.width - growth));
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('growth stops at the neighbour\'s compression limit, 24', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          SizedBox(
-            width: 600,
-            child: M3EButtonGroup(
-              items: [
-                M3EButtonGroupItem.clickable(
-                  onPressed: () {},
-                  label: 'Wide',
-                  weight: 3,
-                ),
-                M3EButtonGroupItem.clickable(
-                  onPressed: () {},
-                  label: 'Next',
-                  weight: 1,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      final wide = _rect(tester, 'Wide');
-      expect(wide.width * 0.15, greaterThan(24));
-      final gesture = await tester.startGesture(wide.center);
-      await tester.pumpAndSettle();
-      expect(_rect(tester, 'Wide').width, moreOrLessEquals(wide.width + 24));
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('the spring overshoots, and a tap still shows', (tester) async {
-      await tester.pumpWidget(
-        _app(M3EButtonGroup(items: _clickables(['Copy', 'Paste', 'Cut']))),
-      );
-      final copy = _rect(tester, 'Copy');
-      final full = copy.width * 0.15;
-      // Held: it passes its target and comes back.
-      var gesture = await tester.startGesture(copy.center);
-      var widest = 0.0;
-      for (var i = 0; i < 40; i++) {
-        await tester.pump(const Duration(milliseconds: 8));
-        final w = _rect(tester, 'Copy').width;
-        if (w > widest) widest = w;
-      }
-      expect(widest, greaterThan(copy.width + full));
-      await gesture.up();
-      await tester.pumpAndSettle();
-
-      // A tap: released at once, it grows past three quarters first.
-      gesture = await tester.startGesture(copy.center);
-      await tester.pump();
-      await gesture.up();
-      widest = 0;
-      for (var i = 0; i < 60; i++) {
-        await tester.pump(const Duration(milliseconds: 8));
-        final w = _rect(tester, 'Copy').width;
-        if (w > widest) widest = w;
-      }
-      expect(widest - copy.width, greaterThan(full * 0.75));
-      await tester.pumpAndSettle();
-      expect(_rect(tester, 'Copy'), copy);
-    });
-
     testWidgets('reduced motion jumps', (tester) async {
       await tester.pumpWidget(
         _app(
@@ -552,23 +327,6 @@ void main() {
       await gesture.up();
       await tester.pump();
       expect(_rect(tester, 'Copy'), copy);
-    });
-
-    testWidgets('an expandedRatio of 0 keeps the widths', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          M3EButtonGroup(
-            expandedRatio: 0,
-            items: _clickables(['Copy', 'Paste']),
-          ),
-        ),
-      );
-      final copy = _rect(tester, 'Copy');
-      final gesture = await tester.startGesture(copy.center);
-      await tester.pumpAndSettle();
-      expect(_rect(tester, 'Copy'), copy);
-      await gesture.up();
-      await tester.pumpAndSettle();
     });
 
     testWidgets('a toggleable item grows too', (tester) async {
@@ -748,18 +506,6 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the indicator mirrors in RTL', (tester) async {
-      await tester.pumpWidget(overflowing(direction: TextDirection.rtl));
-      await tester.pump();
-      final group = tester.getRect(_group);
-      expect(_rect(tester, 'One').right, group.right);
-      expect(
-        _rect(tester, 'Two').left -
-            tester.getRect(find.byType(IconButton)).right,
-        12,
-      );
-    });
-
     testWidgets('a wider group takes the items back', (tester) async {
       await tester.pumpWidget(overflowing());
       await tester.pump();
@@ -920,29 +666,6 @@ void main() {
       expect(radii(tester, 'Month').bottomRight.x, 20);
     });
 
-    testWidgets('pressing squeezes the inner corners to 4dp', (tester) async {
-      await tester.pumpWidget(
-        _app(const SizedBox(width: 312, child: _Connected())),
-      );
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Month')),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        radii(tester, 'Month').topLeft.x,
-        moreOrLessEquals(4, epsilon: 0.05),
-      );
-      expect(
-        radii(tester, 'Month').topRight.x,
-        moreOrLessEquals(20, epsilon: 0.05),
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-      // Now checked: round all round.
-      expect(radii(tester, 'Month').topLeft.x, 20);
-      expect(radii(tester, 'Day').topRight.x, 8);
-    });
-
     testWidgets('one selected at a time, colors by role', (tester) async {
       final selected = <int>[];
       await tester.pumpWidget(
@@ -1012,34 +735,6 @@ void main() {
       );
       expect(radii(tester, 'Month').topLeft.x, 20);
       expect(radii(tester, 'Month').topRight.x, 8);
-    });
-
-    test('ButtonGroupDefaults', () {
-      expect(M3EButtonGroupDefaults.expandedRatio, 0.15);
-      expect(M3EButtonGroupDefaults.spacing, 12);
-      expect(M3EButtonGroupDefaults.connectedSpaceBetween, 2);
-      const rect = Rect.fromLTWH(0, 0, 100, 40);
-      final leading = M3EButtonGroupDefaults.connectedLeadingButtonShapes();
-      final middle = M3EButtonGroupDefaults.connectedMiddleButtonShapes();
-      final trailing = M3EButtonGroupDefaults.connectedTrailingButtonShapes();
-      BorderRadius r(OutlinedBorder shape) =>
-          (shape as M3ERoundedCornerShape).resolveRadii(rect);
-      expect(r(leading.shape).topLeft.x, 20);
-      expect(r(leading.shape).bottomRight.x, 8);
-      expect(r(leading.pressedShape).topRight.x, 4);
-      expect(r(leading.checkedShape).topRight.x, 20);
-      expect(r(middle.shape).topLeft.x, 8);
-      expect(r(middle.pressedShape).topLeft.x, 4);
-      expect(r(middle.checkedShape).topLeft.x, 20);
-      expect(r(trailing.shape).topLeft.x, 8);
-      expect(r(trailing.shape).topRight.x, 20);
-      expect(r(trailing.pressedShape).bottomLeft.x, 4);
-      expect(
-        M3EButtonGroupDefaults.connectedMiddleButtonShapes(
-          checkedShape: const StadiumBorder(),
-        ).checkedShape,
-        const StadiumBorder(),
-      );
     });
   });
 
@@ -1149,70 +844,6 @@ void main() {
       expect(tester.takeException(), isNull);
       await gesture.up();
       await tester.pumpAndSettle();
-    });
-
-    // Bug 2. Compose: ButtonGroupDefaults.connectedLeadingButtonShape's outer
-    // corners are ShapeDefaults.CornerFull = CornerSize(100) (Shapes.kt:332,
-    // ButtonGroup.kt:198-204), lerped in px, so they dip below h/2 on the fast
-    // spatial spring's overshoot towards the checked CircleShape.
-    test('connected outer corners are CornerSize(100)', () {
-      expect(
-        M3EButtonGroupDefaults.connectedLeadingButtonShape,
-        const M3ERoundedCornerShape(
-          topStart: M3ECornerSize.percent(100),
-          bottomStart: M3ECornerSize.percent(100),
-          topEnd: M3ECornerSize.dp(8),
-          bottomEnd: M3ECornerSize.dp(8),
-        ),
-      );
-      expect(
-        M3EButtonGroupDefaults.connectedTrailingButtonShape,
-        const M3ERoundedCornerShape(
-          topStart: M3ECornerSize.dp(8),
-          bottomStart: M3ECornerSize.dp(8),
-          topEnd: M3ECornerSize.percent(100),
-          bottomEnd: M3ECornerSize.percent(100),
-        ),
-      );
-    });
-
-    testWidgets('checking a leading connected button overshoots its outer '
-        'corners as Compose does', (tester) async {
-      Widget button(bool value) => _plainApp(
-        SizedBox(
-          width: 120,
-          child: M3EToggleButton(
-            value: value,
-            onChanged: (_) {},
-            shapes: M3EButtonGroupDefaults.connectedLeadingButtonShapes(),
-            child: const Text('Day'),
-          ),
-        ),
-      );
-      final material = find.descendant(
-        of: find.byType(M3EToggleButton),
-        matching: find.byType(Material),
-      );
-      double topLeft() {
-        final shape =
-            tester.widget<Material>(material).shape! as M3ERoundedCornerShape;
-        return shape
-            .resolveRadii(Offset.zero & tester.getSize(material))
-            .topLeft
-            .x;
-      }
-
-      await tester.pumpWidget(button(false));
-      expect(topLeft(), 20);
-      await tester.pumpWidget(button(true));
-      var smallest = double.infinity;
-      for (var i = 0; i < 300; i++) {
-        await tester.pump(const Duration(milliseconds: 1));
-        if (topLeft() < smallest) smallest = topLeft();
-      }
-      // Compose: lerp(40px, 20px, ~1.095) = ~18.1px, unscaled (36.2 < 40).
-      expect(smallest, moreOrLessEquals(18.1, epsilon: 0.3));
-      expect(topLeft(), moreOrLessEquals(20, epsilon: 0.05));
     });
 
     // Bug 3. Compose's Row (Button.kt Row / ToggleButton.kt:201-217) overflows

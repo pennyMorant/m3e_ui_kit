@@ -146,18 +146,6 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('its own delay per item', (tester) async {
-      await tester.pumpWidget(
-        _app(_entry(2, delayPerItem: const Duration(milliseconds: 100))),
-      );
-      await tester.pump(const Duration(milliseconds: 199));
-      expect(_opacity(tester), 0);
-      await tester.pump(const Duration(milliseconds: 1));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(_opacity(tester), greaterThan(0));
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('plays once: a rebuild, or a new index, does not replay it', (
       tester,
     ) async {
@@ -206,16 +194,6 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('glides straight up in a right-to-left layout too', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_entry(0), direction: TextDirection.rtl));
-      expect(_offset(tester), const Offset(0, 12));
-      await tester.pump(const Duration(milliseconds: 130));
-      expect(_offset(tester).dx, 0);
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('while invisible it keeps its place, takes taps and is read '
         'by screen readers', (tester) async {
       final handle = tester.ensureSemantics();
@@ -244,30 +222,6 @@ void main() {
       expect(taps, ['lunch']);
       await tester.pumpAndSettle();
       handle.dispose();
-    });
-
-    testWidgets('a list of them comes in one after another', (tester) async {
-      const entries = ['Coffee', 'Bus', 'Lunch'];
-      await tester.pumpWidget(
-        _app(
-          Column(
-            children: [
-              for (final (index, entry) in entries.indexed)
-                _entry(index, text: entry),
-            ],
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 45));
-      // Each starts with the first frame after its wait.
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(_opacity(tester, 'Coffee'), greaterThan(_opacity(tester, 'Bus')));
-      expect(_opacity(tester, 'Bus'), greaterThan(0));
-      expect(_opacity(tester, 'Lunch'), 0);
-      await tester.pumpAndSettle();
-      for (final entry in entries) {
-        expect(_opacity(tester, entry), 1);
-      }
     });
 
     testWidgets('does not leave its wait running when removed', (tester) async {

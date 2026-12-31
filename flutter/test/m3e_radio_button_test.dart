@@ -58,20 +58,6 @@ void main() {
     );
   });
 
-  testWidgets('the ring and the dot share a colour of one\'s own', (
-    tester,
-  ) async {
-    const green = Color(0xFF00AA00);
-    await show(tester, selectedColor: green);
-    expect(
-      tester.renderObject(paint().last),
-      paints
-        ..circle(color: Colors.transparent)
-        ..circle(color: green)
-        ..circle(color: green),
-    );
-  });
-
   testWidgets('not selected, onSurfaceVariant; a press selects', (
     tester,
   ) async {

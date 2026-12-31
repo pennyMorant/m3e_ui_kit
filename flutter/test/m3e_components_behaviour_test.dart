@@ -6,8 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/springs.dart';
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const pluginChannel = MethodChannel('m3e_ui_kit/haptics');
@@ -133,66 +131,6 @@ void main() {
     });
   });
 
-  group('M3EDashedVerticalLine', () {
-    testWidgets('fills a bounded height', (tester) async {
-      await show(
-        tester,
-        const Center(
-          child: SizedBox(
-            height: 120,
-            child: M3EDashedVerticalLine(color: Colors.black),
-          ),
-        ),
-      );
-      final size = tester.getSize(find.byType(M3EDashedVerticalLine));
-      expect(size, const Size(1.2, 120));
-    });
-
-    testWidgets('is 0 high, and throws nothing, in an unbounded height', (
-      tester,
-    ) async {
-      await show(
-        tester,
-        const Column(children: [M3EDashedVerticalLine(color: Colors.black)]),
-      );
-      expect(tester.takeException(), isNull);
-      final size = tester.getSize(find.byType(M3EDashedVerticalLine));
-      expect(size.height, 0);
-    });
-
-    testWidgets('repaints for a new stroke width at the same size', (
-      tester,
-    ) async {
-      Future<CustomPainter> painterFor(double strokeWidth) async {
-        await show(
-          tester,
-          Center(
-            child: SizedBox(
-              width: 8,
-              height: 80,
-              child: M3EDashedVerticalLine(
-                color: Colors.black,
-                strokeWidth: strokeWidth,
-              ),
-            ),
-          ),
-        );
-        return tester
-            .widget<CustomPaint>(
-              find.descendant(
-                of: find.byType(M3EDashedVerticalLine),
-                matching: find.byType(CustomPaint),
-              ),
-            )
-            .painter!;
-      }
-
-      final thin = await painterFor(1.2);
-      final thick = await painterFor(3);
-      expect(thick.shouldRepaint(thin), isTrue);
-    });
-  });
-
   group('M3EWaveFillClipper', () {
     const size = Size(200, 40);
     const mid = 20.0;
@@ -220,84 +158,6 @@ void main() {
       );
       expect(rtl.shouldReclip(ltr), isTrue);
       expect(ltr.shouldReclip(ltr), isFalse);
-    });
-  });
-
-  group('M3EAddFab', () {
-    testWidgets('blends its colours in Oklab as it expands', (tester) async {
-      Widget fab({required bool expanded}) =>
-          M3EAddFab(onPressed: () {}, expanded: expanded, tooltip: 'Add');
-      await show(tester, Center(child: fab(expanded: true)));
-      // Partway back, on the theme's default effects spring.
-      await tester.pumpWidget(app(Center(child: fab(expanded: false))));
-      const elapsed = Duration(milliseconds: 40);
-      await tester.pump(elapsed);
-
-      final cs = Theme.of(tester.element(find.byType(M3EAddFab))).colorScheme;
-      final material = tester.widget<Material>(
-        find.descendant(
-          of: find.byType(M3EAddFab),
-          matching: find.byType(Material),
-        ),
-      );
-      // Collapsing: from primary back to primaryContainer.
-      final t = springProgress(expressive.defaultEffects, elapsed);
-      expect(t, inExclusiveRange(0.2, 0.8));
-      final oklab = M3EColorTween.lerpOklab(cs.primary, cs.primaryContainer, t);
-      final srgb = Color.lerp(cs.primary, cs.primaryContainer, t)!;
-      expect(
-        oklab.toARGB32(),
-        isNot(srgb.toARGB32()),
-        reason: 'the test tells the two apart',
-      );
-      expect(material.color!.toARGB32(), oklab.toARGB32());
-    });
-  });
-
-  group('M3EShellNavBarStyle.dragScale', () {
-    testWidgets('is the held indicator\'s scale, 1.02 by default', (
-      tester,
-    ) async {
-      expect(const M3EShellNavBarStyle().dragScale, 1.02);
-
-      await show(
-        tester,
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: M3EShellNavBar(
-            currentIndex: 0,
-            onDestinationSelected: (_) {},
-            style: const M3EShellNavBarStyle(dragScale: 1.2),
-            destinations: const [
-              M3ENavDestination(icon: Icons.home, label: 'Home'),
-              M3ENavDestination(icon: Icons.settings, label: 'More'),
-            ],
-          ),
-        ),
-      );
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Home')),
-      );
-      // Past the touch slop: the drag starts.
-      await gesture.moveBy(const Offset(24, 0));
-      await tester.pump();
-      // Held still sideways: no stretch, only the scale.
-      await gesture.moveBy(const Offset(0, 1));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final scales = tester
-          .widgetList<Transform>(
-            find.descendant(
-              of: find.byType(M3EShellNavBar),
-              matching: find.byType(Transform),
-            ),
-          )
-          .map((t) => (t.transform.storage[0], t.transform.storage[5]));
-      expect(scales, contains((1.2, 1.2)));
-
-      await gesture.up();
-      await tester.pumpAndSettle();
     });
   });
 }

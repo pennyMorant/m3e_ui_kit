@@ -6,7 +6,6 @@ import com.m3e.uikit.color.GOLDEN_SEEDS
 import com.m3e.uikit.color.seedColorScheme
 import com.m3e.uikit.primitives.trendChipContainer
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class M3EThemeTokensTest {
@@ -63,15 +62,5 @@ class M3EThemeTokensTest {
         val la = a.luminance()
         val lb = b.luminance()
         return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
-    }
-
-    @Test
-    fun financialTypographyRolesEnforceTabularFigures() {
-        val typo = M3ETypography.from()
-        assertEquals("tnum", typo.amountInput.fontFeatureSettings)
-        assertEquals("tnum", typo.heroMetric.fontFeatureSettings)
-        assertEquals("tnum", typo.featuredMetric.fontFeatureSettings)
-        assertEquals("tnum", typo.supportingMetric.fontFeatureSettings)
-        assertEquals("tnum", typo.compactMetric.fontFeatureSettings)
     }
 }

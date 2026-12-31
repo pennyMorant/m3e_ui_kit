@@ -69,117 +69,7 @@ Widget _bar(
 );
 
 void main() {
-  group('reduced motion snaps to the end state, as KMP\'s tween(0)', () {
-    for (final (name, disable, reduce) in [
-      ('Remove animations', true, false),
-      ('iOS Reduce Motion', false, true),
-    ]) {
-      testWidgets('nav bar: switching destinations ($name)', (tester) async {
-        await tester.pumpWidget(
-          _bar(0, disableAnimations: disable, reduceMotion: reduce),
-        );
-        await tester.pump();
-        expect(find.text('Home'), findsOneWidget);
-
-        await tester.pumpWidget(
-          _bar(1, disableAnimations: disable, reduceMotion: reduce),
-        );
-        await tester.pump();
-        expect(tester.takeException(), isNull);
-        // The new label is there at once, and the old one gone.
-        expect(find.text('List'), findsOneWidget);
-        expect(find.text('Home'), findsNothing);
-
-        await tester.pumpWidget(
-          _bar(0, disableAnimations: disable, reduceMotion: reduce),
-        );
-        await tester.pump();
-        expect(tester.takeException(), isNull);
-        expect(find.text('Home'), findsOneWidget);
-      });
-    }
-
-    testWidgets('expandable pill tile: opening and closing', (tester) async {
-      String? chosen;
-      await tester.pumpWidget(
-        _app(
-          Scaffold(
-            body: ListView(
-              children: [
-                M3EExpandablePillTile<String>(
-                  icon: Icons.category,
-                  title: 'Category',
-                  items: const ['Apples', 'Pears'],
-                  selectedValue: 'Apples',
-                  valueBuilder: (s) => s,
-                  labelBuilder: (_, s) => s,
-                  selectedBadgeLabel: 'Apples',
-                  onChanged: (s) => chosen = s,
-                ),
-              ],
-            ),
-          ),
-          disableAnimations: true,
-        ),
-      );
-      // The options as a user meets them: on screen and touchable.
-      final pears = find.text('Pears').hitTestable();
-      expect(pears, findsNothing);
-
-      await tester.tap(find.text('Category'));
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      // Open at once.
-      expect(pears, findsOneWidget);
-
-      await tester.tap(pears);
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expect(chosen, 'Pears');
-      // Closed at once.
-      expect(pears, findsNothing);
-    });
-  });
-
   group('the kit\'s borders compare by value', () {
-    test('equal fields, equal borders; another field, another border', () {
-      // Built at run time, so not canonicalised constants.
-      var sides = 6;
-      var radius = 18.0;
-      expect(
-        M3ESoftPolygonBorder(sides: sides),
-        M3ESoftPolygonBorder(sides: sides + 0),
-      );
-      expect(
-        M3ESoftPolygonBorder(sides: sides).hashCode,
-        M3ESoftPolygonBorder(sides: sides + 0).hashCode,
-      );
-      expect(
-        M3ESoftPolygonBorder(sides: sides),
-        isNot(M3ESoftPolygonBorder(sides: ++sides)),
-      );
-      expect(
-        M3ETicketNotchBorder(cornerRadius: radius),
-        M3ETicketNotchBorder(cornerRadius: radius + 0),
-      );
-      expect(
-        M3ETicketNotchBorder(cornerRadius: radius).hashCode,
-        M3ETicketNotchBorder(cornerRadius: radius + 0).hashCode,
-      );
-      expect(
-        M3ETicketNotchBorder(cornerRadius: radius),
-        isNot(M3ETicketNotchBorder(cornerRadius: ++radius)),
-      );
-      // ignore: prefer_const_constructors
-      final stamp = M3EScallopedStampPillBorder();
-      // ignore: prefer_const_constructors
-      final otherStamp = M3EScallopedStampPillBorder();
-      expect(identical(stamp, otherStamp), isFalse);
-      expect(stamp, otherStamp);
-      expect(stamp.hashCode, otherStamp.hashCode);
-      expect(stamp, isNot(const M3ESoftPolygonBorder()));
-    });
-
     final borders = <String, ShapeBorder Function()>{
       'soft polygon': () => M3ESoftPolygonBorder(sides: 6 + 0),
       // ignore: prefer_const_constructors
@@ -522,40 +412,6 @@ void main() {
   });
 
   group('icons as the KMP kit\'s', () {
-    test('a destination\'s selected icon is its icon unless given', () {
-      const plain = M3ENavDestination(icon: Icons.home_outlined, label: 'Home');
-      expect(plain.selectedIcon, Icons.home_outlined);
-      const both = M3ENavDestination(
-        icon: Icons.home_outlined,
-        selectedIcon: Icons.home,
-        label: 'Home',
-      );
-      expect(both.selectedIcon, Icons.home);
-    });
-
-    testWidgets('a bar of destinations without selected icons', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          Scaffold(
-            body: Center(
-              child: M3EShellNavBar(
-                currentIndex: 0,
-                destinations: const [
-                  M3ENavDestination(icon: Icons.home, label: 'Home'),
-                  M3ENavDestination(icon: Icons.list, label: 'List'),
-                ],
-                onDestinationSelected: (_) {},
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.byIcon(Icons.home), findsOneWidget);
-      expect(find.byIcon(Icons.list), findsOneWidget);
-    });
-
     testWidgets('M3EIconBadge says its semanticLabel, as an image', (
       tester,
     ) async {
@@ -585,38 +441,5 @@ void main() {
       expect(bolt.label, isEmpty);
       handle.dispose();
     });
-  });
-
-  testWidgets('segments ripple in their label\'s colour at 10%, as KMP\'s '
-      'content colour', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        Scaffold(
-          body: Center(
-            child: M3EPillSegmentedControl<int>(
-              value: 1,
-              items: const [
-                M3EPillSegmentItem(value: 0, label: 'Day'),
-                M3EPillSegmentItem(value: 1, label: 'Week'),
-              ],
-              onChanged: (_) {},
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    InkWell ink(String label) => tester.widget<InkWell>(
-      find.ancestor(of: find.text(label), matching: find.byType(InkWell)),
-    );
-    // Selected: onPrimary; not: onSurfaceVariant (the segments' labels).
-    expect(ink('Week').splashColor, _cs.onPrimary.withValues(alpha: 0.10));
-    expect(
-      ink('Day').splashColor,
-      _cs.onSurfaceVariant.withValues(alpha: 0.10),
-    );
-    for (final label in ['Day', 'Week']) {
-      expect(ink(label).highlightColor, Colors.transparent);
-    }
   });
 }

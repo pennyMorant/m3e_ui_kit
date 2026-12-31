@@ -268,6 +268,7 @@ struct ShellHostedTests {
         #expect(snack.isPresented == false, "a 1 s snack bar still showing 1.25 s after it appeared")
     }
 }
+
 // MARK: - Tap targets
 
 /// A value a test's view changes through a binding.

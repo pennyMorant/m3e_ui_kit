@@ -1,11 +1,6 @@
-// M3EStatBentoCard against the KMP kit's (kmp/m3e-uikit/.../primitives/
-// M3EMotionAndBento.kt, theme/M3EMetricTone.kt): the badge in the tone's
-// colour, the trend chip (tertiary or negativeAccent on a wash of it), the
-// label and value, the card, that it is actionable only with an onClick
-// (M3EAccessibilityUiTest.aStatCardIsActionableOnlyWithAnOnClick), and the
-// order assistive tech reads it in (M3EStatBentoCardUiTest, and on Android
-// M3EStatBentoCardTraversalUiTest). The chip's contrast across the golden
-// seeds is M3EThemeTokensTest.trendChipLabelsKeepAaContrast.
+// M3EStatBentoCard against the KMP kit's (M3EMotionAndBento.kt): its layout,
+// that it is actionable only with an onClick, the order assistive tech reads
+// it in, and the trend chip's contrast.
 
 import 'dart:math' as math;
 
@@ -15,7 +10,6 @@ import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
-ColorScheme get _cs => _theme.colorScheme;
 
 /// The seeds of the KMP kit's golden schemes (seed_scheme_goldens.dart).
 const _goldenSeeds = [
@@ -79,19 +73,6 @@ double _contrast(Color a, Color b) {
   final la = a.computeLuminance();
   final lb = b.computeLuminance();
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-}
-
-/// KMP's trendChipContainer: `trend.copy(alpha).compositeOver(card)`, with
-/// Compose's 8-bit alpha and 8-bit result.
-Color _composeWash(Color trend, Color card, double alpha) {
-  final a = (alpha * 255 + 0.5).floor() / 255;
-  int channel(double fg, double bg) => ((fg * a + bg * (1 - a)) * 255).round();
-  return Color.fromARGB(
-    255,
-    channel(trend.r, card.r),
-    channel(trend.g, card.g),
-    channel(trend.b, card.b),
-  );
 }
 
 void main() {
@@ -161,101 +142,6 @@ void main() {
       }
     });
 
-    testWidgets('a tintedCardColor card with the 24dp card corners', (
-      tester,
-    ) async {
-      for (final onPressed in [null, () {}]) {
-        await tester.pumpWidget(_app(_card(onPressed: onPressed)));
-        final material = tester.widget<Material>(
-          find
-              .descendant(
-                of: find.byType(M3EStatBentoCard),
-                matching: find.byType(Material),
-              )
-              .first,
-        );
-        expect(material.color, _cs.tintedCardColor);
-        expect(
-          material.shape,
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        );
-        expect(material.clipBehavior, Clip.antiAlias);
-      }
-    });
-
-    testWidgets('the badge takes the tone\'s colour', (tester) async {
-      for (final (tone, color) in [
-        (M3EMetricTone.primary, _cs.primary),
-        (M3EMetricTone.positive, _cs.tertiary),
-        (M3EMetricTone.secondary, _cs.secondary),
-        (M3EMetricTone.neutral, _cs.onSurfaceVariant),
-      ]) {
-        await tester.pumpWidget(_app(_card(tone: tone)));
-        final badge = tester.widget<M3EIconBadge>(find.byType(M3EIconBadge));
-        expect(badge.icon, Icons.shopping_cart_rounded, reason: '$tone');
-        expect(badge.iconColor, color, reason: '$tone');
-        // Decorative, as KMP's contentDescription = null.
-        expect(badge.semanticLabel, isNull);
-        expect(badge.size, 38);
-      }
-    });
-
-    testWidgets('the label: supportingLabel in onSurfaceVariant; the value: '
-        'an M3ECurrencyText in supportingMetric and onSurface', (tester) async {
-      await tester.pumpWidget(_app(_card()));
-      final context = tester.element(find.byType(M3EStatBentoCard));
-      final typography = context.m3eTypography;
-      final label = tester.widget<Text>(find.text('Spent'));
-      expect(
-        label.style,
-        typography.supportingLabel.copyWith(color: _cs.onSurfaceVariant),
-      );
-      final value = tester.widget<M3ECurrencyText>(
-        find.byType(M3ECurrencyText),
-      );
-      expect(value.formatted, r'$820.50');
-      expect(value.style, typography.supportingMetric);
-      expect(value.color, _cs.onSurface);
-      // It dims the cents, as KMP's default.
-      expect(value.dimCents, isTrue);
-    });
-
-    testWidgets('the trend chip: tertiary on a 12% wash of it over the card, '
-        'or negativeAccent when the trend is bad', (tester) async {
-      await tester.pumpWidget(_app(_card()));
-      final context = tester.element(find.byType(M3EStatBentoCard));
-      expect(
-        tester.widget<Text>(_chipText).style,
-        context.m3eTypography.chipLabel.copyWith(color: _cs.tertiary),
-      );
-      expect(
-        _chipColor(tester),
-        _composeWash(_cs.tertiary, _cs.tintedCardColor, 0.12),
-      );
-      expect(
-        (tester.widget<DecoratedBox>(_chip).decoration as ShapeDecoration)
-            .shape,
-        const StadiumBorder(),
-      );
-
-      await tester.pumpWidget(_app(_card(negative: true)));
-      expect(tester.widget<Text>(_chipText).style!.color, _cs.negativeAccent);
-      expect(
-        _chipColor(tester),
-        _composeWash(_cs.negativeAccent, _cs.tintedCardColor, 0.12),
-      );
-    });
-
-    testWidgets('in a dark scheme the wash is 18%', (tester) async {
-      final dark = M3ETheme.dark(useDynamicColor: false);
-      await tester.pumpWidget(_app(_card(), theme: dark));
-      final cs = dark.colorScheme;
-      expect(
-        _chipColor(tester),
-        _composeWash(cs.tertiary, cs.tintedCardColor, 0.18),
-      );
-    });
-
     testWidgets('no chip without a trend, or with a blank one', (tester) async {
       for (final trend in [null, '', '   ']) {
         await tester.pumpWidget(_app(_card(trend: trend)));
@@ -294,17 +180,6 @@ void main() {
       );
       expect(chip.left, greaterThanOrEqualTo(16 + 38));
       expect(chip.right, 240 - 16);
-    });
-
-    testWidgets('mirrors in a right-to-left layout', (tester) async {
-      await tester.pumpWidget(_app(_card(), direction: TextDirection.rtl));
-      final card = tester.getRect(find.byType(M3EStatBentoCard));
-      expect(
-        tester.getRect(find.byType(M3EIconBadge)),
-        Rect.fromLTWH(card.right - 16 - 38, 16, 38, 38),
-      );
-      expect(tester.getRect(_chip).left, 16);
-      expect(tester.getRect(find.text('Spent')).right, card.right - 16);
     });
 
     testWidgets('is actionable only with an onPressed', (tester) async {

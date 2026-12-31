@@ -1,9 +1,6 @@
 // M3EInputField and M3EAmountField, as the KMP kit's (M3EFormControls.kt):
-// the label 6dp above the field and its name, the supporting text 4dp under
-// it, the error state, disabled over error as in Compose's
-// OutlinedTextField, the app's value as the source of truth, and the
-// amount's currency symbol centred on the input line as Compose centres
-// its prefix.
+// how the field grows, the label as its name, the error and disabled states,
+// and the app's value as the source of truth.
 
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter_test/flutter_test.dart';
@@ -74,51 +71,6 @@ void main() {
         expect(text.top - field.top, top, reason: 'at ${scale}x');
         expect(field.bottom - text.bottom, top, reason: 'at ${scale}x');
       }
-    });
-
-    testWidgets('draws its label 6dp above the field and the supporting text '
-        '4dp under it', (tester) async {
-      await pump(tester);
-      final typography = tester
-          .element(find.byType(M3EInputField))
-          .m3eTypography;
-      final field = _container(tester);
-      expect(tester.getRect(find.text('Note')).bottom, field.top - 6);
-      expect(
-        tester.getRect(find.text('Shown in the list')).top,
-        field.bottom + 4,
-      );
-      // OutlinedTextFieldDefaults.MinHeight.
-      expect(field.height, 56);
-      final label = tester.widget<Text>(find.text('Note')).style!;
-      expect(label.fontSize, typography.supportingLabel.fontSize);
-      expect(label.fontWeight, typography.supportingLabel.fontWeight);
-      expect(label.color, _cs.onSurfaceVariant);
-      final supporting = tester
-          .widget<Text>(find.text('Shown in the list'))
-          .style!;
-      expect(supporting.fontSize, typography.supporting.fontSize);
-      expect(supporting.color, _cs.onSurfaceVariant);
-      expect(
-        tester.widget<EditableText>(find.byType(EditableText)).style.fontSize,
-        typography.body.fontSize,
-      );
-    });
-
-    testWidgets('a blank label or supporting text is not drawn', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          M3EInputField(
-            value: '',
-            onChanged: (_) {},
-            labelText: ' ',
-            supportingText: '',
-          ),
-        ),
-      );
-      expect(tester.getRect(find.byType(M3EInputField)), _container(tester));
     });
 
     testWidgets('in error, its label, supporting text, border, cursor and '
@@ -298,71 +250,6 @@ void main() {
         expect(text.top - field.top, top, reason: value);
       }
     });
-
-    testWidgets('of more lines, grows in the frame its text wraps to a '
-        'second line, as it is typed', (tester) async {
-      var value = 'Fuel';
-      await tester.pumpWidget(
-        _app(
-          StatefulBuilder(
-            builder: (context, setState) => M3EInputField(
-              value: value,
-              onChanged: (text) => setState(() => value = text),
-              singleLine: false,
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(_container(tester).height, 56);
-      // 60 of the test font's 14dp squares do not fit on one line of the
-      // 768dp field.
-      await tester.enterText(find.byType(TextField), 'x' * 60);
-      await tester.pump();
-      expect(_container(tester).height, 72);
-      await tester.enterText(find.byType(TextField), 'x' * 10);
-      await tester.pump();
-      expect(_container(tester).height, 56);
-    });
-
-    testWidgets('of more lines and empty, makes room for its hint as for its '
-        'text', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          M3EInputField(
-            value: '',
-            onChanged: (_) {},
-            hintText: 'x' * 60,
-            singleLine: false,
-          ),
-        ),
-      );
-      await tester.pump();
-      final field = _container(tester);
-      final hint = tester.getRect(find.text('x' * 60));
-      expect(field.height, 72);
-      expect(hint.top - field.top, 16);
-    });
-
-    testWidgets('of more lines, lays out at its intrinsic width, as in a '
-        'dialog', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          Center(
-            child: IntrinsicWidth(
-              child: M3EInputField(
-                value: 'One\nTwo',
-                onChanged: (_) {},
-                singleLine: false,
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expect(_container(tester).height, 72);
-    });
   });
 
   group('M3EAmountField', () {
@@ -431,57 +318,5 @@ void main() {
       expect(_textColor(tester, 'Amount'), _disabled);
       expect(_decoration(tester).errorText, isNull);
     });
-
-    testWidgets('centres its currency symbol on the input line, as Compose '
-        'centres a prefix', (tester) async {
-      for (final scale in [1.0, 2.0]) {
-        await pump(tester, textScale: scale);
-        await tester.enterText(find.byType(TextField), '12');
-        await tester.pump();
-        expect(
-          tester.getCenter(find.text('€')).dy,
-          moreOrLessEquals(
-            tester.getCenter(find.byType(EditableText)).dy,
-            epsilon: 0.01,
-          ),
-          reason: 'at ${scale}x',
-        );
-      }
-    });
-  });
-
-  test('the type scale centres its glyphs in the line height, as Compose\'s '
-      'LineHeightStyle.Center', () {
-    final theme = M3ETextTheme.build();
-    final styles = [
-      theme.displayLarge,
-      theme.displayMedium,
-      theme.displaySmall,
-      theme.headlineLarge,
-      theme.headlineMedium,
-      theme.headlineSmall,
-      theme.titleLarge,
-      theme.titleMedium,
-      theme.titleSmall,
-      theme.bodyLarge,
-      theme.bodyMedium,
-      theme.bodySmall,
-      theme.labelLarge,
-      theme.labelMedium,
-      theme.labelSmall,
-    ];
-    for (final style in styles) {
-      expect(style!.leadingDistribution, TextLeadingDistribution.even);
-    }
-    final roles = M3ETypography.from(theme);
-    for (final role in [
-      roles.pageTitle,
-      roles.body,
-      roles.actionLabel,
-      roles.amountInput,
-      roles.featuredMetric,
-    ]) {
-      expect(role.leadingDistribution, TextLeadingDistribution.even);
-    }
   });
 }

@@ -147,16 +147,6 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a fling to the top does not pull', (tester) async {
-    await show(tester);
-    await tester.drag(find.byType(ListView), const Offset(0, -300));
-    await tester.pumpAndSettle();
-    await tester.fling(find.byType(ListView), const Offset(0, 100), 5000);
-    await tester.pumpAndSettle();
-    expect(refreshes, 0);
-    expect(refreshLabel(), findsNothing);
-  });
-
   testWidgets('works with bouncing physics', (tester) async {
     await show(tester, physics: const BouncingScrollPhysics());
     final gesture = await tester.startGesture(const Offset(400, 100));

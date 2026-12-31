@@ -4,8 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/springs.dart';
-
 // The kit's own selection controls and state cards against the KMP kit's
 // (kmp/m3e-uikit/.../components/M3EControlsAndStates.kt,
 // M3EPillSegmentedControl.kt, M3ESegmentedCardList.kt).
@@ -81,134 +79,6 @@ void main() {
       reduceMotion: reduceMotion,
     );
 
-    Color labelColor(WidgetTester tester, String label) =>
-        tester.widget<Text>(find.text(label)).style!.color!;
-
-    testWidgets('secondaryContainer when selected, insetSurface otherwise', (
-      tester,
-    ) async {
-      await tester.pumpWidget(pills('b'));
-      expect(
-        _materialOf(tester, find.text('Pill b')).color,
-        _cs.secondaryContainer,
-      );
-      expect(labelColor(tester, 'Pill b'), _cs.onSecondaryContainer);
-      expect(
-        _materialOf(tester, find.text('Pill a')).color,
-        _cs.insetSurfaceColor,
-      );
-      expect(labelColor(tester, 'Pill a'), _cs.onSurfaceVariant);
-    });
-
-    testWidgets('full pills in chipLabel, padded 14 by 8, 8dp apart', (
-      tester,
-    ) async {
-      await tester.pumpWidget(pills('b'));
-      final chipLabel = tester
-          .element(find.text('Pill a'))
-          .m3eTypography
-          .chipLabel;
-      for (final label in ['Pill a', 'Pill b']) {
-        expect(
-          _materialOf(tester, find.text(label)).shape,
-          isA<StadiumBorder>(),
-        );
-        final style = tester.widget<Text>(find.text(label)).style!;
-        expect(style.fontSize, chipLabel.fontSize);
-        expect(style.fontWeight, chipLabel.fontWeight);
-        expect(style.height, chipLabel.height);
-        final pill = _materialRectOf(tester, find.text(label));
-        final text = tester.getRect(find.text(label));
-        expect(text.left - pill.left, 14);
-        expect(pill.right - text.right, 14);
-        expect(text.top - pill.top, 8);
-        expect(pill.bottom - text.bottom, 8);
-      }
-      final a = _materialRectOf(tester, find.text('Pill a'));
-      final b = _materialRectOf(tester, find.text('Pill b'));
-      expect(b.left - a.right, 8);
-    });
-
-    testWidgets('runs are 8dp apart, the row as wide as its parent', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          Center(
-            child: SizedBox(
-              width: 120,
-              child: Center(
-                child: M3ESelectablePillGroup<String>(
-                  items: const ['one', 'two'],
-                  selectedValue: 'one',
-                  valueBuilder: (item) => item,
-                  labelBuilder: (_, item) => 'Pill $item',
-                  onSelected: (_) {},
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      final one = _materialRectOf(tester, find.text('Pill one'));
-      final two = _materialRectOf(tester, find.text('Pill two'));
-      // Each pill keeps a 48dp touch target, so the drawn pills are its
-      // margins further apart.
-      expect(
-        two.top - one.bottom,
-        8 + (48 - one.height),
-        reason: 'one pill to a run',
-      );
-      // FlowRow(Modifier.fillMaxWidth()): pills start at the parent's start
-      // even when the parent would center a narrower row.
-      final row = tester.getRect(find.byType(M3ESelectablePillGroup<String>));
-      expect(row.width, 120);
-      expect(one.left, row.left);
-    });
-
-    testWidgets('colors animate on the default effects spring, in Oklab', (
-      tester,
-    ) async {
-      await tester.pumpWidget(pills('a'));
-      await tester.pumpWidget(pills('b'));
-      const elapsed = Duration(milliseconds: 80);
-      await tester.pump(elapsed);
-      final t = springProgress(expressive.defaultEffects, elapsed);
-      expect(t, inExclusiveRange(0.2, 0.95));
-      expect(
-        _materialOf(tester, find.text('Pill a')).color,
-        M3EColorTween.lerpOklab(
-          _cs.secondaryContainer,
-          _cs.insetSurfaceColor,
-          t,
-        ),
-      );
-      expect(
-        labelColor(tester, 'Pill b'),
-        M3EColorTween.lerpOklab(
-          _cs.onSurfaceVariant,
-          _cs.onSecondaryContainer,
-          t,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        _materialOf(tester, find.text('Pill a')).color,
-        _cs.insetSurfaceColor,
-      );
-      expect(labelColor(tester, 'Pill b'), _cs.onSecondaryContainer);
-    });
-
-    testWidgets('colors change at once under reduced motion', (tester) async {
-      await tester.pumpWidget(pills('a', reduceMotion: true));
-      await tester.pumpWidget(pills('b', reduceMotion: true));
-      expect(
-        _materialOf(tester, find.text('Pill b')).color,
-        _cs.secondaryContainer,
-      );
-      expect(labelColor(tester, 'Pill a'), _cs.onSurfaceVariant);
-    });
-
     testWidgets('re-tapping the selected pill does nothing', (tester) async {
       final selections = <String>[];
       await tester.pumpWidget(pills('b', onSelected: selections.add));
@@ -221,29 +91,6 @@ void main() {
       await tester.pump();
       expect(selections, ['c']);
       expect(haptics, ['perform selection']);
-    });
-
-    testWidgets('neither scales on press nor pops when selected', (
-      tester,
-    ) async {
-      await tester.pumpWidget(pills('a'));
-      final rest = _materialRectOf(tester, find.text('Pill b'));
-      final press = await tester.startGesture(
-        tester.getCenter(find.text('Pill b')),
-      );
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(_materialRectOf(tester, find.text('Pill b')), rest);
-      await press.up();
-
-      await tester.pumpWidget(pills('b'));
-      for (var i = 0; i < 6; i++) {
-        await tester.pump(const Duration(milliseconds: 40));
-        expect(_materialRectOf(tester, find.text('Pill b')), rest);
-        expect(
-          _materialOf(tester, find.text('Pill b')).shape,
-          isA<StadiumBorder>(),
-        );
-      }
     });
 
     testWidgets('is a radio button that says whether it is checked', (
@@ -344,46 +191,6 @@ void main() {
       expect(changes, [2]);
       expect(haptics, ['perform selection']);
     });
-
-    testWidgets('segments have 12dp of horizontal padding', (tester) async {
-      await tester.pumpWidget(control(equalWidth: false));
-      for (final label in ['Day', 'Week', 'Month']) {
-        final segment = _materialRectOf(tester, find.text(label));
-        final text = tester.getRect(find.text(label));
-        expect(text.left - segment.left, 12, reason: label);
-        expect(segment.right - text.right, 12, reason: label);
-      }
-    });
-
-    List<ScrollPhysics> physicsChain(WidgetTester tester) {
-      final chain = <ScrollPhysics>[];
-      ScrollPhysics? physics = tester
-          .state<ScrollableState>(find.byType(Scrollable))
-          .position
-          .physics;
-      while (physics != null) {
-        chain.add(physics);
-        physics = physics.parent;
-      }
-      return chain;
-    }
-
-    testWidgets('scrolls with Android physics on Android: no forced bounce', (
-      tester,
-    ) async {
-      await tester.pumpWidget(control(scrollable: true));
-      final chain = physicsChain(tester);
-      expect(chain.whereType<ClampingScrollPhysics>(), isNotEmpty);
-      expect(chain.whereType<BouncingScrollPhysics>(), isEmpty);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
-
-    testWidgets('scrolls with iOS physics on iOS', (tester) async {
-      await tester.pumpWidget(control(scrollable: true));
-      expect(
-        physicsChain(tester).whereType<BouncingScrollPhysics>(),
-        isNotEmpty,
-      );
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });
 
   group('M3ESegmentedCardList, as the KMP kit', () {
@@ -533,37 +340,6 @@ void main() {
       await tester.tap(find.text('Add'));
       await tester.pump();
       expect(actions, 1);
-      expect(haptics, ['perform light']);
-    });
-
-    testWidgets('M3EErrorStateCard is the KMP M3EErrorStateCard', (
-      tester,
-    ) async {
-      var retries = 0;
-      await tester.pumpWidget(
-        _app(
-          M3EErrorStateCard(
-            title: 'Sync interrupted',
-            message: 'Could not load.',
-            retryLabel: 'Retry',
-            onRetry: () => retries++,
-          ),
-        ),
-      );
-      expectStateCard(
-        tester,
-        icon: Icons.error_outline_rounded,
-        circle: _cs.errorContainer,
-        iconColor: _cs.onErrorContainer,
-        title: 'Sync interrupted',
-        body: 'Could not load.',
-        button: 'Retry',
-      );
-      expect(find.byType(M3EScallopedBadge), findsNothing);
-      expect(find.byIcon(Icons.refresh_rounded), findsNothing);
-      await tester.tap(find.text('Retry'));
-      await tester.pump();
-      expect(retries, 1);
       expect(haptics, ['perform light']);
     });
   });

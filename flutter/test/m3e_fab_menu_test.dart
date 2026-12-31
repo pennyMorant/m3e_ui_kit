@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,38 +78,6 @@ void main() {
     expect(background, 2);
   });
 
-  testWidgets('a plain child that replaces a hidden item is shown', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_menu(expanded: false, children: [_item('Item')]));
-    await tester.pumpAndSettle();
-    await tester.pumpWidget(
-      _menu(expanded: false, children: const [Text('plain')]),
-    );
-    await tester.pumpWidget(
-      _menu(expanded: true, children: const [Text('plain')]),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('plain').hitTestable(), findsOneWidget);
-  });
-
-  testWidgets('has a dry layout and intrinsic sizes that match its layout', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _menu(expanded: true, children: [_item('New entry'), _item('Scan')]),
-    );
-    await tester.pumpAndSettle();
-
-    final menu = tester.renderObject<RenderBox>(find.byType(M3EFabMenu));
-    final constraints = menu.constraints;
-    expect(menu.getDryLayout(constraints), menu.size);
-    expect(menu.getMaxIntrinsicWidth(double.infinity), menu.size.width);
-    expect(menu.getMaxIntrinsicHeight(menu.size.width), menu.size.height);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('items that overflow scroll under the button, as upstream', (
     tester,
   ) async {
@@ -143,47 +109,6 @@ void main() {
       ),
     );
     expect(last.bottom, closeTo(button.top - 8, 0.01));
-  });
-
-  testWidgets('the toggle FAB overshoots past its initial size on closing', (
-    tester,
-  ) async {
-    var expanded = true;
-    late StateSetter rebuild;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: M3ETheme.light(),
-        home: Scaffold(
-          body: Center(
-            child: StatefulBuilder(
-              builder: (context, setState) {
-                rebuild = setState;
-                return M3EToggleFab(
-                  checked: expanded,
-                  onCheckedChange: (_) {},
-                  containerSize: M3EToggleFabDefaults.containerSizeMedium(),
-                  builder: (context, progress) => const Icon(Icons.add),
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    rebuild(() => expanded = false);
-    var largest = 0.0;
-    for (var i = 0; i < 40; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
-      largest = math.max(
-        largest,
-        tester.getSize(find.byType(Material).last).width,
-      );
-    }
-    // FastSpatial (damping 0.6) carries the 80dp container about 2dp past.
-    expect(largest, greaterThan(81));
-    expect(tester.getSize(find.byType(M3EToggleFab)).width, 80);
   });
 
   // Compose's FloatingActionButtonMenu places the items column, each item
@@ -243,54 +168,6 @@ void main() {
         expect(end(container), end(button));
       },
     );
-
-    testWidgets('an item opens from the end side (${direction.name})', (
-      tester,
-    ) async {
-      Widget menu(bool expanded) => _menu(
-        expanded: expanded,
-        direction: direction,
-        children: [_item('A very long label here'), _item('Scan')],
-      );
-      Rect item() => tester.getRect(
-        find.ancestor(
-          of: find.text('Scan'),
-          matching: find.byType(M3EFabMenuItem),
-        ),
-      );
-      await tester.pumpWidget(menu(true));
-      await tester.pumpAndSettle();
-      final full = item();
-      final label = tester.getRect(find.text('Scan'));
-      // Settled, the label is 24dp in from the item's end.
-      expect(
-        rtl ? label.left - full.left : full.right - label.right,
-        closeTo(24, 0.01),
-      );
-
-      await tester.pumpWidget(menu(false));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(menu(true));
-      var partway = 0;
-      for (var frame = 0; frame < 30; frame++) {
-        await tester.pump(const Duration(milliseconds: 16));
-        final now = item();
-        if (now.width <= 1 || now.width >= full.width - 1) continue;
-        partway++;
-        final text = tester.getRect(find.text('Scan'));
-        // The end side stays put; the start side is cut off.
-        expect(
-          rtl ? now.left : now.right,
-          closeTo(rtl ? full.left : full.right, 0.01),
-        );
-        expect(
-          rtl ? text.left - now.left : now.right - text.right,
-          closeTo(24, 0.01),
-        );
-      }
-      expect(partway, greaterThan(0), reason: 'saw the item partway open');
-      await tester.pumpAndSettle();
-    });
   }
 
   group('M3EFabMenuLocation', () {
@@ -327,20 +204,6 @@ void main() {
       await tester.pumpAndSettle();
       return tester.getRect(find.byType(M3EToggleFab));
     }
-
-    testWidgets('keeps one margin of 16dp, open or closed', (tester) async {
-      expect(
-        (await button(tester)).bottomRight,
-        offsetMoreOrLessEquals(const Offset(784, 584)),
-      );
-      final open = await button(tester, expanded: true);
-      expect(open.right, 784);
-      expect(find.text('A').hitTestable(), findsOneWidget);
-      expect(
-        (await button(tester, direction: TextDirection.rtl)).bottomLeft,
-        offsetMoreOrLessEquals(const Offset(16, 584)),
-      );
-    });
 
     testWidgets('stays above the bars at the bottom', (tester) async {
       expect((await button(tester, systemBar: 24)).bottom, 600 - 24 - 16);

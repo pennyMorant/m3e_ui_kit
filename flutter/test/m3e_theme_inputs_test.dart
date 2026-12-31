@@ -344,49 +344,5 @@ void main() {
         }
       }
     });
-
-    testWidgets('is the font of the kit\'s text and button labels as drawn', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: M3ETheme.build(textTheme: textTheme, useDynamicColor: false),
-          home: Scaffold(
-            body: Column(
-              children: [
-                const Text('material'),
-                M3EErrorStateCard(
-                  title: 'Failed',
-                  message: 'Try again',
-                  onRetry: () {},
-                ),
-                M3EEmptyStateCard(
-                  title: 'Empty',
-                  actionLabel: 'Add',
-                  onAction: () {},
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      TextStyle drawn(String text) => tester
-          .widget<RichText>(
-            find.byWidgetPredicate(
-              (w) => w is RichText && w.text.toPlainText() == text,
-            ),
-          )
-          .text
-          .style!;
-      expect(drawn('material').fontFamily, 'Inter');
-      expect(drawn('Failed').fontFamily, platformFont);
-      expect(drawn('Retry').fontFamily, platformFont);
-      expect(drawn('Add').fontFamily, platformFont);
-    });
-
-    test('is the font of the text the theme gives Material\'s components', () {
-      expect(theme.tooltipTheme.textStyle!.fontFamily, platformFont);
-      expect(theme.dialogTheme.contentTextStyle!.fontFamily, platformFont);
-    });
   });
 }

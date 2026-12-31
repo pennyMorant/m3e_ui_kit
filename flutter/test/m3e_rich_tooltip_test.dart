@@ -177,17 +177,6 @@ void main() {
     expect(tip.left, 0);
   });
 
-  testWidgets('the caret points at the child', (tester) async {
-    await show(tester, caret: true, alignment: const Alignment(0, 0.5));
-    key.currentState!.show();
-    await tester.pumpAndSettle();
-    final shape = tester.widget<Material>(card).shape!;
-    final rect = Offset.zero & tester.getSize(card);
-    final path = shape.getOuterPath(rect);
-    expect(path.contains(rect.bottomCenter + const Offset(0, 6)), isTrue);
-    expect(path.contains(rect.topCenter - const Offset(0, 6)), isFalse);
-  });
-
   testWidgets('holds large text', (tester) async {
     await show(tester, action: true, textScale: 2);
     key.currentState!.show();

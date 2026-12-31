@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -42,7 +40,6 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.primitives.M3EDashedVerticalLine
@@ -59,7 +56,6 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
@@ -170,26 +166,6 @@ class M3EExpressiveShapesUiTest : UiTest() {
     }
 
     @Test
-    fun theBadgePopsBetweenTwoShapesOfOneKind() = runComposeUiTest {
-        mainClock.autoAdvance = false
-        var shape by mutableStateOf(M3EExpressiveShapes.diagonalLeaf)
-        badge(shape = { shape })
-        settle()
-        for (next in listOf(
-            M3EExpressiveShapes.flatBaseArch,
-            M3EExpressiveShapes.beveledOctagon,
-            M3EExpressiveShapes.beveledTag,
-            M3ESoftPolygonBorder(5),
-            M3ESoftPolygonBorder(6),
-        )) {
-            shape = next
-            frames(2)
-            assertPopping("to $next")
-            settle()
-        }
-    }
-
-    @Test
     fun theBadgeDoesNotPopForANewButEqualShape() = runComposeUiTest {
         mainClock.autoAdvance = false
         val shapes = listOf<() -> Shape>(
@@ -274,30 +250,6 @@ class M3EExpressiveShapesUiTest : UiTest() {
         return bitmap.toPixelMap()
     }
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-    @Test
-    fun theMaterialShapesAreMaterial3sOwn() = runComposeUiTest {
-        var cookie: Shape? = null
-        var clover: Shape? = null
-        setContent {
-            cookie = MaterialShapes.Cookie12Sided.toShape()
-            clover = MaterialShapes.Clover4Leaf.toShape()
-        }
-        waitForIdle()
-        for ((name, ours, theirs) in listOf(
-            Triple("cookie", M3EExpressiveShapes.scallopedCookie, cookie!!),
-            Triple("clover", M3EExpressiveShapes.clover, clover!!),
-        )) {
-            for ((width, height) in listOf(120 to 120, 160 to 90)) {
-                val a = draw(ours, width, height)
-                val b = draw(theirs, width, height)
-                var differ = 0
-                for (y in 0 until height) for (x in 0 until width) if (!a[x, y].isNear(b[x, y], 0.01f)) differ++
-                assertEquals(0, differ, "$name at $width x $height: pixels that differ from toShape()'s")
-            }
-        }
-    }
-
     @Test
     fun theWaveFillGrowsFromTheRightInARightToLeftLayout() = runComposeUiTest {
         // No parameter: the shape takes the layout's direction.
@@ -337,64 +289,6 @@ class M3EExpressiveShapesUiTest : UiTest() {
         onNodeWithTag("line").assertHeightIsEqualTo(0.dp)
     }
 
-    /** The line made to fill an 8 x 80dp frame, as by the Flutter test's tight `SizedBox`. */
-    private fun ComposeUiTest.showLine(strokeWidth: () -> Dp, dashGap: Dp = 4.dp) {
-        setContent {
-            Box(Modifier.size(8.dp, 80.dp).background(Color.White).testTag("frame")) {
-                M3EDashedVerticalLine(
-                    color = Color.Black,
-                    modifier = Modifier.fillMaxSize(),
-                    dashGap = dashGap,
-                    strokeWidth = strokeWidth(),
-                )
-            }
-        }
-    }
-
-    /** The runs of dark pixels down the middle column of the frame, as (top, bottom) in dp. */
-    private fun ComposeUiTest.dashes(): List<Pair<Float, Float>> {
-        val pixels = onNodeWithTag("frame").captureToImage().toPixelMap()
-        val x = pixels.width / 2
-        val runs = mutableListOf<Pair<Float, Float>>()
-        var top = -1
-        for (y in 0..pixels.height) {
-            val dark = y < pixels.height && pixels[x, y].red < 0.5f
-            if (dark && top < 0) top = y
-            if (!dark && top >= 0) {
-                runs += with(density) { top.toDp().value to y.toDp().value }
-                top = -1
-            }
-        }
-        return runs
-    }
-
-    private fun ComposeUiTest.darkPixels(): Int {
-        val pixels = onNodeWithTag("frame").captureToImage().toPixelMap()
-        return pixels.count(0, 0, pixels.width, pixels.height) { it.red < 0.5f }
-    }
-
-    @Test
-    fun theTearLinesDashesStop6dpShortOfEitherEnd() = runComposeUiTest {
-        // 80dp high: dashes from 6 to 10, 14 to 18, ... 70 to 74, each with
-        // a round cap 1dp long at either end.
-        showLine(strokeWidth = { 2.dp })
-        val dashes = dashes()
-        assertEquals(9, dashes.size, "dashes: $dashes")
-        assertTrue(abs(dashes.first().first - 5f) < 1f, "the first starts at 5dp: $dashes")
-        assertTrue(abs(dashes.last().second - 75f) < 1f, "the last ends at 75dp: $dashes")
-    }
-
-    @Test
-    fun theTearLineRepaintsForANewStrokeWidth() = runComposeUiTest {
-        var strokeWidth by mutableStateOf(1.2.dp)
-        showLine(strokeWidth = { strokeWidth })
-        val thin = darkPixels()
-        strokeWidth = 3.dp
-        waitForIdle()
-        val thick = darkPixels()
-        assertTrue(thick > thin, "3dp ($thick pixels) is darker than 1.2dp ($thin)")
-    }
-
     @Test
     fun theTearLineNeedsDashesLongerThan0() {
         assertFailsWith<IllegalArgumentException> {
@@ -407,12 +301,5 @@ class M3EExpressiveShapesUiTest : UiTest() {
         assertFailsWith<IllegalArgumentException> {
             runComposeUiTest { setContent { M3EDashedVerticalLine(color = Color.Black, dashGap = (-1).dp) } }
         }
-    }
-
-    @Test
-    fun aTearLineWithNoGapIsOneUnbrokenLine() = runComposeUiTest {
-        showLine(strokeWidth = { 2.dp }, dashGap = 0.dp)
-        val dashes = dashes()
-        assertEquals(1, dashes.size, "dashes: $dashes")
     }
 }

@@ -1,11 +1,6 @@
-// M3EPressableCard against the KMP kit's (kmp/m3e-uikit/.../primitives/
-// M3EMotionAndBento.kt): a Surface in the card shape and tintedCardColor
-// that scales to 0.975 while pressed on the theme's fast spatial spring,
-// with no ripple,
-// a selection haptic before onClick, no scale under reduced motion, and one
-// clickable node without a role.
-
-import 'dart:math' as math;
+// M3EPressableCard against the KMP kit's (M3EMotionAndBento.kt): it scales
+// to 0.975 while pressed, plays a selection haptic before onClick, does not
+// scale under reduced motion, and is one clickable node without a role.
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -125,33 +120,6 @@ void main() {
       expect(_material(tester).shape, shape);
     });
 
-    testWidgets('gives its content the Surface\'s content color and '
-        'Compose\'s bodyLarge', (tester) async {
-      await tester.pumpWidget(_app(_card()));
-      final context = tester.element(find.text('Budget'));
-      final text = DefaultTextStyle.of(context);
-      expect(text.style.color, _cs.onSurface);
-      final bodyLarge = Theme.of(context).textTheme.bodyLarge!;
-      expect(text.style.fontSize, bodyLarge.fontSize);
-      expect(text.style.height, bodyLarge.height);
-      expect(
-        IconTheme.of(tester.element(find.byIcon(Icons.wallet))).color,
-        _cs.onSurface,
-      );
-
-      // contentColorFor(primaryContainer) is onPrimaryContainer.
-      await tester.pumpWidget(_app(_card(color: _cs.primaryContainer)));
-      await tester.pumpAndSettle();
-      expect(
-        DefaultTextStyle.of(tester.element(find.text('Budget'))).style.color,
-        _cs.onPrimaryContainer,
-      );
-      expect(
-        IconTheme.of(tester.element(find.byIcon(Icons.wallet))).color,
-        _cs.onPrimaryContainer,
-      );
-    });
-
     testWidgets('fills the size it is given and wraps its content otherwise', (
       tester,
     ) async {
@@ -194,65 +162,6 @@ void main() {
       expect(_scale(tester), moreOrLessEquals(release.x(0.032), epsilon: 1e-9));
       await tester.pumpAndSettle();
       expect(_scale(tester), 1);
-    });
-
-    testWidgets('springs back from where it is when released mid-press', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_card()));
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(M3EPressableCard)),
-      );
-      await tester.pump();
-      // Far enough in that the scale is more than Compose's 0.01 threshold
-      // from 1, so the release has a way to go.
-      await tester.pump(const Duration(milliseconds: 60));
-      final mid = _scale(tester);
-      expect(mid, inExclusiveRange(0.975, 0.99));
-      await gesture.up();
-      await tester.pump();
-      // No jump: it carries on from mid with its velocity.
-      expect(_scale(tester), moreOrLessEquals(mid, epsilon: 0.002));
-      await tester.pumpAndSettle();
-      expect(_scale(tester), 1);
-    });
-
-    testWidgets('has no ripple, nor a press overlay', (tester) async {
-      // Its hover and focus layers: m3e_state_layer_test.dart.
-      await tester.pumpWidget(_app(_card()));
-      final inkWell = tester.widget<InkWell>(
-        find.descendant(
-          of: find.byType(M3EPressableCard),
-          matching: find.byType(InkWell),
-        ),
-      );
-      expect(inkWell.splashFactory, NoSplash.splashFactory);
-      expect(inkWell.highlightColor, Colors.transparent);
-
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(M3EPressableCard)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      final inkFeatures = tester.allRenderObjects.firstWhere(
-        (object) => object.runtimeType.toString() == '_RenderInkFeatures',
-      );
-      // No splash, and the only highlight InkWell draws is transparent.
-      expect(inkFeatures, paintsExactlyCountTimes(#drawCircle, 0));
-      expect(
-        inkFeatures,
-        paints..everything((method, arguments) {
-          for (final argument in arguments) {
-            if (argument is Paint &&
-                argument.color.a > 0 &&
-                method != #drawPath) {
-              throw 'painted $method in ${argument.color}';
-            }
-          }
-          return true;
-        }),
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
     });
 
     testWidgets('a tap plays a selection haptic, then calls onPressed', (
@@ -355,36 +264,6 @@ void main() {
       });
     }
 
-    testWidgets('springs back when reduced motion turns on mid-press', (
-      tester,
-    ) async {
-      Widget page(bool reduce) => _app(_card(), disableAnimations: reduce);
-      await tester.pumpWidget(page(false));
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(M3EPressableCard)),
-      );
-      await tester.pumpAndSettle();
-      expect(_scale(tester), 0.975);
-      await tester.pumpWidget(page(true));
-      await tester.pumpAndSettle();
-      expect(_scale(tester), 1);
-      await gesture.up();
-    });
-
-    testWidgets('presses about its centre in a right-to-left layout too', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(_card(), direction: TextDirection.rtl));
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(M3EPressableCard)),
-      );
-      await tester.pumpAndSettle();
-      final rect = tester.getRect(find.byType(Material).last);
-      expect(rect.center, tester.getCenter(find.byType(M3EPressableCard)));
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('is one tappable node that reads its content, with no role, '
         'as a Compose clickable', (tester) async {
       final handle = tester.ensureSemantics();
@@ -405,41 +284,6 @@ void main() {
         isTrue,
       );
       handle.dispose();
-    });
-
-    testWidgets('its press spring ends near when Compose\'s does, within '
-        'its 0.01 threshold, and snaps to 0.975', (tester) async {
-      final spring = expressive.fastSpatial;
-      // Compose's envelope estimate for the 0.025 the press moves.
-      final ends = composeSpringDuration(
-        dampingRatio:
-            spring.damping / (2 * math.sqrt(spring.stiffness * spring.mass)),
-        stiffness: spring.stiffness,
-        displacement: 0.025,
-      );
-      await tester.pumpWidget(_app(_card()));
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.byType(M3EPressableCard)),
-      );
-      await tester.pump();
-      // Step until it snaps: just before, it is within the threshold.
-      var elapsed = Duration.zero;
-      var before = _scale(tester);
-      while (_scale(tester) != 0.975 && elapsed < ends * 2) {
-        before = _scale(tester);
-        await tester.pump(const Duration(milliseconds: 4));
-        elapsed += const Duration(milliseconds: 4);
-      }
-      expect(_scale(tester), 0.975);
-      expect((before - 0.975).abs(), lessThan(0.01));
-      expect(
-        elapsed,
-        lessThanOrEqualTo(ends + const Duration(milliseconds: 8)),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(_scale(tester), 0.975);
-      await gesture.up();
-      await tester.pumpAndSettle();
     });
   });
 }

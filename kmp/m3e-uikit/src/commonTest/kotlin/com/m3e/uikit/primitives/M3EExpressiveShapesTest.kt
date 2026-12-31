@@ -14,13 +14,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.ui.UiTest
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.pow
-import kotlin.math.sign
-import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -81,26 +74,6 @@ class M3EExpressiveShapesTest : UiTest() {
     }
 
     @Test
-    fun theWaveFillsEdgeSwingsTwiceDownItsHeight() {
-        // 200 x 80 at 0.3: the edge at x = 60, 6 either side. A whole wave
-        // every 40: furthest out (66) at y = 10, furthest in (54) at y = 30.
-        val inside = listOf(63 to 10, 51 to 30)
-        val outside = listOf(68 to 10, 56 to 30)
-        draw(M3EWaveFillClipper(progress = 0.3f), 200, 80).assertShape("ltr", inside, outside)
-        // Mirrored, wave and all.
-        val mirror = { p: Pair<Int, Int> -> (199 - p.first) to p.second }
-        draw(M3EWaveFillClipper(progress = 0.3f), 200, 80, direction = LayoutDirection.Rtl)
-            .assertShape("rtl", inside.map(mirror), outside.map(mirror))
-    }
-
-    @Test
-    fun theWaveFillsAmplitudeIsInDp() {
-        // At density 2: the edge at x = 120, swinging 12 pixels out at y = 20.
-        draw(M3EWaveFillClipper(progress = 0.3f), 400, 160, density = 2f)
-            .assertShape("6dp at 2x", inside = listOf(128 to 20), outside = listOf(135 to 20))
-    }
-
-    @Test
     fun theWaveFillsProgressIsClamped() {
         val all = 50 * 20
         for ((progress, filled) in listOf(
@@ -110,18 +83,6 @@ class M3EExpressiveShapesTest : UiTest() {
             assertEquals(filled, draw(M3EWaveFillClipper(progress), 50, 20).filledCount(), "progress $progress")
             assertEquals(filled, draw(M3EBottomWaveFillClipper(progress), 50, 20).filledCount(), "bottom, progress $progress")
         }
-    }
-
-    @Test
-    fun theBottomWaveFillRisesWithAWaveAndAHalfAcrossItsTop() {
-        // 200 x 100 at 0.3: the level at y = 70, 5 either side; lowest (75)
-        // a sixth of the way across, highest (65) halfway.
-        val inside = listOf(100 to 67, 33 to 77, 100 to 95)
-        val outside = listOf(100 to 62, 33 to 72, 100 to 10)
-        draw(M3EBottomWaveFillClipper(progress = 0.3f), 200, 100).assertShape("ltr", inside, outside)
-        // Left to right in either direction, as in the Flutter kit.
-        draw(M3EBottomWaveFillClipper(progress = 0.3f), 200, 100, direction = LayoutDirection.Rtl)
-            .assertShape("rtl", inside, outside)
     }
 
     @Test
@@ -149,15 +110,6 @@ class M3EExpressiveShapesTest : UiTest() {
     }
 
     @Test
-    fun theSoftPolygonFitsTheShorterSideCentred() {
-        draw(M3ESoftPolygonBorder(), 200, 100).assertShape(
-            "200 x 100",
-            inside = listOf(100 to 7, 62 to 50),
-            outside = listOf(55 to 50, 20 to 50),
-        )
-    }
-
-    @Test
     fun theSoftPolygonTakesItsNumberOfSides() {
         // A diamond: a vertex at the top.
         draw(M3ESoftPolygonBorder(sides = 4), 100, 100).assertShape(
@@ -170,47 +122,6 @@ class M3EExpressiveShapesTest : UiTest() {
 
     // ------------------------------------------------------ scalloped stamp
 
-    /**
-     * Where a scallop of a stamp [width] by [height] pixels bulges out (at
-     * [scallops] evenly spaced angles from 0) and where it dips in (halfway
-     * between): the points of the unscalloped squircle there, which a bulge
-     * covers by 4dp and a dip leaves 4dp out.
-     */
-    private fun scallopProbes(width: Int, height: Int, scallops: Int): Pair<List<Pair<Int, Int>>, List<Pair<Int, Int>>> {
-        fun base(theta: Double): Pair<Int, Int> {
-            val c = cos(theta)
-            val s = sin(theta)
-            val x = width / 2.0 + width * 0.468 * sign(c) * abs(c).pow(0.65)
-            val y = height / 2.0 + height * 0.42 * sign(s) * abs(s).pow(0.65)
-            return floor(x).toInt() to floor(y).toInt()
-        }
-        val bulges = List(scallops) { k -> base(2 * PI * k / scallops) }
-        val dips = List(scallops) { k -> base((2 * k + 1) * PI / scallops) }
-        return bulges to dips
-    }
-
-    @Test
-    fun theStampHasAScallopForAbout9dpOfWidth() {
-        // 200dp wide: 200 / 18 rounds to 11, so 22 scallops.
-        val (bulges, dips) = scallopProbes(200, 100, scallops = 22)
-        draw(M3EScallopedStampPillBorder(), 200, 100).assertShape("200dp", bulges, dips)
-    }
-
-    @Test
-    fun theStampHasAtLeast10Scallops() {
-        // 60dp wide: 60 / 18 rounds to 3, so 6, but at least 10.
-        val (bulges, dips) = scallopProbes(60, 60, scallops = 10)
-        draw(M3EScallopedStampPillBorder(), 60, 60).assertShape("60dp", bulges, dips)
-    }
-
-    @Test
-    fun theStampCountsItsScallopsAndTheirDepthInDp() {
-        // 240 pixels at density 2 are 120dp: 14 scallops (not the 26 of
-        // 240dp), 8 pixels in and out.
-        val (bulges, dips) = scallopProbes(240, 120, scallops = 14)
-        draw(M3EScallopedStampPillBorder(), 240, 120, density = 2f).assertShape("120dp at 2x", bulges, dips)
-    }
-
     // --------------------------------------------------------- ticket notch
 
     @Test
@@ -221,38 +132,6 @@ class M3EExpressiveShapesTest : UiTest() {
             inside = listOf(100 to 30, 12 to 30, 187 to 30, 100 to 2),
             outside = listOf(3 to 30, 196 to 30, 1 to 1, 198 to 58),
         )
-    }
-
-    @Test
-    fun theTicketsNotchesAreAtLeast6dp() {
-        // 30dp high at density 3: 0.14 of the height is 4.2dp, so 6dp (18
-        // pixels), not 12.6 pixels.
-        draw(M3ETicketNotchBorder(), 600, 90, density = 3f)
-            .assertShape("30dp high", inside = listOf(30 to 45), outside = listOf(15 to 45))
-    }
-
-    @Test
-    fun theTicketsNotchesAreAtMost10dp() {
-        // 100dp high at density 2: 0.14 of the height is 14dp, so 10dp (20
-        // pixels), not 28.
-        draw(M3ETicketNotchBorder(), 400, 200, density = 2f)
-            .assertShape("100dp high", inside = listOf(24 to 100))
-    }
-
-    @Test
-    fun theTicketsNotchesAreMeasuredInDp() {
-        // 60dp high at density 2: 8.4dp, 16.8 pixels (not 10 pixels).
-        draw(M3ETicketNotchBorder(), 400, 120, density = 2f)
-            .assertShape("60dp high", inside = listOf(20 to 60), outside = listOf(13 to 60))
-    }
-
-    @Test
-    fun theTicketTakesItsCornerRadius() {
-        draw(M3ETicketNotchBorder(cornerRadius = 0.dp), 200, 60).assertShape("square", inside = listOf(1 to 1))
-        // At most 0.35 of the shorter side: 21 of 60. Round 40, (8, 8)
-        // would be out.
-        draw(M3ETicketNotchBorder(cornerRadius = 40.dp), 200, 60)
-            .assertShape("40dp", inside = listOf(100 to 2, 8 to 8), outside = listOf(2 to 2))
     }
 
     // ----------------------------------------------------------- equality

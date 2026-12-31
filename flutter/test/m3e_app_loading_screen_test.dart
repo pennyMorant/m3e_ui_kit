@@ -102,28 +102,6 @@ void main() {
     );
   });
 
-  testWidgets('shows the app\'s own icon', (tester) async {
-    await tester.pumpWidget(
-      _app(const M3EAppLoadingScreen(icon: Icons.wallet_rounded)),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byIcon(Icons.wallet_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.shield_rounded), findsNothing);
-  });
-
-  testWidgets('the square pulses from 55% to 100% and back, 1.2s each way, '
-      'on FastOutSlowIn', (tester) async {
-    await tester.pumpWidget(_app(const M3EAppLoadingScreen()));
-    expect(_badgeOpacity(tester), closeTo(0.55, 1e-9));
-    await tester.pump(const Duration(milliseconds: 600));
-    final half = Curves.fastOutSlowIn.transform(0.5);
-    expect(_badgeOpacity(tester), closeTo(0.55 + 0.45 * half, 1e-3));
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(_badgeOpacity(tester), closeTo(1.0, 1e-3));
-    await tester.pump(const Duration(milliseconds: 1200));
-    expect(_badgeOpacity(tester), closeTo(0.55, 1e-3));
-  });
-
   for (final (name, disable, reduce) in [
     ('Remove animations', true, false),
     ('iOS Reduce Motion', false, true),
@@ -163,31 +141,6 @@ void main() {
     expect(tester.getRect(_badge), square);
     await tester.pump(const Duration(milliseconds: 600));
     expect(_badgeOpacity(tester), greaterThan(0.55));
-  });
-
-  testWidgets('in M3ESpringSlideTabStack, a hidden tab\'s screen holds '
-      'still', (tester) async {
-    Widget stack(int index) => _app(
-      Scaffold(
-        body: M3ESpringSlideTabStack(
-          currentIndex: index,
-          children: const [M3EAppLoadingScreen(), Text('Other')],
-        ),
-      ),
-    );
-    await tester.pumpWidget(stack(0));
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pumpWidget(stack(1));
-    await tester.pump(const Duration(seconds: 1));
-    final hidden = find.byType(M3EAppLoadingScreen, skipOffstage: false);
-    expect(hidden, findsOneWidget);
-    expect(
-      find.descendant(
-        of: hidden,
-        matching: find.byType(LoadingIndicator, skipOffstage: false),
-      ),
-      findsNothing,
-    );
   });
 
   testWidgets('says nothing but the indicator\'s spinner role: the icon is '

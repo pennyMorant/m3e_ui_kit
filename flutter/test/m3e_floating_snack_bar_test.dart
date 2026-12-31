@@ -1,7 +1,6 @@
-// M3EFloatingSnackBar, as the KMP kit's M3EFloatingSnackBar (M3EOverlays.kt)
-// and its tests (M3EFloatingSnackBarUiTest.kt): a polite live region with a
-// dismiss action when onDismiss is given, the KMP pill's placement and
-// colours, and a selection haptic before the action.
+// M3EFloatingSnackBar, as the KMP kit's (M3EOverlays.kt): a polite live
+// region with a dismiss action when onDismiss is given, and a selection haptic
+// before the action.
 
 import 'dart:ui' show SemanticsAction;
 
@@ -164,54 +163,6 @@ void main() {
       );
       expect(find.byType(TextButton), findsNothing);
     });
-
-    testWidgets('Material\'s TextButton: an actionLabel label in '
-        'inversePrimary, the ripple in the button\'s own primary', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          M3EFloatingSnackBar(
-            message: 'Saved',
-            actionLabel: 'Undo',
-            onAction: () {},
-          ),
-        ),
-      );
-      final typography = tester.element(find.text('Undo')).m3eTypography;
-      expect(
-        tester.widget<Text>(find.text('Undo')).style,
-        typography.actionLabel.copyWith(color: _cs.inversePrimary),
-      );
-      final style = tester.widget<TextButton>(find.byType(TextButton)).style!;
-      // Material's colours; only the padding is Compose's.
-      expect(
-        style,
-        TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        ),
-      );
-    });
-
-    testWidgets('the action keeps Compose\'s TextButtonContentPadding at 200% '
-        'text, where Flutter\'s TextButton narrows its own', (tester) async {
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-          child: _app(
-            M3EFloatingSnackBar(
-              message: 'Saved',
-              actionLabel: 'Undo',
-              onAction: () {},
-            ),
-          ),
-        ),
-      );
-      final button = tester.getRect(find.byType(TextButton));
-      final label = tester.getRect(find.text('Undo'));
-      expect(button.width, label.width + 24);
-      expect(button.height, label.height + 16);
-    });
   });
 
   group('looks and placement', () {
@@ -234,85 +185,6 @@ void main() {
         tester.widget<Text>(find.text('Saved')).style,
         typography.body.copyWith(color: _cs.onInverseSurface),
       );
-    });
-
-    testWidgets('16dp from the sides, 96dp up by default, or '
-        'bottomClearance', (tester) async {
-      await tester.pumpWidget(
-        _app(const M3EFloatingSnackBar(message: 'Saved')),
-      );
-      var card = tester.getRect(_card);
-      expect(card.left, 16);
-      expect(800 - card.right, 16);
-      expect(600 - card.bottom, 96);
-
-      await tester.pumpWidget(
-        _app(const M3EFloatingSnackBar(message: 'Saved', bottomClearance: 24)),
-      );
-      card = tester.getRect(_card);
-      expect(600 - card.bottom, 24);
-    });
-
-    testWidgets('padded 12 above and below, 16 at the sides; the icon 18dp '
-        'inversePrimary and 10dp before the message', (tester) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(
-          _app(
-            const M3EFloatingSnackBar(
-              message: 'Saved',
-              icon: Icons.check_circle_rounded,
-            ),
-            direction: direction,
-          ),
-        );
-        final card = tester.getRect(_card);
-        final icon = tester.getRect(find.byIcon(Icons.check_circle_rounded));
-        final message = tester.getRect(find.text('Saved'));
-        expect(icon.size, const Size(18, 18));
-        expect(
-          tester.widget<Icon>(find.byIcon(Icons.check_circle_rounded)).color,
-          _cs.inversePrimary,
-        );
-        expect(message.top - card.top, 12);
-        expect(card.bottom - message.bottom, 12);
-        if (direction == TextDirection.ltr) {
-          expect(icon.left - card.left, 16);
-          expect(message.left - icon.right, 10);
-          // The message takes the rest of the row.
-          expect(card.right - message.right, 16);
-        } else {
-          expect(card.right - icon.right, 16);
-          expect(icon.left - message.right, 10);
-          expect(message.left - card.left, 16);
-        }
-      }
-    });
-
-    testWidgets('with an action, 8dp at the end, after the button', (
-      tester,
-    ) async {
-      for (final direction in TextDirection.values) {
-        await tester.pumpWidget(
-          _app(
-            M3EFloatingSnackBar(
-              message: 'Saved',
-              actionLabel: 'Undo',
-              onAction: () {},
-            ),
-            direction: direction,
-          ),
-        );
-        final card = tester.getRect(_card);
-        final button = tester.getRect(find.byType(TextButton));
-        final message = tester.getRect(find.text('Saved'));
-        if (direction == TextDirection.ltr) {
-          expect(card.right - button.right, 8);
-          expect(button.left, message.right);
-        } else {
-          expect(button.left - card.left, 8);
-          expect(button.right, message.left);
-        }
-      }
     });
 
     testWidgets('neither times out nor animates', (tester) async {

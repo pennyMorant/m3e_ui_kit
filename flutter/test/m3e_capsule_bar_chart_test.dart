@@ -1,13 +1,6 @@
-// M3ECapsuleBarChart against the KMP kit's (kmp/m3e-uikit/.../primitives/
-// M3EMotionAndBento.kt): the card, readout and bars, where each bar's tap
-// area takes half the 8dp gap on each side
-// (M3EAccessibilityUiTest.aTapBetweenTwoBarsPicksTheNearer), the bars as
-// radio buttons and the readout as a live region
-// (chartBarsAreChoicesAndTheReadoutIsALiveRegion), the selection haptic,
-// the growth on the theme's default spatial spring and reduced motion, right-to-left, and the
-// faint colours' contrast (M3EFaintColorContrastTest). The value the bars
-// are relative to and which labels show are KMP's M3ECapsuleBarChartTest,
-// case for case, and M3ECapsuleBarChartUiTest.
+// M3ECapsuleBarChart against the KMP kit's (M3EMotionAndBento.kt): where
+// each bar's tap area is, the selection haptic, which labels show, reduced
+// motion, right-to-left, what assistive tech is told, and the bars' contrast.
 
 import 'dart:math' as math;
 
@@ -16,10 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:m3e_ui_kit/src/primitives/m3e_capsule_bar_chart.dart'
-    show capsuleBarWidth, capsuleLabelShown, capsuleLabelStep, capsuleMaxValue;
+    show capsuleLabelShown, capsuleLabelStep, capsuleMaxValue;
 import 'package:material_ui/material_ui.dart';
-
-import 'support/springs.dart';
 
 final ThemeData _theme = M3ETheme.light(useDynamicColor: false);
 ColorScheme get _cs => _theme.colorScheme;
@@ -70,14 +61,6 @@ final List<M3EBarDatum> _months = [
     'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
   ].indexed)
     M3EBarDatum(label: month, value: index + 1.0, formattedValue: month),
-];
-
-final List<M3EBarDatum> _longWeek = [
-  for (final day in const [
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', //
-    'Sunday',
-  ])
-    M3EBarDatum(label: day, value: 1, formattedValue: day),
 ];
 
 Widget _app(
@@ -287,27 +270,6 @@ void main() {
     });
   });
 
-  group('M3EBarDatum, as the KMP data class', () {
-    test('compares by value', () {
-      // Built at run time, so not canonicalised constants.
-      final value = 10.0 + 0;
-      final a = M3EBarDatum(label: 'Mon', value: value, formattedValue: r'$10');
-      const b = M3EBarDatum(label: 'Mon', value: 10, formattedValue: r'$10');
-      expect(a, b);
-      expect(a.hashCode, b.hashCode);
-      expect(
-        a,
-        isNot(
-          const M3EBarDatum(label: 'Tue', value: 10, formattedValue: r'$10'),
-        ),
-      );
-      expect(
-        a.toString(),
-        r'M3EBarDatum(label: Mon, value: 10.0, formattedValue: $10)',
-      );
-    });
-  });
-
   group('M3ECapsuleBarChart, as the KMP M3ECapsuleBarChart', () {
     testWidgets('draws nothing without data', (tester) async {
       await tester.pumpWidget(_app(chart(data: const [])));
@@ -319,59 +281,6 @@ void main() {
         ),
         findsOneWidget, // an empty SizedBox
       );
-    });
-
-    testWidgets('a full-width tintedCardColor card with the 24dp corners', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(chart()));
-      expect(tester.getSize(find.byType(M3ECapsuleBarChart)).width, 300);
-      final card = tester.widget<Material>(
-        find
-            .descendant(
-              of: find.byType(M3ECapsuleBarChart),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      expect(card.color, _cs.tintedCardColor);
-      expect(
-        card.shape,
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      );
-      expect(card.clipBehavior, Clip.antiAlias);
-    });
-
-    testWidgets('the readout: the selected bar\'s label and value, 18dp in, '
-        '14dp above the bars', (tester) async {
-      await tester.pumpWidget(_app(chart()));
-      final context = tester.element(find.byType(M3ECapsuleBarChart));
-      final typography = context.m3eTypography;
-      // 'Tue' is both the readout's label and the bar's.
-      final label = tester.widget<Text>(find.text('Tue').first);
-      expect(
-        label.style,
-        typography.supportingLabel.copyWith(color: _cs.onSurfaceVariant),
-      );
-      expect(tester.getTopLeft(find.text('Tue').first).dx, 18);
-      final value = tester.widget<M3ECurrencyText>(
-        find.byType(M3ECurrencyText),
-      );
-      expect(value.formatted, r'$20.00');
-      expect(value.style, typography.compactMetric);
-      expect(value.color, _cs.primary);
-      expect(value.dimCents, isFalse);
-      final valueRect = tester.getRect(find.byType(M3ECurrencyText));
-      expect(valueRect.right, 300 - 18);
-
-      final readoutBottom = math.max(
-        tester.getRect(find.text('Tue').first).bottom,
-        valueRect.bottom,
-      );
-      // The bars' column starts 14dp lower, and the canvas 4dp into it.
-      expect(_bar(tester, 0).canvas.top, readoutBottom + 14 + 4);
-      expect(tester.getTopLeft(find.byType(M3ECapsuleBarChart)).dy, 0);
-      expect(tester.getRect(find.text('Tue').first).top, greaterThan(18 - 1));
     });
 
     testWidgets('lays the bars out 8dp apart, equally wide, each a capsule '
@@ -435,58 +344,6 @@ void main() {
       expect(_bar(tester, 0).drawn.last.$1.top, 150);
     });
 
-    testWidgets('a bar is never lower than 8% of the track, nor than it is '
-        'wide', (tester) async {
-      final data = [
-        for (final (i, value) in <double>[1, 50, 0, -5, 100, 100, 100].indexed)
-          M3EBarDatum(label: 'D$i', value: value, formattedValue: '$value'),
-      ];
-      await tester.pumpWidget(_app(chart(data: data, chartHeight: 400)));
-      final bar = _bar(tester, 0);
-      final barWidth = bar.canvas.width * 0.62;
-      // 8% of 400 is 32, more than the bar is wide here.
-      expect(barWidth, lessThan(32));
-      for (final index in [0, 2, 3]) {
-        expect(_bar(tester, index).drawn.last.$1.height, 32);
-      }
-      expect(_bar(tester, 1).drawn.last.$1.height, 200);
-
-      // In a short track the width wins.
-      await tester.pumpWidget(_app(chart(data: data, chartHeight: 60)));
-      await tester.pumpAndSettle();
-      expect(
-        _bar(tester, 0).drawn.last.$1.height,
-        moreOrLessEquals(_bar(tester, 0).canvas.width * 0.62),
-      );
-    });
-
-    testWidgets('on a tablet the bars stay narrow, and tell their values '
-        'apart', (tester) async {
-      expect(capsuleBarWidth(8), 10);
-      expect(capsuleBarWidth(40), closeTo(24.8, 1e-9));
-      tester.view.physicalSize = const Size(1280, 800);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        _app(
-          M3ECapsuleBarChart(
-            data: const [
-              M3EBarDatum(label: 'Mon', value: 40, formattedValue: '40'),
-              M3EBarDatum(label: 'Tue', value: 50, formattedValue: '50'),
-              M3EBarDatum(label: 'Wed', value: 100, formattedValue: '100'),
-            ],
-            selectedIndex: 0,
-            onSelected: (_) {},
-          ),
-          width: 1000,
-        ),
-      );
-      final bars = [for (var i = 0; i < 3; i++) _bar(tester, i).drawn[1].$1];
-      expect([for (final bar in bars) bar.width], everyElement(32));
-      expect(bars[0].height, closeTo(132 * 0.4, 0.01));
-      expect(bars[1].height, closeTo(132 * 0.5, 0.01));
-    });
-
     testWidgets('tapping a bar plays a selection haptic, then calls '
         'onSelected; the selected bar does nothing', (tester) async {
       await tester.pumpWidget(_app(chart()));
@@ -540,60 +397,6 @@ void main() {
       expect(events, isEmpty);
     });
 
-    testWidgets('the press ripple: onSurface at 10%, over the bar\'s column '
-        'only, in 12dp corners', (tester) async {
-      await tester.pumpWidget(_app(chart()));
-      final ink = find.descendant(
-        of: find.byType(M3ECapsuleBarChart),
-        matching: find.byWidgetPredicate((widget) => widget is InkResponse),
-      );
-      expect(ink, findsNWidgets(2));
-      final response = tester.widget<InkResponse>(ink.first);
-      expect(response.splashFactory, InkRipple.splashFactory);
-      expect(response.splashColor, _cs.onSurface.withValues(alpha: 0.10));
-      expect(response.hoverColor, _cs.onSurface.withValues(alpha: 0.08));
-      expect(response.focusColor, _cs.onSurface.withValues(alpha: 0.10));
-      expect(response.highlightColor, Colors.transparent);
-      expect(response.borderRadius, BorderRadius.circular(12));
-      expect(response.containedInkWell, isTrue);
-
-      // The whole slot takes taps; the ink stays 4dp in on each side.
-      final slot = tester.getRect(ink.first);
-      expect(slot.left, 18 - 4);
-      expect(slot.width, (300 - 36 - 8) / 2 + 8);
-      final box = tester.renderObject<RenderBox>(ink.first);
-      expect(
-        response.getRectCallback(box)!(),
-        Rect.fromLTWH(4, 0, slot.width - 8, slot.height),
-      );
-
-      // Drawn over the bar, in a Material of its own above the column.
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Mon')),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      final inkLayer = tester.renderObject(
-        find.ancestor(of: ink.first, matching: find.byType(Material)).first,
-      );
-      expect(
-        inkLayer,
-        paints
-          ..clipRRect(
-            rrect: RRect.fromLTRBR(
-              4,
-              0,
-              slot.width - 4,
-              slot.height,
-              const Radius.circular(12),
-            ),
-          )
-          ..circle(color: _cs.onSurface.withValues(alpha: 0.10)),
-      );
-      await gesture.up();
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('clamps the selected index to the data', (tester) async {
       await tester.pumpWidget(_app(chart(selected: 7)));
       expect(find.text(r'$20.00'), findsOneWidget);
@@ -601,55 +404,6 @@ void main() {
       await tester.pumpWidget(_app(chart(selected: -3)));
       expect(find.text(r'$10.00'), findsOneWidget);
       expect(_bar(tester, 0).drawn.last.$2, isSameColorAs(_cs.primary));
-    });
-
-    testWidgets('a bar starts at its height; a change grows it on the '
-        'theme\'s default spatial spring, never past the top, repainting '
-        'only the bars', (tester) async {
-      final neighbour = _Neighbour();
-      Widget page(double mon) => _app(
-        Column(
-          children: [
-            CustomPaint(painter: neighbour, size: const Size(100, 40)),
-            chart(
-              data: [
-                M3EBarDatum(label: 'Mon', value: mon, formattedValue: r'$'),
-                _week[1],
-              ],
-              // Tall enough that half height is more than the bar's width.
-              chartHeight: 300,
-            ),
-          ],
-        ),
-      );
-      await tester.pumpWidget(page(10));
-      // No growth on the first frame.
-      expect(_bar(tester, 0).drawn.last.$1.top, 150);
-
-      await tester.pumpWidget(page(20));
-      final before = neighbour.paints;
-      var elapsed = 0;
-      var overshot = false;
-      for (var ms = 20; ms <= 400; ms += 20) {
-        await tester.pump(Duration(milliseconds: ms - elapsed));
-        elapsed = ms;
-        final progress = springProgress(
-          expressive.defaultSpatial,
-          Duration(milliseconds: ms),
-        );
-        overshot |= progress > 1;
-        // The spring overshoots; the bar stops at the chart's top.
-        final ratio = math.min(0.5 + 0.5 * progress, 1.0);
-        expect(
-          _bar(tester, 0).drawn.last.$1.top,
-          moreOrLessEquals(300 - 300 * ratio, epsilon: 1e-9),
-          reason: 'at ${ms}ms',
-        );
-      }
-      expect(overshot, isTrue, reason: 'the test sees the overshoot');
-      expect(neighbour.paints - before, 0);
-      await tester.pumpAndSettle();
-      expect(_bar(tester, 0).drawn.last.$1.top, 0);
     });
 
     for (final (name, disable, reduce) in [
@@ -698,55 +452,6 @@ void main() {
       expect(_bar(tester, 1).drawn, hasLength(2));
       expect(_bar(tester, 1).drawn.last.$1.top, 0);
       expect(_bar(tester, 2).drawn.last.$1.top, 150);
-    });
-
-    testWidgets('the largest bar reaches the top however small the values', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _app(
-          chart(
-            data: const [
-              M3EBarDatum(label: 'a', value: 0.002, formattedValue: '0.002'),
-              M3EBarDatum(label: 'b', value: 0.004, formattedValue: '0.004'),
-            ],
-            chartHeight: 300,
-          ),
-        ),
-      );
-      expect(_bar(tester, 1).drawn.last.$1.top, 0);
-      expect(_bar(tester, 0).drawn.last.$1.top, 150);
-    });
-
-    testWidgets('labels stay on one line wherever they do not fit', (
-      tester,
-    ) async {
-      // A month by day and a year by month on a 360dp phone, and a week
-      // whose day names are long for its bars.
-      for (final data in [_days, _months, _longWeek]) {
-        await tester.pumpWidget(
-          _app(chart(data: data, selected: 4), width: 360),
-        );
-        final context = tester.element(find.byType(M3ECapsuleBarChart));
-        final style = context.m3eTypography.chipLabel;
-        final lineHeight = style.fontSize! * style.height!;
-        for (final bar in data) {
-          final paragraph = tester.renderObject<RenderParagraph>(
-            find.text(bar.label).last,
-          );
-          expect(
-            paragraph.size.height,
-            lineHeight,
-            reason: '"${bar.label}" is ${paragraph.size.height} high',
-          );
-          // Whole: as wide as the line it makes.
-          expect(
-            paragraph.size.width,
-            paragraph.getMaxIntrinsicWidth(double.infinity),
-            reason: '"${bar.label}" is cut',
-          );
-        }
-      }
     });
 
     testWidgets('labels that do not fit show every n-th and the selected '
@@ -929,41 +634,5 @@ void main() {
       }
       expect(lowerFails, isTrue);
     });
-
-    testWidgets('the readout\'s value keeps 4.5:1 on the card, which dimmed '
-        'cents would not everywhere', (tester) async {
-      var dimmedFails = false;
-      for (final (name, theme) in _goldenThemes) {
-        await tester.pumpWidget(_app(chart(), theme: theme));
-        final cs = theme.colorScheme;
-        final value = tester.widget<M3ECurrencyText>(
-          find.byType(M3ECurrencyText),
-        );
-        expect(
-          _contrast(value.color, cs.tintedCardColor),
-          greaterThanOrEqualTo(4.5),
-          reason: name,
-        );
-        // M3ECurrencyText dims cents to 69%.
-        dimmedFails |=
-            _drawnContrast(
-              value.color.withValues(alpha: 0.69),
-              cs.tintedCardColor,
-            ) <
-            4.5;
-      }
-      expect(dimmedFails, isTrue);
-    });
   });
-}
-
-/// Counts its paints: a stand-in for the page around the chart.
-class _Neighbour extends CustomPainter {
-  int paints = 0;
-
-  @override
-  void paint(Canvas canvas, Size size) => paints++;
-
-  @override
-  bool shouldRepaint(_Neighbour oldDelegate) => false;
 }

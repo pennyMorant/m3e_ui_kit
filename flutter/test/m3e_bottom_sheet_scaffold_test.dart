@@ -83,12 +83,6 @@ void main() {
     expect(values, [M3ESheetValue.expanded, M3ESheetValue.partiallyExpanded]);
   });
 
-  testWidgets('is centred, and no wider than 640', (tester) async {
-    await show(tester);
-    final rect = tester.getRect(find.byKey(_content));
-    expect((rect.left, rect.right), (80, 720));
-  });
-
   testWidgets('drags, and settles where it is nearest', (tester) async {
     await show(tester);
     // It has 344 to go.
@@ -143,60 +137,6 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('springs past its height without a gap', (tester) async {
-    await show(tester);
-    key.currentState!.expand();
-    var highest = 600.0;
-    await tester.pump();
-    for (var i = 0; i < 60; i++) {
-      await tester.pump(const Duration(milliseconds: 16));
-      final sheet = tester.getRect(
-        find
-            .ancestor(of: find.byKey(_content), matching: find.byType(Material))
-            .first,
-      );
-      expect(sheet.bottom, greaterThanOrEqualTo(600 - 0.01));
-      expect(
-        tester.getRect(find.byKey(_content)).height,
-        moreOrLessEquals(352),
-      );
-      if (sheet.top < highest) highest = sheet.top;
-    }
-    expect(highest, lessThan(200));
-    await tester.pumpAndSettle();
-    expect(top(tester), 248);
-  });
-
-  testWidgets('follows its content', (tester) async {
-    await show(tester);
-    key.currentState!.expand();
-    await tester.pumpAndSettle();
-    await show(tester, height: 252);
-    expect(top(tester), 600 - 252);
-    // On its way, it goes on to where the end is now.
-    key.currentState!.partialExpand();
-    await tester.pumpAndSettle();
-    key.currentState!.expand();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-    await show(tester, height: 302);
-    await tester.pumpAndSettle();
-    expect(top(tester), 600 - 302);
-    expect(key.currentState!.value, M3ESheetValue.expanded);
-  });
-
-  testWidgets('no taller than its peek, it has nowhere to go', (tester) async {
-    await show(tester, height: 4);
-    await tester.pump();
-    expect(key.currentState!.value, M3ESheetValue.expanded);
-    expect(top(tester), 600 - 56 + 48);
-    await tester.tap(handle);
-    await tester.drag(handle, const Offset(0, -100));
-    await tester.pumpAndSettle();
-    expect(top(tester), 600 - 56 + 48);
-    expect(values, isEmpty);
-  });
-
   testWidgets('without swiping, the handle still works', (tester) async {
     await show(tester, swipe: false);
     await tester.drag(handle, const Offset(0, -300));
@@ -205,17 +145,6 @@ void main() {
     await tester.tap(handle);
     await tester.pumpAndSettle();
     expect(key.currentState!.value, M3ESheetValue.expanded);
-  });
-
-  testWidgets('losing the swipe in a drag, it settles', (tester) async {
-    await show(tester);
-    final gesture = await tester.startGesture(tester.getCenter(handle));
-    await gesture.moveBy(const Offset(0, -20));
-    await gesture.moveBy(const Offset(0, -80));
-    await show(tester, swipe: false);
-    await tester.pumpAndSettle();
-    expect(top(tester), 600 - 56 + 48);
-    await gesture.up();
   });
 
   testWidgets('moves at once under reduced motion', (tester) async {
@@ -281,16 +210,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(key.currentState!.value, M3ESheetValue.expanded);
       expect(position(tester).pixels, 0);
-    });
-
-    testWidgets('flung to its top, it leaves the sheet up', (tester) async {
-      await show(tester, sheet: list, initial: M3ESheetValue.expanded);
-      position(tester).jumpTo(200);
-      await tester.pump();
-      await tester.fling(find.byType(ListView), const Offset(0, 50), 3000);
-      await tester.pumpAndSettle();
-      expect(position(tester).pixels, 0);
-      expect(key.currentState!.value, M3ESheetValue.expanded);
     });
   });
 

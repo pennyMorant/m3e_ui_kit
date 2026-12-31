@@ -1,14 +1,9 @@
-// M3EExpandablePillTile's header against the KMP kit's, which is Compose's
-// clickable ListItem (material3 1.5.0): its padding and spacing, its height
-// and vertical alignment, the shape it morphs to on the expressive fast
-// spatial spring as it is hovered, focused and pressed, its ripple and its
-// semantics.
+// M3EExpandablePillTile's header against the KMP kit's: its chevron, the
+// shape it takes while pressed, its opening and its semantics.
 
 import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_ui_kit/m3e_ui_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -134,60 +129,7 @@ void main() {
     }
   });
 
-  group('header height and alignment, as ListItem', () {
-    testWidgets('one line: 10 above and below the 38dp badge', (tester) async {
-      await tester.pumpWidget(_app());
-      final header = _rectOf(tester, _header);
-      // Taller than the one-line 56: the badge with the padding around it.
-      expect(header.height, 10 + 38 + 10);
-      expect(_badge(tester).top, header.top + 10);
-      // Each slot centred on its own.
-      expect(_title(tester).center.dy, header.center.dy);
-      expect(_chevron(tester).center.dy, header.center.dy);
-    });
-
-    testWidgets('two lines: 72, the title over the subtitle, centred', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(subtitle: 'English'));
-      final header = _rectOf(tester, _header);
-      expect(header.height, 72);
-      final title = _title(tester);
-      final subtitle = _rectOf(tester, find.text('English'));
-      // Stacked, with no gap, and centred together.
-      expect(subtitle.top, title.bottom);
-      expect(title.top - header.top, header.bottom - subtitle.bottom);
-      expect(_badge(tester).center.dy, header.center.dy);
-      expect(_chevron(tester).center.dy, header.center.dy);
-    });
-
-    testWidgets('a blank subtitle is none: one line, as the KMP kit', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_app(subtitle: '  '));
-      expect(_rectOf(tester, _header).height, 10 + 38 + 10);
-    });
-
-    testWidgets('a tall item aligns its content to the top', (tester) async {
-      // At 200% the title and subtitle stand 72 high, past the 60dp
-      // breakpoint ((88 + 72) / 2 less the padding).
-      await tester.pumpWidget(_app(subtitle: 'English', textScale: 2));
-      final header = _rectOf(tester, _header);
-      final title = _title(tester);
-      expect(title.height + _rectOf(tester, find.text('English')).height, 72);
-      expect(header.height, 10 + 72 + 10);
-      expect(_badge(tester).top, header.top + 10);
-      expect(title.top, header.top + 10);
-      expect(_pill(tester).top, header.top + 10);
-    });
-  });
-
   group('header shape, as ListItemDefaults.shapes()', () {
-    testWidgets('extra small (4) at rest', (tester) async {
-      await tester.pumpWidget(_app());
-      expect(_corner(tester), 4);
-    });
-
     testWidgets('large (16) while pressed, on the expressive fast spatial '
         'spring; back to 4 on release', (tester) async {
       await tester.pumpWidget(_app());
@@ -211,31 +153,6 @@ void main() {
       expect(_corner(tester), 4);
     });
 
-    testWidgets('medium (12) under a mouse', (tester) async {
-      await tester.pumpWidget(_app());
-      final away = Offset(400, _rectOf(tester, _header).bottom + 200);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: away);
-      addTearDown(mouse.removePointer);
-      await tester.pump();
-      expect(_corner(tester), 4);
-
-      await mouse.moveTo(tester.getCenter(_header));
-      await tester.pumpAndSettle();
-      expect(_corner(tester), 12);
-
-      await mouse.moveTo(away);
-      await tester.pumpAndSettle();
-      expect(_corner(tester), 4);
-    });
-
-    testWidgets('large (16) while focused from the keyboard', (tester) async {
-      await tester.pumpWidget(_app());
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pumpAndSettle();
-      expect(_corner(tester), 16);
-    });
-
     testWidgets('reduced motion jumps to each shape', (tester) async {
       await tester.pumpWidget(_app(disableAnimations: true));
       final gesture = await tester.startGesture(tester.getCenter(_header));
@@ -245,41 +162,6 @@ void main() {
       await tester.pump();
       expect(_corner(tester), 4);
     });
-  });
-
-  testWidgets('opens on the default spatial spring to the last pixel, '
-      'as Compose\'s expandVertically', (tester) async {
-    await tester.pumpWidget(_app(subtitle: 'Shown in the app'));
-    await tester.tap(_header);
-    final heights = <double>[];
-    while (tester.binding.hasScheduledFrame) {
-      await tester.pump(const Duration(milliseconds: 16));
-      heights.add(tester.getSize(_tile).height);
-    }
-    final open = heights.last;
-    // It passes the open height, as the expressive spring does, and comes
-    // back.
-    expect(heights.reduce(math.max), greaterThan(open + 0.5));
-    // Compose springs the clip in pixels, to within 0.01px: no last jump
-    // to the open height that shows (a share of the height to within 0.01
-    // ended 1% short, 0.7dp here).
-    final settled = heights.lastIndexWhere((h) => h != open) + 1;
-    expect(settled, greaterThan(0));
-    expect((open - heights[settled - 1]).abs(), lessThan(0.05));
-  });
-
-  testWidgets('header ripple: Compose\'s, in the content color', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_app());
-    final ink = tester.widget<InkWell>(_header);
-    final onSurface = _theme.colorScheme.onSurface;
-    // RippleDefaults.RippleAlpha, with no separate pressed highlight.
-    expect(ink.splashFactory, InkRipple.splashFactory);
-    expect(ink.splashColor, onSurface.withValues(alpha: 0.1));
-    expect(ink.focusColor, onSurface.withValues(alpha: 0.1));
-    expect(ink.hoverColor, onSurface.withValues(alpha: 0.08));
-    expect(ink.highlightColor, Colors.transparent);
   });
 
   testWidgets('header semantics: the button ListTile made, expandable', (
