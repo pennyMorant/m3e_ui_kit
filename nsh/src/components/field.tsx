@@ -12,11 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { type InputRef, type JSX, locale, signal, View, type ViewRef } from "nsh";
+import { type InputRef, type JSX, locale, signal, View, type ViewRef, type ViewStyle } from "nsh";
 import { Button, Input, type InputProps } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
-import { stateStyles } from "../primitives/look";
+import { type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import {
@@ -28,6 +28,16 @@ import {
   M3ETypography,
   withAlpha,
 } from "../theme/theme";
+
+/** Where a field's icon sits: 24 points, 14 from the field's edge. */
+const iconBox: ViewStyle = {
+  position: "absolute",
+  top: 0,
+  bottom: 0,
+  width: 52,
+  alignItems: "center",
+  justifyContent: "center",
+};
 
 /** A text field with its label above it and a line of help, or of what is wrong, under it. */
 export function M3EInputField(props: {
@@ -43,6 +53,10 @@ export function M3EInputField(props: {
   variant?: "filled" | "outlined";
   multiline?: boolean;
   masked?: boolean;
+  /** A 24-point icon at the field's start, drawn in the colour it is given. It only decorates. */
+  leadingIcon?: M3ETinted;
+  /** What is at the field's end: a 24-point icon, or an `M3EIconButton` that does something, such as showing what is masked. */
+  trailingIcon?: M3ETinted;
   keyboardType?: InputProps["keyboardType"];
   returnKeyType?: InputProps["returnKeyType"];
   onSubmit?: () => void;
@@ -51,6 +65,8 @@ export function M3EInputField(props: {
   const line = signal<ViewRef>();
   const message = () => props.error ?? props.help;
   const outlined = () => props.variant === "outlined";
+  /** From the field's edge to its text, less the border: 16, or 52 past an icon. */
+  const pad = (icon: boolean, border: number) => (icon ? 52 : 16) - border;
   const accent = () =>
     props.disabled ? disabledContent() : props.error ? m3eColors().error : m3eColors().onSurfaceVariant;
   return (
@@ -61,50 +77,68 @@ export function M3EInputField(props: {
           {props.label}
         </M3EText>
       </View>
-      <Input
-        ref={props.ref}
-        value={props.value}
-        onChange={({ value }) => props.onChange(value)}
-        onSubmit={() => props.onSubmit?.()}
-        placeholder={props.placeholder}
-        disabled={props.disabled}
-        multiline={props.multiline}
-        masked={props.masked}
-        keyboardType={props.keyboardType}
-        returnKeyType={props.returnKeyType}
-        accessibilityLabel={props.label}
-        accessibilityState={{ invalid: !!props.error }}
-        accessibilityDescribedBy={message() ? (line() ?? null) : null}
-        style={{
-          ...M3ETypography.body,
-          // iOS would go by the text's own language, not the layout's side as Android.
-          textAlign: "start",
-          minHeight: 56,
-          borderRadius: M3ERadius.tile,
-          // The border and the padding are 16 together, so that the text stays put as the field is focused.
-          borderWidth: outlined() ? 1 : 2,
-          borderColor: props.error
-            ? m3eColors().error
-            : !outlined()
-              ? "transparent"
-              : props.disabled
-                ? withAlpha(m3eColors().onSurface, 0.12)
-                : m3eColors().outline,
-          paddingHorizontal: outlined() ? 15 : 14,
-          paddingVertical: props.multiline ? (outlined() ? 15 : 14) : 0,
-          backgroundColor: outlined() ? "transparent" : m3eColors().surfaceContainerHigh,
-          color: props.disabled ? disabledContent() : m3eColors().onSurface,
-          placeholderColor: props.disabled ? disabledContent() : m3eColors().onSurfaceVariant,
-          caretColor: props.error ? m3eColors().error : m3eColors().primary,
-          ...m3eTransition("border-color", M3EMotion.fastEffects),
-        }}
-        focusStyle={{
-          borderColor: props.error ? m3eColors().error : m3eColors().primary,
-          borderWidth: 2,
-          paddingHorizontal: 14,
-          paddingVertical: props.multiline ? 14 : 0,
-        }}
-      />
+      <View>
+        <Input
+          ref={props.ref}
+          value={props.value}
+          onChange={({ value }) => props.onChange(value)}
+          onSubmit={() => props.onSubmit?.()}
+          placeholder={props.placeholder}
+          disabled={props.disabled}
+          multiline={props.multiline}
+          masked={props.masked}
+          keyboardType={props.keyboardType}
+          returnKeyType={props.returnKeyType}
+          accessibilityLabel={props.label}
+          accessibilityState={{ invalid: !!props.error }}
+          accessibilityDescribedBy={message() ? (line() ?? null) : null}
+          style={{
+            ...M3ETypography.body,
+            // iOS would go by the text's own language, not the layout's side as Android.
+            textAlign: "start",
+            minHeight: 56,
+            borderRadius: M3ERadius.tile,
+            // The border and the padding are 16 together, so that the text stays put as the field is focused.
+            borderWidth: outlined() ? 1 : 2,
+            borderColor: props.error
+              ? m3eColors().error
+              : !outlined()
+                ? "transparent"
+                : props.disabled
+                  ? withAlpha(m3eColors().onSurface, 0.12)
+                  : m3eColors().outline,
+            paddingStart: pad(!!props.leadingIcon, outlined() ? 1 : 2),
+            paddingEnd: pad(!!props.trailingIcon, outlined() ? 1 : 2),
+            paddingVertical: props.multiline ? (outlined() ? 15 : 14) : 0,
+            backgroundColor: outlined() ? "transparent" : m3eColors().surfaceContainerHigh,
+            color: props.disabled ? disabledContent() : m3eColors().onSurface,
+            placeholderColor: props.disabled ? disabledContent() : m3eColors().onSurfaceVariant,
+            caretColor: props.error ? m3eColors().error : m3eColors().primary,
+            ...m3eTransition("border-color", M3EMotion.fastEffects),
+          }}
+          focusStyle={{
+            borderColor: props.error ? m3eColors().error : m3eColors().primary,
+            borderWidth: 2,
+            paddingStart: pad(!!props.leadingIcon, 2),
+            paddingEnd: pad(!!props.trailingIcon, 2),
+            paddingVertical: props.multiline ? 14 : 0,
+          }}
+        />
+        <If when={props.leadingIcon}>
+          {(icon) => (
+            <View
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              style={{ ...iconBox, start: 0, pointerEvents: "none" }}
+            >
+              {icon()(props.disabled ? disabledContent() : m3eColors().onSurfaceVariant)}
+            </View>
+          )}
+        </If>
+        <If when={props.trailingIcon}>
+          {(icon) => <View style={{ ...iconBox, end: 0, pointerEvents: "box-none" }}>{icon()(accent())}</View>}
+        </If>
+      </View>
       <If when={message()}>
         <View ref={line} style={{ marginTop: 4 }}>
           <M3EText role="supporting" color={accent()}>

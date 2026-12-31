@@ -10,6 +10,8 @@ import {
   type M3EDateRange,
   M3EDateRangePickerDialog,
   M3EFormCard,
+  M3EIcon,
+  M3EIconButton,
   M3EInputField,
   M3EPillSegmentedControl,
   M3ERangeSlider,
@@ -34,6 +36,7 @@ export function Forms() {
   const found = () => cities.filter((city) => city.toLowerCase().includes(place().toLowerCase()));
   const kind = signal("expense");
   const note = signal("");
+  const paid = signal("Cash");
   const amount = signal("12");
   const saving = signal(false);
   const shared = signal(true);
@@ -83,6 +86,16 @@ export function Forms() {
             value={kind()}
             onChange={kind.set}
           />
+          <M3EPillSegmentedControl
+            scrollable
+            accessibilityLabel="Paid with"
+            choices={["Cash", "Debit card", "Credit card", "Bank transfer", "Gift card"].map((label) => ({
+              value: label,
+              label,
+            }))}
+            value={paid()}
+            onChange={paid.set}
+          />
           <M3EAmountField label="Amount" value={amount()} onChange={amount.set} error={wrong()} />
           <M3EInputField
             label="Note"
@@ -90,6 +103,18 @@ export function Forms() {
             onChange={note.set}
             placeholder="Fuel or supplies"
             help="Only you see it."
+            leadingIcon={(color) => <M3EIcon name="keyboard" color={color} />}
+            trailingIcon={(color) =>
+              note() ? (
+                <M3EIconButton
+                  accessibilityLabel="Clear the note"
+                  icon={() => <M3EIcon name="close" color={color} />}
+                  onPress={() => note.set("")}
+                />
+              ) : (
+                <View />
+              )
+            }
           />
           <M3ECheckbox label="Share with the family" checked={shared()} onChange={shared.set} />
           <M3EConfirmButton

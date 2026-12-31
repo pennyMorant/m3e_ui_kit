@@ -65,3 +65,18 @@ test("Android's back closes the flexible app bar's page, not the app", async () 
   await app.waitFor("Message 1", { state: "gone" });
   expect(app.shows("Flexible app bars")).toBe(true);
 });
+
+test("a button at a field's end clears it", async () => {
+  const app = await at("Forms", { width: 412 });
+  await app.type("label:Note", "Fuel");
+  await app.press("role:button[Clear the note]");
+  await app.waitFor("role:button[Clear the note]", { state: "gone" });
+});
+
+test("a scrolling segmented control keeps its labels whole and changes the choice", async () => {
+  const app = await at("Forms", { width: 412 });
+  const last = app.layout("role:tab[Gift card]")!;
+  expect(last.x + last.width).toBeGreaterThan(412);
+  await app.press("role:tab[Debit card]");
+  await app.waitUntil(() => app.accessibility("role:tab[Debit card]")?.selected === true);
+});

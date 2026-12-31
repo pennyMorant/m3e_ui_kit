@@ -48,9 +48,9 @@ mount(() => <Window id="main">{App}</Window>);
 | | |
 |---|---|
 | Buttons | `M3EButton` (filled, tonal, elevated, outlined, text), `M3EConfirmButton`, `M3EIconButton`, `M3EToggleButton`, `M3EButtonGroup`, `M3ESplitButton`, `M3EFab` (three sizes, and with a label), `M3EAddFab`, `M3EDropdownMenu` |
-| Selection | `M3EChip` (assist, filter, input, suggestion), `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl`, `M3ESelectablePillGroup`, `M3EExpandablePillTile`, `M3ESlider` (centred, vertical, five sizes), `M3ERangeSlider`, `M3EStepSliderCard` |
+| Selection | `M3EChip` (assist, filter, input, suggestion), `M3ESwitch`, `M3ECheckbox`, `M3ERadioGroup`, `M3EPillSegmentedControl` (sharing the width, or scrolling), `M3ESelectablePillGroup`, `M3EExpandablePillTile`, `M3ESlider` (centred, vertical, five sizes), `M3ERangeSlider`, `M3EStepSliderCard` |
 | Lists | `M3ESegmentedCardList` with `M3ESettingRow` and `M3EToggleRow`, `M3EListItem`, `M3ESegmentedList`, `M3ESwipeToDismissBox` |
-| Forms | `M3EFormCard`, `M3EInputField`, `M3EAmountField`, `M3ESearchBar`, `M3ESearchView` (opens into a search of its own) |
+| Forms | `M3EFormCard`, `M3EInputField` (with icons at its ends), `M3EAmountField`, `M3ESearchBar`, `M3ESearchView` (opens into a search of its own) |
 | Dates and times | `M3EDatePickerDialog`, `M3EDateRangePickerDialog`, `M3EDatePicker` (on the page), `M3ETimePickerDialog`: picked, or typed |
 | Navigation | `M3ENavigationSuiteScaffold`, `M3ENavBar` (`M3EShellNavBar`, `M3EShortNavigationBar`), `M3EWideNavigationRail`, `M3EModalWideNavigationRail`, `M3ESpringSlideTabStack`, `M3ETabRow`, `M3EExpandableFab`, `M3EFloatingToolbar`, `M3EVerticalDragHandle` |
 | App bars | `M3EShellAppBar`, `M3ESecondaryAppBar`, `M3ETopAppBar`, `M3EFlexibleAppBarPage` (medium and large), `M3EAppBarActions` |

@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { type JSX, View, type ViewStyle } from "nsh";
+import { type JSX, Scroll, View, type ViewStyle } from "nsh";
 import { Checkbox, Radio, RadioGroup, Switch, type SwitchProps, Tab, Tabs } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
+import type { M3ETinted } from "../primitives/look";
 import { StateLayer } from "../primitives/state-layer";
 import { M3EText } from "../primitives/text";
 import { blend, disabledContent, m3eColors, M3EMotion, m3eTransition, stateLayer, withAlpha } from "../theme/theme";
@@ -233,16 +234,19 @@ export function M3ERadioGroup<T extends string | number>(props: {
 
 /** Connected pills, one of them selected: the selected one rounds off on a spring. */
 export function M3EPillSegmentedControl<T extends string | number>(props: {
-  choices: readonly M3EChoice<T>[];
+  /** `icon` is a 14-point one before the label, drawn in the colour it is given. */
+  choices: readonly (M3EChoice<T> & { readonly icon?: M3ETinted })[];
   value: T;
   onChange: (value: T) => void;
   /** What the control switches, for screen readers. */
   accessibilityLabel: string;
   /** 40 by default. */
   height?: number;
+  /** As wide as their labels, and scrolling sideways when they do not fit, rather than sharing the width. */
+  scrollable?: boolean;
 }): JSX.Element {
   const height = () => props.height ?? 40;
-  return (
+  const row = () => (
     <Tabs
       orientation="horizontal"
       accessibilityLabel={props.accessibilityLabel}
@@ -274,7 +278,8 @@ export function M3EPillSegmentedControl<T extends string | number>(props: {
                 props.onChange(choice().value);
               }}
               style={{
-                flex: 1,
+                ...(props.scrollable ? {} : { flex: 1 }),
+                gap: 5,
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "center",
@@ -291,7 +296,8 @@ export function M3EPillSegmentedControl<T extends string | number>(props: {
               focusVisibleStyle={layer(stateLayer.focus)}
               activeStyle={layer(stateLayer.pressed)}
             >
-              <M3EText role="segmentLabel" color={content()} lines={1}>
+              {choice().icon?.(content()) ?? null}
+              <M3EText role="segmentLabel" color={content()} lines={1} style={{ flexShrink: 1 }}>
                 {choice().label}
               </M3EText>
             </Tab>
@@ -299,5 +305,12 @@ export function M3EPillSegmentedControl<T extends string | number>(props: {
         }}
       </Each>
     </Tabs>
+  );
+  return (
+    <If when={props.scrollable} else={row()}>
+      <Scroll horizontal scrollbar={false} style={{ flexGrow: 0 }}>
+        {row()}
+      </Scroll>
+    </If>
   );
 }
