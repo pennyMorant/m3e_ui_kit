@@ -157,14 +157,23 @@ export function M3EStatBentoCard(props: {
   };
   const trend = () => (props.negativeTrend ? m3eColors().negativeAccent : m3eColors().tertiary);
   const content = () => (
-    <View style={{ padding: 16, gap: 14 }}>
+    // Read in this order, the figure and then its trend, and shown from the last up.
+    <View style={{ flexDirection: "column-reverse", justifyContent: "flex-end", padding: 16, gap: 14 }}>
       <View style={{ gap: 4 }}>
         <M3EText role="supportingLabel" color={m3eColors().onSurfaceVariant}>
           {props.label}
         </M3EText>
         <M3ECurrencyText role="supportingMetric" formatted={props.value} />
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <View
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 8,
+        }}
+      >
         <M3EIconBadge icon={props.icon} tint={accent()} />
         <If when={props.trend}>
           <View

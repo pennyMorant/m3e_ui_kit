@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -219,10 +220,13 @@ fun M3EStatBentoCard(
                 )
             }
             Spacer(Modifier.height(14.dp))
-            Row(
+            // A trend too long for its place beside the badge, as with large
+            // text, goes under it whole.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = ApartBy8dp,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 M3EIconBadge(icon = icon, tint = accent)
                 if (!trendLabel.isNullOrBlank()) {
@@ -263,6 +267,11 @@ fun M3EStatBentoCard(
             content = content,
         )
     }
+}
+
+/** `Arrangement.SpaceBetween` with 8dp between two children at the least. */
+private object ApartBy8dp : Arrangement.Horizontal by Arrangement.SpaceBetween {
+    override val spacing = 8.dp
 }
 
 /**

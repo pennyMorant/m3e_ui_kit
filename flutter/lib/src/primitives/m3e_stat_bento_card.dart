@@ -135,20 +135,24 @@ class M3EStatBentoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              M3EIconBadge(icon, iconColor: _accent(cs, tone)),
-              if (trend != null && trend.trim().isNotEmpty)
-                // What the badge leaves, as Compose's Row gives its second
-                // child; a long trend wraps rather than overflowing.
-                Flexible(
-                  child: inReadingOrder(
+          // A trend too long for its place beside the badge, as with large
+          // text, goes under it whole.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                M3EIconBadge(icon, iconColor: _accent(cs, tone)),
+                if (trend != null && trend.trim().isNotEmpty)
+                  inReadingOrder(
                     2,
                     _TrendChip(trend, isNegative: isNegativeTrend),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

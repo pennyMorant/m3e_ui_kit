@@ -94,3 +94,8 @@ test("everything animates and settles without an error", async () => {
   await app.wait(1000);
   expect(app.shows("80%")).toBe(true);
 });
+
+test("a stat card has its trend over its figure", async () => {
+  const app = await at("Display");
+  expect(app.layout("text:+12%")!.y).toBeLessThan(app.layout("text:Spent")!.y);
+});

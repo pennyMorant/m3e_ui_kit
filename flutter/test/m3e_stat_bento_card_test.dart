@@ -115,8 +115,8 @@ void main() {
       }
     });
 
-    testWidgets('a long trend wraps beside the badge rather than '
-        'overflowing', (tester) async {
+    testWidgets('a trend too long for its place beside the badge goes '
+        'under it', (tester) async {
       await tester.pumpWidget(
         _app(
           const M3EStatBentoCard(
@@ -136,8 +136,10 @@ void main() {
             )
             .first,
       );
-      expect(chip.left, greaterThanOrEqualTo(16 + 38));
-      expect(chip.right, 240 - 16);
+      final badge = tester.getRect(find.byType(M3EIconBadge));
+      expect(chip.left, badge.left);
+      expect(chip.top, badge.bottom + 8);
+      expect(chip.right, lessThanOrEqualTo(240 - 16));
     });
 
     testWidgets('is actionable only with an onPressed', (tester) async {

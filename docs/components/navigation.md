@@ -1156,6 +1156,12 @@ actions). It turns `surfaceContainer` while the page scrolls under it: in
 Compose with a scroll behaviour, in Flutter with
 `notificationPredicate`.
 
+The medium and large bars hold their title twice, large under the top row
+and small, until they collapse unseen, in it. A small title that wraps, as a
+long one does with large text, makes the top row taller and leaves a gap
+over the back button, in Compose too. Give a title of unknown length
+`maxLines = 1` and an ellipsis.
+
 <!-- snippet: kmp/top_app_bar_subtitle -->
 ```kotlin
 // Turns surfaceContainer when the list scrolls under it.

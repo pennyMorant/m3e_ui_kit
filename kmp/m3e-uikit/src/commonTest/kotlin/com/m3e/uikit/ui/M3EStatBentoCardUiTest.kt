@@ -1,6 +1,7 @@
 package com.m3e.uikit.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Shield
@@ -81,5 +82,21 @@ class M3EStatBentoCardUiTest : UiTest() {
         val trend = onNodeWithText("+12%", useUnmergedTree = true).fetchSemanticsNode()
         assertEquals(label.traversalIndex(), value.traversalIndex())
         assertTrue(trend.traversalIndex() > label.traversalIndex(), "the trend's traversal index")
+    }
+
+    @Test
+    fun aTrendTooLongForItsPlaceBesideTheBadgeGoesUnderIt() = runComposeUiTest {
+        fun left(text: String) = onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left
+        setContent {
+            M3ETheme(useDynamicColor = false) {
+                Column(Modifier.width(160.dp)) {
+                    M3EStatBentoCard(label = "Short", value = "1", icon = Icons.Rounded.Shield, trendLabel = "+1%")
+                    M3EStatBentoCard(label = "Long", value = "1", icon = Icons.Rounded.Shield, trendLabel = "+12% since May")
+                }
+            }
+        }
+        assertTrue(left("+1%") > left("Short") + 38, "beside the badge")
+        // At the card's start, inside its own padding.
+        assertTrue(left("+12% since May") < left("Long") + 38, "under the badge")
     }
 }
