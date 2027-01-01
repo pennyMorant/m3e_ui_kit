@@ -244,7 +244,7 @@ formats the amount itself.
 
 <!-- snippet: swift/stat_bento -->
 ```swift
-HStack(spacing: 12) {
+HStack(alignment: .top, spacing: 12) {
     M3EStatBentoCard(
         "Spent",
         value: "$820",

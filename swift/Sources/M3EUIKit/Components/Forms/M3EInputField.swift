@@ -162,6 +162,9 @@ public struct M3EInputField<Trailing: View>: View {
                     // prompt leaves it none.
                     .accessibilityLabel(title)
                     .textFieldStyle(.plain)
+                    // iOS aligns a text by its own language: an address in Latin letters
+                    // would sit across the field from its label, right to left.
+                    .multilineTextAlignment(strategy: .layoutBased)
                     .font(type.body)
                     .foregroundStyle(FormsDisabled.style(.primary, isEnabled: isEnabled))
                     .formsErrorHint(isError, locale: locale)

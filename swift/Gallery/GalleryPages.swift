@@ -202,7 +202,7 @@ private struct DisplayPage: View {
             M3ECurrencyText(spent, currencyCode: "USD")
                 .font(.system(.largeTitle, design: .rounded).bold())
                 .frame(maxWidth: .infinity)
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
                 M3EStatBentoCard("Spent", amount: spent, currencyCode: "USD", systemImage: "creditcard.fill", trend: "+4%") {
                     spent += 25
                 }

@@ -121,7 +121,7 @@ struct StatBentoExample: View {
 
     var body: some View {
         // [START stat_bento]
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             M3EStatBentoCard(
                 "Spent",
                 value: "$820",
