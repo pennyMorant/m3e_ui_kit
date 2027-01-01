@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_figures.dart';
 import '../platform/m3e_haptics.dart';
 import '../platform/m3e_large_text.dart';
 import '../primitives/m3e_icon_badge.dart';
@@ -103,7 +104,7 @@ class M3ESettingRow extends StatelessWidget {
     final icon = this.icon;
     final onTap = this.onTap;
     final value = trailingText != null && trailingText.trim().isNotEmpty
-        ? trailingText
+        ? m3eIsolatedFigure(context, trailingText)
         : null;
     final stacked = m3eStacksForLargeText(context);
     Color tone(Color color) => _rowTone(cs, color, enabled: enabled);

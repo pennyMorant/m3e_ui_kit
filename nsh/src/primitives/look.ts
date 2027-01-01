@@ -19,6 +19,7 @@ import {
   fontScale,
   type JSX,
   LayoutAnimation,
+  locale,
   reduceMotion,
   type ViewStyle,
 } from "nsh";
@@ -65,6 +66,16 @@ export const touchSlop = (size: number): number => Math.max(0, (48 - size) / 2);
  * accessibility sizes: side by side, both would break inside their words.
  */
 export const stacksForLargeText = (): boolean => fontScale() >= 1.5;
+
+const rightToLeft = new Set(["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"]);
+
+/**
+ * `figure` as it is drawn: in a language written from right to left, set apart from the direction around it by
+ * Unicode's isolates, which do not show. A figure has no letter that says its direction, so Android would put its sign
+ * at its other end ("12.4%+").
+ */
+export const isolatedFigure = (figure: string): string =>
+  rightToLeft.has(locale().toLowerCase().split(/[-_]/)[0]!) ? `\u2068${figure}\u2069` : figure;
 
 /** A value that springs to `target` whenever it changes: at once under reduced motion. Compose's `animateFloatAsState`. */
 export function follow(target: () => number, spring: M3ESpring): AnimatedValue {

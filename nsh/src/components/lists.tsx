@@ -17,7 +17,7 @@ import { Button, Switch } from "nsh/base";
 import { M3EIconBadge } from "../primitives/badge";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
-import { stacksForLargeText } from "../primitives/look";
+import { isolatedFigure, stacksForLargeText } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { disabledContent, m3eColors, M3ERadius, stateLayer, withAlpha } from "../theme/theme";
 import { switchParts } from "./selection";
@@ -66,7 +66,7 @@ function RowStart(props: RowProps & { value?: string }): JSX.Element {
         </If>
         <If when={props.value && stacksForLargeText()}>
           <M3EText role="supportingLabel" color={tone(m3eColors().primary)}>
-            {props.value}
+            {isolatedFigure(props.value ?? "")}
           </M3EText>
         </If>
       </View>
@@ -98,7 +98,7 @@ export function M3ESettingRow(
           color={tone(m3eColors().primary)}
           style={{ marginStart: 8, maxWidth: "50%", textAlign: "end" }}
         >
-          {props.value}
+          {isolatedFigure(props.value ?? "")}
         </M3EText>
       </If>
       <If when={props.onPress && (props.chevron ?? true)}>

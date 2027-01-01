@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart' show OrdinalSortKey;
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_figures.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_radius.dart';
 import '../theme/m3e_typography.dart';
@@ -208,7 +209,7 @@ class _TrendChip extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         child: Text(
-          label,
+          m3eIsolatedFigure(context, label),
           style: context.m3eTypography.chipLabel.copyWith(color: trend),
         ),
       ),

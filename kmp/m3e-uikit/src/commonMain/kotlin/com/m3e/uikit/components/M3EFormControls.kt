@@ -58,6 +58,7 @@ import com.m3e.uikit.platform.rememberM3EHaptics
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.platform.rememberZeroAmountText
 import com.m3e.uikit.primitives.M3EIconBadge
+import com.m3e.uikit.primitives.isolatedFigure
 import com.m3e.uikit.theme.M3EMotion
 import com.m3e.uikit.theme.M3ERadius
 import com.m3e.uikit.theme.M3EThemeTokens
@@ -439,7 +440,7 @@ fun M3ESettingRow(
     val stacked = stacksForLargeText()
     val value: @Composable (Modifier, TextAlign) -> Unit = { valueModifier, align ->
         Text(
-            text = trailingText.orEmpty(),
+            text = isolatedFigure(trailingText.orEmpty()),
             modifier = valueModifier,
             style = typography.supportingLabel,
             color = tone(cs.primary),
@@ -677,7 +678,7 @@ fun M3EStepSliderCard(
                     }
                 }
                 Text(
-                    text = valueFormatter(StepSliderMath.snap(animatedReadout, valueRange, steps)),
+                    text = isolatedFigure(valueFormatter(StepSliderMath.snap(animatedReadout, valueRange, steps))),
                     modifier = Modifier.semantics { hideFromAccessibility() },
                     style = typography.compactMetric,
                     color = cs.primary,

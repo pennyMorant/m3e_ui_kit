@@ -180,6 +180,45 @@ void main() {
       await tester.pumpWidget(value(dimCents: false));
       expect(runs(), [Colors.black]);
     });
+
+    // A figure has no letter that says its direction: its sign would go to
+    // its other end.
+    testWidgets('right to left, a sign stays before its digits', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                M3EStatBentoCard(
+                  label: 'Spent',
+                  value: r'-$12.50',
+                  icon: Icons.star,
+                  trendLabel: '+4%',
+                ),
+                M3ESettingRow(title: 'Limit', trailingText: '-7', onTap: null),
+              ],
+            ),
+          ),
+        ),
+      );
+      for (final figure in [r'-$12.50', '+4%', '-7']) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.textContaining(figure, findRichText: true).last,
+        );
+        final start = paragraph.text.toPlainText().indexOf(figure);
+        double left(int at) => paragraph
+            .getBoxesForSelection(
+              TextSelection(baseOffset: at, extentOffset: at + 1),
+            )
+            .single
+            .left;
+        expect(left(start), lessThan(left(start + figure.length - 1)));
+      }
+    });
   });
 
   group('M3EPageSkeleton', () {});

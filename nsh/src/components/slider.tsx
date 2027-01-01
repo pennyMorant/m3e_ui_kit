@@ -16,6 +16,7 @@ import { Canvas, type CanvasRenderingContext2D, type JSX, PanResponder, signal, 
 import { direction } from "../primitives/direction";
 import { Slider } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
+import { isolatedFigure } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { m3eString } from "../theme/strings";
 import { blend, m3eColors, M3ERadius, withAlpha } from "../theme/theme";
@@ -478,7 +479,7 @@ export function M3EStepSliderCard(props: {
           </If>
         </View>
         <M3EText role="compactMetric" color={m3eColors().primary}>
-          {props.format(props.value)}
+          {isolatedFigure(props.format(props.value))}
         </M3EText>
       </View>
       <M3ESlider

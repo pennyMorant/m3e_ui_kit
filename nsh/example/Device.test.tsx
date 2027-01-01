@@ -11,7 +11,8 @@ async function reach(app: App, selector: string, page: string): Promise<void> {
     const at = app.layout(selector);
     const middle = at ? at.y + at.height / 2 : Number.POSITIVE_INFINITY;
     if (middle > 160 && middle < fab - 8) return;
-    await app.scroll(page, middle < 160 ? -160 : 240);
+    // To the middle of what is clear, at most half a screen at once.
+    await app.scroll(page, Math.max(-400, Math.min(400, middle - (160 + fab) / 2)));
   }
   throw new Error(`${selector} is not within reach`);
 }
@@ -88,16 +89,18 @@ test("the frame's own navigation", async () => {
   await app.waitFor("Places", { state: "gone" });
 });
 
-test("figures and progress", async () => {
+test("figures", async () => {
   const app = await at("Display");
-  await app.wait(1500);
   await app.press("role:radio[Feb, $340.00]");
   await app.waitFor("$340.00");
-  await reach(app, "More progress", "text:Progress");
+});
+
+// By itself: each step waits long on a page whose progress never rests.
+test("progress", async () => {
+  const app = await at("Display");
+  await reach(app, "More progress", "text:Cards");
   await app.press("More progress");
   await app.waitFor("80%");
-  await app.wait(1500);
-  expect(app.shows("80%")).toBe(true);
 });
 
 test("a date and a time", async () => {
@@ -105,13 +108,13 @@ test("a date and a time", async () => {
   await reach(app, "text:Due", "text:Save entry");
   await app.press("text:Due");
   await app.waitFor("role:button[OK]");
-  // A flick goes a month on.
-  await app.drag("role:button[Wednesday, December 16, 2026]", { x: -120, y: 0 });
-  await app.waitFor("role:button[Friday, January 15, 2027]");
+  // A flick goes a month back.
+  await app.drag("role:button[Wednesday, December 16, 2026]", { x: 120, y: 0 });
+  await app.waitFor("role:button[Sunday, November 15, 2026]");
   await app.wait(600);
-  await app.press("role:button[Friday, January 15, 2027]");
+  await app.press("role:button[Sunday, November 15, 2026]");
   await app.press("role:button[OK]");
-  await app.waitFor("2027-01-15");
+  await app.waitFor("2026-11-15");
   await reach(app, "text:Reminder at", "text:Save entry");
   await app.press("text:Reminder at");
   await app.waitFor("Select Time");

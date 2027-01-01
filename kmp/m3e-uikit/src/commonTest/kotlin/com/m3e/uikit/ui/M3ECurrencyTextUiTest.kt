@@ -2,10 +2,14 @@ package com.m3e.uikit.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +20,7 @@ import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
@@ -27,12 +32,14 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.m3e.uikit.components.M3ESettingRow
 import com.m3e.uikit.primitives.M3ECurrencyText
+import com.m3e.uikit.primitives.M3EStatBentoCard
 import com.m3e.uikit.theme.M3ETheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,5 +174,31 @@ class M3ECurrencyTextUiTest : UiTest() {
     fun aValueThatFitsKeepsItsSize() = runComposeUiTest {
         val (layout, fullSize) = layoutIn(width = 300, value = short, fontScale = 1f)
         assertEquals(fullSize, layout.size)
+    }
+
+    /** Right to left, a figure's sign stays before its digits, in an amount, a trend and a row's value. */
+    @Test
+    fun aSignStaysBeforeItsDigitsRightToLeft() = runComposeUiTest {
+        setContent {
+            M3ETheme(useDynamicColor = false) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Column {
+                        M3EStatBentoCard("Spent", "-$12.50", Icons.Rounded.Star, trendLabel = "+4%")
+                        M3ESettingRow("Limit", onClick = null, trailingText = "-7")
+                    }
+                }
+            }
+        }
+        for (figure in listOf("-$12.50", "+4%", "-7")) {
+            val layouts = mutableListOf<TextLayoutResult>()
+            val _ = onNodeWithText(figure, substring = true, useUnmergedTree = true).fetchSemanticsNode()
+                .config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
+            val layout = layouts.single()
+            val start = layout.layoutInput.text.text.indexOf(figure)
+            assertTrue(
+                layout.getBoundingBox(start).left < layout.getBoundingBox(start + figure.lastIndex).left,
+                "$figure is drawn from its sign on",
+            )
+        }
     }
 }

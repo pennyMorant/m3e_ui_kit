@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show clampDouble;
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_figures.dart';
 import '../platform/m3e_haptics.dart';
 import '../theme/m3e_colors.dart';
 import '../theme/m3e_motion.dart';
@@ -213,7 +214,10 @@ class _M3EStepSliderCardState extends State<M3EStepSliderCard> {
                         : M3EMotionScheme.of(context).defaultEffects,
                     builder: (context, readout, _) => ExcludeSemantics(
                       child: Text(
-                        widget.valueFormatter(_snap(readout)),
+                        m3eIsolatedFigure(
+                          context,
+                          widget.valueFormatter(_snap(readout)),
+                        ),
                         style: typography.compactMetric.copyWith(
                           color: cs.primary,
                         ),

@@ -16,6 +16,8 @@ test("a language written from right to left turns the app around", async () => {
   const [left, right] = [english.layout("text:Left")!, arabic.layout("text:Left")!];
   expect(left.x < 100).toBe(true);
   expect(right.x + right.width > phone.width - 100).toBe(true);
+  // Set apart from the direction around it, or Android would draw "12%+".
+  expect(arabic.shows("\u2068+12%\u2069")).toBe(true);
 });
 
 test("large text grows a badge with its number", async () => {

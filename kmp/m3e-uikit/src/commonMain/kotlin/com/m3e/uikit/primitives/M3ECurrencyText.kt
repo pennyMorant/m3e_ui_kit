@@ -15,12 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
@@ -40,6 +42,15 @@ internal const val CurrencyCentsAlpha = 0.69f
 
 /** [color] as [M3ECurrencyText] draws the cents in it. */
 internal fun dimmedCentsColor(color: Color): Color = color.copy(alpha = CurrencyCentsAlpha)
+
+/**
+ * [figure] as it is drawn: right to left, set apart from the direction around
+ * it by Unicode's isolates, which do not show. A figure has no letter that
+ * says its direction, so its sign would go to its other end ("12.4%+").
+ */
+@Composable
+internal fun isolatedFigure(figure: String): String =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) "\u2068$figure\u2069" else figure
 
 /**
  * How far [M3ECurrencyText] may shrink a value that does not fit: as far as
@@ -111,15 +122,17 @@ fun M3ECurrencyText(
         val match = if (dimCents) CentsRegex.find(value) else null
         if (match == null) {
             Text(
-                text = value,
+                text = isolatedFigure(value),
                 style = tabularStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 autoSize = autoSize,
             )
         } else {
-            val whole = value.substring(0, match.range.first)
-            val cents = value.substring(match.range.first)
+            val figure = isolatedFigure(value)
+            val split = figure.indexOf(value) + match.range.first
+            val whole = figure.substring(0, split)
+            val cents = figure.substring(split)
             Text(
                 text = buildAnnotatedString {
                     append(whole)

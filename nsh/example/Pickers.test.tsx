@@ -55,15 +55,19 @@ test("a date is picked once OK is pressed", async () => {
   await app.waitFor("Dec 31, 2026");
   await app.press(day("Tuesday, December 15, 2026"));
   await app.waitFor("Dec 15, 2026");
+  // Opened again it is at its value's month, not where it was left, nor at today's.
+  await app.press("role:button[Change to previous month]");
+  await app.press("role:button[Change to previous month]");
+  await app.press(day("Thursday, October 15, 2026"));
   await app.press("role:button[Cancel]");
-  await app.waitFor("Dec 15, 2026", { state: "gone" });
+  await app.waitFor("Oct 15, 2026", { state: "gone" });
   expect(app.shows("2026-12-31")).toBe(true);
   await app.press("text:Due");
   await app.waitFor("Dec 31, 2026");
-  await app.press("role:button[Change to next month]");
-  await app.press(day("Friday, January 1, 2027"));
+  await app.press("role:button[Change to previous month]");
+  await app.press(day("Sunday, November 1, 2026"));
   await app.press("role:button[OK]");
-  await app.waitFor("2027-01-01");
+  await app.waitFor("2026-11-01");
 });
 
 test("a year is picked from the years", async () => {

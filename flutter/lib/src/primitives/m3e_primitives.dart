@@ -4,6 +4,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 
+import '../platform/m3e_figures.dart';
 import '../platform/m3e_strings.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_radius.dart';
@@ -501,18 +502,19 @@ class M3ECurrencyText extends StatelessWidget {
       fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
     final match = dimCents ? _centsPattern.firstMatch(formatted) : null;
+    final figure = m3eIsolatedFigure(context, formatted);
     final Widget text;
     if (match == null) {
       text = Text(
-        formatted,
+        figure,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: tabularStyle,
       );
     } else {
-      final splitIndex = match.start;
-      final whole = formatted.substring(0, splitIndex);
-      final cents = formatted.substring(splitIndex);
+      final splitIndex = figure.indexOf(formatted) + match.start;
+      final whole = figure.substring(0, splitIndex);
+      final cents = figure.substring(splitIndex);
       text = Text.rich(
         TextSpan(
           style: tabularStyle,

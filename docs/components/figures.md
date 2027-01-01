@@ -183,7 +183,8 @@ with `isNegativeTrend`. Given `onClick` (Flutter: `onPressed`, SwiftUI:
 card that screen readers read as one group. Either way they read the
 label, the value, then the trend, though the trend is drawn above them. A
 trend too long for its place beside the badge, as with large text, goes
-under it.
+under it. Right to left, the sign of a figure or a trend stays before its
+digits.
 
 <!-- picture: stat_bento -->
 <table><tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/stat_bento-material-dark.webp"><img src="../images/stat_bento-material-light.webp" width="360" alt="Stat card, Flutter and Compose"></picture><br><sub>Flutter and Compose</sub></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/stat_bento-ios-dark.webp"><img src="../images/stat_bento-ios-light.webp" width="360" alt="Stat card, SwiftUI"></picture><br><sub>SwiftUI</sub></td></tr></table>

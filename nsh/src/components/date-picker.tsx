@@ -19,6 +19,7 @@ import {
   reduceMotion,
   Scroll,
   type ScrollRef,
+  type Signal,
   signal,
   untracked,
   View,
@@ -61,6 +62,19 @@ const years = (limits: M3EDateLimits): [number, number] => [
   limits.min ? monthOf(limits.min).year : 1900,
   limits.max ? monthOf(limits.max).year : 2100,
 ];
+
+/** `month`, or the nearest that has a day among those offered. */
+function clampedMonth(limits: M3EDateLimits, month: Month): Month {
+  const [first, last] = years(limits);
+  const index = month.year * 12 + month.month;
+  if (limits.min && index < first * 12 + monthOf(limits.min).month) return monthOf(limits.min);
+  if (limits.max && index > last * 12 + monthOf(limits.max).month) return monthOf(limits.max);
+  return month;
+}
+
+/** The month a calendar opens on: that of the day picked, or today's. */
+const openingMonth = (limits: M3EDateLimits, picked: string | null): Month =>
+  clampedMonth(limits, monthOf(picked ?? today()));
 
 function Day(props: {
   date: string;
@@ -134,16 +148,14 @@ function Calendar(
     start: string | null;
     end?: string | null;
     range: boolean;
+    /** The month shown, for a dialog, whose calendar may be made before the dialog knows the day it opens with. */
+    month?: Signal<Month>;
     onPick: (date: string) => void;
   },
 ): JSX.Element {
-  const clampedMonth = (month: Month): Month => {
-    const [first, last] = years(props);
-    if (props.min && month.year * 12 + month.month < first * 12 + monthOf(props.min).month) return monthOf(props.min);
-    if (props.max && month.year * 12 + month.month > last * 12 + monthOf(props.max).month) return monthOf(props.max);
-    return month;
-  };
-  const month = signal<Month>(untracked(() => clampedMonth(monthOf(props.start ?? today()))));
+  const opening = untracked(() => openingMonth(props, props.start));
+  const month = untracked(() => props.month) ?? signal<Month>(opening);
+  month.set(opening);
   const choosing = signal(false);
   const { rtl, probe } = direction();
   const finger = createAnimatedValue(0);
@@ -151,7 +163,7 @@ function Calendar(
   const shown = createAnimatedValue(1);
   const can = (by: number) => {
     const next = moved(month(), by);
-    const clamped = clampedMonth(next);
+    const clamped = clampedMonth(props, next);
     const [first, last] = years(props);
     return clamped.year === next.year && clamped.month === next.month && next.year >= first && next.year <= last;
   };
@@ -291,7 +303,7 @@ function Calendar(
             range={years(props)}
             year={month().year}
             onPick={(year) => {
-              month.set(clampedMonth({ year, month: month().month }));
+              month.set(clampedMonth(props, { year, month: month().month }));
               choosing.set(false);
             }}
           />
@@ -506,10 +518,12 @@ export function M3EDatePickerDialog(
   },
 ): JSX.Element {
   const picked = signal<string | null>(null);
+  const month = signal<Month>(monthOf(today()));
   const typing = signal(false);
   effect(() => {
     if (!props.open) return;
     picked.set(untracked(() => props.value));
+    month.set(untracked(() => openingMonth(props, props.value)));
     typing.set(false);
   });
   const title = () => props.title ?? m3eString("selectDate");
@@ -531,9 +545,11 @@ export function M3EDatePickerDialog(
         <If
           when={typing()}
           else={
-            <M3EDatePicker
-              value={picked()}
-              onChange={picked.set}
+            <Calendar
+              range={false}
+              month={month}
+              start={picked()}
+              onPick={picked.set}
               min={props.min}
               max={props.max}
               isDisabled={props.isDisabled}
@@ -573,12 +589,14 @@ export function M3EDateRangePickerDialog(
 ): JSX.Element {
   const start = signal<string | null>(null);
   const end = signal<string | null>(null);
+  const month = signal<Month>(monthOf(today()));
   const typing = signal(false);
   effect(() => {
     if (!props.open) return;
     const value = untracked(() => props.value);
     start.set(value?.[0] ?? null);
     end.set(value?.[1] ?? null);
+    month.set(untracked(() => openingMonth(props, value?.[0] ?? null)));
     typing.set(false);
   });
   const pick = (date: string) => {
@@ -632,6 +650,7 @@ export function M3EDateRangePickerDialog(
           else={
             <Calendar
               range
+              month={month}
               start={start()}
               end={end()}
               onPick={pick}

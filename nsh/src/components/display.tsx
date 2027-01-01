@@ -29,7 +29,7 @@ import {
 import { Button, Radio, RadioGroup } from "nsh/base";
 import { M3EIconBadge } from "../primitives/badge";
 import { M3EHaptics } from "../primitives/haptics";
-import { follow, type M3ETinted, stateStyles } from "../primitives/look";
+import { follow, isolatedFigure, type M3ETinted, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { M3ETabActive } from "../navigation/tabs";
 import { M3ELoadingIndicator } from "../primitives/loading";
@@ -61,7 +61,10 @@ export function M3ECurrencyText(props: {
   const color = () => props.color ?? m3eColors().onSurface;
   const parts = () => {
     const cents = (props.dimCents ?? true) ? /[.,]\d{2}$/.exec(props.formatted) : null;
-    return cents ? ([props.formatted.slice(0, cents.index), cents[0]] as const) : ([props.formatted, ""] as const);
+    const figure = isolatedFigure(props.formatted);
+    if (!cents) return [figure, ""] as const;
+    const split = figure.indexOf(props.formatted) + cents.index;
+    return [figure.slice(0, split), figure.slice(split)] as const;
   };
   const shown = createAnimatedValue(1);
   let last = props.formatted;
@@ -185,7 +188,7 @@ export function M3EStatBentoCard(props: {
             }}
           >
             <M3EText role="chipLabel" color={trend()}>
-              {props.trend}
+              {isolatedFigure(props.trend ?? "")}
             </M3EText>
           </View>
         </If>

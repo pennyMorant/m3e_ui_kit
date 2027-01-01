@@ -240,7 +240,7 @@ fun M3EStatBentoCard(
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                     ) {
                         Text(
-                            text = trendLabel,
+                            text = isolatedFigure(trendLabel),
                             // A plain card's texts are its traversal group's
                             // nodes, which a screen reader visits top to
                             // bottom, then by this index: the trend, on top,

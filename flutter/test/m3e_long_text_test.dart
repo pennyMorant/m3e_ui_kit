@@ -57,7 +57,9 @@ void main() {
           direction: direction,
         ),
       );
-      final value = tester.getRect(find.text('English (United Kingdom)'));
+      final value = tester.getRect(
+        find.textContaining('English (United Kingdom)'),
+      );
       final title = tester.getRect(find.text('Tag'));
       expect(value.top, greaterThanOrEqualTo(title.bottom));
       if (direction == TextDirection.ltr) {
