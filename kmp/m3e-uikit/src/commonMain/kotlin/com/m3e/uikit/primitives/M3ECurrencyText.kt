@@ -21,6 +21,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.m3e.uikit.platform.rememberReducedMotionEnabled
 import com.m3e.uikit.theme.M3EMotion
@@ -88,12 +89,18 @@ fun M3ECurrencyText(
     dimCents: Boolean = true,
 ) {
     val reducedMotion = rememberReducedMotionEnabled()
+    // The style the text is drawn in when it fits, as Text resolves it.
+    val fullStyle = LocalTextStyle.current.merge(style)
+    val fullSize = fullStyle.fontSize
+    val lineHeight = fullStyle.lineHeight
     val tabularStyle = style.copy(
         color = color,
         fontFeatureSettings = "tnum",
+        // In proportion to the size: Android scales small sizes more than
+        // large ones for large text, and a line height in sp as the size it
+        // goes with, so the lower the text shrank, the higher its line got.
+        lineHeight = if (lineHeight.isSp && fullSize.isSp) (lineHeight.value / fullSize.value).em else style.lineHeight,
     )
-    // The size the text is drawn at when it fits, as Text resolves it.
-    val fullSize = LocalTextStyle.current.merge(tabularStyle).fontSize
     val autoSize = if (fullSize.isSp && fullSize > MinAutoSize) {
         TextAutoSize.StepBased(minFontSize = MinAutoSize, maxFontSize = fullSize)
     } else {

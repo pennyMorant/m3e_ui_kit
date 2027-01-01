@@ -84,6 +84,17 @@ void main() {
                 child: const SizedBox(),
               ),
               M3EInlineErrorCard(message: 'No connection', onRetry: () {}),
+              M3EExpandablePillTile<String>(
+                icon: Icons.palette_rounded,
+                title: 'Theme',
+                subtitle: 'Colours',
+                items: const ['System'],
+                selectedValue: 'System',
+                selectedBadgeLabel: 'Auto',
+                labelBuilder: (_, item) => item,
+                valueBuilder: (item) => item,
+                onChanged: (_) {},
+              ),
             ],
           ),
         ),
@@ -91,6 +102,7 @@ void main() {
       for (final (text, action) in [
         ('Welcome back', 'Create'),
         ('No connection', 'Retry'),
+        ('Colours', 'Auto'),
       ]) {
         expect(
           tester.getRect(find.text(action)).top,

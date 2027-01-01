@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +46,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -56,6 +62,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -222,12 +229,7 @@ fun M3EStatBentoCard(
             Spacer(Modifier.height(14.dp))
             // A trend too long for its place beside the badge, as with large
             // text, goes under it whole.
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = ApartBy8dp,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
+            Layout(content = {
                 M3EIconBadge(icon = icon, tint = accent)
                 if (!trendLabel.isNullOrBlank()) {
                     val trendColor = if (isNegativeTrend) ext.negativeAccent else cs.tertiary
@@ -249,7 +251,7 @@ fun M3EStatBentoCard(
                         )
                     }
                 }
-            }
+            }, measurePolicy = BadgeAndTrend)
         }
     }
     if (onClick != null) {
@@ -269,9 +271,56 @@ fun M3EStatBentoCard(
     }
 }
 
-/** `Arrangement.SpaceBetween` with 8dp between two children at the least. */
-private object ApartBy8dp : Arrangement.Horizontal by Arrangement.SpaceBetween {
-    override val spacing = 8.dp
+/**
+ * The stat card's badge, and its trend at the end of the same line, 8dp from
+ * it or more, or under it. Not a FlowRow, whose least intrinsic height is
+ * less than it takes, so that a row of cards as high as each other
+ * (`IntrinsicSize.Min`) would cut them off.
+ */
+private object BadgeAndTrend : MeasurePolicy {
+    private val Gap = 8.dp
+
+    private fun Density.onOneLine(children: List<IntrinsicMeasurable>, width: Int): Boolean =
+        children.size < 2 ||
+            width == Constraints.Infinity ||
+            children.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) } + Gap.roundToPx() <= width
+
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val oneLine = onOneLine(measurables, constraints.maxWidth)
+        val parts = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val gap = Gap.roundToPx()
+        val across = if (oneLine) parts.sumOf { it.width } + gap * (parts.size - 1) else parts.maxOf { it.width }
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else across
+        val height = if (oneLine) parts.maxOf { it.height } else parts.sumOf { it.height } + gap
+        return layout(width, height) {
+            val badge = parts.first()
+            badge.placeRelative(0, if (oneLine) (height - badge.height) / 2 else 0)
+            parts.getOrNull(1)?.let { trend ->
+                if (oneLine) {
+                    trend.placeRelative(width - trend.width, (height - trend.height) / 2)
+                } else {
+                    trend.placeRelative(0, badge.height + gap)
+                }
+            }
+        }
+    }
+
+    private fun IntrinsicMeasureScope.height(children: List<IntrinsicMeasurable>, width: Int): Int {
+        val heights = children.map { it.maxIntrinsicHeight(width) }
+        return if (onOneLine(children, width)) heights.max() else heights.sum() + Gap.roundToPx()
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int) =
+        height(measurables, width)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int) =
+        height(measurables, width)
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) =
+        measurables.maxOf { it.minIntrinsicWidth(height) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int) =
+        measurables.sumOf { it.maxIntrinsicWidth(height) } + Gap.roundToPx() * (measurables.size - 1)
 }
 
 /**

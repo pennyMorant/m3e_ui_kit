@@ -17,7 +17,7 @@ import { Button, Radio, RadioGroup } from "nsh/base";
 import { M3EIconBadge } from "../primitives/badge";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
-import { animateNextLayout, follow, type M3ETinted, stateStyles } from "../primitives/look";
+import { animateNextLayout, follow, type M3ETinted, stacksForLargeText, stateStyles } from "../primitives/look";
 import { M3EText } from "../primitives/text";
 import { disabledContent, m3eColors, M3EMotion, m3eTransition, withAlpha } from "../theme/theme";
 import type { M3EChoice } from "./selection";
@@ -170,6 +170,21 @@ export function M3EExpandablePillTile<T extends string | number>(props: {
   };
   const selected = () => props.choices.find((choice) => choice.value === props.value)?.label ?? "";
   const states = () => stateStyles(null, m3eColors().onSurface);
+  const badge = () => (
+    <View
+      style={{
+        flexShrink: 1,
+        borderRadius: 999,
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        backgroundColor: m3eColors().primaryContainer,
+      }}
+    >
+      <M3EText role="label" color={m3eColors().onPrimaryContainer} lines={1}>
+        {selected()}
+      </M3EText>
+    </View>
+  );
   return (
     <View style={{ overflow: "hidden" }}>
       <Button
@@ -195,24 +210,20 @@ export function M3EExpandablePillTile<T extends string | number>(props: {
         <View style={{ flex: 1 }}>
           <M3EText role="listTitle">{props.title}</M3EText>
           <If when={props.subtitle}>
-            <M3EText role="supporting" color={m3eColors().onSurfaceVariant} lines={1}>
+            <M3EText
+              role="supporting"
+              color={m3eColors().onSurfaceVariant}
+              lines={stacksForLargeText() ? undefined : 1}
+            >
               {props.subtitle}
             </M3EText>
           </If>
+          {/* Large text puts it here, as a setting row's value. */}
+          <If when={stacksForLargeText()}>
+            <View style={{ flexDirection: "row", marginTop: 4 }}>{badge()}</View>
+          </If>
         </View>
-        <View
-          style={{
-            flexShrink: 1,
-            borderRadius: 999,
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            backgroundColor: m3eColors().primaryContainer,
-          }}
-        >
-          <M3EText role="label" color={m3eColors().onPrimaryContainer} lines={1}>
-            {selected()}
-          </M3EText>
-        </View>
+        <If when={!stacksForLargeText()}>{badge()}</If>
         <View style={{ rotate: turn, marginStart: -6 }}>
           <M3EIcon name="expandMore" color={m3eColors().onSurfaceVariant} />
         </View>

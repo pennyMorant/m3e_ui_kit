@@ -115,6 +115,22 @@ fun <T> M3EExpandablePillTile(
         label = "pillTileChevron",
     )
 
+    // Large text puts the badge under the title and the subtitle, which
+    // then wraps, as a setting row's value.
+    val stacked = stacksForLargeText()
+    val badge: @Composable (Modifier) -> Unit = { badgeModifier ->
+        Text(
+            text = selectedBadgeLabel,
+            modifier = badgeModifier
+                .background(cs.primaryContainer, CircleShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            style = typography.label,
+            color = cs.onPrimaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+
     Column(modifier = modifier.fillMaxWidth()) {
         ListItem(
             onClick = ::toggle,
@@ -136,20 +152,12 @@ fun <T> M3EExpandablePillTile(
             leadingContent = { M3EIconBadge(icon = icon) },
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = selectedBadgeLabel,
-                        modifier = Modifier
-                            // What the chevron leaves, on one line, so that
-                            // a long badge never pushes the chevron out.
-                            .weight(1f, fill = false)
-                            .background(cs.primaryContainer, CircleShape)
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        style = typography.label,
-                        color = cs.onPrimaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(Modifier.width(6.dp))
+                    if (!stacked) {
+                        // What the chevron leaves, on one line, so that a
+                        // long badge never pushes the chevron out.
+                        badge(Modifier.weight(1f, fill = false))
+                        Spacer(Modifier.width(6.dp))
+                    }
                     Icon(
                         imageVector = Icons.Rounded.ExpandMore,
                         contentDescription = null,
@@ -157,17 +165,22 @@ fun <T> M3EExpandablePillTile(
                     )
                 }
             },
-            supportingContent = if (subtitle.isNullOrBlank()) {
+            supportingContent = if (subtitle.isNullOrBlank() && !stacked) {
                 null
             } else {
                 {
-                    Text(
-                        text = subtitle,
-                        style = typography.supporting,
-                        color = cs.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Column {
+                        if (!subtitle.isNullOrBlank()) {
+                            Text(
+                                text = subtitle,
+                                style = typography.supporting,
+                                color = cs.onSurfaceVariant,
+                                maxLines = if (stacked) Int.MAX_VALUE else 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        if (stacked) badge(Modifier.padding(top = 4.dp))
+                    }
                 }
             },
             // On the card or page behind it, as Flutter's ListTile.

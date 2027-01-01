@@ -105,6 +105,24 @@ class M3ELongTextUiTest : UiTest() {
     }
 
     @Test
+    fun aTilesBadgeGoesUnderItsSubtitle() = runComposeUiTest {
+        showLarge {
+            M3EExpandablePillTile(
+                icon = Icons.Rounded.Language,
+                title = "Theme",
+                subtitle = "Colours and contrast",
+                items = listOf("System"),
+                selected = "System",
+                labelOf = { it },
+                selectedBadgeLabel = "System",
+                onSelect = {},
+            )
+        }
+        fun bounds(text: String) = onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue(bounds("System").top >= bounds("Colours and contrast").bottom)
+    }
+
+    @Test
     fun aTilesLongBadgeKeepsTheChevron() = runComposeUiTest {
         showLarge {
             M3EExpandablePillTile(

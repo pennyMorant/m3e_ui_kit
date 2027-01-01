@@ -16,7 +16,8 @@ tapped and has no chevron.
 When the reader's text is half as large again or larger (in SwiftUI, at the
 accessibility sizes), a setting row's value goes under its title. The
 [form card](#text-fields)'s action and the inline error card's button go
-under their texts in the same way.
+under their texts in the same way, as does the expandable choice tile's
+badge.
 
 To disable a row:
 

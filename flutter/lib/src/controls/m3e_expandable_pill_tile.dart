@@ -28,6 +28,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../platform/m3e_haptics.dart';
+import '../platform/m3e_large_text.dart';
 import '../primitives/m3e_icon_badge.dart';
 import '../theme/m3e_motion.dart';
 import '../theme/m3e_springs.dart';
@@ -190,6 +191,33 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
     final sideIcons = IconThemeData(color: cs.onSurfaceVariant);
     final rippleColor = cs.onSurface;
 
+    // Large text puts the badge under the title and the subtitle, which then
+    // wraps, as a setting row's value.
+    final stacked = m3eStacksForLargeText(context);
+    final subtitle = (widget.subtitle?.trim().isEmpty ?? true)
+        ? null
+        : Text(
+            widget.subtitle!,
+            maxLines: stacked ? null : 1,
+            overflow: stacked ? null : TextOverflow.ellipsis,
+            style: context.m3eTypography.supporting.copyWith(
+              color: cs.onSurfaceVariant,
+            ),
+          );
+    final badge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: cs.primaryContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        widget.selectedBadgeLabel,
+        style: context.m3eTypography.label.copyWith(
+          color: cs.onPrimaryContainer,
+        ),
+      ),
+    );
+
     // The kit's row type, as the KMP kit's setting rows: a listTitle title
     // over a supporting subtitle.
     final row = M3EListItemLayout(
@@ -207,15 +235,13 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
         widget.title,
         style: context.m3eTypography.listTitle.copyWith(color: cs.onSurface),
       ),
-      supporting: (widget.subtitle?.trim().isEmpty ?? true)
-          ? null
-          : Text(
-              widget.subtitle!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.m3eTypography.supporting.copyWith(
-                color: cs.onSurfaceVariant,
-              ),
+      supporting: !stacked
+          ? subtitle
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [?subtitle, badge],
             ),
       // TrailingDecorator.
       trailing: Padding(
@@ -227,27 +253,12 @@ class _M3EExpandablePillTileState<T> extends State<M3EExpandablePillTile<T>>
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Squeezed (by 200% text on a phone, say), the badge wraps its
-              // text rather than overflow, as Compose's Row lets it.
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    widget.selectedBadgeLabel,
-                    style: context.m3eTypography.label.copyWith(
-                      color: cs.onPrimaryContainer,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
+              if (!stacked) ...[
+                // Squeezed, the badge wraps its text rather than overflow,
+                // as Compose's Row lets it.
+                Flexible(child: badge),
+                const SizedBox(width: 6),
+              ],
               M3ESpringTweenBuilder<double>(
                 tween: Tween<double>(end: _expanded ? math.pi : 0.0),
                 spring: motion?.defaultSpatial,
