@@ -130,7 +130,6 @@ export function M3EExpandableFab(props: {
                     paddingHorizontal: 24,
                     borderRadius: 28,
                     backgroundColor: m3eColors().primaryContainer,
-                    boxShadow: elevation[3],
                   }}
                   hoverStyle={item().hoverStyle}
                   focusVisibleStyle={item().focusVisibleStyle}

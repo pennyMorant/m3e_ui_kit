@@ -45,6 +45,8 @@ export function M3ERichTooltip(props: {
   /** An `M3EButton` with `variant="text"`, say. */
   action?: JSX.Element;
   persistent?: boolean;
+  /** A point at the card's edge towards `children`: none by default, as in Compose. */
+  caret?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** `"top"` by default. */
@@ -88,7 +90,7 @@ export function M3ERichTooltip(props: {
   const caret = () => {
     const at = place();
     const to = middle();
-    if (!at || !to) return null;
+    if (!props.caret || !at || !to) return null;
     const { width, height } = at.bounds.size;
     const along = (value: number, size: number) => (size < 40 ? size / 2 : Math.min(size - 20, Math.max(20, value)));
     switch (at.placement) {
@@ -124,20 +126,20 @@ export function M3ERichTooltip(props: {
               paddingHorizontal: 16,
               minHeight: 24,
               // Compose places the first lines by their baselines.
-              paddingTop: props.title ? 12 : props.action ? 9 : 4,
-              paddingBottom: props.action ? 8 : props.title ? 16 : 4,
+              paddingTop: props.title ? 13 : props.action ? 9 : 4,
+              paddingBottom: props.action ? 12 : props.title ? 16 : 4,
               backgroundColor: m3eColors().surfaceContainer,
               boxShadow: elevation[2],
             }}
           >
             <If when={props.title}>
-              <M3EText role="listTitle" color={m3eColors().onSurfaceVariant} style={{ marginBottom: 4 }}>
+              <M3EText role="listTitle" color={m3eColors().onSurfaceVariant} style={{ marginBottom: 9 }}>
                 {props.title}
               </M3EText>
             </If>
             <M3EText color={m3eColors().onSurfaceVariant}>{props.text}</M3EText>
             <If when={props.action}>
-              <View style={{ marginTop: 16, marginHorizontal: -12, alignItems: "flex-start" }}>{props.action}</View>
+              <View style={{ marginTop: 20, alignItems: "flex-start" }}>{props.action}</View>
             </If>
           </View>
           {/* Over the card, so that its shadow does not darken it. */}

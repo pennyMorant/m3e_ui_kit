@@ -99,7 +99,8 @@ export function M3ESwitch(props: {
       accessibilityLabel={props.accessibilityLabel}
       onChange={({ checked }) => props.onChange(checked)}
       hitSlop={8}
-      class="group self-start"
+      class="group"
+      style={{ width: 52 }}
       {...switchParts(props)}
       thumb={
         <>

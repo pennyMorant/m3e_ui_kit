@@ -130,9 +130,9 @@ export function M3EFab(props: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        alignSelf: "flex-start",
         height: size().height,
-        minWidth: size().height,
+        // As wide as what it holds, wherever it is.
+        ...(open() ? { alignSelf: "flex-start", minWidth: size().height } : { width: size().height }),
         paddingHorizontal: open() ? size().padding : 0,
         gap: size().gap,
         borderRadius: size().radius,
