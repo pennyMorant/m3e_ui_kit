@@ -36,16 +36,17 @@ test("large text puts a row's value under its title, and a row that does nothing
   expect(app.accessibility("role:button[Version]")).toBe(null);
 });
 
-test("a dialog's buttons stack where a label would wrap, the action on top", async () => {
-  const places = async (options: Parameters<typeof open>[1]) => {
-    const app = await at("Lists", options);
-    await app.press("Delete everything");
-    await app.waitFor("role:button[Delete]");
-    return [app.layout("role:button[Delete]")!, app.layout("role:button[Cancel]")!] as const;
-  };
-  const [side, cancel] = await places({});
-  expect(side.y).toBe(cancel.y);
-  const [above, below] = await places({ fontScale: 2 });
+test("a dialog's buttons stack where a label would wrap, and a loading button keeps its size", async () => {
+  const app = await open("./fixtures/Dialog.tsx", phone);
+  await app.wait(500);
+  const at = (name: string) => app.layout(`role:button[${name}]`)!;
+  const idle = at("Split this with everyone who was there");
+  expect(idle.height).toBeGreaterThan(52);
+  expect(at("Yes").y).toBe(at("No").y);
+  await app.waitFor("role:button[Delete permanently now]");
+  await app.wait(300);
+  const [above, below] = [at("Delete permanently now"), at("No")];
   expect(above.y + above.height <= below.y).toBe(true);
   expect(above.width).toBe(below.width);
+  expect(at("Split this with everyone who was there, In progress").height).toBe(idle.height);
 });

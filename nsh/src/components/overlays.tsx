@@ -12,7 +12,18 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { colorScheme, type JSX, safeArea, Scroll, signal, View, type ViewStyle, windowSize } from "nsh";
+import {
+  colorScheme,
+  effect,
+  fontScale,
+  type JSX,
+  safeArea,
+  Scroll,
+  signal,
+  View,
+  type ViewStyle,
+  windowSize,
+} from "nsh";
 import { Dialog, Sheet } from "nsh/base";
 import { CircleBadge } from "../primitives/badge";
 import { DIALOG_DIM } from "../primitives/look";
@@ -35,11 +46,25 @@ const dialogWidth = () => {
  * A dialog's buttons: of equal widths side by side, or, where a label would not fit there on one line, one above the
  * other with the action on top, as Compose's `AlertDialog` stacks its own. Each is measured at its own width first.
  */
-function DialogButtons(props: { single: boolean; cancel: JSX.Element; confirm: JSX.Element }): JSX.Element {
+function DialogButtons(props: {
+  /** What the buttons' widths follow: they are measured again when it changes. */
+  labels: string;
+  single: boolean;
+  cancel: JSX.Element;
+  confirm: JSX.Element;
+}): JSX.Element {
   const gap = 10;
   const room = signal(0);
   const cancel = signal(0);
   const confirm = signal(0);
+  let of = "";
+  effect(() => {
+    const now = `${props.labels}\n${fontScale()}`;
+    if (now === of) return;
+    of = now;
+    cancel.set(0);
+    confirm.set(0);
+  });
   const measured = () => room() > 0 && confirm() > 0 && (cancel() > 0 || props.single);
   const stacked = () => measured() && (props.single || Math.max(cancel(), confirm()) > Math.floor((room() - gap) / 2));
   const place = (): ViewStyle => (stacked() ? {} : measured() ? { flex: 1 } : { flexShrink: 0 });
@@ -124,6 +149,7 @@ export function M3EConfirmDialog(props: {
         </M3EText>
       </Scroll>
       <DialogButtons
+        labels={`${cancelLabel() ?? ""}\n${props.confirmLabel}`}
         single={!cancelLabel()}
         cancel={
           <M3EButton
