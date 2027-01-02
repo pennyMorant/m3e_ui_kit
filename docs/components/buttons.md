@@ -5,8 +5,10 @@
 A full-width 52dp pill for a screen's main action, with a light haptic when
 pressed. While pressed its corners squeeze in to 12dp, as Compose's
 Expressive buttons do (`ButtonDefaults.shapesFor` its height), and round
-out again on release. While loading it shows a spinner instead of its label and takes no
-presses, but keeps its colours, and assistive tech still hears its label.
+out again on release. A label too long for one line, as with large text,
+wraps and makes the button higher. While loading it shows a spinner instead
+of its label and takes no presses, but keeps its size and colours, and
+assistive tech still hears its label.
 
 <!-- picture: confirm_button -->
 <table><tr><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/confirm_button-material-dark.webp"><img src="../images/confirm_button-material-light.webp" width="360" alt="Confirm button, Flutter and Compose"></picture><br><sub>Flutter and Compose</sub></td><td valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/confirm_button-ios-dark.webp"><img src="../images/confirm_button-ios-light.webp" width="360" alt="Confirm button, SwiftUI"></picture><br><sub>SwiftUI</sub></td></tr></table>

@@ -51,7 +51,8 @@ class M3EConfirmButton extends StatefulWidget {
     this.successBackgroundColor,
   });
 
-  /// The button's height, in logical pixels: 52.
+  /// The button's least height, in logical pixels: 52. A label too long for
+  /// one line, as with large text, wraps and makes the button higher.
   static const double height = 52;
 
   /// The corner radius of the button's pill shape at rest: half its
@@ -168,9 +169,11 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
         ? const Duration(milliseconds: 200)
         : Duration.zero;
 
-    return SizedBox(
-      width: double.infinity,
-      height: M3EConfirmButton.height,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: M3EConfirmButton.height,
+      ),
       child: AnimatedBuilder(
         animation: _successPulseController,
         builder: (context, child) => Transform.scale(
@@ -308,6 +311,9 @@ class _M3EConfirmButtonState extends State<M3EConfirmButton>
             ),
           ),
           label: widget.loadingLabel,
+          // Alone, the spinner sits over the unseen label, which keeps the
+          // button's height.
+          placeholder: widget.loadingLabel == null ? widget.label : null,
           foregroundColor: foregroundColor,
         ),
       ),
@@ -340,24 +346,41 @@ class _ButtonContent extends StatelessWidget {
     required this.leading,
     required this.label,
     required this.foregroundColor,
+    this.placeholder,
   });
 
   final Widget? leading;
   final String? label;
   final Color foregroundColor;
 
+  /// A label that only keeps its room, neither seen nor heard, under
+  /// [leading].
+  final String? placeholder;
+
+  Widget _text(BuildContext context, String label) => Text(
+    label,
+    textAlign: TextAlign.center,
+    style: context.m3eTypography.actionLabel.copyWith(color: foregroundColor),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final text = label == null
-        ? null
-        : Text(
-            label!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.m3eTypography.actionLabel.copyWith(
-              color: foregroundColor,
-            ),
-          );
+    if (placeholder case final placeholder?) {
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          Visibility(
+            visible: false,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: _text(context, placeholder),
+          ),
+          ?leading,
+        ],
+      );
+    }
+    final text = label == null ? null : _text(context, label!);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,

@@ -35,3 +35,17 @@ test("large text puts a row's value under its title, and a row that does nothing
   expect(value.y).toBeGreaterThan(title.y);
   expect(app.accessibility("role:button[Version]")).toBe(null);
 });
+
+test("a dialog's buttons stack where a label would wrap, the action on top", async () => {
+  const places = async (options: Parameters<typeof open>[1]) => {
+    const app = await at("Lists", options);
+    await app.press("Delete everything");
+    await app.waitFor("role:button[Delete]");
+    return [app.layout("role:button[Delete]")!, app.layout("role:button[Cancel]")!] as const;
+  };
+  const [side, cancel] = await places({});
+  expect(side.y).toBe(cancel.y);
+  const [above, below] = await places({ fontScale: 2 });
+  expect(above.y + above.height <= below.y).toBe(true);
+  expect(above.width).toBe(below.width);
+});

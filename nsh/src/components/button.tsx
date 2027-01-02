@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { type JSX, type ViewStyle } from "nsh";
+import { type JSX, signal, View, type ViewStyle } from "nsh";
 import { Button } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { elevation, stateStyles, touchSlop } from "../primitives/look";
@@ -74,6 +74,8 @@ const pressedRadius = (height: number) => (height <= 36 ? 4 : height <= 48 ? 8 :
  */
 export function M3EButton(props: M3EButtonProps): JSX.Element {
   const height = () => props.height ?? 40;
+  // As laid out: a label that wraps, or large text, makes it higher, and it stays a pill.
+  const drawn = signal(0);
   const variant = () => props.variant ?? "filled";
   const colors = () => buttonColors(variant(), props.destructive ?? false);
   const off = () => (props.disabled ?? false) && !props.loading;
@@ -90,6 +92,7 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
       onPress={press}
       disabled={props.disabled || props.loading}
       busy={props.loading}
+      onLayout={({ bounds }) => drawn.set(bounds.size.height)}
       accessibilityLabel={props.loading ? `${props.label}, ${m3eString("inProgress")}` : props.label}
       hitSlop={{ top: touchSlop(height()), bottom: touchSlop(height()) }}
       style={{
@@ -102,7 +105,7 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
         paddingVertical: 8,
         paddingStart: variant() === "text" ? 12 : props.icon ? 16 : 24,
         paddingEnd: variant() === "text" ? (props.icon ? 16 : 12) : 24,
-        borderRadius: height() / 2,
+        borderRadius: Math.max(height(), drawn()) / 2,
         borderWidth: variant() === "outlined" ? 1 : 0,
         borderColor: off() ? withAlpha(m3eColors().onSurface, 0.1) : m3eColors().outlineVariant,
         backgroundColor: colors().container ?? "transparent",
@@ -119,24 +122,35 @@ export function M3EButton(props: M3EButtonProps): JSX.Element {
           : {}
       }
     >
-      <If
-        when={props.loading}
-        else={
-          <>
-            {props.icon ? props.icon(content()) : null}
-            <M3EText role="actionLabel" color={content()} style={{ textAlign: "center", flexShrink: 1 }}>
-              {props.label}
-            </M3EText>
-          </>
-        }
+      {/* Unseen while it loads, they keep the button's size. */}
+      {props.icon ? <View style={{ opacity: props.loading ? 0 : 1 }}>{props.icon(content())}</View> : null}
+      <M3EText
+        role="actionLabel"
+        color={content()}
+        style={{ textAlign: "center", flexShrink: 1, opacity: props.loading ? 0 : 1 }}
       >
-        <Spinner size={20} strokeWidth={2.2} color={content()} />
+        {props.label}
+      </M3EText>
+      <If when={props.loading}>
+        <View
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            start: 0,
+            end: 0,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Spinner size={20} strokeWidth={2.2} color={content()} />
+        </View>
       </If>
     </Button>
   );
 }
 
-/** The main action of a form, as wide as it: 52 points high, with a spinner while `loading`. */
+/** The main action of a form, as wide as it: 52 points high, more when its label wraps, with a spinner while `loading`. */
 export function M3EConfirmButton(props: {
   label: string;
   onPress: () => void;

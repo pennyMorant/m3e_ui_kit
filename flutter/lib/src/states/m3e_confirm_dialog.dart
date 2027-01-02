@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controls/m3e_press_shape.dart';
@@ -10,7 +13,8 @@ import '../theme/m3e_typography.dart';
 /// Shows the kit's confirmation dialog, as the KMP kit's `M3EConfirmDialog`:
 /// a `tintedCardColor` card with a 28dp radius holding an optional 52dp icon
 /// badge, a centred title and message, and two full-pill buttons at least
-/// 46dp high, which grow to fit a label that wraps.
+/// 46dp high: of equal widths side by side, or, where that would wrap a
+/// label, one above the other with the confirm button on top.
 ///
 /// As Compose's AlertDialog lays out its text (`weight(1f, fill = false)`,
 /// AlertDialog.kt), the message takes the height that is left and scrolls
@@ -147,39 +151,31 @@ class _M3EConfirmDialog extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          Row(
-            // A Compose Row's default Alignment.Top, for buttons whose
-            // labels wrap to different heights.
-            crossAxisAlignment: CrossAxisAlignment.start,
+          _DialogButtons(
+            textDirection: Directionality.of(context),
             children: [
-              if (cancelLabel case final cancel?) ...[
-                Expanded(
-                  child: _DialogButton(
-                    label: cancel,
-                    background: cs.secondaryContainer,
-                    foreground: cs.onSecondaryContainer,
-                    onPressed: () {
-                      M3EHaptics.selectionClick();
-                      Navigator.of(context).pop(false);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: _DialogButton(
-                  label: confirmLabel,
-                  background: isDestructive ? cs.error : cs.primary,
-                  foreground: isDestructive ? cs.onError : cs.onPrimary,
+              if (cancelLabel case final cancel?)
+                _DialogButton(
+                  label: cancel,
+                  background: cs.secondaryContainer,
+                  foreground: cs.onSecondaryContainer,
                   onPressed: () {
-                    if (isDestructive) {
-                      M3EHaptics.mediumImpact();
-                    } else {
-                      M3EHaptics.lightImpact();
-                    }
-                    Navigator.of(context).pop(true);
+                    M3EHaptics.selectionClick();
+                    Navigator.of(context).pop(false);
                   },
                 ),
+              _DialogButton(
+                label: confirmLabel,
+                background: isDestructive ? cs.error : cs.primary,
+                foreground: isDestructive ? cs.onError : cs.onPrimary,
+                onPressed: () {
+                  if (isDestructive) {
+                    M3EHaptics.mediumImpact();
+                  } else {
+                    M3EHaptics.lightImpact();
+                  }
+                  Navigator.of(context).pop(true);
+                },
               ),
             ],
           ),
@@ -240,8 +236,88 @@ class _DialogButton extends StatelessWidget {
           animationDuration: Duration.zero,
           textStyle: context.m3eTypography.actionLabel,
         ),
-        child: Text(label),
+        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }
+}
+
+/// The dialog's buttons: of equal widths side by side, or, where a label
+/// would not fit on one line there, each as wide as the dialog with the last
+/// (the confirm button) on top, as the KMP dialog's.
+class _DialogButtons extends MultiChildRenderObjectWidget {
+  const _DialogButtons({required this.textDirection, required super.children});
+
+  final TextDirection textDirection;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDialogButtons(textDirection);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderDialogButtons renderObject,
+  ) => renderObject.textDirection = textDirection;
+}
+
+class _DialogButtonsParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderDialogButtons extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _DialogButtonsParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _DialogButtonsParentData> {
+  _RenderDialogButtons(this._textDirection);
+
+  static const double gap = 10;
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _DialogButtonsParentData) {
+      child.parentData = _DialogButtonsParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final buttons = getChildrenAsList();
+    final width = constraints.maxWidth;
+    final column = (width - gap * (buttons.length - 1)) / buttons.length;
+    final stacked = buttons.any(
+      (button) => button.getMaxIntrinsicWidth(double.infinity) > column,
+    );
+    final each = BoxConstraints.tightFor(width: stacked ? width : column);
+    for (final button in buttons) {
+      button.layout(each, parentUsesSize: true);
+    }
+    final reversed = stacked || _textDirection == TextDirection.rtl;
+    var x = 0.0;
+    var y = 0.0;
+    var height = 0.0;
+    for (final button in reversed ? buttons.reversed : buttons) {
+      (button.parentData! as _DialogButtonsParentData).offset = Offset(x, y);
+      height = math.max(height, y + button.size.height);
+      if (stacked) {
+        y += button.size.height + gap;
+      } else {
+        x += column + gap;
+      }
+    }
+    size = constraints.constrain(Size(width, height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

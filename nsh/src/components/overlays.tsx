@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { colorScheme, type JSX, safeArea, Scroll, View, windowSize } from "nsh";
+import { colorScheme, type JSX, safeArea, Scroll, signal, View, type ViewStyle, windowSize } from "nsh";
 import { Dialog, Sheet } from "nsh/base";
 import { CircleBadge } from "../primitives/badge";
 import { DIALOG_DIM } from "../primitives/look";
@@ -30,6 +30,41 @@ const dialogWidth = () => {
   const [short, long] = [Math.min(width, height), Math.max(width, height)];
   return short >= 600 ? 560 : long >= 640 && short >= 480 ? 440 : 320;
 };
+
+/**
+ * A dialog's buttons: of equal widths side by side, or, where a label would not fit there on one line, one above the
+ * other with the action on top, as Compose's `AlertDialog` stacks its own. Each is measured at its own width first.
+ */
+function DialogButtons(props: { single: boolean; cancel: JSX.Element; confirm: JSX.Element }): JSX.Element {
+  const gap = 10;
+  const room = signal(0);
+  const cancel = signal(0);
+  const confirm = signal(0);
+  const measured = () => room() > 0 && confirm() > 0 && (cancel() > 0 || props.single);
+  const stacked = () => measured() && (props.single || Math.max(cancel(), confirm()) > Math.floor((room() - gap) / 2));
+  const place = (): ViewStyle => (stacked() ? {} : measured() ? { flex: 1 } : { flexShrink: 0 });
+  return (
+    <View
+      onLayout={({ bounds }) => room.set(bounds.size.width)}
+      style={{
+        flexDirection: stacked() ? "column-reverse" : "row",
+        alignItems: "stretch",
+        alignSelf: "stretch",
+        gap,
+        marginTop: 24,
+      }}
+    >
+      <If when={!props.single}>
+        <View onLayout={({ bounds }) => measured() || cancel.set(bounds.size.width)} style={place()}>
+          {props.cancel}
+        </View>
+      </If>
+      <View onLayout={({ bounds }) => measured() || confirm.set(bounds.size.width)} style={place()}>
+        {props.confirm}
+      </View>
+    </View>
+  );
+}
 
 /** Asks before an action. Either button closes it, as Escape, back and a press outside do. */
 export function M3EConfirmDialog(props: {
@@ -88,29 +123,30 @@ export function M3EConfirmDialog(props: {
           {props.message}
         </M3EText>
       </Scroll>
-      <View style={{ flexDirection: "row", alignItems: "center", alignSelf: "stretch", gap: 10, marginTop: 24 }}>
-        <If when={cancelLabel()}>
+      <DialogButtons
+        single={!cancelLabel()}
+        cancel={
           <M3EButton
             variant="tonal"
             label={cancelLabel() ?? ""}
             haptic="selection"
             height={46}
-            style={{ flex: 1 }}
             onPress={() => props.onOpenChange(false)}
           />
-        </If>
-        <M3EButton
-          label={props.confirmLabel}
-          destructive={props.destructive}
-          haptic={props.destructive ? "medium" : "light"}
-          height={46}
-          style={{ flex: 1 }}
-          onPress={() => {
-            props.onOpenChange(false);
-            props.onConfirm();
-          }}
-        />
-      </View>
+        }
+        confirm={
+          <M3EButton
+            label={props.confirmLabel}
+            destructive={props.destructive}
+            haptic={props.destructive ? "medium" : "light"}
+            height={46}
+            onPress={() => {
+              props.onOpenChange(false);
+              props.onConfirm();
+            }}
+          />
+        }
+      />
     </Dialog>
   );
 }

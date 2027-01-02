@@ -1,10 +1,8 @@
 package com.m3e.uikit.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,9 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.m3e.uikit.platform.M3EString
@@ -44,7 +44,8 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * Laid out as Compose's `AlertDialog`: between `280.dp` and `560.dp` wide,
  * filling the width the platform gives a dialog; a long [message] scrolls
  * so the title and the buttons stay on screen; the buttons are at least
- * `46.dp` high and each grows to fit a label that wraps. The dialog's
+ * `46.dp` high, of equal widths side by side, or, where that would wrap a
+ * label, one above the other with the confirm button on top. The dialog's
  * pane title, which screen readers announce as it opens, is [title].
  *
  * The dialog shows while it is composed: neither button closes it, so hide
@@ -142,13 +143,9 @@ fun M3EConfirmDialog(
                 Spacer(Modifier.height(24.dp))
 
                 // Each button is drawn at least 46dp high and grows to fit a
-                // label that wraps, as Compose's Button does; like any Button
-                // it takes 48dp in the layout (Surface.kt:225).
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                // label that wraps even alone, as Compose's Button does; like
+                // any Button it takes 48dp in the layout (Surface.kt:225).
+                DialogButtons {
                     if (cancelLabel != null) {
                         FilledTonalButton(
                             onClick = {
@@ -157,9 +154,7 @@ fun M3EConfirmDialog(
                             },
                             shapes = ButtonDefaults.shapes(),
                             contentPadding = ButtonDefaults.ContentPadding,
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = 46.dp),
+                            modifier = Modifier.heightIn(min = 46.dp),
                         ) {
                             Text(
                                 text = cancelLabel,
@@ -184,9 +179,7 @@ fun M3EConfirmDialog(
                         } else {
                             ButtonDefaults.buttonColors()
                         },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 46.dp),
+                        modifier = Modifier.heightIn(min = 46.dp),
                     ) {
                         Text(
                             text = confirmLabel,
@@ -195,6 +188,36 @@ fun M3EConfirmDialog(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The dialog's buttons: of equal widths side by side, or, where a label
+ * would not fit on one line there, each as wide as the dialog with the last
+ * (the confirm button) on top, as `AlertDialog` stacks its own
+ * (AlertDialogFlowRow).
+ */
+@Composable
+private fun DialogButtons(content: @Composable () -> Unit) {
+    Layout(content, Modifier.fillMaxWidth()) { measurables, constraints ->
+        val gap = 10.dp.roundToPx()
+        val width = constraints.maxWidth
+        val column = (width - gap * (measurables.size - 1)) / measurables.size
+        val stacked = measurables.any { it.maxIntrinsicWidth(Constraints.Infinity) > column }
+        val placeables = measurables.map { it.measure(Constraints.fixedWidth(if (stacked) width else column)) }
+        val height = if (stacked) {
+            placeables.sumOf { it.height } + gap * (placeables.size - 1)
+        } else {
+            placeables.maxOf { it.height }
+        }
+        layout(width, height) {
+            var x = 0
+            var y = 0
+            for (placeable in if (stacked) placeables.asReversed() else placeables) {
+                placeable.placeRelative(x, y)
+                if (stacked) y += placeable.height + gap else x += column + gap
             }
         }
     }

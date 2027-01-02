@@ -11,6 +11,9 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.ComposeUiTest
@@ -20,7 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.m3e.uikit.components.M3EConfirmButton
+import com.m3e.uikit.components.M3EConfirmDialog
 import com.m3e.uikit.components.M3EExpandablePillTile
 import com.m3e.uikit.components.M3EFormCard
 import com.m3e.uikit.components.M3EInlineErrorCard
@@ -144,8 +147,16 @@ class M3ELongTextUiTest : UiTest() {
     }
 
     @Test
-    fun theConfirmButtonsLabelStaysOnOneLine() = runComposeUiTest {
-        showLarge { M3EConfirmButton(label = "Save this entry to the ledger", onClick = {}) }
-        assertEquals(1, linesOf("Save this entry to the ledger"))
+    fun aDialogsButtonsStackWhereALabelWouldWrap() = runComposeUiTest {
+        var confirm by mutableStateOf("Yes")
+        showLarge {
+            M3EConfirmDialog(title = "Delete?", message = "Gone.", confirmLabel = confirm, onConfirm = {}, onDismiss = {}, cancelLabel = "No")
+        }
+        fun bounds(text: String) = onNodeWithText(text).fetchSemanticsNode().boundsInRoot
+        assertEquals(bounds("No").top, bounds("Yes").top)
+        confirm = "Delete permanently"
+        waitForIdle()
+        assertTrue(bounds(confirm).bottom <= bounds("No").top)
+        assertEquals(bounds(confirm).width, bounds("No").width)
     }
 }

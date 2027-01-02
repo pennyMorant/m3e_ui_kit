@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,13 +31,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.m3e.uikit.platform.M3EString
 import com.m3e.uikit.platform.m3eString
@@ -51,7 +52,9 @@ import com.m3e.uikit.theme.M3EThemeTokens
  * [label], but keeps [label] as its name: assistive tech hears the label,
  * the button role and that it is disabled.
  *
- * Material's filled `Button`, fully round, 52dp high and as wide as it may be.
+ * Material's filled `Button`, fully round, 52dp high and as wide as it may be;
+ * a [label] too long for one line, as with large text, wraps and makes it
+ * higher. It keeps its size while [loading].
  * While pressed its corners squeeze to 12dp (`ButtonDefaults.shapesFor`
  * its height) on the theme's default effects spring, as Compose's
  * Expressive buttons do.
@@ -100,7 +103,7 @@ fun M3EConfirmButton(
         contentPadding = ButtonDefaults.ContentPadding,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             // The spinner replaces the label's Text, which named the button;
             // name it here instead, on the node that Button itself gives
             // its role (Button.kt:158), and say it is in progress there: the
@@ -112,20 +115,21 @@ fun M3EConfirmButton(
                 }
             },
     ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp).clearAndSetSemantics {},
-                strokeWidth = 2.2.dp,
-                color = cs.onPrimary,
-            )
-        } else {
-            // On one line, as the Flutter kit's: the button is 52dp high.
+        Box(contentAlignment = Alignment.Center) {
+            // Unseen and unheard while loading, it keeps the button's height.
             Text(
                 text = label,
+                modifier = if (loading) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
                 style = typography.actionLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
             )
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp).clearAndSetSemantics {},
+                    strokeWidth = 2.2.dp,
+                    color = cs.onPrimary,
+                )
+            }
         }
     }
 }

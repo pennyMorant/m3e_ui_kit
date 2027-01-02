@@ -123,6 +123,7 @@ void main() {
       WidgetTester tester, {
       bool isDestructive = false,
       String? cancelLabel = 'Cancel',
+      String confirmLabel = 'Delete',
       IconData? icon = Icons.delete_outline,
       ThemeData? theme,
     }) async {
@@ -137,7 +138,7 @@ void main() {
                 title: 'Delete entry?',
                 message: 'This cannot be undone.',
                 cancelLabel: cancelLabel,
-                confirmLabel: 'Delete',
+                confirmLabel: confirmLabel,
                 isDestructive: isDestructive,
                 icon: icon,
               ),
@@ -174,6 +175,23 @@ void main() {
         expect(find.byType(Dialog), findsNothing);
       });
     }
+
+    testWidgets('its buttons stack where a label would wrap', (tester) async {
+      phone(tester);
+      await open(tester, cancelLabel: 'No', confirmLabel: 'Yes');
+      expect(
+        tester.getTopLeft(button('No')).dy,
+        tester.getTopLeft(button('Yes')).dy,
+      );
+      await tester.tap(button('No'));
+      await tester.pumpAndSettle();
+      const long = 'Delete this entry permanently';
+      await open(tester, cancelLabel: 'No', confirmLabel: long);
+      final confirm = tester.getRect(button(long));
+      final cancel = tester.getRect(button('No'));
+      expect(confirm.bottom, lessThanOrEqualTo(cancel.top));
+      expect(confirm.width, cancel.width);
+    });
 
     testWidgets('a tap outside closes it with false and no haptic', (
       tester,
@@ -228,8 +246,17 @@ void main() {
         'presses do nothing', (tester) async {
       await pump(tester, state: M3EConfirmButtonState.loading);
       expect(
-        find.descendant(of: button(), matching: find.byType(Text)),
-        findsNothing,
+        tester
+            .widget<Visibility>(
+              find
+                  .ancestor(
+                    of: find.byType(Text),
+                    matching: find.byType(Visibility),
+                  )
+                  .first,
+            )
+            .visible,
+        isFalse,
       );
       final spinner = find.byType(CircularProgressIndicator);
       expect(tester.getSize(spinner), const Size(20, 20));

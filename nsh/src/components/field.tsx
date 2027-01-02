@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import { type InputRef, type JSX, locale, signal, View, type ViewRef, type ViewStyle } from "nsh";
+import { type InputRef, type JSX, locale, signal, Text, View, type ViewRef, type ViewStyle } from "nsh";
 import { Button, Input, type InputProps } from "nsh/base";
 import { M3EHaptics } from "../primitives/haptics";
 import { M3EIcon } from "../primitives/icons";
@@ -157,6 +157,9 @@ export function M3EInputField(props: {
 
 const zero = () => new Intl.NumberFormat(locale(), { minimumFractionDigits: 2 }).format(0);
 
+/** How far large text grows the amount, which is large already: about as far as Android and iOS grow text of its size. */
+const AMOUNT_SCALE = 1.5;
+
 /** A field for an amount of money: large tabular figures after the currency's symbol. */
 export function M3EAmountField(props: {
   label: string;
@@ -200,9 +203,12 @@ export function M3EAmountField(props: {
           paddingHorizontal: 14,
         }}
       >
-        <M3EText role="featuredMetric" color={props.disabled ? disabledContent() : m3eColors().primary}>
+        <Text
+          maxFontSizeMultiplier={AMOUNT_SCALE}
+          style={{ ...M3ETypography.featuredMetric, color: props.disabled ? disabledContent() : m3eColors().primary }}
+        >
           {props.currencySymbol ?? "$"}
-        </M3EText>
+        </Text>
         <Input
           value={props.value}
           onChange={({ value }) => props.onChange(value)}
@@ -210,6 +216,7 @@ export function M3EAmountField(props: {
           placeholder={props.placeholder ?? zero()}
           disabled={props.disabled}
           keyboardType="decimal-pad"
+          maxFontSizeMultiplier={AMOUNT_SCALE}
           accessibilityLabel={props.label}
           accessibilityState={{ invalid: !!props.error }}
           accessibilityDescribedBy={props.error ? (line() ?? null) : null}

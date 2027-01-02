@@ -3,6 +3,9 @@ package com.m3e.uikit.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -65,5 +68,27 @@ class M3EConfirmButtonUiTest : UiTest() {
             (spinner.bottom - buttonBounds.top).toInt(),
         ) { it.isNear(onPrimary) }
         assertTrue(arc > 0, "spinner pixels in onPrimary")
+    }
+
+    @Test
+    fun aLongLabelWrapsAndLoadingKeepsTheButtonsSize() = runComposeUiTest {
+        var loading by mutableStateOf(false)
+        setContent {
+            M3ETheme(useDynamicColor = false) {
+                Box(Modifier.width(200.dp)) {
+                    M3EConfirmButton(
+                        label = "Split this payment with everyone who was there",
+                        onClick = {},
+                        loading = loading,
+                    )
+                }
+            }
+        }
+        val button = onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+        val size = button.fetchSemanticsNode().size
+        assertTrue(size.height > with(density) { 52.dp.toPx() }, "higher than one line: $size")
+        loading = true
+        waitForIdle()
+        assertEquals(size, button.fetchSemanticsNode().size)
     }
 }

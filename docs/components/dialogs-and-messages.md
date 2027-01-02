@@ -5,7 +5,9 @@
 Asks before an action: an optional icon badge, a title, a message and two
 full-pill buttons, which squeeze to 8dp corners while pressed
 (`ButtonDefaults.shapes()`). `isDestructive` colours the confirm button as an error.
-Pass `null` as the cancel label for a single button.
+Pass `null` as the cancel label for a single button. The buttons sit side by
+side; where a label would not fit there on one line, they stack, the
+confirm button on top.
 
 In Compose it is a composable you show while a flag is set, and both
 callbacks must clear it. In Flutter it is a function that shows the dialog

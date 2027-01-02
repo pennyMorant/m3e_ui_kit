@@ -96,6 +96,28 @@ void main() {
       ),
     );
 
+    testWidgets('a long label wraps, and loading keeps the button\'s size', (
+      tester,
+    ) async {
+      Widget button(M3EConfirmButtonState state) => _app(
+        Center(
+          child: SizedBox(
+            width: 200,
+            child: M3EConfirmButton(
+              label: 'Split this payment with everyone who was there',
+              state: state,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(button(M3EConfirmButtonState.idle));
+      final size = tester.getSize(find.byType(M3EConfirmButton));
+      expect(size.height, greaterThan(M3EConfirmButton.height));
+      await tester.pumpWidget(button(M3EConfirmButtonState.loading));
+      expect(tester.getSize(find.byType(M3EConfirmButton)), size);
+    });
+
     for (final reduceMotion in [false, true]) {
       testWidgets('keeps the action\'s name and says it is in progress and '
           'disabled, as the KMP button, and nothing else (reduced motion: '
@@ -157,7 +179,7 @@ void main() {
     Finder button(String label) => find.widgetWithText(FilledButton, label);
 
     testWidgets('fits the screen: the message scrolls; title and buttons stay '
-        'on screen, the pills grow to fit their labels', (tester) async {
+        'on screen, the labels whole', (tester) async {
       await open(tester);
       expect(tester.takeException(), isNull);
 
@@ -189,11 +211,6 @@ void main() {
         );
         expect(paragraph.didExceedMaxLines, isFalse);
       }
-      // At 200%, "Delete account" wraps: the confirm pill is taller than 46.
-      expect(
-        _materialRect(tester, find.text('Delete account')).height,
-        greaterThan(46),
-      );
     });
 
     for (final (label, expected) in [
